@@ -526,7 +526,10 @@ ${detailsOfBO.join("\n")}
   }
 
   getPropsShareholderDetails(human: Shareholder): PropsShareholderDetail {
-    return new PropsShareholderDetail(human)
+    let props = new PropsShareholderDetail(human)
+    props.isEditable = false
+
+    return props
   }
 
   //Update business address
