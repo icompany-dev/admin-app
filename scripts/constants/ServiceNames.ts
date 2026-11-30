@@ -298,6 +298,20 @@ export class ServiceNames {
     "payment-to-directors",
     "director"
   )
+  static paymentNotice: ServiceName = new ServiceName(
+    "Payment Order",
+    "Arahan Bayaran",
+    "payment_notice",
+    "payment-to-directors",
+    "director"
+  )
+  static strikingOff: ServiceName = new ServiceName(
+    "Striking Off",
+    "Striking Off",
+    "company_striking_off_resolution",
+    "striking-off",
+    "director"
+  )
 
   static names: ServiceName[] = [
     this.applicationIncorporation,
@@ -341,5 +355,7 @@ export class ServiceNames {
     this.switchOuts,
     this.paymentToDirectors,
     this.userPaymentTokens,
+    this.paymentNotice,
+    this.strikingOff,
   ]
 }

@@ -348,10 +348,12 @@
             <td>{{ controller.bankDetailLabel }}</td>
             <td>:</td>
             <td>
-              <span v-if="controller.bankDetails.length <= 0">{{ controller.noneText }}</span>
+              <span v-if="controller.bankDetails.length <= 0 && !controller.isAddingNewBank.value">
+                {{ controller.noneText }}
+              </span>
               <ol
                 class="bank-details"
-                v-if="controller.bankDetails.length > 0"
+                v-if="controller.bankDetails.length > 0 || controller.isAddingNewBank.value"
               >
                 <li
                   v-for="(companyBank, i) in controller.bankDetails"
