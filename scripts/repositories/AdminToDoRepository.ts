@@ -57,4 +57,13 @@ export class AdminToDoRepository extends Repository<AdminToDo> {
       throw e
     }
   }
+
+  async fetchAnnualReturnCompleteCalendar(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/annual-return-complete-calendar?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }
