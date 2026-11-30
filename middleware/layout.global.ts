@@ -42,7 +42,7 @@ export default defineNuxtRouteMiddleware((to) => {
 
   if (isAuthRoute) {
     Object.assign(to.meta, metaPresets.auth)
-  } else if (path.startsWith("/public")) {
+  } else if (path.startsWith("/public") || path.startsWith("/blank")) {
     Object.assign(to.meta, metaPresets.public)
   } else {
     Object.assign(to.meta, metaPresets.default)

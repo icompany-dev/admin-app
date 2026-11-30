@@ -46,7 +46,8 @@ export class UserDetailController {
   onOpenNricClicked(): void {
     this.isShowNric.value = true
 
-    this.nricDownloadPurpose.value = `Copy of ${this.userDetail.value.identificationType === "passport" ? "Passport" : "MYKAD"}`
+    this.nricDownloadPurpose.value = `BANK ACCOUNT OPENING ONLY`
+    // this.nricDownloadPurpose.value = `Copy of ${this.userDetail.value.identificationType === "passport" ? "Passport" : "MYKAD"}`
     this.nricDownloadTitle.value = `${this.name}`
     this.nricDownloadSubtitle.value = `${this.identificationNumber}`
   }
@@ -216,5 +217,21 @@ export class UserDetailController {
       PaperOrientation.Portrait,
       PaperSize.A4
     )
+  }
+
+  get dateOfBirth(): string {
+    let dayjs = useDayjs()
+
+    return dayjs(this.userDetail.value.birthdate).format("YYYY-MM-DD")
+  }
+
+  get passportExpiryDate(): string {
+    let dayjs = useDayjs()
+
+    return dayjs(this.userDetail.value.passportExpiryDate).format("YYYY-MM-DD")
+  }
+
+  get isForeigner(): boolean {
+    return this.userDetail.value.identificationType !== "ic"
   }
 }

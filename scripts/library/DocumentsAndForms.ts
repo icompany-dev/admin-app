@@ -178,7 +178,8 @@ export class DocumentsAndForms {
       return (
         (StringUtil.contains(cd.documentName, "resolution") ||
           StringUtil.contains(cd.documentName, "dcr") ||
-          StringUtil.contains(cd.documentName, "mcr")) &&
+          StringUtil.contains(cd.documentName, "mcr") ||
+          StringUtil.contains(cd.documentName, "mwr")) &&
         !StringUtil.contains(cd.documentName, "ctc")
       )
     })
@@ -578,7 +579,17 @@ export class DocumentsAndForms {
         return false
       }
 
-      return StringUtil.contains(cd.file.name, StatutoryFormKeywords.COI) && !StringUtil.contains(cd.file.name, "ctc")
+      let keyword = StatutoryFormKeywords.COI.split(",")
+
+      return (
+        keyword.some((k: string) => {
+          if (!cd.file) {
+            return false
+          }
+
+          return StringUtil.contains(cd.file.name, k)
+        }) && !StringUtil.contains(cd.file.name, "ctc")
+      )
     })
 
     return new CompanyDocument(
@@ -602,7 +613,17 @@ export class DocumentsAndForms {
           return false
         }
 
-        return StringUtil.contains(cd.file.name, StatutoryFormKeywords.COI) && !StringUtil.contains(cd.file.name, "ctc")
+        let keyword = StatutoryFormKeywords.COI.split(",")
+
+        return (
+          keyword.some((k: string) => {
+            if (!cd.file) {
+              return false
+            }
+
+            return StringUtil.contains(cd.file.name, k)
+          }) && !StringUtil.contains(cd.file.name, "ctc")
+        )
       })
       .map((doc: Form) => {
         return new CompanyDocument(

@@ -986,7 +986,7 @@ export class ApplicationController {
           return "-"
         }
 
-        return time.formatDateOnlyFull(incorporateAt)
+        return time.formatDateOnlyFull(incorporateAt, true) // The data from mydata is in UTC
       }
 
       return "-"
