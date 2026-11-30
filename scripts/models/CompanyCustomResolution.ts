@@ -13,6 +13,20 @@ export class CompanyCustomResolution
   type: string = ""
   group: string = ""
 
+  constructor(data: any | null = null) {
+    super()
+
+    if (!data) {
+      return
+    }
+
+    if (data instanceof CompanyCustomResolution) {
+      this.cloneDetails(data)
+    } else {
+      this.convertFromResponseDetails(data)
+    }
+  }
+
   convertFromResponseDetails(data: any): void {
     super.convertFromResponse(data)
     this.fileId = data.file_id ?? ""

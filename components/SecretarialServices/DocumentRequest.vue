@@ -33,6 +33,18 @@
           :can-zoom="false"
           @zoom="controller.onZoomPdf($event)"
         />
+        <!-- <div
+          v-if="controller.isShowCustomResolution"
+          class="company-custom-resolution-display"
+        > -->
+        <!-- <CustomDocuments :content="controller.customResolutionContent" /> -->
+        <!-- <div>{{ controller.customResolutionContent }}</div> -->
+        <!-- <div v-html="controller.customResolutionContent" /> -->
+        <!-- <Paper>
+            <template #paperContent>
+            </template>
+          </Paper> -->
+        <!-- </div> -->
       </TransitionGroup>
 
       <Teleport to="body">
@@ -58,7 +70,9 @@
 </template>
 
 <script lang="ts" setup>
+  import CustomDocuments from "../LegalDocuments/CustomDocuments.vue"
   import DocumentRequestApplication from "../Services/DocumentRequestApplication.vue"
+  import Paper from "../Papers/Paper.vue"
   import PdfViewer from "@/components/DocumentViewers/PdfViewer.vue"
   import ReceiptInvoiceService from "../CompanyServices/ReceiptInvoiceService.vue"
   import { DocumentRequestController } from "~/scripts/components/secretarial-services/DocumentRequestController"

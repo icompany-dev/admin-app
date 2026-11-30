@@ -42,5 +42,6 @@ export const useCompanyCustomResolutionStore = defineStore("companyCustomResolut
     error,
     totalCompanyCustomResolutions,
     ...crudActions,
+    fetchByFileId,
   }
 })
