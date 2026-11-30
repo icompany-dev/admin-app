@@ -8,6 +8,7 @@ import {
   AnnualReturnCalendarItem,
   AnnualReturnCalendarItemCompany,
 } from "~/scripts/models/AnnualReturnCalendar"
+import FullCalendar from "@fullcalendar/vue3"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
@@ -43,6 +44,9 @@ export class CalendarController {
   activeDetail: Ref<AnnualReturnDetail | null> = ref<AnnualReturnDetail | null>(null)
   isPinned: Ref<boolean> = ref<boolean>(false)
   private closeTimer: ReturnType<typeof setTimeout> | null = null
+
+  calendarRef: Ref<InstanceType<typeof FullCalendar> | null> = ref(null)
+  searchQuery: Ref<string> = ref<string>("")
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
 
@@ -155,6 +159,22 @@ export class CalendarController {
     }
   }
 
+  onSearchChanged(value: string): void {
+    this.closeDetail()
+    this.searchQuery.value = value
+  }
+
+  clearSearch(): void {
+    this.closeDetail()
+    this.searchQuery.value = ""
+  }
+
+  private matchesSearch(companyName: string): boolean {
+    const query = this.searchQuery.value.trim().toLowerCase()
+    if (!query) return true
+    return companyName.toLowerCase().includes(query)
+  }
+
   get filter(): Filter {
     const filter = new Filter()
     filter.startDate = this.startDate.value
@@ -162,13 +182,13 @@ export class CalendarController {
     return filter
   }
 
-  get paidCount(): number {
-    return this.annualReturnCalendar.value.items.reduce((total, item) => total + item.companiesPaid.length, 0)
-  }
+  // get paidCount(): number {
+  //   return this.annualReturnCalendar.value.items.reduce((total, item) => total + item.companiesPaid.length, 0)
+  // }
 
-  get unpaidCount(): number {
-    return this.annualReturnCalendar.value.items.reduce((total, item) => total + item.companiesUnpaid.length, 0)
-  }
+  // get unpaidCount(): number {
+  //   return this.annualReturnCalendar.value.items.reduce((total, item) => total + item.companiesUnpaid.length, 0)
+  // }
 
   get totalCount(): number {
     return this.paidCount + this.unpaidCount
@@ -225,6 +245,10 @@ export class CalendarController {
 
       if (activeFilter === "all" || activeFilter === "paid") {
         item.companiesPaid.forEach((c: AnnualReturnCalendarItemCompany) => {
+          if (!this.matchesSearch(c.name)) {
+            return
+          }
+
           events.push({
             id: `paid-${c.id}-${startDate}`,
             groupId: "ar-paid",
@@ -249,6 +273,10 @@ export class CalendarController {
 
       if (activeFilter === "all" || activeFilter === "unpaid") {
         item.companiesUnpaid.forEach((c: AnnualReturnCalendarItemCompany) => {
+          if (!this.matchesSearch(c.name)) {
+            return
+          }
+
           events.push({
             id: `unpaid-${c.id}-${startDate}`,
             groupId: "ar-unpaid",
@@ -284,6 +312,73 @@ export class CalendarController {
       paid: isMalay ? "Bayaran Diterima" : "Payment Received",
       unpaid: isMalay ? "Menunggu Bayaran" : "Pending Payment",
     }
+  }
+
+  get matchedCompanies(): Array<{
+    id: string
+    name: string
+    annualReturnDate: string
+    paymentStatus: "paid" | "unpaid"
+  }> {
+    const query = this.searchQuery.value.trim().toLowerCase()
+    if (!query) return []
+
+    const results: Array<{
+      id: string
+      name: string
+      annualReturnDate: string
+      paymentStatus: "paid" | "unpaid"
+    }> = []
+
+    this.annualReturnCalendar.value.items.forEach((item: AnnualReturnCalendarItem) => {
+      const startDate = this.dayjs(item.date).format("YYYY-MM-DD")
+
+      item.companiesPaid.forEach((c: AnnualReturnCalendarItemCompany) => {
+        if (c.name.toLowerCase().includes(query)) {
+          results.push({ id: c.id, name: c.name, annualReturnDate: startDate, paymentStatus: "paid" })
+        }
+      })
+
+      item.companiesUnpaid.forEach((c: AnnualReturnCalendarItemCompany) => {
+        if (c.name.toLowerCase().includes(query)) {
+          results.push({ id: c.id, name: c.name, annualReturnDate: startDate, paymentStatus: "unpaid" })
+        }
+      })
+    })
+
+    return results
+  }
+
+  jumpToDate(dateStr: string): void {
+    const calendarApi = this.calendarRef.value?.getApi()
+    if (calendarApi) {
+      calendarApi.gotoDate(dateStr)
+    }
+  }
+
+  // Update paidCount & unpaidCount so pill badges reflect active search matches:
+  get paidCount(): number {
+    return this.annualReturnCalendar.value.items.reduce(
+      (total, item) => total + item.companiesPaid.filter((c) => this.matchesSearch(c.name)).length,
+      0
+    )
+  }
+
+  get unpaidCount(): number {
+    return this.annualReturnCalendar.value.items.reduce(
+      (total, item) => total + item.companiesUnpaid.filter((c) => this.matchesSearch(c.name)).length,
+      0
+    )
+  }
+
+  get searchPlaceholder(): string {
+    return this.language.isMalay() ? "Cari nama syarikat (cth: SDN BHD)..." : "Search company name..."
+  }
+
+  get noSearchResultsLabel(): string {
+    return this.language.isMalay()
+      ? "Tiada syarikat dijumpai untuk bulan ini"
+      : "No matching companies found in this period"
   }
 
   get loaderLabel(): string {

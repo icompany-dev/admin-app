@@ -128,6 +128,76 @@
       }
     }
   }
+
+  // Inside #command-centres-calendar in Calendar.scss:
+  .calendar-toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .calendar-filter-bar {
+      margin-bottom: 0;
+    }
+  }
+
+  .calendar-search-box {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+
+    .search-input {
+      width: calc(100% - 30px);
+      padding: 5px 15px;
+      font-size: 1rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+
+      &:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+      }
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      top: 50%;
+      right: 0.5rem;
+      transform: translateY(-50%);
+      padding: 0 0.25rem;
+      font-size: 1.05rem;
+      line-height: 1;
+      color: #9ca3af;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  .search-empty-banner {
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #6b7280;
+    background-color: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+  }
 }
 
 .detail-popover-backdrop {

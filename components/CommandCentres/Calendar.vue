@@ -13,7 +13,67 @@
       />
     </div>
 
-    <div class="calendar-filter-bar">
+    <div class="calendar-toolbar-controls">
+      <div class="calendar-filter-bar">
+        <button
+          v-for="option in controller.paymentFilterOptions"
+          :key="option.key"
+          type="button"
+          class="filter-pill"
+          :class="[
+            `filter-pill--${option.key}`,
+            { 'is-active': controller.selectedPaymentFilter.value === option.key },
+          ]"
+          @click="controller.onPaymentFilterChanged(option.key)"
+        >
+          <span
+            v-if="option.key !== 'all'"
+            class="status-dot"
+          />
+          <span class="filter-label">{{ option.label }}</span>
+          <span class="filter-count">{{ option.count }}</span>
+        </button>
+      </div>
+
+      <div class="calendar-search-box">
+        <input
+          :value="controller.searchQuery.value"
+          type="text"
+          class="search-input"
+          :placeholder="controller.searchPlaceholder"
+          @input="controller.onSearchChanged(($event.target as HTMLInputElement).value)"
+          @keydown.enter="
+            controller.matchedCompanies.length > 0 &&
+            controller.jumpToDate(controller.matchedCompanies[0].annualReturnDate)
+          "
+        />
+        <button
+          v-if="controller.searchQuery.value"
+          type="button"
+          class="clear-search-btn"
+          aria-label="Clear search"
+          @click="controller.clearSearch()"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+
+    <div
+      v-if="controller.searchQuery.value && controller.annualReturnEvents.length === 0 && !controller.isLoading.value"
+      class="search-empty-banner"
+    >
+      {{ controller.noSearchResultsLabel }}
+    </div>
+
+    <ClientOnly>
+      <FullCalendar
+        :ref="controller.calendarRef"
+        :options="controller.calendarOptions.value"
+      />
+    </ClientOnly>
+
+    <!-- <div class="calendar-filter-bar">
       <button
         v-for="option in controller.paymentFilterOptions"
         :key="option.key"
@@ -29,11 +89,7 @@
         <span class="filter-label">{{ option.label }}</span>
         <span class="filter-count">{{ option.count }}</span>
       </button>
-    </div>
-
-    <ClientOnly>
-      <FullCalendar :options="controller.calendarOptions.value" />
-    </ClientOnly>
+    </div> -->
 
     <ClientOnly>
       <Teleport to="body">
