@@ -12,6 +12,7 @@ import { File } from "~/scripts/models/File"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { Location } from "~/scripts/models/Location"
 
 export class ChangeOfAddressApplicationController extends ApplicationController<CompanyAmendmentAddress> {
   isShowApprovalAction: Ref<boolean> = ref<boolean>(false)
@@ -41,6 +42,10 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   isShowComplete: Ref<boolean> = ref<boolean>(false)
 
   isDownloadingPD2: Ref<boolean> = ref<boolean>(false)
+
+  isEditBusinessAddress: Ref<boolean> = ref<boolean>(false)
+  isUpdatingBusinessAddress: Ref<boolean> = ref<boolean>(false)
+  addressLocation: Ref<Location> = ref<Location>(new Location())
 
   resolutionsRef: any | null = null
   fileInputRef: any | null = null
@@ -74,6 +79,110 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
 
   setUploadDocumentPopup(uploadDocumentPopup: any): void {
     this.uploadDocumentPopup = uploadDocumentPopup
+  }
+
+  //edit details region
+  onEditAddressClicked(): void {
+    if (!this.application.value) {
+      return
+    }
+
+    this.addressLocation.value = new Location(this.application.value?.businessAddressLocation)
+    this.isEditBusinessAddress.value = true
+  }
+
+  onCancelEditClicked(): void {
+    this.isEditBusinessAddress.value = false
+  }
+
+  async onSaveAddressClicked(): Promise<void> {
+    if (this.isUpdatingBusinessAddress.value || !this.application.value) {
+      return
+    }
+
+    this.isUpdatingBusinessAddress.value = true
+
+    try {
+      this.application.value.businessAddressLocation = new Location(this.addressLocation.value)
+      await this.application.value.update(useCompanyAmendmentAddressStore())
+
+      this.activityLogger.value.addUpdateLog(
+        this.application.value.companyId,
+        this.target.value,
+        this.application.value.id,
+        "success"
+      )
+      this.isEditBusinessAddress.value = false
+      this.emitEvents("dataUpdated")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingBusinessAddress.value = false
+    }
+  }
+
+  onUpdateAddressLine1(data: any): void {
+    this.addressLocation.value.addressLine1 = data
+  }
+
+  onUpdateAddressLine2(data: any): void {
+    this.addressLocation.value.addressLine2 = data
+  }
+
+  onUpdateAddressLine3(data: any): void {
+    this.addressLocation.value.addressLine3 = data
+  }
+
+  onUpdateState(data: any): void {
+    this.addressLocation.value.state = data
+  }
+
+  onUpdateCity(data: any): void {
+    this.addressLocation.value.city = data
+  }
+
+  onUpdatePostcode(data: any): void {
+    this.addressLocation.value.postcode = data
+  }
+
+  onUpdateCountry(data: any): void {
+    this.addressLocation.value.country = data
+  }
+
+  async onDocumentDateChanged(): Promise<void> {
+    if (!this.application.value) {
+      return
+    }
+
+    try {
+      this.application.value.documentDate = this.dayjs(this.documentDate.value).format("YYYY-MM-DD")
+      // this.application.value.businessAddressLocation = new Location(this.addressLocation.value)
+      await this.application.value.update(useCompanyAmendmentAddressStore())
+
+      this.activityLogger.value.addUpdateLog(
+        this.application.value.companyId,
+        this.target.value,
+        this.application.value.id,
+        "success"
+      )
+      this.emitEvents("dataUpdated")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    }
   }
 
   onPaymentStepClicked(): void {
@@ -346,7 +455,7 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   }
 
   get addressLine1(): string {
-    return this.application.value?.businessAddressLocation?.addressLine1 ?? "(Address Incomplete)"
+    return this.application.value?.businessAddressLocation?.addressLine1.toUpperCase() ?? "(Address Incomplete)"
   }
 
   get hasAddressLine2(): boolean {
@@ -358,7 +467,7 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
       return "(No Address Line 2)"
     }
 
-    return this.application.value?.businessAddressLocation?.addressLine2 ?? "(No Address Line 2)"
+    return this.application.value?.businessAddressLocation?.addressLine2?.toUpperCase() ?? "(No Address Line 2)"
   }
 
   get hasAddressLine3(): boolean {
@@ -370,7 +479,7 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
       return "(No Address Line 3)"
     }
 
-    return this.application.value?.businessAddressLocation?.addressLine3 ?? "(No Address Line 3)"
+    return this.application.value?.businessAddressLocation?.addressLine3?.toUpperCase() ?? "(No Address Line 3)"
   }
 
   get postcode(): string {
@@ -378,15 +487,15 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   }
 
   get cityName(): string {
-    return this.application.value?.businessAddressLocation?.city?.name ?? ""
+    return this.application.value?.businessAddressLocation?.city?.name?.toUpperCase() ?? ""
   }
 
   get stateName(): string {
-    return this.application.value?.businessAddressLocation?.state?.name ?? ""
+    return this.application.value?.businessAddressLocation?.state?.name?.toUpperCase() ?? ""
   }
 
   get countryName(): string {
-    return this.application.value?.businessAddressLocation?.country?.name ?? ""
+    return this.application.value?.businessAddressLocation?.country?.name?.toUpperCase() ?? ""
   }
 
   get AddressReservationNodeProps(): PropsServiceApplicationNode {

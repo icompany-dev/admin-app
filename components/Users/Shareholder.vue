@@ -13,9 +13,88 @@
       <div class="total-shares human-detail align-start">
         <i class="fa-regular fa-pie-chart" />
         <span>
-          {{ controller.ordinaryShares }} Ordinary Shares
-          <br />
-          {{ controller.preferenceShares }} Preference Shares
+          <div
+            class="share-details"
+            v-if="!controller.isEditingOrdinaryShares.value"
+          >
+            <span>{{ controller.ordinaryShares }} Ordinary Shares</span>
+            <span class="action-icons">
+              <i
+                class="fa-regular fa-edit clickable edit"
+                @click="controller.onEditOrdinarySharesClicked()"
+              />
+            </span>
+          </div>
+          <div
+            class="share-details"
+            v-if="controller.isEditingOrdinaryShares.value"
+          >
+            <span>
+              <input
+                type="number"
+                class="form-control"
+                v-model="controller.ordinarySharesEdit.value"
+              />
+              Ordinary Shares
+            </span>
+            <span class="action-icons">
+              <i
+                v-if="!controller.isSubmittingOrdinaryShares.value"
+                class="fa-regular fa-xmark clickable cancel"
+                @click="controller.onCancelEditOrdinarySharesClicked()"
+              />
+              <i
+                v-if="!controller.isSubmittingOrdinaryShares.value"
+                class="fa-regular fa-save clickable save"
+                @click="controller.onSaveOrdinaryShares()"
+              />
+              <i
+                v-if="controller.isSubmittingOrdinaryShares.value"
+                class="fa-regular fa-spin fa-spinner edit"
+              />
+            </span>
+          </div>
+          <div
+            class="share-details"
+            v-if="!controller.isEditingPreferenceShares.value"
+          >
+            <span>{{ controller.preferenceShares }} Preference Shares</span>
+            <span class="action-icons">
+              <i
+                class="fa-regular fa-edit clickable edit"
+                @click="controller.onEditPreferenceSharesClicked()"
+              />
+            </span>
+          </div>
+          <div
+            class="share-details"
+            v-if="controller.isEditingPreferenceShares.value"
+          >
+            <span>
+              <input
+                type="number"
+                class="form-control"
+                v-model="controller.ordinarySharesEdit.value"
+              />
+              Preference Shares
+            </span>
+            <span class="action-icons">
+              <i
+                v-if="!controller.isSubmittingPreferenceShares.value"
+                class="fa-regular fa-xmark clickable cancel"
+                @click="controller.onCancelEditPreferenceSharesClicked()"
+              />
+              <i
+                v-if="!controller.isSubmittingPreferenceShares.value"
+                class="fa-regular fa-save clickable save"
+                @click="controller.onSavePreferenceShares()"
+              />
+              <i
+                v-if="controller.isSubmittingPreferenceShares.value"
+                class="fa-regular fa-spin fa-spinner edit"
+              />
+            </span>
+          </div>
           <template v-if="controller.isEditable.value">
             <br />
             <select
@@ -102,9 +181,113 @@
       <div class="total-shares human-detail align-start">
         <i class="fa-regular fa-pie-chart" />
         <span class="human-detail-content">
-          {{ controller.ordinaryShares }} Ordinary Shares
-          <br />
-          {{ controller.preferenceShares }} Preference Shares
+          <span>
+            <div
+              class="share-details"
+              v-if="!controller.isEditingOrdinaryShares.value"
+            >
+              <span>{{ controller.ordinaryShares }} Ordinary Shares</span>
+              <span class="action-icons">
+                <i
+                  class="fa-regular fa-edit clickable edit"
+                  @click="controller.onEditOrdinarySharesClicked()"
+                />
+              </span>
+            </div>
+            <div
+              class="share-details"
+              v-if="controller.isEditingOrdinaryShares.value"
+            >
+              <span>
+                <input
+                  type="number"
+                  class="form-control"
+                  v-model="controller.ordinarySharesEdit.value"
+                />
+                Ordinary Shares
+              </span>
+              <span class="action-icons">
+                <i
+                  v-if="!controller.isSubmittingOrdinaryShares.value"
+                  class="fa-regular fa-xmark clickable cancel"
+                  @click="controller.onCancelEditOrdinarySharesClicked()"
+                />
+                <i
+                  v-if="!controller.isSubmittingOrdinaryShares.value"
+                  class="fa-regular fa-save clickable save"
+                  @click="controller.onSaveOrdinaryShares()"
+                />
+                <i
+                  v-if="controller.isSubmittingOrdinaryShares.value"
+                  class="fa-regular fa-spin fa-spinner edit"
+                />
+              </span>
+            </div>
+            <div
+              class="share-details"
+              v-if="!controller.isEditingPreferenceShares.value"
+            >
+              <span>{{ controller.preferenceShares }} Preference Shares</span>
+              <span class="action-icons">
+                <i
+                  class="fa-regular fa-edit clickable edit"
+                  @click="controller.onEditPreferenceSharesClicked()"
+                />
+              </span>
+            </div>
+            <div
+              class="share-details"
+              v-if="controller.isEditingPreferenceShares.value"
+            >
+              <span>
+                <input
+                  type="number"
+                  class="form-control"
+                  v-model="controller.ordinarySharesEdit.value"
+                />
+                Preference Shares
+              </span>
+              <span class="action-icons">
+                <i
+                  v-if="!controller.isSubmittingPreferenceShares.value"
+                  class="fa-regular fa-xmark clickable cancel"
+                  @click="controller.onCancelEditPreferenceSharesClicked()"
+                />
+                <i
+                  v-if="!controller.isSubmittingPreferenceShares.value"
+                  class="fa-regular fa-save clickable save"
+                  @click="controller.onSavePreferenceShares()"
+                />
+                <i
+                  v-if="controller.isSubmittingPreferenceShares.value"
+                  class="fa-regular fa-spin fa-spinner edit"
+                />
+              </span>
+            </div>
+            <template v-if="controller.isEditable.value">
+              <br />
+              <select
+                class="form-control"
+                v-model="controller.shareholder.value.shareholdingCategory"
+                @change="emit('updateShareholdingCategory', controller.shareholder.value.shareholdingCategory)"
+              >
+                <option value="Citizens who are Malays and Natives">Citizens who are Malays and Natives</option>
+                <option value="Citizens who are Non-Malays and Non-Natives">
+                  Citizens who are Non-Malays and Non-Natives
+                </option>
+                <option value="Non-Citizens">Non-Citizens</option>
+                <option value="Bodies corporate controlled by citizens who are Malays and Natives">
+                  Bodies corporate controlled by citizens who are Malays and Natives
+                </option>
+                <option value="Bodies corporate controlled by citizens who are Non-Malays and Non-Natives">
+                  Bodies corporate controlled by citizens who are Non-Malays and Non-Natives
+                </option>
+                <option value="Bodies corporate controlled by Non-Citizens">
+                  Bodies corporate controlled by Non-Citizens
+                </option>
+              </select>
+            </template>
+          </span>
           <template v-if="controller.isEditable.value">
             <br />
             <select
