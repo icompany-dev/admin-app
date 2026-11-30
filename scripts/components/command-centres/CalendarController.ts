@@ -11,11 +11,25 @@ import {
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
+type EventHoverArg = Parameters<NonNullable<CalendarOptions["eventMouseEnter"]>>[0]
+
 export type PaymentFilter = "all" | "paid" | "unpaid"
 
-export class CalendarController {
-  emitEvents: any | null = null
+export interface AnnualReturnDetail {
+  id: string
+  companyName: string
+  annualReturnDate: string
+  lastDateToLodge: string
+  paymentStatus: "paid" | "unpaid"
+  lodgementStatus: string
+  position: {
+    top: number
+    left: number
+    placement: "top" | "bottom"
+  }
+}
 
+export class CalendarController {
   dayjs = useDayjs()
   time = useLocalTime()
   language = useLanguage()
@@ -24,13 +38,13 @@ export class CalendarController {
   startDate: Ref<string> = ref<string>("")
   endDate: Ref<string> = ref<string>("")
   isLoading: Ref<boolean> = ref<boolean>(false)
-  selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("all")
+  selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
+
+  activeDetail: Ref<AnnualReturnDetail | null> = ref<AnnualReturnDetail | null>(null)
+  isPinned: Ref<boolean> = ref<boolean>(false)
+  private closeTimer: ReturnType<typeof setTimeout> | null = null
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
-
-  constructor(emitEvents: any) {
-    this.emitEvents = emitEvents
-  }
 
   async fetchData(): Promise<void> {
     if (this.isLoading.value) return
@@ -50,6 +64,8 @@ export class CalendarController {
   }
 
   async onDatesSet(dateInfo: DatesSetArg): Promise<void> {
+    this.closeDetail()
+
     const activeMonth = this.dayjs(dateInfo.start).add(15, "days")
     const monthKey = activeMonth.format("YYYY-MM")
 
@@ -65,17 +81,78 @@ export class CalendarController {
   }
 
   onPaymentFilterChanged(filter: PaymentFilter): void {
+    this.closeDetail()
     this.selectedPaymentFilter.value = filter
   }
 
+  private buildDetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): AnnualReturnDetail {
+    const popoverWidth = 280
+    const popoverHeight = 195
+    const offset = 12
+
+    // Position near cursor, clamped safely inside the browser viewport
+    const maxLeft = window.innerWidth - popoverWidth - 16
+    const left = Math.max(16, Math.min(jsEvent.clientX + offset, maxLeft))
+
+    const showAbove = jsEvent.clientY + popoverHeight + offset > window.innerHeight
+    const top = showAbove ? Math.max(16, jsEvent.clientY - popoverHeight - offset) : jsEvent.clientY + offset
+
+    return {
+      id: event.extendedProps.companyId,
+      companyName: event.title,
+      annualReturnDate: this.dayjs(event.extendedProps.annualReturnDate).format("DD MMM YYYY"),
+      lastDateToLodge: this.dayjs(event.extendedProps.lastLodgementDate).format("DD MMM YYYY"),
+      paymentStatus: event.extendedProps.paymentStatus,
+      lodgementStatus: event.extendedProps.lodgementStatus,
+      position: {
+        top,
+        left,
+        placement: showAbove ? "top" : "bottom",
+      },
+    }
+  }
+
   onEventClicked(info: EventClickArg): void {
-    this.emitEvents?.("eventClick", {
-      id: info.event.extendedProps.companyId,
-      companyName: info.event.title,
-      startDate: info.event.startStr,
-      lastLodgementDate: info.event.extendedProps.lastLodgementDate,
-      paymentStatus: info.event.extendedProps.paymentStatus,
-    })
+    this.clearCloseTimer()
+    this.isPinned.value = true
+    this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
+  }
+
+  onEventMouseEnter(info: EventHoverArg): void {
+    if (this.isPinned.value) return
+
+    this.clearCloseTimer()
+    this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
+  }
+
+  onEventMouseLeave(): void {
+    if (this.isPinned.value) return
+
+    this.closeTimer = setTimeout(() => {
+      this.activeDetail.value = null
+    }, 150)
+  }
+
+  onPopoverMouseEnter(): void {
+    this.clearCloseTimer()
+  }
+
+  onPopoverMouseLeave(): void {
+    if (this.isPinned.value) return
+    this.activeDetail.value = null
+  }
+
+  closeDetail(): void {
+    this.clearCloseTimer()
+    this.isPinned.value = false
+    this.activeDetail.value = null
+  }
+
+  private clearCloseTimer(): void {
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer)
+      this.closeTimer = null
+    }
   }
 
   get filter(): Filter {
@@ -132,6 +209,8 @@ export class CalendarController {
     events: this.annualReturnEvents,
     datesSet: this.onDatesSet.bind(this),
     eventClick: this.onEventClicked.bind(this),
+    eventMouseEnter: this.onEventMouseEnter.bind(this),
+    eventMouseLeave: this.onEventMouseLeave.bind(this),
   }))
 
   get annualReturnEvents(): EventInput[] {
@@ -158,8 +237,11 @@ export class CalendarController {
             className: "ar-event ar-paid",
             extendedProps: {
               companyId: c.id,
-              paymentStatus: "paid",
+              annualReturnDate: startDate,
               lastLodgementDate: formattedDeadline,
+              paymentStatus: "paid",
+              // Uses backend field if available, falls back gracefully until backend adds it
+              lodgementStatus: (c as any).lodgementStatus ?? (c as any).status ?? "Pending Lodgement",
             },
           })
         })
@@ -179,8 +261,10 @@ export class CalendarController {
             className: "ar-event ar-unpaid",
             extendedProps: {
               companyId: c.id,
-              paymentStatus: "unpaid",
+              annualReturnDate: startDate,
               lastLodgementDate: formattedDeadline,
+              paymentStatus: "unpaid",
+              lodgementStatus: (c as any).lodgementStatus ?? (c as any).status ?? "Pending Lodgement",
             },
           })
         })
@@ -188,6 +272,18 @@ export class CalendarController {
     })
 
     return events
+  }
+
+  get detailLabels() {
+    const isMalay = this.language.isMalay()
+    return {
+      annualReturnDate: isMalay ? "Tarikh Penyata Tahunan" : "Annual Return Date",
+      lastDateToLodge: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Lodge",
+      paymentStatus: isMalay ? "Status Bayaran" : "Payment Status",
+      lodgementStatus: isMalay ? "Status Serah Simpan" : "Lodgement Status",
+      paid: isMalay ? "Bayaran Diterima" : "Payment Received",
+      unpaid: isMalay ? "Menunggu Bayaran" : "Pending Payment",
+    }
   }
 
   get loaderLabel(): string {

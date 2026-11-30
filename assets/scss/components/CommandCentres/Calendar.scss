@@ -129,3 +129,118 @@
     }
   }
 }
+
+.detail-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
+.ar-detail-popover {
+  position: fixed;
+  z-index: 50;
+  width: 280px;
+  padding: 0.85rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+  pointer-events: auto;
+
+  .popover-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid #f3f4f6;
+
+    .company-name {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #111827;
+    }
+
+    .close-btn {
+      flex-shrink: 0;
+      padding: 0 0.25rem;
+      font-size: 1.1rem;
+      line-height: 1;
+      color: #9ca3af;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  .detail-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+
+      dt {
+        margin: 0;
+        color: #6b7280;
+        font-weight: 500;
+      }
+
+      dd {
+        margin: 0;
+        color: #111827;
+        font-weight: 600;
+        text-align: right;
+
+        &.deadline-text {
+          color: #b91c1c;
+        }
+      }
+    }
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 9999px;
+
+    &--paid {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    &--unpaid {
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+  }
+
+  .lodgement-badge {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #1e40af;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 9999px;
+  }
+}
