@@ -1,7 +1,7 @@
 <template>
   <div
     id="command-centres-calendar"
-    @keydown.esc="controller.closeDetail()"
+    @keydown.esc="controller.onEscapeKeyClicked()"
   >
     <div
       v-if="controller.isLoading.value"
@@ -142,6 +142,34 @@
               </dd>
             </div>
           </dl>
+        </div>
+
+        <div
+          v-if="controller.dateContextMenu.value"
+          class="detail-popover-backdrop"
+          @click="controller.closeDateContextMenu()"
+          @contextmenu.prevent="controller.closeDateContextMenu()"
+        />
+
+        <div
+          v-if="controller.dateContextMenu.value"
+          class="date-context-menu"
+          :style="{
+            top: `${controller.dateContextMenu.value.position.top}px`,
+            left: `${controller.dateContextMenu.value.position.left}px`,
+          }"
+        >
+          <div class="context-menu-date">
+            {{ controller.dateContextMenu.value.formattedDate }}
+          </div>
+          <button
+            type="button"
+            class="context-menu-item"
+            @click="controller.onAddLodgementClicked()"
+          >
+            <span class="plus-icon">+</span>
+            <span>{{ controller.contextMenuLabels.addLodgement }}</span>
+          </button>
         </div>
       </Teleport>
     </ClientOnly>

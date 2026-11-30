@@ -9,6 +9,10 @@ import {
   AnnualReturnCalendarItemCompany,
 } from "~/scripts/models/AnnualReturnCalendar"
 import FullCalendar from "@fullcalendar/vue3"
+import type { Form } from "~/scripts/models/Form"
+import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
+import { SelectOption } from "~/scripts/types/SelectOption"
+import { ObjectUtil } from "~/scripts/utils/Object"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
@@ -27,6 +31,15 @@ export interface AnnualReturnDetail {
     top: number
     left: number
     placement: "top" | "bottom"
+  }
+}
+
+export interface DateContextMenu {
+  date: string // YYYY-MM-DD
+  formattedDate: string // DD MMM YYYY
+  position: {
+    top: number
+    left: number
   }
 }
 
@@ -50,6 +63,13 @@ export class CalendarController {
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
 
+  isFetchingPaidAnnualReturnRequests: Ref<boolean> = ref<boolean>(false)
+  paidAnnualReturnRequests = ref<CompanyAnnualReturnRequest[]>([])
+
+  dateContextMenu: Ref<DateContextMenu | null> = ref<DateContextMenu | null>(null)
+  selectedLodgementDate: Ref<string> = ref<string>("")
+  isAddLodgementModalOpen: Ref<boolean> = ref<boolean>(false)
+
   async fetchData(): Promise<void> {
     if (this.isLoading.value) return
 
@@ -59,14 +79,46 @@ export class CalendarController {
       const repository = useAdminToDoStore()
       const response = await repository.fetchAnnualReturnCalendar(this.filter)
 
-      // let custome = await repository.fetchAnnualReturnCompleteCalendar(this.filter)
-      // console.log(custome)
-
       this.annualReturnCalendar.value = new AnnualReturnCalendar(this.startDate.value, this.endDate.value, response)
+
+      this.fetchPaidAnnualReturnRequests()
     } catch (e) {
       console.error("Failed to fetch Annual Return calendar:", e)
     } finally {
       this.isLoading.value = false
+    }
+  }
+
+  async fetchPaidAnnualReturnRequests(): Promise<void> {
+    if (this.isFetchingPaidAnnualReturnRequests.value) {
+      return
+    }
+
+    this.isFetchingPaidAnnualReturnRequests.value = false
+    try {
+      let repository = useCompanyAnnualReturnRequestStore()
+      let filter = new Filter()
+      filter.statuses = ["paid"] // get the paid ones only to mark the submission
+      let response = await repository.fetchAll(filter)
+
+      let year = this.dayjs().year()
+
+      this.paidAnnualReturnRequests.value = response.data
+        .map((d: any) => {
+          return new CompanyAnnualReturnRequest(d)
+        })
+        .filter((d: CompanyAnnualReturnRequest) => {
+          return d.year === year.toString() && d.status === "paid"
+        })
+      this.paidAnnualReturnRequests.value = ObjectUtil.sort<CompanyAnnualReturnRequest>(
+        this.paidAnnualReturnRequests.value as CompanyAnnualReturnRequest[],
+        "paidAt",
+        "asc"
+      )
+    } catch (e) {
+      this.paidAnnualReturnRequests.value = []
+    } finally {
+      this.isFetchingPaidAnnualReturnRequests.value = false
     }
   }
 
@@ -106,7 +158,7 @@ export class CalendarController {
 
     return {
       id: event.extendedProps.companyId,
-      companyName: event.title,
+      companyName: event.extendedProps.companyName,
       annualReturnDate: this.dayjs(event.extendedProps.annualReturnDate).format("DD MMM YYYY"),
       lastDateToLodge: this.dayjs(event.extendedProps.lastLodgementDate).format("DD MMM YYYY"),
       paymentStatus: event.extendedProps.paymentStatus,
@@ -172,6 +224,11 @@ export class CalendarController {
     this.searchQuery.value = ""
   }
 
+  onEscapeKeyClicked(): void {
+    this.closeDetail()
+    this.closeDateContextMenu()
+  }
+
   private matchesSearch(companyName: string): boolean {
     const query = this.searchQuery.value.trim().toLowerCase()
     if (!query) return true
@@ -222,6 +279,11 @@ export class CalendarController {
     selectable: false,
     eventDisplay: "block",
     events: this.annualReturnEvents,
+    dayCellDidMount: (arg) => {
+      arg.el.addEventListener("contextmenu", (e: MouseEvent) => {
+        this.onDayCellContextMenu(arg.date, e)
+      })
+    },
     datesSet: this.onDatesSet.bind(this),
     eventClick: this.onEventClicked.bind(this),
     eventMouseEnter: this.onEventMouseEnter.bind(this),
@@ -257,6 +319,7 @@ export class CalendarController {
             className: "ar-event ar-paid",
             extendedProps: {
               companyId: c.id,
+              companyName: c.name,
               annualReturnDate: startDate,
               lastLodgementDate: formattedDeadline,
               paymentStatus: "paid",
@@ -278,6 +341,7 @@ export class CalendarController {
             className: "ar-event ar-deadline",
             extendedProps: {
               companyId: c.id,
+              companyName: c.name,
               annualReturnDate: startDate,
               lastLodgementDate: formattedDeadline,
               paymentStatus: "paid",
@@ -306,6 +370,7 @@ export class CalendarController {
             className: "ar-event ar-unpaid",
             extendedProps: {
               companyId: c.id,
+              companyName: c.name,
               annualReturnDate: startDate,
               lastLodgementDate: formattedDeadline,
               paymentStatus: "unpaid",
@@ -404,5 +469,69 @@ export class CalendarController {
 
   get loaderSublabel(): string {
     return this.language.isMalay() ? "Kalendar Peristiwa" : "Event Calendar"
+  }
+
+  get annualReturnsToMarkSubmittedOptions(): SelectOption[] {
+    if (this.isFetchingPaidAnnualReturnRequests.value) {
+      return [
+        new SelectOption(
+          "",
+          "",
+          this.language.isMalay() ? "Sedang Memaut Permohonan" : "Retrieving the Applications",
+          true
+        ),
+      ]
+    }
+
+    return this.paidAnnualReturnRequests.value.map((d: any) => {
+      let application = new CompanyAnnualReturnRequest(d)
+
+      let companyName = application.company?.getFullName() ?? "Company Name"
+
+      return new SelectOption(application.id, application.id, companyName)
+    })
+  }
+
+  // Date cell clicked functions
+  private onDayCellContextMenu(date: Date, jsEvent: MouseEvent): void {
+    jsEvent.preventDefault()
+    this.closeDetail()
+
+    const menuWidth = 220
+    const menuHeight = 84
+    const maxLeft = window.innerWidth - menuWidth - 16
+    const maxTop = window.innerHeight - menuHeight - 16
+
+    const dateStr = this.dayjs(date).format("YYYY-MM-DD")
+
+    this.dateContextMenu.value = {
+      date: dateStr,
+      formattedDate: this.dayjs(date).format("DD MMM YYYY"),
+      position: {
+        top: Math.max(16, Math.min(jsEvent.clientY, maxTop)),
+        left: Math.max(16, Math.min(jsEvent.clientX, maxLeft)),
+      },
+    }
+  }
+
+  closeDateContextMenu(): void {
+    this.dateContextMenu.value = null
+  }
+
+  onAddLodgementClicked(): void {
+    if (!this.dateContextMenu.value) return
+
+    this.selectedLodgementDate.value = this.dateContextMenu.value.date
+    this.closeDateContextMenu()
+
+    // Ready for the subsequent step (opening the Add SSM Lodgement modal/form)
+    this.isAddLodgementModalOpen.value = true
+  }
+
+  get contextMenuLabels() {
+    const isMalay = this.language.isMalay()
+    return {
+      addLodgement: isMalay ? "Tambah Serah Simpan SSM" : "Add Lodgement to SSM",
+    }
   }
 }

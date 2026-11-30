@@ -2,6 +2,7 @@ import { AccessRoleRuleRepository } from "~/scripts/repositories/AccessRoleRuleR
 import { AccessRoleRepository } from "~/scripts/repositories/AccessRoleRepository"
 import { AccessRuleRepository } from "~/scripts/repositories/AccessRuleRepository"
 import { ActivityRegisterRepository } from "~/scripts/repositories/ActivityRegisterRepository"
+import { AdminCalendarEventRepository } from "~/scripts/repositories/AdminCalendarEventRepository"
 import { AdminEmailRepository } from "~/scripts/repositories/AdminEmailRepository"
 import { AdminPaymentReceivedRepository } from "~/scripts/repositories/AdminPaymentReceivedRepository"
 import { AdminSettingRepository } from "~/scripts/repositories/AdminSettingRepository"
@@ -199,6 +200,7 @@ interface Repositories {
   accessRoles: AccessRoleRepository
   accessRules: AccessRuleRepository
   activityRegisters: ActivityRegisterRepository
+  adminCalendarEvents: AdminCalendarEventRepository
   adminEmails: AdminEmailRepository
   adminPaymentReceiveds: AdminPaymentReceivedRepository
   adminSettings: AdminSettingRepository
@@ -413,6 +415,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       "audit-trail",
       config.public.apiBaseUrl,
       getAuthToken),
+    adminCalendarEvents: new AdminCalendarEventRepository(
+      "admin/calendar-events",
+      "admin/calendar-events",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     adminEmails: new AdminEmailRepository("admin/message/email",
       "admin/message/email",
       config.public.apiBaseUrl,
@@ -768,12 +776,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/contracts/enter",
       config.public.apiBaseUrl,
       getAuthToken),
-    companyCustomResolutions: new CompanyCustomResolutionRepository(
-      "company/custom-resolutions",
+    companyCustomResolutions: new CompanyCustomResolutionRepository("company/custom-resolutions",
       "company/custom-resolution",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     companyDelegationOfAuthorities: new CompanyDelegationOfAuthorityRepository("company/director/delegation-of-authorities",
       "company/director/delegation-of-authority",
       config.public.apiBaseUrl,
@@ -1192,6 +1198,7 @@ declare module "#app" {
       accessRoles: import("~/scripts/repositories/AccessRoleRepository").AccessRoleRepository
       accessRules: import("~/scripts/repositories/AccessRuleRepository").AccessRuleRepository
       activityRegisters: import("~/scripts/repositories/ActivityRegisterRepository").ActivityRegisterRepository
+      adminCalendarEvents: import("~/scripts/repositories/AdminCalendarEventRepository").AdminCalendarEventRepository
       adminEmails: import("~/scripts/repositories/AdminEmailRepository").AdminEmailRepository
       adminPaymentReceiveds: import("~/scripts/repositories/AdminPaymentReceivedRepository").AdminPaymentReceivedRepository
       adminSettings: import("~/scripts/repositories/AdminSettingRepository").AdminSettingRepository
@@ -1393,6 +1400,7 @@ declare module "pinia" {
       accessRoles: import("~/scripts/repositories/AccessRoleRepository").AccessRoleRepository
       accessRules: import("~/scripts/repositories/AccessRuleRepository").AccessRuleRepository
       activityRegisters: import("~/scripts/repositories/ActivityRegisterRepository").ActivityRegisterRepository
+      adminCalendarEvents: import("~/scripts/repositories/AdminCalendarEventRepository").AdminCalendarEventRepository
       adminEmails: import("~/scripts/repositories/AdminEmailRepository").AdminEmailRepository
       adminPaymentReceiveds: import("~/scripts/repositories/AdminPaymentReceivedRepository").AdminPaymentReceivedRepository
       adminSettings: import("~/scripts/repositories/AdminSettingRepository").AdminSettingRepository
