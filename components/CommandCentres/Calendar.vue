@@ -73,24 +73,6 @@
       />
     </ClientOnly>
 
-    <!-- <div class="calendar-filter-bar">
-      <button
-        v-for="option in controller.paymentFilterOptions"
-        :key="option.key"
-        type="button"
-        class="filter-pill"
-        :class="[`filter-pill--${option.key}`, { 'is-active': controller.selectedPaymentFilter.value === option.key }]"
-        @click="controller.onPaymentFilterChanged(option.key)"
-      >
-        <span
-          v-if="option.key !== 'all'"
-          class="status-dot"
-        />
-        <span class="filter-label">{{ option.label }}</span>
-        <span class="filter-count">{{ option.count }}</span>
-      </button>
-    </div> -->
-
     <ClientOnly>
       <Teleport to="body">
         <div
