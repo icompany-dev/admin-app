@@ -305,6 +305,13 @@ export class ServiceNames {
     "payment-to-directors",
     "director"
   )
+  static strikingOff: ServiceName = new ServiceName(
+    "Striking Off",
+    "Striking Off",
+    "company_striking_off_resolution",
+    "striking-off",
+    "director"
+  )
 
   static names: ServiceName[] = [
     this.applicationIncorporation,

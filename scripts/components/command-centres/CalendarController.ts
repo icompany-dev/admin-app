@@ -59,6 +59,9 @@ export class CalendarController {
       const repository = useAdminToDoStore()
       const response = await repository.fetchAnnualReturnCalendar(this.filter)
 
+      // let custome = await repository.fetchAnnualReturnCompleteCalendar(this.filter)
+      // console.log(custome)
+
       this.annualReturnCalendar.value = new AnnualReturnCalendar(this.startDate.value, this.endDate.value, response)
     } catch (e) {
       console.error("Failed to fetch Annual Return calendar:", e)
@@ -79,7 +82,7 @@ export class CalendarController {
 
     this.activeMonthKey.value = monthKey
     this.startDate.value = activeMonth.subtract(1, "month").startOf("month").format("YYYY-MM-DD")
-    this.endDate.value = activeMonth.endOf("month").format("YYYY-MM-DD")
+    this.endDate.value = activeMonth.add(1, "month").endOf("month").format("YYYY-MM-DD")
 
     await this.fetchData()
   }
@@ -182,14 +185,6 @@ export class CalendarController {
     return filter
   }
 
-  // get paidCount(): number {
-  //   return this.annualReturnCalendar.value.items.reduce((total, item) => total + item.companiesPaid.length, 0)
-  // }
-
-  // get unpaidCount(): number {
-  //   return this.annualReturnCalendar.value.items.reduce((total, item) => total + item.companiesUnpaid.length, 0)
-  // }
-
   get totalCount(): number {
     return this.paidCount + this.unpaidCount
   }
@@ -239,9 +234,10 @@ export class CalendarController {
 
     this.annualReturnCalendar.value.items.forEach((item: AnnualReturnCalendarItem) => {
       const startDate = this.dayjs(item.date).format("YYYY-MM-DD")
-      const actualDeadline = this.dayjs(item.date).add(1, "month")
+      // const actualDeadline = this.dayjs(item.date).add(1, "month") // We just show on the day itself
+      const actualDeadline = this.dayjs(item.date).add(0, "day")
       const exclusiveEndDate = actualDeadline.add(1, "day").format("YYYY-MM-DD")
-      const formattedDeadline = actualDeadline.format("YYYY-MM-DD")
+      const formattedDeadline = actualDeadline.add(30, "days").format("YYYY-MM-DD")
 
       if (activeFilter === "all" || activeFilter === "paid") {
         item.companiesPaid.forEach((c: AnnualReturnCalendarItemCompany) => {
@@ -259,6 +255,27 @@ export class CalendarController {
             color: "#10b981",
             contrastColor: "#065f46",
             className: "ar-event ar-paid",
+            extendedProps: {
+              companyId: c.id,
+              annualReturnDate: startDate,
+              lastLodgementDate: formattedDeadline,
+              paymentStatus: "paid",
+              // Uses backend field if available, falls back gracefully until backend adds it
+              lodgementStatus: (c as any).lodgementStatus ?? (c as any).status ?? "Pending Lodgement",
+            },
+          })
+
+          // Add one for the lodgement deadline
+          events.push({
+            id: `paid-lodgement-due-${c.id}-${formattedDeadline}`,
+            groupId: "ar-paid",
+            title: `DEADLINE FOR ${c.name}`,
+            start: formattedDeadline,
+            end: formattedDeadline,
+            allDay: true,
+            color: "#10b981",
+            contrastColor: "#065f46",
+            className: "ar-event ar-deadline",
             extendedProps: {
               companyId: c.id,
               annualReturnDate: startDate,
