@@ -182,8 +182,8 @@ export class CalendarController {
     // Clicking the already-expanded event collapses it back; clicking a new one expands its full span
     this.focusedEventKey.value = this.focusedEventKey.value === eventKey ? null : eventKey
 
-    this.isPinned.value = true
-    this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
+    // this.isPinned.value = true
+    // this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
   }
 
   onEventMouseEnter(info: EventHoverArg): void {
