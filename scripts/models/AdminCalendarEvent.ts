@@ -121,3 +121,8 @@ export class AdminCalendarEvent {
     }
   }
 }
+
+export class AdminCalendarEventData {
+  type: string = ""
+  data: any = {}
+}

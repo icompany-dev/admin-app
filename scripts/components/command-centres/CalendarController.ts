@@ -289,11 +289,11 @@ export class CalendarController {
     selectable: false,
     eventDisplay: "block",
     events: this.annualReturnEvents,
-    dayCellDidMount: (arg) => {
-      arg.el.addEventListener("contextmenu", (e: MouseEvent) => {
-        this.onDayCellContextMenu(arg.date, e)
-      })
-    },
+    // dayCellDidMount: (arg) => {
+    //   arg.el.addEventListener("contextmenu", (e: MouseEvent) => {
+    //     this.onDayCellContextMenu(arg.date, e)
+    //   })
+    // },
     datesSet: this.onDatesSet.bind(this),
     eventClick: this.onEventClicked.bind(this),
     eventMouseEnter: this.onEventMouseEnter.bind(this),
