@@ -24,6 +24,7 @@ export class SendPaymentNoticeController extends BasePopupController {
   entityName: Ref<string> = ref<string>("")
   target: Ref<string> = ref<string>("")
   targetId: Ref<string> = ref<string>("")
+  targetIds: Ref<string[]> = ref<string[]>([])
   billingInfo: Ref<BillingInfo> = ref<BillingInfo>(new BillingInfo())
   deliveryInfo: Ref<DeliveryInfo> = ref<DeliveryInfo>(new DeliveryInfo())
 
@@ -48,7 +49,12 @@ export class SendPaymentNoticeController extends BasePopupController {
   selectedPricings: Ref<ServicePricing[]> = ref<ServicePricing[]>([])
   indexOfPricingInEdit: Ref<number | null> = ref<number | null>(null)
 
+  searchTextFromProps: Ref<string> = ref<string>("")
+
   emailRecipients: Ref<string[]> = ref<string[]>([])
+
+  selectedPackagingTypes: Ref<string[]> = ref<string[]>([])
+  totalPackaging: Ref<number> = ref<number>(0)
 
   constructor(props: PropsSendPaymentNotice, emitEvents: any) {
     super(emitEvents)
@@ -68,12 +74,16 @@ export class SendPaymentNoticeController extends BasePopupController {
     this.searchText.value = ""
     this.searchTexts.value = []
 
-    this.selectedPricings.value = [new ServicePricing()]
+    if (this.selectedPricings.value.length <= 0) {
+      this.selectedPricings.value = [new ServicePricing()]
+      this.searchTexts.value.push("")
+    }
   }
 
   override hide(): void {
     this.isShowDrawer.value = false
     this.newServicePricing.value = new ServicePricing()
+    this.selectedPricings.value = []
   }
 
   setDataFromProps(props: PropsSendPaymentNotice): void {
@@ -82,9 +92,32 @@ export class SendPaymentNoticeController extends BasePopupController {
     this.entityName.value = props.entityName || ""
     this.target.value = props.target || ""
     this.targetId.value = props.targetId || ""
+    this.targetIds.value = props.targetIds || []
     this.billingInfo.value = props.billingInfo
     this.deliveryInfo.value = props.deliveryInfo
     this.emailRecipients.value = props.emailRecipients
+    this.searchTextFromProps.value = props.servicePricingFilter
+
+    if (props.selectedServicePricings.length > 0) {
+      this.selectedPricings.value = props.selectedServicePricings.map((sp: ServicePricing) => {
+        return new ServicePricing(sp)
+      })
+    }
+
+    if (this.targetIds.value.length > 0) {
+      this.targetIds.value.forEach((s: string, index: number) => {
+        let existingPricing = this.selectedPricings.value[index] ?? null
+        if (existingPricing) {
+          return
+        }
+
+        this.selectedPricings.value.push(new ServicePricing())
+      })
+    }
+
+    this.selectedPricings.value.forEach((sp: ServicePricing) => {
+      this.searchTexts.value.push("")
+    })
   }
 
   async fetchServicePricings(): Promise<void> {
@@ -172,6 +205,7 @@ export class SendPaymentNoticeController extends BasePopupController {
     }
 
     this.selectedPricings.value[this.indexOfPricingInEdit.value] = new ServicePricing(this.newServicePricing.value)
+    this.selectedPricings.value[this.indexOfPricingInEdit.value].isCustom = true
     this.indexOfPricingInEdit.value = null
   }
 
@@ -214,6 +248,7 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   getSubtotal(pricing: ServicePricing): string {
+    pricing.setBaseGrandTotal()
     let total = Number(pricing.baseGrandTotal) + Number(pricing.config.handlingFees)
 
     return NumberUtil.currency(total)
@@ -341,6 +376,8 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   onPriceChange(price: string | number): void {
+    this.newServicePricing.value.setBaseGrandTotal()
+
     if (typeof price == "string") {
       price = Number(price)
     }
@@ -351,6 +388,8 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   onCosecServiceFeeChanged(): void {
+    this.newServicePricing.value.setBaseGrandTotal()
+
     this.newServicePricing.value.config.cosecServiceFee = Number(this.newServicePricing.value.config.cosecServiceFee)
     if (this.newServicePricing.value.config.cosecServiceFee < 0) {
       this.newServicePricing.value.config.cosecServiceFee = 0
@@ -360,6 +399,8 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   onDigitalServiceFeeChanged(): void {
+    this.newServicePricing.value.setBaseGrandTotal()
+
     this.newServicePricing.value.config.digitalServiceFee = Number(
       this.newServicePricing.value.config.digitalServiceFee
     )
@@ -370,6 +411,8 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   onHandlingFeesChanged(): void {
+    this.newServicePricing.value.setBaseGrandTotal()
+
     this.newServicePricing.value.config.handlingFees = Number(this.newServicePricing.value.config.handlingFees)
     if (this.newServicePricing.value.config.handlingFees < 0) {
       this.newServicePricing.value.config.handlingFees = 0
@@ -388,7 +431,7 @@ export class SendPaymentNoticeController extends BasePopupController {
       // find the ones that need to create first
       let promises = this.selectedPricings.value
         .filter((sp: ServicePricing) => {
-          return StringUtil.isNullOrEmpty(sp.id)
+          return sp.isCustom
         })
         .map((sp: ServicePricing) => {
           sp.isCustom = true
@@ -496,8 +539,19 @@ export class SendPaymentNoticeController extends BasePopupController {
 
     return this.servicePricings.value
       .filter((pricing: ServicePricing) => {
-        if (StringUtil.isNullOrEmpty(this.searchText.value)) {
+        if (
+          StringUtil.isNullOrEmpty(this.searchText.value) &&
+          StringUtil.isNullOrEmpty(this.searchTextFromProps.value)
+        ) {
           return pricing.mandatoryServices.length > 0
+        }
+
+        if (!StringUtil.isNullOrEmpty(this.searchTextFromProps.value)) {
+          return (
+            StringUtil.contains(pricing.serviceName, this.searchText.value) &&
+            StringUtil.contains(pricing.serviceName, this.searchTextFromProps.value) &&
+            pricing.mandatoryServices.length > 0
+          )
         }
 
         return StringUtil.contains(pricing.serviceName, this.searchText.value) && pricing.mandatoryServices.length > 0
@@ -525,6 +579,52 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   get paymentNotices(): PaymentNotice[] {
+    if (this.targetIds.value.length > 0) {
+      let paymentNotices = this.targetIds.value.map((s: string, index: number) => {
+        let pricing = this.selectedPricings.value[index] ?? null
+
+        if (!pricing) {
+          return null
+        }
+
+        let notice = new PaymentNotice()
+        notice.entityType = this.entityType.value
+        notice.entityId = this.entityId.value
+        notice.target = this.target.value
+        notice.targetId = s
+
+        notice.servicePricingId = pricing.id
+
+        return notice
+      })
+
+      if (paymentNotices.length < this.selectedPricings.value.length) {
+        let startIndex = paymentNotices.length
+        let otherPricings = this.selectedPricings.value.slice(startIndex)
+        let otherPaymentNotices = otherPricings.map((sp: ServicePricing) => {
+          let notice = new PaymentNotice()
+          notice.entityType = this.entityType.value
+          notice.entityId = this.entityId.value
+          notice.target = this.target.value
+          notice.targetId = this.targetId.value
+
+          notice.servicePricingId = sp.id
+
+          return notice
+        })
+
+        paymentNotices = paymentNotices.concat(otherPaymentNotices)
+      }
+
+      return paymentNotices
+        .filter((pn: PaymentNotice | null) => {
+          return pn !== null
+        })
+        .map((pn: PaymentNotice | null) => {
+          return new PaymentNotice(pn)
+        })
+    }
+
     return this.selectedPricings.value.map((sp: ServicePricing) => {
       let notice = new PaymentNotice()
       notice.entityType = this.entityType.value
@@ -539,6 +639,56 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   get paymentCartItems(): PaymentCartItem[] {
+    if (this.targetIds.value.length > 0) {
+      let paymentCartItems = this.targetIds.value.map((s: string, index: number) => {
+        let pricing = this.selectedPricings.value[index]
+
+        if (!pricing) {
+          return null
+        }
+
+        let item = new PaymentCartItem()
+        item.targetType = this.target.value
+        item.targetId = s
+        item.discountAmount = this.discountAmount.value
+
+        item.servicePricingId = pricing.id
+        item.servicePricing = pricing
+
+        item.setSubtotal()
+
+        return item
+      })
+
+      if (paymentCartItems.length < this.selectedPricings.value.length) {
+        let startIndex = paymentCartItems.length
+        let otherPricings = this.selectedPricings.value.slice(startIndex)
+        let otherPaymentCartItems = otherPricings.map((sp: ServicePricing) => {
+          let item = new PaymentCartItem()
+          item.targetType = this.target.value
+          item.targetId = this.targetId.value
+          item.discountAmount = this.discountAmount.value
+
+          item.servicePricingId = sp.id
+          item.servicePricing = sp
+
+          item.setSubtotal()
+
+          return item
+        })
+
+        paymentCartItems = paymentCartItems.concat(otherPaymentCartItems)
+      }
+
+      return paymentCartItems
+        .filter((pci: PaymentCartItem | null) => {
+          return pci !== null
+        })
+        .map((pci: PaymentCartItem | null) => {
+          return new PaymentCartItem(pci)
+        })
+    }
+
     return this.selectedPricings.value.map((sp: ServicePricing) => {
       let item = new PaymentCartItem()
       item.targetType = this.target.value
@@ -707,7 +857,7 @@ export class SendPaymentNoticeController extends BasePopupController {
         <tr>
           <td><b>Grand Total</b></td>
           <td>:</td>
-          <td>${this.grandTotal}</td>
+          <td>RM${this.grandTotal}</td>
         </tr>
       </table>
       <p>Please <a target="_blank" style="font-weight: bold; text-decoration: none;" href="https://cosec.icompany.my">Login</a> to view the Payment Order in details and make payment.</p>
@@ -721,5 +871,9 @@ export class SendPaymentNoticeController extends BasePopupController {
     })
 
     return StringUtil.oxfordJoin("&", names)
+  }
+
+  get canNotify(): boolean {
+    return this.emailRecipients.value.length > 0
   }
 }

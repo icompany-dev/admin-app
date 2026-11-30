@@ -90,6 +90,7 @@ import { CompanyConstitutionSettingWindingUpRepository } from "~/scripts/reposit
 import { CompanyConstitutionSettingWrittenDcrRepository } from "~/scripts/repositories/CompanyConstitutionSettingWrittenDcrRepository"
 import { CompanyConstitutionSettingWrittenResolutionRepository } from "~/scripts/repositories/CompanyConstitutionSettingWrittenResolutionRepository"
 import { CompanyContractEnterRepository } from "~/scripts/repositories/CompanyContractEnterRepository"
+import { CompanyCustomResolutionRepository } from "~/scripts/repositories/CompanyCustomResolutionRepository"
 import { CompanyDelegationOfAuthorityRepository } from "~/scripts/repositories/CompanyDelegationOfAuthorityRepository"
 import { CompanyDirectorAppointmentRepository } from "~/scripts/repositories/CompanyDirectorAppointmentRepository"
 import { CompanyDirectorLoanRepository } from "~/scripts/repositories/CompanyDirectorLoanRepository"
@@ -286,6 +287,7 @@ interface Repositories {
   companyConstitutionSettingWrittenDcrs: CompanyConstitutionSettingWrittenDcrRepository
   companyConstitutionSettingWrittenResolutions: CompanyConstitutionSettingWrittenResolutionRepository
   companyContractEnters: CompanyContractEnterRepository
+  companyCustomResolutions: CompanyCustomResolutionRepository
   companyDelegationOfAuthorities: CompanyDelegationOfAuthorityRepository
   companyDirectorAppointments: CompanyDirectorAppointmentRepository
   companyDirectorLoans: CompanyDirectorLoanRepository
@@ -423,18 +425,14 @@ export default defineNuxtPlugin((nuxtApp) => {
       "admin/setting",
       config.public.apiBaseUrl,
       getAuthToken),
-    adminToDos: new AdminToDoRepository(
-      "admin/to-dos",
+    adminToDos: new AdminToDoRepository("admin/to-dos",
       "admin/to-do",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    analytics: new AnalyticsRepository(
-      "analytics",
+      getAuthToken),
+    analytics: new AnalyticsRepository("analytics",
       "analytic",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     applicationIncorporates: new ApplicationIncorporateRepository("application/incorporates",
       "application/incorporate",
       config.public.apiBaseUrl,
@@ -464,41 +462,31 @@ export default defineNuxtPlugin((nuxtApp) => {
       "auditor/partner",
       config.public.apiBaseUrl,
       getAuthToken),
-    auth: new AuthRepository(
-      "auth",
+    auth: new AuthRepository("auth",
       "auth",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    banks: new BankRepository(
-      "banks",
+      getAuthToken),
+    banks: new BankRepository("banks",
       "bank",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     billplzPaymentGateways: new BillplzPaymentGatewayRepository("payment/gateways",
       "payment/gateway",
       config.public.apiBaseUrl,
       getAuthToken,
       config.public.systemApiKey),
-    cartItems: new CartItemRepository(
-      "cart/items",
+    cartItems: new CartItemRepository("cart/items",
       "cart/item",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    carts: new CartRepository(
-      "carts",
+      getAuthToken),
+    carts: new CartRepository("carts",
       "cart",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    cities: new CityRepository(
-      "cities",
+      getAuthToken),
+    cities: new CityRepository("cities",
       "city",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     companies: new CompanyRepository("companies",
       "company",
       config.public.apiBaseUrl,
@@ -576,12 +564,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/bank/account/opening",
       config.public.apiBaseUrl,
       getAuthToken),
-    companyBanks: new CompanyBankRepository(
-      "company/banks",
+    companyBanks: new CompanyBankRepository("company/banks",
       "company/bank",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     companyBODeclarations: new CompanyBODeclarationRepository("company/shareholder/bo-declarations",
       "company/shareholder/bo-declaration",
       config.public.apiBaseUrl,
@@ -782,6 +768,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/contracts/enter",
       config.public.apiBaseUrl,
       getAuthToken),
+    companyCustomResolutions: new CompanyCustomResolutionRepository(
+      "company/custom-resolutions",
+      "company/custom-resolution",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     companyDelegationOfAuthorities: new CompanyDelegationOfAuthorityRepository("company/director/delegation-of-authorities",
       "company/director/delegation-of-authority",
       config.public.apiBaseUrl,
@@ -986,12 +978,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/terms-of-reference",
       config.public.apiBaseUrl,
       getAuthToken),
-    countries: new CountryRepository(
-      "countries",
+    countries: new CountryRepository("countries",
       "country",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     directorDeclarationConflictOfInterests: new DirectorDeclarationConflictOfInterestRepository("director/declarations/conflicts-of-interests",
       "director/declarations/conflicts-of-interest",
       config.public.apiBaseUrl,
@@ -1000,12 +990,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "invitation/director",
       config.public.apiBaseUrl,
       getAuthToken),
-    directors: new DirectorRepository(
-      "directors",
+    directors: new DirectorRepository("directors",
       "director",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     documentHandovers: new DocumentHandoverRepository("documents/handovers",
       "documents/handover",
       config.public.apiBaseUrl,
@@ -1014,30 +1002,22 @@ export default defineNuxtPlugin((nuxtApp) => {
       "resolution-template",
       config.public.apiBaseUrl,
       getAuthToken),
-    files: new FileRepository(
-      "files",
+    files: new FileRepository("files",
       "file",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    forms: new FormRepository(
-      "forms",
+      getAuthToken),
+    forms: new FormRepository("forms",
       "form",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    formTypes: new FormTypeRepository(
-      "form/types",
+      getAuthToken),
+    formTypes: new FormTypeRepository("form/types",
       "form/type",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    geminiAi: new GeminiAiRepository(
-      "gemini",
+      getAuthToken),
+    geminiAi: new GeminiAiRepository("gemini",
       "gemini",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     geminiAiSessions: new GeminiAiSessionRepository("gemini/sessions",
       "gemini/session",
       config.public.apiBaseUrl,
@@ -1046,30 +1026,22 @@ export default defineNuxtPlugin((nuxtApp) => {
       "holiday/notification",
       config.public.apiBaseUrl,
       getAuthToken),
-    labels: new LabelRepository(
-      "labels",
+    labels: new LabelRepository("labels",
       "label",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    lalamove: new LalamoveRepository(
-      "deliveries",
+      getAuthToken),
+    lalamove: new LalamoveRepository("deliveries",
       "delivery",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    logs: new LogRepository(
-      "logs",
+      getAuthToken),
+    logs: new LogRepository("logs",
       "log",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    magicLinks: new MagicLinkRepository(
-      "auth/magiclinks",
+      getAuthToken),
+    magicLinks: new MagicLinkRepository("auth/magiclinks",
       "auth/magiclink",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     merchandisePurchases: new MerchandisePurchaseRepository("purchases",
       "purchase",
       config.public.apiBaseUrl,
@@ -1084,40 +1056,30 @@ export default defineNuxtPlugin((nuxtApp) => {
       "msiccode/assign",
       config.public.apiBaseUrl,
       getAuthToken),
-    msicCodes: new MsicCodeRepository(
-      "msiccodes",
+    msicCodes: new MsicCodeRepository("msiccodes",
       "msiccode",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    myData: new MyDataRepository(
-      "vendor/mydata",
+      getAuthToken),
+    myData: new MyDataRepository("vendor/mydata",
       "vendor/mydata",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     myDataNameSearch: new MyDataNameSearchRepository("vendor/mydata/namesearch/",
       "vendor/mydata/namesearch",
       config.public.apiBaseUrl,
       getAuthToken),
-    notifications: new NotificationRepository(
-      "notifications",
+    notifications: new NotificationRepository("notifications",
       "notification",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    orders: new OrderRepository(
-      "orders",
+      getAuthToken),
+    orders: new OrderRepository("orders",
       "order",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    paymentCarts: new PaymentCartRepository(
-      "payment/carts",
+      getAuthToken),
+    paymentCarts: new PaymentCartRepository("payment/carts",
       "payment/cart",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     paymentNotices: new PaymentNoticeRepository("notices/payments",
       "notices/payment",
       config.public.apiBaseUrl,
@@ -1126,30 +1088,22 @@ export default defineNuxtPlugin((nuxtApp) => {
       "payment/order",
       config.public.apiBaseUrl,
       getAuthToken),
-    postcodes: new PostcodeRepository(
-      "postcodes",
+    postcodes: new PostcodeRepository("postcodes",
       "postcode",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    products: new ProductRepository(
-      "products",
+      getAuthToken),
+    products: new ProductRepository("products",
       "product",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    progresses: new ProgressRepository(
-      "progresses",
+      getAuthToken),
+    progresses: new ProgressRepository("progresses",
       "progress",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    publics: new PublicRepository(
-      "public",
+      getAuthToken),
+    publics: new PublicRepository("public",
       "public",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     publicServiceAnnouncements: new PublicServiceAnnouncementRepository("notices/public-service-announcements",
       "notices/public-service-announcement",
       config.public.apiBaseUrl,
@@ -1166,12 +1120,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "search/compliance",
       config.public.apiBaseUrl,
       getAuthToken),
-    servicePricings: new ServicePricingRepository(
-      "pricings",
+    servicePricings: new ServicePricingRepository("pricings",
       "pricing",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     servicesToPay: new ServiceToPayRepository("services/to-pay",
       "services/to-pay",
       config.public.apiBaseUrl,
@@ -1180,42 +1132,30 @@ export default defineNuxtPlugin((nuxtApp) => {
       "invitation/shareholder",
       config.public.apiBaseUrl,
       getAuthToken),
-    shareholders: new ShareholderRepository(
-      "shareholders",
+    shareholders: new ShareholderRepository("shareholders",
       "shareholder",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    signatures: new SignatureRepository(
-      "signatures",
+      getAuthToken),
+    signatures: new SignatureRepository("signatures",
       "signature",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    states: new StateRepository(
-      "states",
+      getAuthToken),
+    states: new StateRepository("states",
       "state",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    tags: new TagRepository(
-      "tags",
+      getAuthToken),
+    tags: new TagRepository("tags",
       "tag",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    toDos: new ToDoRepository(
-      "services",
+      getAuthToken),
+    toDos: new ToDoRepository("services",
       "service",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    transactions: new TransactionRepository(
-      "transactions",
+      getAuthToken),
+    transactions: new TransactionRepository("transactions",
       "transaction",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     userAccessRoles: new UserAccessRoleRepository("access/user-access-roles",
       "access/user-access-role",
       config.public.apiBaseUrl,
@@ -1232,18 +1172,14 @@ export default defineNuxtPlugin((nuxtApp) => {
       "access/user-invite",
       config.public.apiBaseUrl,
       getAuthToken),
-    users: new UserRepository(
-      "users",
+    users: new UserRepository("users",
       "user",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
-    wiseAi: new WiseAiRepository(
-      "vendor/wiseai",
+      getAuthToken),
+    wiseAi: new WiseAiRepository("vendor/wiseai",
       "vendor/wiseai",
       config.public.apiBaseUrl,
-      getAuthToken
-    )
+      getAuthToken)
   }
 
   nuxtApp.provide("repositories", repositories)
@@ -1344,6 +1280,7 @@ declare module "#app" {
       companyConstitutionSettingWrittenDcrs: import("~/scripts/repositories/CompanyConstitutionSettingWrittenDcrRepository").CompanyConstitutionSettingWrittenDcrRepository
       companyConstitutionSettingWrittenResolutions: import("~/scripts/repositories/CompanyConstitutionSettingWrittenResolutionRepository").CompanyConstitutionSettingWrittenResolutionRepository
       companyContractEnters: import("~/scripts/repositories/CompanyContractEnterRepository").CompanyContractEnterRepository
+      companyCustomResolutions: import("~/scripts/repositories/CompanyCustomResolutionRepository").CompanyCustomResolutionRepository
       companyDelegationOfAuthorities: import("~/scripts/repositories/CompanyDelegationOfAuthorityRepository").CompanyDelegationOfAuthorityRepository
       companyDirectorAppointments: import("~/scripts/repositories/CompanyDirectorAppointmentRepository").CompanyDirectorAppointmentRepository
       companyDirectorLoans: import("~/scripts/repositories/CompanyDirectorLoanRepository").CompanyDirectorLoanRepository
@@ -1544,6 +1481,7 @@ declare module "pinia" {
       companyConstitutionSettingWrittenDcrs: import("~/scripts/repositories/CompanyConstitutionSettingWrittenDcrRepository").CompanyConstitutionSettingWrittenDcrRepository
       companyConstitutionSettingWrittenResolutions: import("~/scripts/repositories/CompanyConstitutionSettingWrittenResolutionRepository").CompanyConstitutionSettingWrittenResolutionRepository
       companyContractEnters: import("~/scripts/repositories/CompanyContractEnterRepository").CompanyContractEnterRepository
+      companyCustomResolutions: import("~/scripts/repositories/CompanyCustomResolutionRepository").CompanyCustomResolutionRepository
       companyDelegationOfAuthorities: import("~/scripts/repositories/CompanyDelegationOfAuthorityRepository").CompanyDelegationOfAuthorityRepository
       companyDirectorAppointments: import("~/scripts/repositories/CompanyDirectorAppointmentRepository").CompanyDirectorAppointmentRepository
       companyDirectorLoans: import("~/scripts/repositories/CompanyDirectorLoanRepository").CompanyDirectorLoanRepository
