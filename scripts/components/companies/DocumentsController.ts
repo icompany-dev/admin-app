@@ -228,7 +228,9 @@ export class DocumentsController {
         files.push(new DownloadFileData(URL.createObjectURL(blob), `${i + 1}. ${filename}`))
       }
 
-      await FileZipper.zipAndDownload(files, `Company Documents.zip`)
+      let filename = this.documentsAndForms.value.company?.getFullName() ?? "Company Documents"
+
+      await FileZipper.zipAndDownload(files, `${filename}.zip`)
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
