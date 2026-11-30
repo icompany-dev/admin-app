@@ -14,11 +14,25 @@
         <div class="detail">
           <div class="detail-row">
             <div class="lodged-button">
-              <button
+              <b>Date Lodged to SSM:</b>
+              <input
+                type="date"
+                v-model="controller.submissionDate.value"
+                class="form-control"
+              />
+              <!-- <button
                 class="btn btn-submit"
                 :class="{ 'is-loading': controller.isUploadingDocument.value }"
                 :disabled="controller.isUploadingDocument.value"
                 @click="controller.uploadDocumentClicked()"
+              >
+                {{ controller.completeAnnualReturnLabel }}
+              </button> -->
+              <button
+                class="btn btn-submit"
+                :class="{ 'is-loading': controller.isMarkingAsSubmitted.value }"
+                :disabled="controller.isMarkingAsSubmitted.value"
+                @click="controller.markSubmitted()"
               >
                 {{ controller.completeAnnualReturnLabel }}
               </button>
@@ -363,6 +377,7 @@
       <ViewDocument
         ref="viewDocumentRef"
         :pdf-url="controller.pdfUrl"
+        :filename="''"
         @hide="controller.onHideSection68()"
       />
       <UploadDocument

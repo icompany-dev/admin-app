@@ -58,6 +58,9 @@ export class AnnualReturnController {
     new AnnualReturnLodgementData()
   )
 
+  isMarkingAsSubmitted: Ref<boolean> = ref<boolean>(false)
+  submissionDate: Ref<string> = ref<string>("")
+
   constructor(company: Company, emitEvents: any) {
     this.setCompany(company)
     this.emitEvents = emitEvents
@@ -537,15 +540,16 @@ ${detailsOfBO.join("\n")}
         )
       }
 
-      await repository.notifyRegularise(this.companyId.value)
+      // Note: Disabled Notification so that cosec can trigger the notifications
+      // await repository.notifyRegularise(this.companyId.value)
 
       let toastTitle = this.language.isMalay()
         ? "Dokumen telah dimuat naik. Penyata Tahunan telah dilengkapkan."
         : "The Document is uploaded. Annual Return is completed."
-      let toastMessage = this.language.isMalay()
-        ? "Pengarah telah diberitahun melalui emel dan WhatsApp."
-        : "The Directors is informed through email and WhatsApp."
-      let toast = new Toast(toastTitle, toastMessage)
+      // let toastMessage = this.language.isMalay()
+      //   ? "Pengarah telah diberitahun melalui emel dan WhatsApp."
+      //   : "The Directors is informed through email and WhatsApp."
+      let toast = new Toast(toastTitle, "")
       toast.success()
 
       this.emitEvents("goToDocuments")
@@ -553,6 +557,59 @@ ${detailsOfBO.join("\n")}
       //
     } finally {
       this.isUploadingDocument.value = false
+    }
+  }
+
+  async markSubmitted(): Promise<void> {
+    if (this.isMarkingAsSubmitted.value || StringUtil.isNullOrEmpty(this.companyAnnualReturnRequest.value.id)) {
+      return
+    }
+
+    if (StringUtil.isNullOrEmpty(this.submissionDate.value)) {
+      let error = new Error()
+      error.type = Error.ERROR_TYPE_DATA
+      error.title = this.language.isMalay() ? "Sila nyatakan Tarikh Serahan." : "Please specify the Lodgement Date."
+      error.message = this.language.isMalay()
+        ? "Tarikh ini akan digunakan untuk mengingatkan anda tentang Seksyen 68"
+        : "We will use this date to remind you to upload Section 68."
+      error.handle()
+      return
+    }
+
+    this.isMarkingAsSubmitted.value = true
+    try {
+      let dayjs = useDayjs()
+
+      let repository = useCompanyAnnualReturnRequestStore()
+      let data = {
+        submitted_at: dayjs(this.submissionDate.value).format("YYYY-MM-DD"),
+      }
+
+      await repository.update(this.companyAnnualReturnRequest.value.id, data)
+
+      if (repository.error !== null) {
+        throw repository.error
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Penyata Tahunan ini telah dikemaskini."
+        : "The Annual Return is marked as submitted."
+      let toastMessage = this.language.isMalay()
+        ? "Sila muat naik Seksyen 68 dalam masa tiga hari."
+        : "Please remember to upload Section 68 in three days."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isMarkingAsSubmitted.value = false
     }
   }
 
