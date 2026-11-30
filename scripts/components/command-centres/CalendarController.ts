@@ -70,6 +70,8 @@ export class CalendarController {
   selectedLodgementDate: Ref<string> = ref<string>("")
   isAddLodgementModalOpen: Ref<boolean> = ref<boolean>(false)
 
+  focusedEventKey: Ref<string | null> = ref<string | null>(null)
+
   async fetchData(): Promise<void> {
     if (this.isLoading.value) return
 
@@ -173,6 +175,13 @@ export class CalendarController {
 
   onEventClicked(info: EventClickArg): void {
     this.clearCloseTimer()
+    this.closeDateContextMenu()
+
+    const eventKey = `${info.event.extendedProps.paymentStatus}-${info.event.extendedProps.companyId}-${info.event.extendedProps.annualReturnDate}`
+
+    // Clicking the already-expanded event collapses it back; clicking a new one expands its full span
+    this.focusedEventKey.value = this.focusedEventKey.value === eventKey ? null : eventKey
+
     this.isPinned.value = true
     this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
   }
@@ -205,6 +214,7 @@ export class CalendarController {
     this.clearCloseTimer()
     this.isPinned.value = false
     this.activeDetail.value = null
+    this.focusedEventKey.value = null
   }
 
   private clearCloseTimer(): void {
@@ -293,81 +303,93 @@ export class CalendarController {
   get annualReturnEvents(): EventInput[] {
     const events: EventInput[] = []
     const activeFilter = this.selectedPaymentFilter.value
+    const focusedKey = this.focusedEventKey.value
 
     this.annualReturnCalendar.value.items.forEach((item: AnnualReturnCalendarItem) => {
       const startDate = this.dayjs(item.date).format("YYYY-MM-DD")
-      // const actualDeadline = this.dayjs(item.date).add(1, "month") // We just show on the day itself
-      const actualDeadline = this.dayjs(item.date).add(0, "day")
-      const exclusiveEndDate = actualDeadline.add(1, "day").format("YYYY-MM-DD")
-      const formattedDeadline = actualDeadline.add(30, "days").format("YYYY-MM-DD")
+      const formattedDeadline = this.dayjs(item.date).add(30, "days").format("YYYY-MM-DD")
 
       if (activeFilter === "all" || activeFilter === "paid") {
         item.companiesPaid.forEach((c: AnnualReturnCalendarItemCompany) => {
-          if (!this.matchesSearch(c.name)) {
-            return
-          }
+          if (!this.matchesSearch(c.name)) return
+
+          const key = `paid-${c.id}-${startDate}`
+          const isFocused = focusedKey === key
+
+          // When clicked/focused, span the full start-to-end window; otherwise show single-day marker
+          const endDate = isFocused
+            ? this.dayjs(formattedDeadline).add(1, "day").format("YYYY-MM-DD")
+            : this.dayjs(startDate).add(1, "day").format("YYYY-MM-DD")
 
           events.push({
-            id: `paid-${c.id}-${startDate}`,
+            id: key,
             groupId: "ar-paid",
-            title: c.name,
+            title: isFocused
+              ? `${c.name} (${this.dayjs(startDate).format("DD MMM")} – ${this.dayjs(formattedDeadline).format("DD MMM YYYY")})`
+              : c.name,
             start: startDate,
-            end: exclusiveEndDate,
+            end: endDate,
             allDay: true,
             color: "#10b981",
             contrastColor: "#065f46",
-            className: "ar-event ar-paid",
+            className: isFocused ? "ar-event ar-paid is-focused-span" : "ar-event ar-paid",
             extendedProps: {
               companyId: c.id,
               companyName: c.name,
               annualReturnDate: startDate,
               lastLodgementDate: formattedDeadline,
               paymentStatus: "paid",
-              // Uses backend field if available, falls back gracefully until backend adds it
               lodgementStatus: (c as any).lodgementStatus ?? (c as any).status ?? "Pending Lodgement",
             },
           })
 
-          // Add one for the lodgement deadline
-          events.push({
-            id: `paid-lodgement-due-${c.id}-${formattedDeadline}`,
-            groupId: "ar-paid",
-            title: `DEADLINE FOR ${c.name}`,
-            start: formattedDeadline,
-            end: formattedDeadline,
-            allDay: true,
-            color: "#10b981",
-            contrastColor: "#065f46",
-            className: "ar-event ar-deadline",
-            extendedProps: {
-              companyId: c.id,
-              companyName: c.name,
-              annualReturnDate: startDate,
-              lastLodgementDate: formattedDeadline,
-              paymentStatus: "paid",
-              // Uses backend field if available, falls back gracefully until backend adds it
-              lodgementStatus: (c as any).lodgementStatus ?? (c as any).status ?? "Pending Lodgement",
-            },
-          })
+          // Hide the separate deadline marker when the full span is already stretched across the calendar
+          if (!isFocused) {
+            events.push({
+              id: `paid-lodgement-due-${c.id}-${formattedDeadline}`,
+              groupId: "ar-paid",
+              title: `DEADLINE FOR ${c.name}`,
+              start: formattedDeadline,
+              allDay: true,
+              color: "#10b981",
+              contrastColor: "#065f46",
+              className: "ar-event ar-deadline",
+              extendedProps: {
+                companyId: c.id,
+                companyName: c.name,
+                annualReturnDate: startDate,
+                lastLodgementDate: formattedDeadline,
+                paymentStatus: "paid",
+                lodgementStatus: (c as any).lodgementStatus ?? (c as any).status ?? "Pending Lodgement",
+              },
+            })
+          }
         })
       }
 
       if (activeFilter === "all" || activeFilter === "unpaid") {
         item.companiesUnpaid.forEach((c: AnnualReturnCalendarItemCompany) => {
-          if (!this.matchesSearch(c.name)) {
-            return
-          }
+          if (!this.matchesSearch(c.name)) return
+
+          const key = `unpaid-${c.id}-${startDate}`
+          const isFocused = focusedKey === key
+
+          const endDate = isFocused
+            ? this.dayjs(formattedDeadline).add(1, "day").format("YYYY-MM-DD")
+            : this.dayjs(startDate).add(1, "day").format("YYYY-MM-DD")
 
           events.push({
-            id: `unpaid-${c.id}-${startDate}`,
+            id: key,
             groupId: "ar-unpaid",
-            title: c.name,
+            title: isFocused
+              ? `${c.name} (${this.dayjs(startDate).format("DD MMM")} – ${this.dayjs(formattedDeadline).format("DD MMM YYYY")})`
+              : c.name,
             start: startDate,
-            end: exclusiveEndDate,
+            end: endDate,
             allDay: true,
             color: "#f59e0b",
             contrastColor: "#92400e",
-            className: "ar-event ar-unpaid",
+            className: isFocused ? "ar-event ar-unpaid is-focused-span" : "ar-event ar-unpaid",
             extendedProps: {
               companyId: c.id,
               companyName: c.name,

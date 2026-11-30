@@ -356,5 +356,6 @@ export class ServiceNames {
     this.paymentToDirectors,
     this.userPaymentTokens,
     this.paymentNotice,
+    this.strikingOff,
   ]
 }
