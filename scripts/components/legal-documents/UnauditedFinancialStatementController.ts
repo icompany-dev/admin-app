@@ -86,6 +86,19 @@ export class UnauditedFinancialStatementController extends SdnBhdLegalDocumentCo
         this.fetchAuthorisedPersons(),
       ])
 
+      this.directors.value = this.directors.value.filter((d: Director) => {
+        return this.dayjs(d.dateAppointed).isBefore(this.dayjs(this.financialYearEnd.value))
+      })
+
+      this.shareholders.value = this.shareholders.value.filter((s: Shareholder) => {
+        return this.dayjs(s.dateAppointed).isBefore(this.dayjs(this.financialYearEnd.value))
+      })
+
+      // This was added for KOME TRAVEL. We need backend to return the number of shares as of the FYE. Otherwise, the data will always be wrong
+      // this.shareholders.value.forEach((s: Shareholder) => {
+      //   s.ordinaryShares = 2
+      // })
+
       this.totalShares.value = this.shareholders.value.reduce((a: number, b: Shareholder) => {
         return a + b.ordinaryShares
       }, 0)
@@ -438,6 +451,10 @@ export class UnauditedFinancialStatementController extends SdnBhdLegalDocumentCo
     return pdfPages
   }
 
+  splitChangeOfEquityString(description: string): string[] {
+    return description.split("|")
+  }
+
   // Document Generator
   async getPdfElements(): Promise<HTMLElement[]> {
     if (!this.documentContainerRef) {
@@ -459,11 +476,12 @@ export class UnauditedFinancialStatementController extends SdnBhdLegalDocumentCo
   }
 
   get isDocumentEditable(): boolean {
-    return (
-      !StringUtil.isNullOrEmpty(this.application.value.id) &&
-      this.application.value.status !== "generated" &&
-      !this.isPrintingPage.value
-    )
+    return false
+    // return (
+    //   !StringUtil.isNullOrEmpty(this.application.value.id) &&
+    //   this.application.value.status !== "generated" &&
+    //   !this.isPrintingPage.value
+    // )
   }
 
   get formattedFinancialYearStart(): string {
@@ -700,19 +718,60 @@ export class UnauditedFinancialStatementController extends SdnBhdLegalDocumentCo
   }
 
   get statementOfFinancialPosition(): FinancialStatementDataItem[] {
-    return this.application.value.statementData.statementOfFinancialPosition
+    return this.application.value.statementData.statementOfFinancialPosition.filter((f: FinancialStatementDataItem) => {
+      return !StringUtil.contains(f.description, "financial position") && !StringUtil.contains(f.description, "as at")
+    })
   }
 
   get statementOfProfitOrLoss(): FinancialStatementDataItem[] {
-    return this.application.value.statementData.statementOfProfitOrLoss
+    return this.application.value.statementData.statementOfProfitOrLoss.filter((f: FinancialStatementDataItem) => {
+      return (
+        !StringUtil.contains(f.description, "profit or loss") &&
+        !StringUtil.contains(f.description, "financial year ended")
+      )
+    })
   }
 
   get statementOfCashFlows(): FinancialStatementDataItem[] {
-    return this.application.value.statementData.statementOfCashFlows
+    return this.application.value.statementData.statementOfCashFlows.filter((f: FinancialStatementDataItem) => {
+      return (
+        !StringUtil.contains(f.description, "statement") && !StringUtil.contains(f.description, "financial year ended")
+      )
+    })
   }
 
   get statementOfChangesInEquity(): FinancialStatementDataItem[] {
-    return this.application.value.statementData.statementOfChangesInEquity
+    return this.application.value.statementData.statementOfChangesInEquity.filter((f: FinancialStatementDataItem) => {
+      return (
+        !StringUtil.contains(f.description, "statement") && !StringUtil.contains(f.description, "financial year ended")
+      )
+    })
+  }
+
+  get statementOfChangesInEquityHeaders(): string[] {
+    let headers = this.statementOfChangesInEquity.find((f: FinancialStatementDataItem) => {
+      return f.itemType === "tableheader"
+    })
+
+    if (!headers) {
+      let header = "Share Capital|Accumulated Losses|Total Equity"
+
+      return header.split("|")
+    }
+
+    return headers.description.split("|")
+  }
+
+  get statementOfChangesInEquityRows(): FinancialStatementDataItem[] {
+    return this.statementOfChangesInEquity.filter((f: FinancialStatementDataItem) => {
+      return f.itemType === "tablerow"
+    })
+  }
+
+  get statementOfChangesInEquityTotal(): FinancialStatementDataItem[] {
+    return this.statementOfChangesInEquity.filter((f: FinancialStatementDataItem) => {
+      return f.itemType === "tabletotal"
+    })
   }
 
   get notesToTheFinancialStatements(): FinancialStatementDataNote[] {
