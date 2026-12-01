@@ -30,6 +30,10 @@
 }
 
 .drawer-attached-notes {
+  &.show {
+    z-index: 10 !important;
+  }
+
   .message-container {
     height: 90%;
     display: flex;
@@ -126,7 +130,15 @@
           width: 100%;
           text-align: right;
           font-size: 11px;
-          font-weight: 600;
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-end;
+          align-items: center;
+          gap: 5px;
+
+          span {
+            font-size: 11px;
+          }
         }
       }
     }

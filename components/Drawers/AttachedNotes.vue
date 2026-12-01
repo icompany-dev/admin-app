@@ -45,7 +45,7 @@
                       v-for="(note, i) in controller.adminNotes.value"
                     >
                       <div class="clickable-icons">
-                        <span class="clickable-icon edit"><i class="fa-regular fa-edit" /></span>
+                        <!-- <span class="clickable-icon edit"><i class="fa-regular fa-edit" /></span> -->
                         <span
                           class="clickable-icon remove"
                           @click="controller.onRemoveClicked(note)"
@@ -56,7 +56,11 @@
                       <div class="note">
                         {{ note.note }}
                       </div>
-                      <div class="message-details">{{ note.author.name }} || {{ controller.formatNoteDate(note) }}</div>
+                      <div class="message-details">
+                        <span>{{ note.author.name }}</span>
+                        <span><i class="fa-regular fa-clock" /></span>
+                        <span>{{ controller.formatNoteDate(note) }}</span>
+                      </div>
                     </div>
                   </div>
                 </template>

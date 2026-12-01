@@ -59,9 +59,12 @@ export class AttachedNotesController extends BaseDrawerController {
 
   resetValues(): void {
     this.isAddingNewNote.value = false
-    this.newNote.value = new AdminNote()
     this.noteToEdit.value = new AdminNote()
     this.noteToRemove.value = new AdminNote()
+
+    this.newNote.value = new AdminNote()
+    this.newNote.value.target = this.target.value
+    this.newNote.value.targetId = this.targetId.value
   }
 
   async fetchAdminNotes(): Promise<void> {
@@ -259,5 +262,13 @@ export class AttachedNotesController extends BaseDrawerController {
 
   get isInputFieldDisabled(): boolean {
     return this.isFetchingNotes.value
+  }
+
+  override get proceedLabel(): string {
+    return this.language.isMalay() ? "Tambah Nota" : "Add Note"
+  }
+
+  override get cancelLabel(): string {
+    return this.language.isMalay() ? "Tutup" : "Close"
   }
 }
