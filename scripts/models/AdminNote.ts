@@ -90,6 +90,10 @@ export class AdminNote {
     let data = this.getRequestBody()
     let response = await repository.create(data)
 
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
     if (response instanceof AdminNote) {
       this.clone(response)
     } else {
@@ -107,6 +111,10 @@ export class AdminNote {
     let data = this.getRequestBody()
     let response = await repository.update(this.id, data)
 
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
     if (response instanceof AdminNote) {
       this.clone(response)
     } else {
@@ -121,7 +129,10 @@ export class AdminNote {
       throw error
     }
 
-    let response = await repository.remove(this.id)
+    await repository.remove(this.id)
+    if (repository.error !== null) {
+      throw repository.error
+    }
   }
 
   get isEdited(): boolean {
