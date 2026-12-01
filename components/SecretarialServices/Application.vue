@@ -30,10 +30,12 @@
         @company="controller.onCompanyUpdated($event)"
       />
     </div>
+    <AttachedNotes v-bind="controller.attachedNotesProps" />
   </div>
 </template>
 
 <script lang="ts" setup>
+  import AttachedNotes from "../Drawers/AttachedNotes.vue"
   import AssetPurchase from "./AssetPurchase.vue"
   import AllotNewShare from "./AllotNewShare.vue"
   import AppointAuditor from "./AppointAuditor.vue"
@@ -89,6 +91,14 @@
     const target = props.target
     return target && componentMap[target] ? componentMap[target] : null
   })
+
+  watch(
+    () => props,
+    (newVal) => {
+      controller.setDataFromProps(newVal)
+    },
+    { deep: true }
+  )
 </script>
 
 <style lang="scss">
