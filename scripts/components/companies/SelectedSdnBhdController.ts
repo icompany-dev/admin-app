@@ -43,6 +43,7 @@ export class SelectedSdnBhdController {
   isAnnualReturn: Ref<boolean> = ref<boolean>(false)
   isFinancialStatement: Ref<boolean> = ref<boolean>(false)
   isRolesAndAccess: Ref<boolean> = ref<boolean>(false)
+  isTransactions: Ref<boolean> = ref<boolean>(false)
 
   selectedApplicationName: Ref<string> = ref<string>("")
   selectedApplicationId: Ref<string> = ref<string>("")
@@ -262,6 +263,7 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = false
     this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     this.servicePricingForPage.value = new ServicePricing()
     this.searchTextForServicePricingPage.value = ""
@@ -273,6 +275,7 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = false
     this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     this.servicePricingForPage.value = new ServicePricing()
     this.searchTextForServicePricingPage.value = ""
@@ -283,7 +286,7 @@ export class SelectedSdnBhdController {
     this.isDocuments.value = false
     this.isAnnualReturn.value = true
     this.isFinancialStatement.value = false
-    this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     // Fetch service pricing
     try {
@@ -307,6 +310,7 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = true
     this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     this.searchTextForServicePricingPage.value = "financial statement"
     this.servicePricingForPage.value = new ServicePricing()
@@ -318,6 +322,19 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = false
     this.isRolesAndAccess.value = true
+    this.isTransactions.value = false
+
+    this.servicePricingForPage.value = new ServicePricing()
+    this.searchTextForServicePricingPage.value = ""
+  }
+
+  onTransactionsClicked(): void {
+    this.isOverview.value = false
+    this.isDocuments.value = false
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
+    this.isTransactions.value = true
 
     this.servicePricingForPage.value = new ServicePricing()
     this.searchTextForServicePricingPage.value = ""
@@ -673,6 +690,10 @@ export class SelectedSdnBhdController {
 
   get rolesAndAccesses(): string {
     return this.language.isMalay() ? "Peranan & Akses" : "Roles & Access"
+  }
+
+  get payments(): string {
+    return this.language.isMalay() ? "Bayaran Dibuat" : "Payments Made"
   }
 
   get shareholders(): string {

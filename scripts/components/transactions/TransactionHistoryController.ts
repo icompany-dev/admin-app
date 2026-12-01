@@ -62,12 +62,20 @@ export class TransactionHistoryController {
 
   actionTrayElements: Ref<ActionTrayElement[]> = ref<ActionTrayElement[]>([])
 
-  constructor() {
+  companyId: Ref<string> = ref<string>("")
+
+  constructor(companyId: string) {
     this.currentYear.value = this.dayjs().year()
     this.previousYear.value = this.dayjs().year() - 1
     this.twoYearsAgo.value = this.dayjs().year() - 2
 
+    this.companyId.value = companyId
     this.init()
+  }
+
+  async setCompanyId(companyId: string): Promise<void> {
+    this.companyId.value = companyId
+    await this.init()
   }
 
   async init(): Promise<void> {
@@ -253,6 +261,7 @@ export class TransactionHistoryController {
     filter.takeAll = true
     filter.statuses.push(StatusConstants.PAID)
     filter.searchText = this.searchText.value ?? ""
+    filter.companyId = this.companyId.value
     const response = await this.transactionRepository.fetchTransactionHistory(filter, year)
     const histories = response.data
       .map((d: any) => {

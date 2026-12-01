@@ -52,13 +52,21 @@
   import TransactionYear from "~/components/Transactions/TransactionYear.vue"
   import { TransactionHistoryController } from "~/scripts/components/transactions/TransactionHistoryController"
 
+  const props = defineProps({
+    companyId: {
+      type: String,
+      required: false,
+      default: "",
+    },
+  })
+
   const emit = defineEmits(["makePayment"])
 
   const transactionYearRefs = ref<any[]>([])
   const actionTrayRef: any = ref(null)
   const receiptRef = ref(null)
 
-  const controller: TransactionHistoryController = new TransactionHistoryController()
+  const controller: TransactionHistoryController = new TransactionHistoryController(props.companyId)
 
   watch(
     transactionYearRefs,
@@ -84,6 +92,13 @@
       }
     },
     { immediate: true }
+  )
+
+  watch(
+    () => props.companyId,
+    (newVal) => {
+      controller.setCompanyId(newVal)
+    }
   )
 </script>
 

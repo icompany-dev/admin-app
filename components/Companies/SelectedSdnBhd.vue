@@ -223,6 +223,13 @@
           >
             {{ controller.rolesAndAccesses }}
           </div>
+          <div
+            class="page-tab"
+            :class="{ selected: controller.isTransactions.value }"
+            @click="controller.onTransactionsClicked()"
+          >
+            {{ controller.payments }}
+          </div>
         </TransitionGroup>
         <TransitionGroup name="slide-left">
           <div
@@ -257,6 +264,12 @@
             v-if="controller.isRolesAndAccess.value"
           >
             <RolesAccesses :company-id="controller.companyId.value" />
+          </div>
+          <div
+            class="application-contents"
+            v-if="controller.isTransactions.value"
+          >
+            <TransactionHistory :company-id="controller.companyId.value" />
           </div>
         </TransitionGroup>
       </div>
@@ -326,6 +339,7 @@
   import SendEmail from "../Drawers/SendEmail.vue"
   import SendPaymentNotice from "../Popups/SendPaymentNotice.vue"
   import FinancialStatementSubmissions from "@/components/FinancialStatements/Submissions.vue"
+  import TransactionHistory from "../Transactions/TransactionHistory.vue"
   import { SelectedSdnBhdController } from "~/scripts/components/companies/SelectedSdnBhdController"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 
