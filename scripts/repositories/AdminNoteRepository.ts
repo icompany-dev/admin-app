@@ -10,4 +10,13 @@ export class AdminNoteRepository extends Repository<AdminNote> {
   ) {
     super(resourceUrl, singleResourceUrl, baseUrl, getAuthToken, AdminNote)
   }
+
+  async fetchByTarget(target: string, targetId: string): Promise<any> {
+    try {
+      let response = this.get(`${this.singleResourceUrl}/by-target?target=${target}&target_id=${targetId}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }

@@ -18,6 +18,21 @@ export const useAdminNoteStore = defineStore("adminNote", () => {
     error: error,
   })
 
+  async function fetchByTarget(target: string, targetId: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminNotes.fetchByTarget(target, targetId)
+      return response
+    } catch (e) {
+      error.value = `failed to get notes for target: ${e}`
+      throw e
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   const totalAdminNotes = computed(() => adminNotes.value.length)
 
   return {
@@ -26,6 +41,7 @@ export const useAdminNoteStore = defineStore("adminNote", () => {
     isLoading,
     error,
     totalAdminNotes,
-    ...crudActions
+    ...crudActions,
+    fetchByTarget,
   }
 })
