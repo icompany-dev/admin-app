@@ -22,15 +22,38 @@ export class AttachedNotesController extends BaseDrawerController {
 
   confirmToDeleteRef: any | null = null
 
+  messagesRef: Ref<HTMLElement | null> = ref<HTMLElement | null>(null)
+
   constructor(props: PropsAttachedNotes, emitEvents: any) {
     super(emitEvents)
 
     this.setDataFromProps(props)
   }
 
+  async setMessagesRef(messagesRef: HTMLElement | null): Promise<void> {
+    this.messagesRef.value = messagesRef
+
+    if (this.messagesRef.value) {
+      await nextTick()
+      this.messagesRef.value.scrollTop = this.messagesRef.value.scrollHeight
+      this.messagesRef.value.scrollIntoView({
+        behavior: "auto",
+        block: "end",
+        inline: "nearest",
+      })
+    }
+  }
+
+  setConfirmToDeleteRef(confirmToDeleteRef: any): void {
+    this.confirmToDeleteRef = confirmToDeleteRef
+  }
+
   async setDataFromProps(props: PropsAttachedNotes): Promise<void> {
     this.target.value = props.target
     this.targetId.value = props.targetId
+
+    this.newNote.value.target = this.target.value
+    this.newNote.value.targetId = this.targetId.value
     await this.fetchAdminNotes()
   }
 
@@ -49,10 +72,10 @@ export class AttachedNotesController extends BaseDrawerController {
     this.isFetchingNotes.value = true
     try {
       let repository = useAdminNoteStore()
-      let response = await repository.fetchByTarget(this.target.value, this.targetId.value)
+      let response = await repository.fetchByTarget(StringUtil.snakeToPascal(this.target.value), this.targetId.value)
 
-      if (response && Array.isArray(response)) {
-        this.adminNotes.value = response.map((d: any) => {
+      if (response.data && Array.isArray(response.data)) {
+        this.adminNotes.value = response.data.map((d: any) => {
           return new AdminNote(d)
         })
 
@@ -90,6 +113,8 @@ export class AttachedNotesController extends BaseDrawerController {
       this.adminNotes.value.push(new AdminNote(this.newNote.value))
 
       this.newNote.value = new AdminNote()
+      this.newNote.value.target = this.target.value
+      this.newNote.value.targetId = this.targetId.value
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -198,11 +223,41 @@ export class AttachedNotesController extends BaseDrawerController {
     }
   }
 
+  formatNoteDate(note: AdminNote): string {
+    let time = useLocalTime()
+
+    return time.formatDateTimeFull(note.createdAt)
+  }
+
   get drawerTitle(): string {
     return this.language.isMalay() ? "Nota" : "Notes"
   }
 
   get removeItemName(): string {
     return this.language.isMalay() ? "Nota" : "Note"
+  }
+
+  get loaderLabel(): string {
+    return this.language.isMalay() ? "Sedang memaut" : "Retrieving all"
+  }
+
+  get loaderSublabel(): string {
+    return this.language.isMalay() ? "Nota-Nota" : "Notes"
+  }
+
+  get hasNotes(): boolean {
+    return this.adminNotes.value.length > 0
+  }
+
+  get noRecordTitle(): string {
+    return this.language.isMalay() ? "Tiada Nota dijumpai." : "There are no notes found."
+  }
+
+  get noRecordSubtitle(): string {
+    return this.language.isMalay() ? "Tambah Nota baharu untuk mulakan." : "Add a new note to begin."
+  }
+
+  get isInputFieldDisabled(): boolean {
+    return this.isFetchingNotes.value
   }
 }

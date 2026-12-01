@@ -299,12 +299,14 @@
         @close="controller.onEmailClosed()"
       />
     </template>
+    <AttachedNotes v-bind="controller.attachedNotesProps" />
   </div>
 </template>
 
 <script lang="ts" setup>
   import AnnualReturn from "./AnnualReturn.vue"
   import AppointCosec from "../QuickGenerate/AppointCosec.vue"
+  import AttachedNotes from "../Drawers/AttachedNotes.vue"
   import BankAccountOpeningService from "@/components/CompanyServices/BankAccountOpeningService.vue"
   import ChangeOfAddressService from "@/components/CompanyServices/ChangeOfBusinessAddressService.vue"
   import ChangeOfBusinessBranchService from "@/components/CompanyServices/ChangeOfBusinessBranchService.vue"

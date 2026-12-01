@@ -10,6 +10,7 @@ import type { Director } from "~/scripts/models/Director"
 import { ServicePricing } from "~/scripts/models/ServicePricing"
 import type { Shareholder } from "~/scripts/models/Shareholder"
 import { PropsApplication } from "~/scripts/props/PropsApplication"
+import { PropsAttachedNotes } from "~/scripts/props/PropsAttachedNotes"
 import { PropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
 import { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
@@ -864,5 +865,9 @@ export class SelectedSdnBhdController {
 
   get taxAgentEmailTitle(): string {
     return "[FORWARDING] - TAJUK : TAWARAN PELANTIKAN DAN PEMBERIAN KUASA MEMFAIL SECARA ELEKTRONIK KEPADA EJEN CUKAI"
+  }
+
+  get attachedNotesProps(): PropsAttachedNotes {
+    return new PropsAttachedNotes("company", this.companyId.value)
   }
 }

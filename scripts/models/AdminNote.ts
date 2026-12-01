@@ -65,8 +65,9 @@ export class AdminNote {
 
   getRequestBody(): object {
     return {
-      target: this.target,
+      target_type: this.target,
       target_id: this.targetId,
+      note: this.note,
       respond_to_note_id: this.respondToNoteId,
       meta_data: this.metaData,
     }
