@@ -269,7 +269,10 @@
             class="application-contents"
             v-if="controller.isTransactions.value"
           >
-            <TransactionHistory :company-id="controller.companyId.value" />
+            <TransactionHistory
+              :company-id="controller.companyId.value"
+              :company-name="controller.company.value.name"
+            />
           </div>
         </TransitionGroup>
       </div>
