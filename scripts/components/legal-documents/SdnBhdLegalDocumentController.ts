@@ -78,7 +78,17 @@ export abstract class SdnBhdLegalDocumentController {
   }
 
   companyName(): string {
-    return this.company.value.getFullName().toUpperCase()
+    let companyName = this.company.value.getFullName().toUpperCase()
+
+    return companyName
+  }
+
+  companyFormerName(): string | null {
+    return this.company.value.formerName
+  }
+
+  hasFormerName(): boolean {
+    return !StringUtil.isNullOrEmpty(this.companyFormerName())
   }
 
   registrationNumberNew(): string {
