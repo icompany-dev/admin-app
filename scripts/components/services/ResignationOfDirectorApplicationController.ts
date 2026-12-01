@@ -251,7 +251,7 @@ export class ResignationOfDirectorApplicationController extends ApplicationContr
     this.isCompleting.value = true
     try {
       let repository = useCompanyStore()
-      await repository.postService(this.target.value, this.application.value.id, true)
+      await repository.postService(this.target.value, this.application.value.id, this.isNotifyOnComplete.value)
 
       if (repository.error !== null) {
         throw repository.error

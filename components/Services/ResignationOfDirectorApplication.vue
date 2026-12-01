@@ -157,12 +157,23 @@
             </div>
           </template>
           <template #nodeActions>
-            <button
-              class="btn btn-pill btn-submit"
-              @click="controller.onCompleteClicked()"
-            >
-              {{ controller.markCompletedLabel }}
-            </button>
+            <div class="action-buttons">
+              <button
+                class="btn btn-pill btn-submit"
+                @click="controller.onCompleteClicked()"
+              >
+                {{ controller.markCompletedLabel }}
+              </button>
+
+              <div class="form-check">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  v-model="controller.isNotifyOnComplete.value"
+                />
+                <span>Notify Directors via Email and WhatsApp</span>
+              </div>
+            </div>
           </template>
         </ApplicationNode>
       </template>
