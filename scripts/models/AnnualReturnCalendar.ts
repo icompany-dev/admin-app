@@ -19,6 +19,8 @@ export class AnnualReturnCalendar {
       return
     }
 
+    console
+
     this.items = data.map((d) => {
       return new AnnualReturnCalendarItem(d)
     })
@@ -64,26 +66,46 @@ export class AnnualReturnCalendarItem {
   convertFromResponse(data: any): void {
     this.date = data.date ?? ""
     this.noOfCompanies = data.no_of_companies
-    this.totalPaid = data.total_paid
-    this.companiesPaid = Array.isArray(data.paid)
-      ? data.paid.map((d: any) => {
-          return new AnnualReturnCalendarItemCompany(d.id ?? "", d.name ?? "")
-        })
-      : typeof data.paid === "object"
-        ? Object.values(data.paid).map((d: any) => {
-            return new AnnualReturnCalendarItemCompany(d.id ?? "", d.name ?? "")
+
+    if (!data.statistics) {
+      this.totalPaid = data.total_paid
+      this.companiesPaid = Array.isArray(data.paid)
+        ? data.paid.map((d: any) => {
+            return new AnnualReturnCalendarItemCompany(d)
           })
-        : []
-    this.totalUnpaid = data.total_not_paid
-    this.companiesUnpaid = Array.isArray(data.unpaid)
-      ? data.unpaid.map((d: any) => {
-          return new AnnualReturnCalendarItemCompany(d.id ?? "", d.name ?? "")
-        })
-      : typeof data.unpaid === "object"
-        ? Object.values(data.unpaid).map((d: any) => {
-            return new AnnualReturnCalendarItemCompany(d.id ?? "", d.name ?? "")
+        : typeof data.paid === "object"
+          ? Object.values(data.paid).map((d: any) => {
+              return new AnnualReturnCalendarItemCompany(d)
+            })
+          : []
+      this.totalUnpaid = data.total_not_paid
+      this.companiesUnpaid = Array.isArray(data.unpaid)
+        ? data.unpaid.map((d: any) => {
+            return new AnnualReturnCalendarItemCompany(d)
           })
-        : []
+        : typeof data.unpaid === "object"
+          ? Object.values(data.unpaid).map((d: any) => {
+              return new AnnualReturnCalendarItemCompany(d)
+            })
+          : []
+    } else {
+      this.totalUnpaid = data.statistics.paid ?? 0
+      this.totalUnpaid = data.statistics.unpaid ?? 0
+      this.companiesPaid = data.details
+        .filter((d: any) => {
+          return d.status !== "unpaid"
+        })
+        .map((d: any) => {
+          return new AnnualReturnCalendarItemCompany(d)
+        })
+      this.companiesUnpaid = data.details
+        .filter((d: any) => {
+          return d.status === "unpaid"
+        })
+        .map((d: any) => {
+          return new AnnualReturnCalendarItemCompany(d)
+        })
+    }
   }
 
   clone(data: AnnualReturnCalendarItem): void {
@@ -92,24 +114,53 @@ export class AnnualReturnCalendarItem {
     this.totalPaid = data.totalPaid
     this.companiesPaid = data.companiesPaid
       ? data.companiesPaid.map((d) => {
-          return new AnnualReturnCalendarItemCompany(d.id ?? "", d.name ?? "")
+          return new AnnualReturnCalendarItemCompany(d)
         })
       : []
     this.totalUnpaid = data.totalUnpaid
     this.companiesUnpaid = data.companiesUnpaid
       ? data.companiesUnpaid.map((d) => {
-          return new AnnualReturnCalendarItemCompany(d.id ?? "", d.name ?? "")
+          return new AnnualReturnCalendarItemCompany(d)
         })
       : []
   }
 }
 
 export class AnnualReturnCalendarItemCompany {
-  id = ""
-  name = ""
+  id: string = ""
+  name: string = ""
+  lodgedOn: string = ""
+  lodgementDate: string = ""
+  lodgementDeadline: string = ""
+  status: string = ""
 
-  constructor(id: string, name: string) {
-    this.id = id
-    this.name = name
+  constructor(data: any | null = null) {
+    if (!data) {
+      return
+    }
+
+    if (data instanceof AnnualReturnCalendarItemCompany) {
+      this.clone(data)
+    } else {
+      this.convertFromResponse(data)
+    }
+  }
+
+  convertFromResponse(data: any): void {
+    this.id = data.id ?? data.company_id
+    this.name = data.name ?? data.company_name
+    this.lodgedOn = data.lodged_on ?? ""
+    this.lodgementDate = data.lodgement_date ?? ""
+    this.lodgementDeadline = data.lodgement_deadline ?? ""
+    this.status = data.status ?? ""
+  }
+
+  clone(data: AnnualReturnCalendarItemCompany): void {
+    this.id = data.id
+    this.name = data.name
+    this.lodgedOn = data.lodgedOn
+    this.lodgementDate = data.lodgementDate
+    this.lodgementDeadline = data.lodgementDeadline
+    this.status = data.status
   }
 }

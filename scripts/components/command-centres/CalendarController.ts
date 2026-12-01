@@ -79,7 +79,10 @@ export class CalendarController {
 
     try {
       const repository = useAdminToDoStore()
-      const response = await repository.fetchAnnualReturnCalendar(this.filter)
+      // const response = await repository.fetchAnnualReturnCalendar(this.filter)
+
+      const response = await repository.fetchAnnualReturnCompleteCalendar(this.filter)
+      // console.log("response", response)
 
       this.annualReturnCalendar.value = new AnnualReturnCalendar(this.startDate.value, this.endDate.value, response)
 
