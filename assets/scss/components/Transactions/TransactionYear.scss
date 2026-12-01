@@ -12,8 +12,11 @@
 
   .transaction-table {
     overflow: auto;
+    width: 100%;
 
     .default-table {
+      width: 100%;
+      table-layout: fixed;
 
       thead,
       tbody {
@@ -36,7 +39,8 @@
             }
 
             &:nth-child(2) {
-              width: calc((100% - 130px) / 5);
+              width: 100px;
+              // width: calc((100% - 130px) / 5);
               font-weight: 300;
               text-overflow: ellipsis;
               text-wrap: nowrap;
@@ -45,6 +49,7 @@
 
             &:nth-child(3) {
               width: calc((100% - 130px) / 5 * 2);
+              max-width: calc((100% - 130px) / 5 * 2);
               text-transform: uppercase;
               font-weight: 400;
               text-overflow: ellipsis;
