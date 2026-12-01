@@ -157,53 +157,42 @@
               v-if="controller.isSection27Uploaded"
               @click="controller.onDownloadSection27Clicked()"
             >
-              <i class="fa-regular fa-cloud-arrow-down"></i>
+              <i
+                class="fa-regular"
+                :class="controller.isDownloadingSection27.value ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-down'"
+              ></i>
               {{ controller.downloadDocumentSection27Label }}
             </span>
           </template>
           <template #nodeActions>
-            <div class="actions-button-options">
-              <div
-                class="btn btn-pill btn-submit selected"
-                :class="{
-                  'is-loading': controller.isUpdatingSection27.value,
-                  single: !controller.hasNextStepsForSection27,
-                }"
-                @click="controller.onShowSection27ActionClicked()"
+            <div class="action-buttons">
+              <button
+                class="btn btn-pill btn-primary"
+                v-if="controller.canSubmitSection27"
+                :disabled="controller.isUpdatingSection27.value"
+                :class="{ 'is-loading': controller.isUpdatingSection27.value }"
+                @click="controller.onSubmitNameReservation()"
               >
-                <span class="label">{{ controller.section27ActionLabel }}</span>
-                <i
-                  v-if="controller.hasNextStepsForSection27"
-                  class="fa-solid fa-caret-down"
-                  :class="{ rotate: controller.isShowSection27Actions.value }"
-                ></i>
-              </div>
-              <div
-                class="options"
-                :class="{ show: controller.isShowSection27Actions.value }"
+                {{ controller.submitSection27ApplicationLabel }}
+              </button>
+              <button
+                class="btn btn-pill btn-submit"
+                v-if="controller.canUpdateSection27"
+                :disabled="controller.isUpdatingSection27.value"
+                :class="{ 'is-loading': controller.isUpdatingSection27.value }"
+                @click="controller.onApproveNameReservation()"
               >
-                <button
-                  class="btn btn-pill btn-submit"
-                  :disabled="!controller.canSubmitSection27"
-                  @click="controller.onSubmitNameReservation()"
-                >
-                  {{ controller.submitSection27ApplicationLabel }}
-                </button>
-                <button
-                  class="btn btn-pill btn-submit"
-                  :disabled="!controller.canUpdateSection27"
-                  @click="controller.onApproveNameReservation()"
-                >
-                  {{ controller.approvedSection27Label }}
-                </button>
-                <button
-                  class="btn btn-pill btn-submit"
-                  :disabled="!controller.canUpdateSection27"
-                  @click="controller.onNameReservationRejectedClicked()"
-                >
-                  {{ controller.rejectedSection27Label }}
-                </button>
-              </div>
+                {{ controller.approvedSection27Label }}
+              </button>
+              <button
+                class="btn btn-pill btn-danger"
+                v-if="controller.canUpdateSection27 && !controller.isCONUploaded"
+                :disabled="controller.isUpdatingSection27.value"
+                :class="{ 'is-loading': controller.isUpdatingSection27.value }"
+                @click="controller.onNameReservationRejectedClicked()"
+              >
+                {{ controller.rejectedSection27Label }}
+              </button>
             </div>
           </template>
         </ApplicationNode>
