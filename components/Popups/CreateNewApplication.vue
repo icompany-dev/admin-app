@@ -17,7 +17,7 @@
             class="action"
             v-html="controller.content"
           />
-          <div class="action application-details">
+          <div class="action new-application-details">
             <div class="form-group">
               <SearchableDropdown
                 :options="controller.companyOptions"
@@ -34,7 +34,7 @@
             v-html="controller.directorLabel"
             v-if="controller.isDirectorListRequired"
           />
-          <div class="action application-details">
+          <div class="action new-application-details">
             <div
               v-if="controller.isDirectorListRequired"
               class="form-group"
