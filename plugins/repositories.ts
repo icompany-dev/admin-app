@@ -6,6 +6,7 @@ import { AdminCalendarEventRepository } from "~/scripts/repositories/AdminCalend
 import { AdminEmailRepository } from "~/scripts/repositories/AdminEmailRepository"
 import { AdminNoteRepository } from "~/scripts/repositories/AdminNoteRepository"
 import { AdminPaymentReceivedRepository } from "~/scripts/repositories/AdminPaymentReceivedRepository"
+import { AdminReminderRepository } from "~/scripts/repositories/AdminReminderRepository"
 import { AdminSettingRepository } from "~/scripts/repositories/AdminSettingRepository"
 import { AdminToDoRepository } from "~/scripts/repositories/AdminToDoRepository"
 import { AnalyticsRepository } from "~/scripts/repositories/AnalyticsRepository"
@@ -205,6 +206,7 @@ interface Repositories {
   adminEmails: AdminEmailRepository
   adminNotes: AdminNoteRepository
   adminPaymentReceiveds: AdminPaymentReceivedRepository
+  adminReminders: AdminReminderRepository
   adminSettings: AdminSettingRepository
   adminToDos: AdminToDoRepository
   analytics: AnalyticsRepository
@@ -425,16 +427,20 @@ export default defineNuxtPlugin((nuxtApp) => {
       "admin/message/email",
       config.public.apiBaseUrl,
       getAuthToken),
-    adminNotes: new AdminNoteRepository(
-      "admin/memo-notes",
+    adminNotes: new AdminNoteRepository("admin/memo-notes",
       "admin/memo-note",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     adminPaymentReceiveds: new AdminPaymentReceivedRepository("admin/payments-received",
       "admin/payment-received",
       config.public.apiBaseUrl,
       getAuthToken),
+    adminReminders: new AdminReminderRepository(
+      "admin/reminders",
+      "admin/reminder",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     adminSettings: new AdminSettingRepository("admin/settings",
       "admin/setting",
       config.public.apiBaseUrl,
@@ -1208,6 +1214,7 @@ declare module "#app" {
       adminEmails: import("~/scripts/repositories/AdminEmailRepository").AdminEmailRepository
       adminNotes: import("~/scripts/repositories/AdminNoteRepository").AdminNoteRepository
       adminPaymentReceiveds: import("~/scripts/repositories/AdminPaymentReceivedRepository").AdminPaymentReceivedRepository
+      adminReminders: import("~/scripts/repositories/AdminReminderRepository").AdminReminderRepository
       adminSettings: import("~/scripts/repositories/AdminSettingRepository").AdminSettingRepository
       adminToDos: import("~/scripts/repositories/AdminToDoRepository").AdminToDoRepository
       analytics: import("~/scripts/repositories/AnalyticsRepository").AnalyticsRepository
@@ -1411,6 +1418,7 @@ declare module "pinia" {
       adminEmails: import("~/scripts/repositories/AdminEmailRepository").AdminEmailRepository
       adminNotes: import("~/scripts/repositories/AdminNoteRepository").AdminNoteRepository
       adminPaymentReceiveds: import("~/scripts/repositories/AdminPaymentReceivedRepository").AdminPaymentReceivedRepository
+      adminReminders: import("~/scripts/repositories/AdminReminderRepository").AdminReminderRepository
       adminSettings: import("~/scripts/repositories/AdminSettingRepository").AdminSettingRepository
       adminToDos: import("~/scripts/repositories/AdminToDoRepository").AdminToDoRepository
       analytics: import("~/scripts/repositories/AnalyticsRepository").AnalyticsRepository
