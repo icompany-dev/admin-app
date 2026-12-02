@@ -85,6 +85,14 @@ export class DailyActivity {
       return "Affixed Signture"
     }
 
+    if (this.action === "lodge_annual_return") {
+      if (this.details.paid === true) {
+        return "Annual Return to Lodge (Paid)"
+      }
+
+      return "Annual Return to Lodge (Pending Payment)"
+    }
+
     return "Updated Details of Application"
   }
 

@@ -6,6 +6,8 @@ import { FilterDateShortCuts } from "~/scripts/constants/FilterValues"
 import { ServiceName, ServiceNames } from "~/scripts/constants/ServiceNames"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { DailyActivity } from "~/scripts/models/DailyActivity"
+import { AnnualReturnCalendar } from "~/scripts/models/AnnualReturnCalendar"
+import { CompanyConstants } from "~/scripts/constants/Company"
 
 export class ActivitiesController {
   todos = ref<AdminToDo[]>([])
@@ -70,6 +72,42 @@ export class ActivitiesController {
         repository.fetchSignatureReceivedToDate(this.filter.value).then((r) => {
           r.data.forEach((d: any) => {
             this.activities.value.push(new DailyActivity(d))
+          })
+        }),
+        repository.fetchAnnualReturnCompleteCalendar(this.filter.value).then((r) => {
+          let data = new AnnualReturnCalendar(this.startDate, this.endDate, r)
+          data.items.forEach((item) => {
+            item.companiesPaid.forEach((company) => {
+              let newActivity = new DailyActivity()
+              newActivity.companyName = `${company.name} SDN BHD`
+              newActivity.entityType = "company"
+              newActivity.entityId = company.id
+              newActivity.action = "lodge_annual_return"
+              newActivity.targetType = CompanyConstants.TARGET_LODGE_ANNUAL_RETURN
+              newActivity.targetId = company.id
+              newActivity.details = {
+                date: item.date,
+                paid: true,
+              }
+              newActivity.actionAt = this.dayjs(item.date).startOf("day").format("YYYY-MM-DD HH:mm::ss")
+              this.activities.value.push(newActivity)
+            })
+
+            item.companiesUnpaid.forEach((company) => {
+              let newActivity = new DailyActivity()
+              newActivity.companyName = `${company.name} SDN BHD`
+              newActivity.entityType = "company"
+              newActivity.entityId = company.id
+              newActivity.action = "lodge_annual_return"
+              newActivity.targetType = CompanyConstants.TARGET_LODGE_ANNUAL_RETURN
+              newActivity.targetId = company.id
+              newActivity.details = {
+                date: item.date,
+                paid: false,
+              }
+              newActivity.actionAt = this.dayjs(item.date).startOf("day").format("YYYY-MM-DD HH:mm::ss")
+              this.activities.value.push(newActivity)
+            })
           })
         })
       )
