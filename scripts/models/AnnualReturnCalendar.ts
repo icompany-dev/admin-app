@@ -19,8 +19,6 @@ export class AnnualReturnCalendar {
       return
     }
 
-    console
-
     this.items = data.map((d) => {
       return new AnnualReturnCalendarItem(d)
     })
