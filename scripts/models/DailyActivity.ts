@@ -2,6 +2,7 @@ import _ from "lodash"
 import { StringUtil } from "../utils/String"
 import { ServiceName, ServiceNames } from "../constants/ServiceNames"
 import { NumberUtil } from "../utils/Number"
+import { CompanyConstants } from "../constants/Company"
 
 export class DailyActivity {
   companyName: string = ""
@@ -119,6 +120,10 @@ export class DailyActivity {
 
     if (this.targetType === "application_switch") {
       return `/switches/ongoings/${this.targetId}`
+    }
+
+    if (this.targetType === CompanyConstants.TARGET_LODGE_ANNUAL_RETURN) {
+      return `/sdnbhds/${this.entityId}`
     }
 
     return `/services/${serviceName.link}/${this.targetId}`
