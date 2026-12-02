@@ -76,6 +76,17 @@
     color: var(--btn-primary-hover-color);
   }
 
+  &.invert {
+    background-color: var(--btn-primary-hover-bg-color);
+    color: var(--btn-primary-hover-color);
+
+    &:hover {
+      background-color: var(--btn-primary-bg-color);
+      color: var(--btn-primary-color);
+    }
+  }
+
+
   &.is-loading {
     position: relative;
     overflow: hidden;
