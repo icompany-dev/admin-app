@@ -18,8 +18,16 @@ export class SendReminderController extends BaseDrawerController {
   recipientEmail: Ref<string> = ref<string>("")
   recipients: Ref<string[]> = ref<string[]>([])
 
+  isAddCc: Ref<boolean> = ref<boolean>(false)
+  ccEmail: Ref<string> = ref<string>("")
+  ccEmails: Ref<string[]> = ref<string[]>([])
+
+  isAddBcc: Ref<boolean> = ref<boolean>(false)
+  bccEmail: Ref<string> = ref<string>("")
+  bccEmails: Ref<string[]> = ref<string[]>(["dev@icompany.my", "asyraq@icompany.my"])
+
   isSubmitting: Ref<boolean> = ref<boolean>(false)
-  isSendNow: Ref<boolean> = ref<boolean>(false)
+  isSendNow: Ref<boolean> = ref<boolean>(true)
 
   toSendAt: Ref<string> = ref<string>("")
 
@@ -78,6 +86,15 @@ export class SendReminderController extends BaseDrawerController {
     this.targetType.value = ""
     this.targetId.value = ""
     this.recipients.value = []
+    this.recipientEmail.value = ""
+    this.ccEmails.value = []
+    this.ccEmail.value = ""
+    this.bccEmails.value = []
+    this.bccEmail.value = ""
+    this.type.value = "email"
+    this.contentEmail.value = new AdminReminderContentEmail()
+    this.contentWhatsApp.value = new AdminReminderContentWhatsApp()
+    this.isSendNow.value = true
   }
 
   async onProceedClicked(): Promise<void> {
@@ -302,6 +319,102 @@ export class SendReminderController extends BaseDrawerController {
     this.recipients.value = [...new Set(this.recipients.value)]
   }
 
+  onShowCcClicked(): void {
+    this.isAddCc.value = !this.isAddCc.value
+  }
+
+  onCcCommaKey(event: KeyboardEvent): void {
+    if (event.key !== ",") {
+      return
+    }
+
+    let ccEmail = this.ccEmail.value.replace(",", "").trim()
+    this.ccEmails.value.push(ccEmail)
+    this.cleanCcEmails()
+
+    setTimeout(() => {
+      this.ccEmail.value = ""
+    }, 200)
+  }
+
+  onCcEmailChanged(): void {
+    if (StringUtil.isNullOrEmpty(this.ccEmail.value)) {
+      return
+    }
+
+    let emails = this.ccEmail.value
+      .split(",")
+      .map((e: string) => {
+        return e.trim()
+      })
+      .filter((e: string) => {
+        return !this.ccEmails.value.includes(e)
+      })
+
+    if (emails.length > 0) {
+      this.ccEmails.value = this.ccEmails.value.concat(emails)
+      this.cleanCcEmails()
+    }
+
+    this.ccEmail.value = ""
+  }
+
+  onRemoveCcEmail(index: number): void {
+    this.ccEmails.value.splice(index, 1)
+  }
+
+  cleanCcEmails(): void {
+    this.ccEmails.value = [...new Set(this.ccEmails.value)]
+  }
+
+  onShowBcClicked(): void {
+    this.isAddBcc.value = !this.isAddBcc.value
+  }
+
+  onBccCommaKey(event: KeyboardEvent): void {
+    if (event.key !== ",") {
+      return
+    }
+
+    let bccEmail = this.bccEmail.value.replace(",", "").trim()
+    this.bccEmails.value.push(bccEmail)
+    this.cleanBccEmails()
+
+    setTimeout(() => {
+      this.bccEmail.value = ""
+    }, 200)
+  }
+
+  onBccEmailChanged(): void {
+    if (StringUtil.isNullOrEmpty(this.bccEmail.value)) {
+      return
+    }
+
+    let emails = this.bccEmail.value
+      .split(",")
+      .map((e: string) => {
+        return e.trim()
+      })
+      .filter((e: string) => {
+        return !this.bccEmails.value.includes(e)
+      })
+
+    if (emails.length > 0) {
+      this.bccEmails.value = this.bccEmails.value.concat(emails)
+      this.cleanBccEmails()
+    }
+
+    this.bccEmail.value = ""
+  }
+
+  onRemoveBccEmail(index: number): void {
+    this.bccEmails.value.splice(index, 1)
+  }
+
+  cleanBccEmails(): void {
+    this.bccEmails.value = [...new Set(this.bccEmails.value)]
+  }
+
   get drawerTitle(): string {
     return this.language.isMalay() ? "Hantar Peringatan" : "Send Reminder"
   }
@@ -311,8 +424,11 @@ export class SendReminderController extends BaseDrawerController {
     reminder.targetType = this.targetType.value
     reminder.targetId = this.targetId.value
     reminder.type = this.type.value
+    reminder.toSendAt = this.toSendAt.value
 
     if (this.type.value === "email") {
+      this.contentEmail.value.ccEmails = this.ccEmails.value
+      this.contentEmail.value.bccEmails = this.bccEmails.value
       reminder.reminderContent = new AdminReminderContentEmail(this.contentEmail.value)
     } else {
       reminder.reminderContent = new AdminReminderContentWhatsApp(this.contentWhatsApp.value)

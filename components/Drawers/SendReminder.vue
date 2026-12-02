@@ -80,6 +80,60 @@
                         </div>
                       </div>
                     </div>
+                    <div class="add-cc-bcc-emails">
+                      <div class="recipients">
+                        <span><b>Cc to :</b></span>
+                        <div class="recipient-input-field">
+                          <div
+                            class="added"
+                            v-for="(recipient, index) in controller.ccEmails.value"
+                          >
+                            <div class="email">{{ recipient }}</div>
+                            <div
+                              class="clickable"
+                              @click="controller.onRemoveCcEmail(index)"
+                            >
+                              <i class="fa-solid fa-xmark"></i>
+                            </div>
+                          </div>
+                          <input
+                            type="text"
+                            class="form-control"
+                            v-model="controller.ccEmail.value"
+                            placeholder="Add CC"
+                            @keypress="controller.onCcCommaKey($event)"
+                            @change="controller.onCcEmailChanged()"
+                          />
+                        </div>
+                        <div class="note">Use Comma ( , ) to separate the emails.</div>
+                      </div>
+                      <div class="recipients">
+                        <span><b>Bcc to :</b></span>
+                        <div class="recipient-input-field">
+                          <div
+                            class="added"
+                            v-for="(recipient, index) in controller.bccEmails.value"
+                          >
+                            <div class="email">{{ recipient }}</div>
+                            <div
+                              class="clickable"
+                              @click="controller.onRemoveBccEmail(index)"
+                            >
+                              <i class="fa-solid fa-xmark"></i>
+                            </div>
+                          </div>
+                          <input
+                            type="text"
+                            class="form-control"
+                            v-model="controller.bccEmail.value"
+                            placeholder="Add Bcc"
+                            @keypress="controller.onBccCommaKey($event)"
+                            @change="controller.onBccEmailChanged()"
+                          />
+                        </div>
+                        <div class="note">Use Comma ( , ) to separate the emails.</div>
+                      </div>
+                    </div>
                     <div class="email-subject-row">
                       <span><b>Subject :</b></span>
                       <input

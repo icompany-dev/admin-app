@@ -80,6 +80,19 @@
             }
           }
 
+          .add-cc-bcc-emails {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+
+            .recipient-input-field {
+              width: calc(100% - 10px) !important;
+            }
+          }
+
           .recipients {
             width: 100%;
 
