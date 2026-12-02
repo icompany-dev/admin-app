@@ -26,6 +26,7 @@ import { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
 import { PropsTags } from "~/scripts/props/PropsTags"
 import { AnnualReturnRecord } from "~/scripts/types/AnnualReturnRecord"
 import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
+import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -97,6 +98,8 @@ export class OverviewController {
 
   hasCommonSeal: Ref<boolean> = ref<boolean>(false)
 
+  sendReminderRef: any | null = null
+
   language = useLanguage()
   time = useLocalTime()
   dayjs = useDayjs()
@@ -126,6 +129,10 @@ export class OverviewController {
 
   setConfirmToDeleteRef(confirmToDeleteRef: any): void {
     this.confirmToDeleteRef = confirmToDeleteRef
+  }
+
+  setSendReminderRef(sendReminderRef: any): void {
+    this.sendReminderRef = sendReminderRef
   }
 
   async init(): Promise<void> {
@@ -946,6 +953,15 @@ ${detailsOfBO.join("\n")}
     }
   }
 
+  // Send reminders
+  onSendReminderClicked(): void {
+    if (!this.sendReminderRef) {
+      return
+    }
+
+    this.sendReminderRef.show()
+  }
+
   // getters
   get noneText(): string {
     return this.language.isMalay() ? "TIADA" : "NONE"
@@ -1399,5 +1415,19 @@ ${detailsOfBO.join("\n")}
 
   get removeAuditorName(): string {
     return this.language.isMalay() ? "Juruaudit" : "Auditor"
+  }
+
+  get sendReminderProps(): PropsSendReminder {
+    let props = new PropsSendReminder("company", this.companyId.value, "email")
+
+    props.directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
+
+    return props
   }
 }
