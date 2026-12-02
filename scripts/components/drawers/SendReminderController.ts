@@ -65,6 +65,8 @@ export class SendReminderController extends BaseDrawerController {
     this.recipients.value = props.recipients
     this.directorEmails.value = props.directorEmails
     this.shareholderEmails.value = props.shareholderEmails
+
+    this.toSendAt.value = this.dayjs().format("YYYY-MM-DD HH:mm:ss")
   }
 
   setFileInputRef(fileInputRef: any): void {
