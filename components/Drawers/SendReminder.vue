@@ -11,6 +11,7 @@
             class="drawer-wrapper"
             v-if="controller.isShowing.value"
           >
+            <div class="drawer-title">{{ controller.drawerTitle }}</div>
             <div class="drawer-content">
               <div class="reminder-container">
                 <div class="reminder-types">
@@ -113,7 +114,7 @@
                         the Companies Act 2016.
                       </div>
                     </div>
-                    <div class="attachments">
+                    <!-- <div class="attachments">
                       <div
                         ref="dropZoneRef"
                         class="drop-zone"
@@ -149,9 +150,30 @@
                           <div class="filename">{{ file.name }}</div>
                         </div>
                       </div>
-                    </div>
+                    </div> -->
                   </div>
                 </template>
+                <div class="schedule-time">
+                  <div class="form-check">
+                    <input
+                      type="checkbox"
+                      class="form-check-input"
+                      v-model="controller.isSendNow.value"
+                      @change="controller.onSendNowChanged()"
+                    />
+                    <span>Send the reminder immediately</span>
+                  </div>
+                  <div
+                    class="date-time"
+                    v-if="!controller.isSendNow.value"
+                  >
+                    <input
+                      type="datetime-local"
+                      class="form-control"
+                      v-model="controller.toSendAt.value"
+                    />
+                  </div>
+                </div>
               </div>
               <div class="drawer-footer">
                 <div class="cta">
