@@ -144,18 +144,6 @@ export class AdminReminder {
 export abstract class AdminReminderContent {
   recipients: string[] = []
 
-  constructor(data: any | null = null) {
-    if (!data) {
-      return
-    }
-
-    if (data instanceof AdminReminderContent) {
-      this.clone(data)
-    } else {
-      this.convertFromResponse(data)
-    }
-  }
-
   abstract convertFromResponse(data: any): void
   abstract clone(data: AdminReminderContent): void
   abstract getRequestBody(): object
@@ -169,6 +157,20 @@ export class AdminReminderContentEmail extends AdminReminderContent {
   ccEmails: string[] = []
   bccEmails: string[] = []
   signOff: string = ""
+
+  constructor(data: any | null = null) {
+    super()
+
+    if (!data) {
+      return
+    }
+
+    if (data instanceof AdminReminderContentEmail) {
+      this.clone(data)
+    } else {
+      this.convertFromResponse(data)
+    }
+  }
 
   convertFromResponse(data: any): void {
     this.recipients = data.recipients ?? []
@@ -212,6 +214,20 @@ export class AdminReminderContentEmail extends AdminReminderContent {
 export class AdminReminderContentWhatsApp extends AdminReminderContent {
   template: string = ""
   messageComponents: any[] = [] // this has to change to match the type
+
+  constructor(data: any | null = null) {
+    super()
+
+    if (!data) {
+      return
+    }
+
+    if (data instanceof AdminReminderContentWhatsApp) {
+      this.clone(data)
+    } else {
+      this.convertFromResponse(data)
+    }
+  }
 
   convertFromResponse(data: any): void {
     this.recipients = data.recipients ?? []
