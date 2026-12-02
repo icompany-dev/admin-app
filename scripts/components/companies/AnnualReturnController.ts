@@ -1066,11 +1066,11 @@ ${detailsOfBO.join("\n")}
     let props = new PropsSendReminder("company", this.companyId.value, "email")
 
     props.directorEmails = this.directors.value.map((d: Director) => {
-      return d.email
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
     })
 
     props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
-      return s.email
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
     })
 
     return props

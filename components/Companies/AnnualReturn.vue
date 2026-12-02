@@ -90,10 +90,13 @@
                     <span :class="{ 'text-danger': !controller.isPaid && !controller.hasSubmittedForYear }">
                       {{ controller.paymentDate }}
                     </span>
+                    <br />
+                    <br />
                     <span
-                      class="action-link"
+                      class="btn btn-submit invert"
                       @click="controller.onSendReminderClicked()"
                     >
+                      <i class="fa-regular fa-envelope" />
                       Send Reminder
                     </span>
                   </td>
