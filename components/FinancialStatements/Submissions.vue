@@ -22,36 +22,57 @@
         v-for="(financialPeriod, index) in controller.companyFinancialPeriods.value"
         class="submission"
       >
-        <div
-          class="details"
-          @click="controller.onFinancialPeriodClicked(financialPeriod)"
-        >
-          <b>Start Date:</b>
-          {{ controller.getStartDate(financialPeriod) }}
-          <br />
-          <b>End Date:</b>
-          {{ controller.getEndDate(financialPeriod) }}
-          <br />
-          <b>Type of Submission:</b>
-          {{ controller.getTypeOfSubmission(financialPeriod) }}
-          <br />
-          <b>Status:</b>
-          {{ controller.getStatusOfSubmission(financialPeriod) }}
-          <br />
-          <b>Payment:</b>
-          {{ controller.getLodgementPaymentStatus(financialPeriod) }}
-          <template v-if="!controller.isPaid(financialPeriod)">
-            <br />
-            <br />
+        <div class="details">
+          <span>
+            <b>Start Date:</b>
+            {{ controller.getStartDate(financialPeriod) }}
+          </span>
+          <span>
+            <b>End Date:</b>
+            {{ controller.getEndDate(financialPeriod) }}
+          </span>
+          <span>
+            <b>Type of Submission:</b>
+            {{ controller.getTypeOfSubmission(financialPeriod) }}
+          </span>
+          <span>
+            <b>Status:</b>
+            {{ controller.getStatusOfSubmission(financialPeriod) }}
+          </span>
+          <span>
+            <b>Payment:</b>
+            {{ controller.getLodgementPaymentStatus(financialPeriod) }}
+          </span>
+          <div class="action-buttons">
             <button
-              class="btn btn-pill btn-submit invert"
-              :class="{ 'is-loading': controller.isAskingForPaymentFor(financialPeriod) }"
-              :disabled="controller.isAskingForPaymentFor(financialPeriod)"
-              @click="controller.onPaymentOrderClicked(financialPeriod)"
+              class="btn btn-pill btn-primary"
+              :class="{ invert: controller.isShowingDetails(financialPeriod) }"
+              @click="controller.onFinancialPeriodClicked(financialPeriod)"
             >
-              + Payment Order
+              <i
+                class="fa-regular"
+                :class="controller.isShowingDetails(financialPeriod) ? 'fa-eye' : 'fa-eye-closed'"
+              />
+              View Documents
             </button>
-          </template>
+            <button
+              class="btn btn-pill btn-primary"
+              @click="controller.onSendReminderClicked()"
+            >
+              <i class="fa-regular fa-envelope" />
+              Send Reminder
+            </button>
+            <template v-if="!controller.isPaid(financialPeriod)">
+              <button
+                class="btn btn-pill btn-submit invert"
+                :class="{ 'is-loading': controller.isAskingForPaymentFor(financialPeriod) }"
+                :disabled="controller.isAskingForPaymentFor(financialPeriod)"
+                @click="controller.onPaymentOrderClicked(financialPeriod)"
+              >
+                + Payment Order
+              </button>
+            </template>
+          </div>
         </div>
         <Transition name="fade">
           <div
@@ -171,6 +192,10 @@
       ref="sendPaymentNoticeRef"
       v-bind="controller.sendPaymentNoticeProps"
     />
+    <SendReminder
+      ref="sendReminderRef"
+      v-bind="controller.sendReminderProps"
+    />
   </div>
 </template>
 
@@ -180,6 +205,7 @@
   import NoRecord from "../Placeholders/NoRecord.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
   import SendPaymentNotice from "../Popups/SendPaymentNotice.vue"
+  import SendReminder from "../Drawers/SendReminder.vue"
   import UnauditedFinancialStatement from "@/components/LegalDocuments/UnauditedFinancialStatement.vue"
   import { SubmissionsController } from "~/scripts/components/financial-statements/SubmissionsController"
   import type { IPropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
@@ -189,6 +215,7 @@
   const emit = defineEmits([])
 
   const sendPaymentNoticeRef = ref(null)
+  const sendReminderRef = ref(null)
 
   const controller = new SubmissionsController(props, emit)
 
@@ -204,6 +231,14 @@
     sendPaymentNoticeRef,
     (newVal) => {
       controller.setSendPaymentNoticeRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendReminderRef,
+    (newVal) => {
+      controller.setSendReminderRef(newVal)
     },
     { immediate: true }
   )

@@ -18,7 +18,17 @@
       gap: 10px;
 
       .details {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 5px;
         cursor: pointer;
+
+        .action-buttons {
+          margin-top: 10px;
+          width: fit-content;
+        }
       }
 
       .statement-details {

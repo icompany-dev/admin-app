@@ -9,11 +9,15 @@ import { CompanyFinancialPeriod } from "~/scripts/models/CompanyFinancialPeriod"
 import { CompanyFinancialStatement, FinancialStatementData } from "~/scripts/models/CompanyFinancialStatement"
 import { CompanyFinancialStatementAuthorisedPerson } from "~/scripts/models/CompanyFinancialStatementAuthorisedPerson"
 import { CompanyFinancialStatementSetup } from "~/scripts/models/CompanyFinancialStatementSetup"
+import { Director } from "~/scripts/models/Director"
 import { File as UploadedFile } from "~/scripts/models/File"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
+import { Shareholder } from "~/scripts/models/Shareholder"
+import { User } from "~/scripts/models/User"
 import type { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
+import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { StringUtil } from "~/scripts/utils/String"
@@ -62,7 +66,12 @@ export class SubmissionsController {
     new CompanyFinancialPeriod()
   )
 
+  directors: Ref<Director[]> = ref<Director[]>([])
+  shareholders: Ref<Shareholder[]> = ref<Shareholder[]>([])
+
   sendPaymentNoticeRef: any | null = null
+
+  sendReminderRef: any | null = null
 
   constructor(props: PropsFinancialStatementSubmissions, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -90,6 +99,10 @@ export class SubmissionsController {
     this.sendPaymentNoticeRef = sendPaymentNoticeRef
   }
 
+  setSendReminderRef(sendReminderRef: any): void {
+    this.sendReminderRef = sendReminderRef
+  }
+
   async init(): Promise<void> {
     try {
       this.isLoading.value = true
@@ -107,6 +120,9 @@ export class SubmissionsController {
           this.companyFinancialStatements.value.push(new CompanyFinancialStatement(r))
         })
       })
+
+      promise.push(this.fetchDirectors())
+      promise.push(this.fetchShareholders())
 
       promise.push(this.fetchAllFinancialStatementSetups())
 
@@ -165,6 +181,51 @@ export class SubmissionsController {
     } finally {
       //
     }
+  }
+
+  async fetchDirectors(): Promise<void> {
+    if (!this.companyId.value || StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+    let repository = useDirectorStore()
+    let response = await repository.fetchAllForCompany(this.companyId.value)
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
+    this.directors.value = response.map((d: any) => {
+      return new Director(d)
+    })
+
+    let promises = this.directors.value.map((d: Director) => {
+      return d.getRegisteredUser(useUserStore()).then((r) => {
+        d.user = new User(r)
+      })
+    })
+
+    await Promise.all(promises)
+  }
+
+  async fetchShareholders(): Promise<void> {
+    if (!this.companyId.value || StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    let repository = useShareholderStore()
+    let response = await repository.fetchAllForCompany(this.companyId.value)
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
+    this.shareholders.value = response.map((d: any) => {
+      return new Shareholder(d)
+    })
+
+    let promises = this.shareholders.value.map((s: Shareholder) => {
+      return s.setRegisteredUser(useUserStore())
+    })
+
+    await Promise.all(promises)
   }
 
   getStartDate(financialPeriod: CompanyFinancialPeriod): string {
@@ -605,6 +666,15 @@ export class SubmissionsController {
     }
   }
 
+  // Send reminders
+  onSendReminderClicked(): void {
+    if (!this.sendReminderRef) {
+      return
+    }
+
+    this.sendReminderRef.show()
+  }
+
   get selectedFinancialPeriod(): CompanyFinancialPeriod {
     return new CompanyFinancialPeriod(
       this.companyFinancialPeriods.value.find((fp: CompanyFinancialPeriod) => {
@@ -733,6 +803,20 @@ export class SubmissionsController {
     props.servicePricingFilter = "financial statement"
 
     console.log(props, "props alt")
+
+    return props
+  }
+
+  get sendReminderProps(): PropsSendReminder {
+    let props = new PropsSendReminder("company", this.companyId.value ?? "", "email")
+
+    props.directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
 
     return props
   }
