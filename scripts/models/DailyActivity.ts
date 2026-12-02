@@ -93,6 +93,14 @@ export class DailyActivity {
       return "Annual Return to Lodge (Pending Payment)"
     }
 
+    if (this.targetType === "user") {
+      if (this.details.status === "completed") {
+        return "Completed eKYC"
+      }
+
+      return "Pending eKYC"
+    }
+
     return "Updated Details of Application"
   }
 
@@ -102,6 +110,10 @@ export class DailyActivity {
     })
 
     if (!serviceName) {
+      if (this.targetType === "user") {
+        return "New User Registration"
+      }
+
       return this.targetType
     }
 
@@ -135,5 +147,9 @@ export class DailyActivity {
     }
 
     return `/services/${serviceName.link}/${this.targetId}`
+  }
+
+  get hasNextStep(): boolean {
+    return this.targetType !== "user"
   }
 }

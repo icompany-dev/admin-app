@@ -33,7 +33,7 @@ export class ActivitiesController {
     this.emitEvents = emitEvents
 
     this.filter.value = new Filter()
-    this.filter.value.take = 30
+    this.filter.value.take = 20
     this.filter.value.page = 1
     this.filter.value.totalPages = 1
     this.filter.value.totalRecords = 1
@@ -116,7 +116,11 @@ export class ActivitiesController {
 
       this.activities.value = ObjectUtil.sort<DailyActivity>(this.activities.value, "actionAt", "desc")
 
-      this.setFilteredToDos()
+      this.filter.value.page = 1
+      this.filter.value.totalRecords = this.activities.value.length
+      this.filter.value.totalPages = Math.ceil(this.filter.value.totalRecords / this.filter.value.take)
+
+      // this.setFilteredToDos()
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -140,6 +144,8 @@ export class ActivitiesController {
 
   onPeriodSelected(value: FilterDateShortCuts): void {
     this.selectedPeriod.value = value
+
+    this.isShowPeriodOptions.value = false
 
     this.fetchToDos()
   }
@@ -238,5 +244,13 @@ export class ActivitiesController {
     let endIndex = startIndex + this.filter.value.take
 
     return this.activities.value.slice(startIndex, endIndex)
+  }
+
+  get loaderLabel(): string {
+    return this.language.isMalay() ? "Memuat Aktiviti" : "Retrieving Activities"
+  }
+
+  get loaderSublabel(): string {
+    return this.language.isMalay() ? "Sila Tunggu Sebentar" : "Please Wait"
   }
 }
