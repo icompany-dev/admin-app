@@ -326,8 +326,8 @@ export class CalendarController {
             id: key,
             groupId: "ar-paid",
             title: isFocused
-              ? `${c.name} (${this.dayjs(startDate).format("DD MMM")} – ${this.dayjs(formattedDeadline).format("DD MMM YYYY")})`
-              : c.name,
+              ? `${c.name} SDN BHD (${this.dayjs(startDate).format("DD MMM")} – ${this.dayjs(formattedDeadline).format("DD MMM YYYY")})`
+              : `${c.name} SDN BHD`,
             start: startDate,
             end: endDate,
             allDay: true,
@@ -349,7 +349,7 @@ export class CalendarController {
             events.push({
               id: `paid-lodgement-due-${c.id}-${formattedDeadline}`,
               groupId: "ar-paid",
-              title: `DEADLINE FOR ${c.name}`,
+              title: `DEADLINE FOR ${c.name} SDN BHD`,
               start: formattedDeadline,
               allDay: true,
               color: "#10b981",
@@ -383,8 +383,8 @@ export class CalendarController {
             id: key,
             groupId: "ar-unpaid",
             title: isFocused
-              ? `${c.name} (${this.dayjs(startDate).format("DD MMM")} – ${this.dayjs(formattedDeadline).format("DD MMM YYYY")})`
-              : c.name,
+              ? `${c.name} SDN BHD (${this.dayjs(startDate).format("DD MMM")} – ${this.dayjs(formattedDeadline).format("DD MMM YYYY")})`
+              : `${c.name} SDN BHD`,
             start: startDate,
             end: endDate,
             allDay: true,
