@@ -703,38 +703,40 @@ input[type=number] {
   }
 }
 
-input[type=date] {
-  font-family: 'Roboto', sans-serif;
-  border: 1px solid var(--form-control-border-color);
-  font-size: 1.1rem;
-  background-color: transparent;
-  color: var(--color-text-primary);
+input[type=date],
+input[type=datetime-local],
+{
+font-family: 'Roboto', sans-serif;
+border: 1px solid var(--form-control-border-color);
+font-size: 1.1rem;
+background-color: transparent;
+color: var(--color-text-primary);
 
-  &.in-resolution {
-    border-radius: 5px;
-    border-color: var(--bs-gray-500);
-    padding: 2px 8px;
-    outline: none;
-    font-size: 13px; //Resolution size
-    line-height: 16px;
-    color: var(--bs-black);
+&.in-resolution {
+  border-radius: 5px;
+  border-color: var(--bs-gray-500);
+  padding: 2px 8px;
+  outline: none;
+  font-size: 13px; //Resolution size
+  line-height: 16px;
+  color: var(--bs-black);
 
-    &::placeholder {
-      color: var(--bs-gray-500);
-    }
+  &::placeholder {
+    color: var(--bs-gray-500);
   }
+}
 
-  &.uppercase {
-    text-transform: uppercase;
+&.uppercase {
+  text-transform: uppercase;
 
-    &::placeholder {
-      text-transform: none;
-    }
+  &::placeholder {
+    text-transform: none;
   }
+}
 
-  &:disabled {
-    background-color: var(--form-control-disabled-bg-color);
-  }
+&:disabled {
+  background-color: var(--form-control-disabled-bg-color);
+}
 }
 
 input[type=checkbox] {
