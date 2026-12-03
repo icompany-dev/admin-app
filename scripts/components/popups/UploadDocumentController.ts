@@ -29,7 +29,7 @@ export class UploadDocumentController extends BasePopupController {
   isUploading: Ref<boolean> = ref<boolean>(false)
   isDragEnter: Ref<boolean> = ref<boolean>(false)
 
-  maxSize: number = 2 * 1024 * 1024
+  maxSize: number = 10 * 1024 * 1024
 
   formTypes = ref<FormType[]>([])
 
@@ -251,6 +251,19 @@ export class UploadDocumentController extends BasePopupController {
 
     let target = event.target as HTMLInputElement
     uploadedFile.name = target.value
+  }
+
+  onNoOfPagesChanged(form: Form): void {
+    if (form.noOfPages <= 0) {
+      let error = new Error()
+      error.title = this.language.isMalay()
+        ? "Jumlah muka surat mesti sekurang-kurangnya 1."
+        : "No of Pages must be at least 1."
+      error.type = Error.ERROR_TYPE_API
+      error.handle()
+
+      form.noOfPages = 1
+    }
   }
 
   onRemove(index: number): void {

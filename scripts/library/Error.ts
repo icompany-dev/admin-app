@@ -191,4 +191,61 @@ export class Error {
 
     this.type = Error.ERROR_TYPE_API
   }
+
+  setForFileforOCR(): void {
+    this.title = this.isMalay ? "Jenis fail anda tidak diterima" : "Your file type is incorrect"
+    this.message = this.isMalay
+      ? "Kami tidak dapat proses fail anda untuk OCR. Sila muat naik fail lain."
+      : "We are unable to process your file for OCR. Please upload another file to proceed."
+
+    this.type = Error.ERROR_TYPE_DATA
+  }
+
+  setForUploadFileToAws(): void {
+    this.title = this.isMalay ? "Fail anda tidak dimuat naik" : "Your file type is not uploaded"
+    this.message = this.isMalay ? "Sila cuba sekali lagi." : "Please try again"
+
+    this.type = Error.ERROR_TYPE_DATA
+  }
+
+  setForNoFileToUpload(): void {
+    this.title = this.isMalay ? "Tiada fail untuk diteruskan" : "There is no file to proceed"
+    this.message = this.isMalay ? "Sila muat naik fail untuk teruskan." : "Please upload a file to proceed."
+
+    this.type = Error.ERROR_TYPE_DATA
+  }
+
+  setForDocumentPrint(): void {
+    this.title = this.isMalay ? "Tiada maklumat untuk Sdn Bhd anda" : "No information found for your Sdn Bhd"
+    this.message = this.isMalay
+      ? "Kami tidak berjaya jana dokumen untuk dicetak. Sila cuba sekali lagi."
+      : "We are unable to generate the document to print. Please try again."
+
+    this.type = Error.ERROR_TYPE_API
+  }
+
+  setForMakePayment(): void {
+    this.title = this.isMalay ? "Maklumat anda diperlukan" : "Your information is required"
+    this.message = this.isMalay ? "Sila lengkapkan semua maklumat." : "Please complete the required information."
+
+    this.type = Error.ERROR_TYPE_API
+  }
+
+  setForGenerateReceipt(): void {
+    this.title = this.isMalay ? "Tiada maklumat untuk Sdn Bhd anda" : "No information found for your Sdn Bhd"
+    this.message = this.isMalay
+      ? "Kami tidak dapat memaut resit anda. Sila cuba lagi."
+      : "We are unable to retrieve your receipt. Please try again."
+
+    this.type = Error.ERROR_TYPE_API
+  }
+
+  setForFetchCustom(nameOfDataEn: string, nameOfDataBm: string): void {
+    this.title = this.isMalay ? "Tiada maklumat untuk Sdn Bhd anda" : "Information not available for your Sdn Bhd"
+    this.message = this.isMalay
+      ? `Kami tidak berjaya memaut ${nameOfDataBm}. Sila muat semula muka ini.`
+      : `We are unable to fetch ${nameOfDataEn}. Please refresh this page and try again.`
+
+    this.type = Error.ERROR_TYPE_API
+  }
 }

@@ -16,20 +16,37 @@
       font-size: 1.2rem;
       font-weight: 600;
       margin-bottom: 20px;
+
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+
+      .btn {
+        font-weight: normal;
+      }
     }
 
     .overview-table {
       width: 100%;
+      border-collapse: collapse;
 
       tbody {
         tr {
           td {
+            transition: all 0.7s ease;
             vertical-align: top;
-            padding: 2px 5px;
+            padding: 5px;
 
             &:first-child {
-              padding-left: 0;
               font-weight: 600;
+              width: 150px;
+            }
+          }
+
+          &:hover {
+            td {
+              // background-color: rgba(255, 255, 255, 0.8);
             }
           }
         }
@@ -47,6 +64,23 @@
 
       .split-section-item {
         flex: 1;
+      }
+    }
+
+    .auditor-details {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 10px;
+
+      .human-details {
+        width: fit-content;
+      }
+
+      .action-icons {
+        width: fit-content;
       }
     }
 
@@ -102,6 +136,52 @@
     }
   }
 
+  .editable-column {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+
+    .action-icons {
+      width: fit-content !important;
+    }
+  }
+
+  .action-icons {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+
+    &.is-editing {
+      padding-bottom: 10px;
+    }
+  }
+
+  .clickable {
+    font-size: 14px;
+    cursor: pointer;
+
+    &.edit {
+      color: var(--bs-icompany-blue);
+    }
+
+    &.save {
+      color: var(--bs-icompany-green);
+    }
+
+    &.cancel {
+      color: var(--bs-danger);
+    }
+  }
+
+  .action-button-container {
+    margin-top: 5px;
+  }
+
   .bank-details {
     margin: 0;
 
@@ -142,5 +222,107 @@
     color: var(--bs-danger);
     padding: 3px 0;
     font-weight: 600;
+  }
+
+  .action-link {
+    cursor: pointer;
+    color: var(--bs-icompany-blue);
+
+    &.remove {
+      color: var(--bs-danger);
+    }
+  }
+
+  .form-control {
+    padding: 4px 5px;
+    min-width: 150px;
+    border-radius: 5px;
+    background-color: var(--bs-white);
+  }
+
+  .annual-return-bell {
+    font-size: 1.5rem;
+    line-height: 1.8rem;
+    margin-left: 8px;
+    color: var(--bs-icompany-orange-dark);
+  }
+
+  .annual-return-compliance {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 20px;
+    width: 100%;
+
+    .compliance {
+      width: 150px;
+
+      .label {
+        font-weight: 600;
+      }
+
+      ul,
+      ol {
+        margin: 5px 0;
+        padding-left: 15px;
+
+        li {
+          padding-bottom: 3px;
+
+          .text-danger {
+            color: var(--bs-danger) !important;
+          }
+
+          .text-warning {
+            color: var(--bs-icompany-orange) !important;
+          }
+
+          .text-success {
+            color: var(--bs-icompany-green) !important;
+          }
+        }
+      }
+    }
+  }
+
+  .edit-business-description {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    width: 100%;
+
+    .form-control {
+      width: 90%;
+      min-height: 100px;
+      text-align: left;
+      resize: vertical;
+      border-color: var(--bs-gray-500);
+      border-radius: 5px;
+    }
+
+    .action-icons {
+      width: fit-content;
+    }
+  }
+
+  .msic-code-assign-new {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+
+    #companies-assign-msic-code {
+      width: 60%;
+    }
+
+    .action-icons {
+      width: fit-content;
+    }
   }
 }

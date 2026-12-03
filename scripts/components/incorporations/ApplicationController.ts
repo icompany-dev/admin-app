@@ -36,6 +36,8 @@ import { BusinessNameDescriptionAI } from "~/scripts/library/BusinessNameDescrip
 import type { PaymentCartItem } from "~/scripts/models/PaymentCartItem"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
+import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
+import { UserDetail } from "~/scripts/models/UserDetail"
 
 /**
  * THINGS THEY WANT TO KNOW
@@ -93,11 +95,18 @@ export class ApplicationController {
   isShowSection27: Ref<boolean> = ref<boolean>(false)
   selectedNameReservationApplication: Ref<string> = ref<string>("")
 
+  isEditProposedName: Ref<boolean> = ref<boolean>(false)
+  isEditingProposedName: Ref<boolean> = ref<boolean>(false)
+  indexProposedNameToEdit: Ref<number> = ref<number>(0)
+  newProposedName: Ref<string> = ref<string>("")
+
   isShowRegistration: Ref<boolean> = ref<boolean>(false)
   isShowCompletion: Ref<boolean> = ref<boolean>(false)
 
   isShowProposedNames: Ref<boolean> = ref<boolean>(false)
   selectedProposedName: Ref<string> = ref<string>("")
+
+  isShowNameReservation: Ref<boolean> = ref<boolean>(false)
 
   isUploadingSection27: Ref<boolean> = ref<boolean>(false)
   isDownloadingSection27: Ref<boolean> = ref<boolean>(false)
@@ -298,10 +307,23 @@ export class ApplicationController {
   resetAllDocumentValues(): void {
     this.isShowReceipt.value = false
     this.isShowSection27.value = false
+    this.isShowNameReservation.value = false
     this.isShowRegistration.value = false
     this.isShowCompletion.value = false
 
+    this.selectedNameReservationApplication.value = ""
+
     this.selectedDocumentTarget.value = DocumentTargets.TARGET_RECEIPT
+  }
+
+  async onDownloadReceipt(): Promise<void> {
+    this.selectedDocumentTarget.value = DocumentTargets.TARGET_RECEIPT
+
+    if (!this.documentRef) {
+      return
+    }
+
+    await this.documentRef.onDownloadClicked()
   }
 
   async onUploadDocumentClicked(targetForDocumentUpload: string): Promise<void> {
@@ -424,6 +446,12 @@ export class ApplicationController {
   }
 
   // Name Reservation Step
+  onNameReservationClicked(): void {
+    this.resetAllDocumentValues()
+    this.isShowSection27.value = true
+    this.selectedDocumentTarget.value = DocumentTargets.TARGET_INCORP_SECTION_27
+  }
+
   onNameReservationStepClicked(name: string): void {
     this.resetAllDocumentValues()
     this.isShowSection27.value = true
@@ -431,8 +459,77 @@ export class ApplicationController {
     this.selectedNameReservationApplication.value = name
   }
 
+  isSelectingNameReservationFor(name: string): boolean {
+    return this.isShowSection27.value && this.selectedNameReservationApplication.value === name
+  }
+
   isShowingNameReservationsOptionFor(name: string): boolean {
     return this.isShowSection27Actions.value && this.selectedNameReservationApplication.value === name
+  }
+
+  onEditProposedNameClicked(index: number): void {
+    this.isEditProposedName.value = true
+    this.indexProposedNameToEdit.value = index
+    this.newProposedName.value = ""
+
+    if (this.indexProposedNameToEdit.value === 0) {
+      this.newProposedName.value = this.application.value.name1?.name ?? ""
+    } else if (this.indexProposedNameToEdit.value === 1) {
+      this.newProposedName.value = this.application.value.name2?.name ?? ""
+    } else if (this.indexProposedNameToEdit.value === 1) {
+      this.newProposedName.value = this.application.value.name3?.name ?? ""
+    }
+  }
+
+  onCancelEditProposedNameClicked(): void {
+    this.isEditProposedName.value = false
+  }
+
+  isEditProposedNameAt(index: number): boolean {
+    return this.isEditProposedName.value && this.indexProposedNameToEdit.value === index
+  }
+
+  isEditingProposedNameAt(index: number): boolean {
+    return this.isEditingProposedName.value && this.indexProposedNameToEdit.value === index
+  }
+
+  async onSaveEditProposedName(): Promise<void> {
+    if (!this.isEditProposedName.value || this.isEditingProposedName.value) {
+      return
+    }
+
+    try {
+      this.isEditingProposedName.value = true
+
+      let data = {}
+      if (this.indexProposedNameToEdit.value === 0) {
+        data = {
+          name_1: this.newProposedName.value,
+        }
+      } else if (this.indexProposedNameToEdit.value === 1) {
+        data = {
+          name_2: this.newProposedName.value,
+        }
+      } else if (this.indexProposedNameToEdit.value === 1) {
+        data = {
+          name_2: this.newProposedName.value,
+        }
+      }
+
+      let repository = useApplicationIncorporateStore()
+      let response = await repository.update(this.applicationId.value, data)
+
+      this.application.value = new ApplicationIncorporate(response)
+
+      let toastTitle = this.language.isMalay() ? "Nama yang dicadangkan" : "Proposed name is updated."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      //
+    } finally {
+      this.isEditingProposedName.value = false
+      this.isEditProposedName.value = false
+    }
   }
 
   onProposedNamesClicked(): void {
@@ -486,9 +583,8 @@ export class ApplicationController {
     }
   }
 
-  onShowSection27ActionClicked(name: string): void {
+  onShowSection27ActionClicked(): void {
     this.isShowSection27Actions.value = !this.isShowSection27Actions.value
-    this.selectedNameReservationApplication.value = name
   }
 
   async onDownloadSection27Clicked(): Promise<void> {
@@ -535,21 +631,19 @@ export class ApplicationController {
     }
   }
 
-  async onSubmitNameReservation(): Promise<void> {
+  async onSubmitNameReservation(nameOption: string): Promise<void> {
     this.isShowSection27Actions.value = false
 
     if (this.isUpdatingSection27.value || !this.application.value) {
       return
     }
 
-    if (StringUtil.isNullOrEmpty(this.selectedProposedName.value)) {
-      this.selectedProposedName.value = this.nameOptions[0]
-    }
+    this.selectedProposedName.value = nameOption
 
     try {
       this.applicationNameReservation.value = new ApplicationNameReservation()
       this.applicationNameReservation.value.applicationIncorporateId = this.application.value.id
-      this.applicationNameReservation.value.name = this.selectedProposedName.value
+      this.applicationNameReservation.value.name = nameOption
         .replace("SDN BHD", "")
         .replace("sdn bhd", "")
         .replace("SDN. BHD.", "")
@@ -582,6 +676,9 @@ export class ApplicationController {
       this.applicationNameReservation.value.clone(data)
 
       await this.applicationNameReservation.value.create(useApplicationNameReservationStore())
+
+      this.application.value.nameReservationApplications.push(this.applicationNameReservation.value)
+
       await this.fetchApplication()
 
       let toastTitle = this.language.isMalay()
@@ -606,15 +703,17 @@ export class ApplicationController {
     }
   }
 
-  onQueryNameReservation(): void {
+  async onQueryNameReservation(): Promise<void> {
     this.isShowSection27Actions.value = false
 
     try {
-      if (!this.latestSection27Application || !this.nameReservedQueriedPopup) {
+      if (!this.nameReservedQueriedPopup) {
         throw ""
       }
 
-      this.applicationNameReservation.value = new ApplicationNameReservation(this.latestSection27Application)
+      if (this.latestSection27Application) {
+        this.applicationNameReservation.value = new ApplicationNameReservation(this.latestSection27Application)
+      }
 
       this.nameReservedQueriedPopup.show()
     } catch (e) {
@@ -635,6 +734,16 @@ export class ApplicationController {
       this.applicationNameReservation.value.clone(data)
 
       await this.applicationNameReservation.value.queried(useApplicationNameReservationStore())
+
+      let matchedApplication = this.application.value.nameReservationApplications.find(
+        (anr: ApplicationNameReservation) => {
+          return anr.id === this.applicationNameReservation.value.id
+        }
+      )
+      if (matchedApplication) {
+        matchedApplication.clone(this.applicationNameReservation.value)
+      }
+
       await this.fetchApplication()
 
       let toastTitle = this.language.isMalay()
@@ -659,8 +768,48 @@ export class ApplicationController {
     }
   }
 
-  onNameReservationRejectedClicked(): void {
+  async onResubmitNameReservation(): Promise<void> {
     this.isShowSection27Actions.value = false
+
+    if (this.isUpdatingSection27.value || !this.application.value || !this.latestSection27Application) {
+      return
+    }
+
+    try {
+      this.applicationNameReservation.value = new ApplicationNameReservation(this.latestSection27Application)
+
+      if (!StringUtil.isNullOrEmpty(this.applicationNameReservation.value.id)) {
+        await this.applicationNameReservation.value.resubmitted(useApplicationNameReservationStore())
+
+        this.application.value.nameReservationApplications.forEach((nr: ApplicationNameReservation) => {
+          if (nr.id !== this.applicationNameReservation.value.id) {
+            return
+          }
+
+          nr.clone(this.applicationNameReservation.value)
+        })
+      }
+
+      let toastTitle = this.language.isMalay() ? "Maklumat telah dikemaskini." : "Your changes have been recorded."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      //
+    }
+  }
+
+  async onNameReservationRejectedClicked(): Promise<void> {
+    this.isShowSection27Actions.value = false
+
+    this.applicationNameReservation.value = new ApplicationNameReservation(this.latestSection27Application)
 
     if (this.nameReservationRejectedPopup) {
       this.nameReservationRejectedPopup.show()
@@ -697,20 +846,24 @@ export class ApplicationController {
   async onApproveNameReservation(): Promise<void> {
     this.isShowSection27Actions.value = false
 
-    if (!this.latestSection27Application || this.isUpdatingSection27.value) {
+    if (this.isUpdatingSection27.value) {
       return
     }
 
-    let application = this.latestSection27Application
+    if (this.latestSection27Application) {
+      let application = this.latestSection27Application
 
-    this.isUpdatingSection27.value = true
+      this.isUpdatingSection27.value = true
 
-    this.selectedNameReservationForApproval.value = new NameReservationVariant(
-      application.name,
-      application.nameType,
-      application.nameDescription,
-      application.supportingDocumentId
-    )
+      this.selectedNameReservationForApproval.value = new NameReservationVariant(
+        application.name,
+        application.nameType,
+        application.nameDescription,
+        application.supportingDocumentId
+      )
+    } else {
+      this.selectedNameReservationForApproval.value = new NameReservationVariant("", "sdnbhd", null, null)
+    }
 
     await nextTick()
 
@@ -721,26 +874,42 @@ export class ApplicationController {
   }
 
   async onProceedApproveReservation(nameReservation: NameReservationVariant): Promise<void> {
-    console.log("name", nameReservation)
-    if (!this.latestSection27Application) {
-      console.log("here??")
-      return
-    }
-
-    let application = this.latestSection27Application
-
-    application.name = nameReservation.name
-
     try {
-      let data = {
-        name: application.name,
-      }
-      let repository = useApplicationNameReservationStore()
-      await repository.update(application.id, data)
+      this.isUpdatingSection27.value = true
 
-      await application.approve(useApplicationNameReservationStore())
+      this.application.value.nameSelected = nameReservation
+
+      if (this.latestSection27Application) {
+        let application = this.latestSection27Application
+
+        application.name = nameReservation.name
+        let data = {
+          name: application.name,
+        }
+
+        let repository = useApplicationNameReservationStore()
+        await repository.update(application.id, data)
+        await application.approve(useApplicationNameReservationStore())
+      } else {
+        let data = {
+          name_selected: nameReservation.name,
+          name_type_selected: nameReservation.nameType,
+        }
+
+        let repository = useApplicationIncorporateStore()
+        await repository.update(this.application.value.id, data)
+      }
 
       await this.fetchApplication()
+
+      let toastTitle = this.language.isMalay()
+        ? "Cadangan nama yang diluluskan telah direkod."
+        : "The Approved Proposed Name is recorded."
+      let toastMessage = this.language.isMalay()
+        ? "Pemohon akan diberitahu melalui emel dan WhatsApp."
+        : "The applicant will be informed via Email and WhatsApp."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -754,6 +923,90 @@ export class ApplicationController {
 
       this.selectedNameReservationForApproval.value = new NameReservationVariant("", "", null, null)
     }
+  }
+
+  hasNameReservationApplication(): boolean {
+    return this.nameReservations.length > 0
+  }
+
+  hasReservedName(name: string): boolean {
+    return this.section27Applications.some((nr: ApplicationNameReservation) => {
+      return nr.name === name
+    })
+  }
+
+  nameReservationFor(name: string): ApplicationNameReservation {
+    return (
+      this.section27Applications.find((nr: ApplicationNameReservation) => {
+        return nr.name === name
+      }) ?? new ApplicationNameReservation()
+    )
+  }
+
+  nameReservationSubmittedAt(name: string): string {
+    let nameReservation = this.nameReservationFor(name)
+    if (StringUtil.isNullOrEmpty(nameReservation.id)) {
+      return ""
+    }
+
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(nameReservation.submittedAt)
+  }
+
+  isNameReservationQueried(name: string): boolean {
+    let nameReservation = this.nameReservationFor(name)
+    if (StringUtil.isNullOrEmpty(nameReservation.id)) {
+      return false
+    }
+
+    return (
+      !StringUtil.isNullOrEmpty(nameReservation.ssmQueryBm) || !StringUtil.isNullOrEmpty(nameReservation.ssmQueryEn)
+    )
+  }
+
+  nameReservationQueryDetails(name: string): string {
+    let nameReservation = this.nameReservationFor(name)
+    if (StringUtil.isNullOrEmpty(nameReservation.id)) {
+      return ""
+    }
+
+    return nameReservation.ssmQueryEn
+  }
+
+  nameReservationResubmittedAt(name: string): string {
+    let nameReservation = this.nameReservationFor(name)
+    if (StringUtil.isNullOrEmpty(nameReservation.id)) {
+      return ""
+    }
+
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(nameReservation.resubmittedAt)
+  }
+
+  nameReservationResultAt(name: string): string {
+    let nameReservation = this.nameReservationFor(name)
+    if (StringUtil.isNullOrEmpty(nameReservation.resultAt)) {
+      return ""
+    }
+
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(nameReservation.resultAt)
+  }
+
+  getResultDateLabel(name: string): string {
+    let nameReservation = this.nameReservationFor(name)
+    if (StringUtil.isNullOrEmpty(nameReservation.id)) {
+      return "Approved"
+    }
+
+    return nameReservation.ssmResult === "rejected" ? "Rejected" : "Approved"
+  }
+
+  onNameReservationDetailStepClicked(): void {
+    this.resetAllDocumentValues()
+    this.isShowNameReservation.value = true
+
+    this.selectedDocumentTarget.value = DocumentTargets.TARGET_INCORP_SECTION_27
   }
 
   // Registration Incorporation
@@ -793,8 +1046,8 @@ export class ApplicationController {
         ? "Maklumat baharu telah dikemaskini."
         : "Your changes have been recorded."
       let toastMessage = this.language.isMalay()
-        ? "Teruskan dengan Seksyen 236(3) dan Profil Korporat."
-        : "Proceed with generation of Section 236(3) and purchase of Corporate Profile."
+        ? "Teruskan dengan Seksyen 236(3)."
+        : "Proceed with generation of Section 236(3)."
       let toast = new Toast(toastTitle, toastMessage)
       toast.success()
     } catch (e) {
@@ -1501,7 +1754,7 @@ export class ApplicationController {
   }
 
   get isNameReservationCompleted(): boolean {
-    return this.isNameApproved // TODO: Update
+    return this.hasSubmittedNameReservation || this.isRegistrationCompleted
   }
 
   get nameReservationLabel(): string {
@@ -1686,6 +1939,12 @@ export class ApplicationController {
       return []
     }
 
+    // let test = new ApplicationNameReservation()
+    // test.id = "1235345"
+    // test.name = this.application.value.name1.name
+    // test.submittedAt = "2026-11-16 10:00:00"
+    // return [test]
+
     let nameReservations = this.application.value.nameReservationApplications.map((nr: ApplicationNameReservation) => {
       return new ApplicationNameReservation(nr)
     })
@@ -1758,6 +2017,87 @@ export class ApplicationController {
     )
   }
 
+  get hasSubmittedNameReservation(): boolean {
+    return (
+      this.section27Applications.length > 0 &&
+      this.section27Applications.some((nr: ApplicationNameReservation) => {
+        return nr.ssmResult !== StatusConstants.REJECTED && nr.ssmResult !== StatusConstants.QUERIED
+      })
+    )
+  }
+
+  get submittedNameReservationNodeProps(): PropsServiceApplicationNode {
+    return new PropsServiceApplicationNode(
+      this.hasSubmittedNameReservation,
+      this.isNameApproved,
+      this.isShowNameReservation.value
+    )
+  }
+
+  get submittedNameReservationLabel(): string {
+    return this.language.isMalay() ? "Kelulusan Tempahan Nama" : "Approval of Name Reservation"
+  }
+
+  get submittedNameReservationSublabel(): string {
+    return this.language.isMalay() ? "Status Tempahan Nama di SSM" : "Status of Name Reserved with SSM"
+  }
+
+  get submittedNameReservationDetails(): string {
+    let nameReservation = this.latestSection27Application
+    if (!nameReservation) {
+      return ``
+    }
+
+    let time = useLocalTime()
+
+    let label = this.language.isMalay() ? "Dihantar pada" : "Submitted at"
+    let content = `
+      <b>${label} :</b> ${time.formatDateTimeFull(nameReservation.submittedAt)}
+    `
+
+    if (
+      !StringUtil.isNullOrEmpty(nameReservation.ssmQueryEn) ||
+      !StringUtil.isNullOrEmpty(nameReservation.ssmQueryBm)
+    ) {
+      let query =
+        !StringUtil.isNullOrEmpty(nameReservation.ssmQueryEn) && !this.language.isMalay()
+          ? nameReservation.ssmQueryEn
+          : nameReservation.ssmQueryBm
+
+      let queryLabel = this.language.isMalay() ? "Kueri" : "Query"
+      content = `${content}
+        <br>
+        <b>${queryLabel} :</b><br>${query}
+      `
+    }
+
+    if (!StringUtil.isNullOrEmpty(nameReservation.resubmittedAt)) {
+      let dateLabel = this.language.isMalay() ? "Dihantar Semula pada" : "Submitted at"
+      content = `${content}
+        <br>
+        <b>${dateLabel} :</b> ${time.formatDateTimeFull(nameReservation.resubmittedAt)}
+      `
+    }
+
+    if (nameReservation.status === "outcome") {
+      let applicationStatus =
+        nameReservation.ssmResult === "approved"
+          ? this.language.isMalay()
+            ? "Diluluskan pada"
+            : "Approved at"
+          : this.language.isMalay()
+            ? "Ditolak pada"
+            : "Rejected at"
+
+      content = `${content}
+        <br>
+        <b>${applicationStatus} :</b> ${time.formatDateOnlyFull(nameReservation.resultAt)}
+      `
+    }
+
+    return content
+  }
+
   // registration of incoporation
   get registrationNodeProps(): PropsServiceApplicationNode {
     return new PropsServiceApplicationNode(
@@ -1823,7 +2163,7 @@ export class ApplicationController {
   }
 
   get generateSection236Label(): string {
-    return this.language.isMalay() ? "Seksyen 236(2)" : "Section 236(2)"
+    return this.language.isMalay() ? "Seksyen 236(3)" : "Section 236(3)"
   }
 
   get corporateProfileLabel(): string {
@@ -2139,5 +2479,9 @@ export class ApplicationController {
 
   get superformLabel(): string {
     return "Superform"
+  }
+
+  get promoterPropsUserDetail(): PropsUserDetail {
+    return new PropsUserDetail(this.applicant.value, this.applicant.value.detail ?? new UserDetail())
   }
 }

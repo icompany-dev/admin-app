@@ -21,4 +21,49 @@ export class AdminToDoRepository extends Repository<AdminToDo> {
   //     throw e
   //   }
   // }
+
+  async fetchActivities(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`/api/admin/pending-applications?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async fetchSignatureReceivedToDate(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/signatures-to-date?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async fetchPaymentReceivedToDate(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/payments-to-date?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async fetchAnnualReturnCalendar(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/annual-return-calendar?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async fetchAnnualReturnCompleteCalendar(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/annual-return-complete-calendar?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }

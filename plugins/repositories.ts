@@ -2,7 +2,11 @@ import { AccessRoleRuleRepository } from "~/scripts/repositories/AccessRoleRuleR
 import { AccessRoleRepository } from "~/scripts/repositories/AccessRoleRepository"
 import { AccessRuleRepository } from "~/scripts/repositories/AccessRuleRepository"
 import { ActivityRegisterRepository } from "~/scripts/repositories/ActivityRegisterRepository"
+import { AdminCalendarEventRepository } from "~/scripts/repositories/AdminCalendarEventRepository"
+import { AdminEmailRepository } from "~/scripts/repositories/AdminEmailRepository"
+import { AdminNoteRepository } from "~/scripts/repositories/AdminNoteRepository"
 import { AdminPaymentReceivedRepository } from "~/scripts/repositories/AdminPaymentReceivedRepository"
+import { AdminReminderRepository } from "~/scripts/repositories/AdminReminderRepository"
 import { AdminSettingRepository } from "~/scripts/repositories/AdminSettingRepository"
 import { AdminToDoRepository } from "~/scripts/repositories/AdminToDoRepository"
 import { AnalyticsRepository } from "~/scripts/repositories/AnalyticsRepository"
@@ -29,6 +33,7 @@ import { CompanyAmendmentNameRepository } from "~/scripts/repositories/CompanyAm
 import { CompanyAmendmentRegisteredAddressRepository } from "~/scripts/repositories/CompanyAmendmentRegisteredAddressRepository"
 import { CompanyAnnualReturnRequestRepository } from "~/scripts/repositories/CompanyAnnualReturnRequestRepository"
 import { CompanyAnnualReturnRepository } from "~/scripts/repositories/CompanyAnnualReturnRepository"
+import { CompanyAppointmentOfTaxAgentRepository } from "~/scripts/repositories/CompanyAppointmentOfTaxAgentRepository"
 import { CompanyAssetPurchaseRepository } from "~/scripts/repositories/CompanyAssetPurchaseRepository"
 import { CompanyAuditCirculationRepository } from "~/scripts/repositories/CompanyAuditCirculationRepository"
 import { CompanyAuditCycleRepository } from "~/scripts/repositories/CompanyAuditCycleRepository"
@@ -88,16 +93,19 @@ import { CompanyConstitutionSettingWindingUpRepository } from "~/scripts/reposit
 import { CompanyConstitutionSettingWrittenDcrRepository } from "~/scripts/repositories/CompanyConstitutionSettingWrittenDcrRepository"
 import { CompanyConstitutionSettingWrittenResolutionRepository } from "~/scripts/repositories/CompanyConstitutionSettingWrittenResolutionRepository"
 import { CompanyContractEnterRepository } from "~/scripts/repositories/CompanyContractEnterRepository"
+import { CompanyCustomResolutionRepository } from "~/scripts/repositories/CompanyCustomResolutionRepository"
 import { CompanyDelegationOfAuthorityRepository } from "~/scripts/repositories/CompanyDelegationOfAuthorityRepository"
 import { CompanyDirectorAppointmentRepository } from "~/scripts/repositories/CompanyDirectorAppointmentRepository"
 import { CompanyDirectorLoanRepository } from "~/scripts/repositories/CompanyDirectorLoanRepository"
 import { CompanyDirectorManagerAppointmentRepository } from "~/scripts/repositories/CompanyDirectorManagerAppointmentRepository"
+import { CompanyDirectorPaymentRepository } from "~/scripts/repositories/CompanyDirectorPaymentRepository"
 import { CompanyDirectorRemovalRepository } from "~/scripts/repositories/CompanyDirectorRemovalRepository"
 import { CompanyDirectorResignationRepository } from "~/scripts/repositories/CompanyDirectorResignationRepository"
 import { CompanyDividendDeclarationRepository } from "~/scripts/repositories/CompanyDividendDeclarationRepository"
 import { CompanyDocumentRequestRepository } from "~/scripts/repositories/CompanyDocumentRequestRepository"
 import { CompanyFinancialPeriodRepository } from "~/scripts/repositories/CompanyFinancialPeriodRepository"
 import { CompanyFinancialStatementAuthorisedPersonRepository } from "~/scripts/repositories/CompanyFinancialStatementAuthorisedPersonRepository"
+import { CompanyFinancialStatementRepository } from "~/scripts/repositories/CompanyFinancialStatementRepository"
 import { CompanyFinancialStatementSetupRepository } from "~/scripts/repositories/CompanyFinancialStatementSetupRepository"
 import { CompanyFundSourceDeclarationRepository } from "~/scripts/repositories/CompanyFundSourceDeclarationRepository"
 import { CompanyLoanApplicationRepository } from "~/scripts/repositories/CompanyLoanApplicationRepository"
@@ -122,6 +130,7 @@ import { CompanyPreferenceShareTermRepository } from "~/scripts/repositories/Com
 import { CompanySecretaryRepository } from "~/scripts/repositories/CompanySecretaryRepository"
 import { CompanySection47Repository } from "~/scripts/repositories/CompanySection47Repository"
 import { CompanySetFinancialYearEndRepository } from "~/scripts/repositories/CompanySetFinancialYearEndRepository"
+import { CompanySettingRepository } from "~/scripts/repositories/CompanySettingRepository"
 import { CompanyShareAuthorizationRepository } from "~/scripts/repositories/CompanyShareAuthorizationRepository"
 import { CompanyShareholderAllotmentRepository } from "~/scripts/repositories/CompanyShareholderAllotmentRepository"
 import { CompanyShareholderTransferNoticeRepository } from "~/scripts/repositories/CompanyShareholderTransferNoticeRepository"
@@ -134,11 +143,13 @@ import { CompanyStrikingOffRegistrarLetterRepository } from "~/scripts/repositor
 import { CompanyStrikingOffRequirementRepository } from "~/scripts/repositories/CompanyStrikingOffRequirementRepository"
 import { CompanyStrikingOffResolutionRepository } from "~/scripts/repositories/CompanyStrikingOffResolutionRepository"
 import { CompanyStrikingOffWaiverRepository } from "~/scripts/repositories/CompanyStrikingOffWaiverRepository"
+import { CompanySwitchOutRepository } from "~/scripts/repositories/CompanySwitchOutRepository"
 import { CompanyTermOfReferenceRepository } from "~/scripts/repositories/CompanyTermOfReferenceRepository"
 import { CountryRepository } from "~/scripts/repositories/CountryRepository"
 import { DirectorDeclarationConflictOfInterestRepository } from "~/scripts/repositories/DirectorDeclarationConflictOfInterestRepository"
 import { DirectorInvitationRepository } from "~/scripts/repositories/DirectorInvitationRepository"
 import { DirectorRepository } from "~/scripts/repositories/DirectorRepository"
+import { DocumentHandoverRepository } from "~/scripts/repositories/DocumentHandoverRepository"
 import { DocumentTemplateRepository } from "~/scripts/repositories/DocumentTemplateRepository"
 import { FileRepository } from "~/scripts/repositories/FileRepository"
 import { FormRepository } from "~/scripts/repositories/FormRepository"
@@ -146,6 +157,7 @@ import { FormTypeRepository } from "~/scripts/repositories/FormTypeRepository"
 import { GeminiAiRepository } from "~/scripts/repositories/GeminiAiRepository"
 import { GeminiAiSessionRepository } from "~/scripts/repositories/GeminiAiSessionRepository"
 import { HolidayNotificationRepository } from "~/scripts/repositories/HolidayNotificationRepository"
+import { LabelRepository } from "~/scripts/repositories/LabelRepository"
 import { LalamoveRepository } from "~/scripts/repositories/LalamoveRepository"
 import { LogRepository } from "~/scripts/repositories/LogRepository"
 import { MagicLinkRepository } from "~/scripts/repositories/MagicLinkRepository"
@@ -158,11 +170,13 @@ import { MyDataNameSearchRepository } from "~/scripts/repositories/MyDataNameSea
 import { NotificationRepository } from "~/scripts/repositories/NotificationRepository"
 import { OrderRepository } from "~/scripts/repositories/OrderRepository"
 import { PaymentCartRepository } from "~/scripts/repositories/PaymentCartRepository"
+import { PaymentNoticeRepository } from "~/scripts/repositories/PaymentNoticeRepository"
 import { PaymentOrderRepository } from "~/scripts/repositories/PaymentOrderRepository"
 import { PostcodeRepository } from "~/scripts/repositories/PostcodeRepository"
 import { ProductRepository } from "~/scripts/repositories/ProductRepository"
 import { ProgressRepository } from "~/scripts/repositories/ProgressRepository"
 import { PublicRepository } from "~/scripts/repositories/PublicRepository"
+import { PublicServiceAnnouncementRepository } from "~/scripts/repositories/PublicServiceAnnouncementRepository"
 import { PurchasedDocumentTemplateRepository } from "~/scripts/repositories/PurchasedDocumentTemplateRepository"
 import { PurchasedItemTrackerRepository } from "~/scripts/repositories/PurchasedItemTrackerRepository"
 import { SearchComplianceRepository } from "~/scripts/repositories/SearchComplianceRepository"
@@ -188,7 +202,11 @@ interface Repositories {
   accessRoles: AccessRoleRepository
   accessRules: AccessRuleRepository
   activityRegisters: ActivityRegisterRepository
+  adminCalendarEvents: AdminCalendarEventRepository
+  adminEmails: AdminEmailRepository
+  adminNotes: AdminNoteRepository
   adminPaymentReceiveds: AdminPaymentReceivedRepository
+  adminReminders: AdminReminderRepository
   adminSettings: AdminSettingRepository
   adminToDos: AdminToDoRepository
   analytics: AnalyticsRepository
@@ -215,6 +233,7 @@ interface Repositories {
   companyAmendmentRegisteredAddresses: CompanyAmendmentRegisteredAddressRepository
   companyAnnualReturnRequests: CompanyAnnualReturnRequestRepository
   companyAnnualReturns: CompanyAnnualReturnRepository
+  companyAppointmentOfTaxAgents: CompanyAppointmentOfTaxAgentRepository
   companyAssetPurchases: CompanyAssetPurchaseRepository
   companyAuditCirculations: CompanyAuditCirculationRepository
   companyAuditCycles: CompanyAuditCycleRepository
@@ -274,16 +293,19 @@ interface Repositories {
   companyConstitutionSettingWrittenDcrs: CompanyConstitutionSettingWrittenDcrRepository
   companyConstitutionSettingWrittenResolutions: CompanyConstitutionSettingWrittenResolutionRepository
   companyContractEnters: CompanyContractEnterRepository
+  companyCustomResolutions: CompanyCustomResolutionRepository
   companyDelegationOfAuthorities: CompanyDelegationOfAuthorityRepository
   companyDirectorAppointments: CompanyDirectorAppointmentRepository
   companyDirectorLoans: CompanyDirectorLoanRepository
   companyDirectorManagerAppointments: CompanyDirectorManagerAppointmentRepository
+  companyDirectorPayments: CompanyDirectorPaymentRepository
   companyDirectorRemovals: CompanyDirectorRemovalRepository
   companyDirectorResignations: CompanyDirectorResignationRepository
   companyDividendDeclarations: CompanyDividendDeclarationRepository
   companyDocumentRequests: CompanyDocumentRequestRepository
   companyFinancialPeriods: CompanyFinancialPeriodRepository
   companyFinancialStatementAuthorisedPersons: CompanyFinancialStatementAuthorisedPersonRepository
+  companyFinancialStatements: CompanyFinancialStatementRepository
   companyFinancialStatementSetups: CompanyFinancialStatementSetupRepository
   companyFundSourceDeclarations: CompanyFundSourceDeclarationRepository
   companyLoanApplications: CompanyLoanApplicationRepository
@@ -308,6 +330,7 @@ interface Repositories {
   companySecretaries: CompanySecretaryRepository
   companySection47s: CompanySection47Repository
   companySetFinancialYearEnds: CompanySetFinancialYearEndRepository
+  companySettings: CompanySettingRepository
   companyShareAuthorizations: CompanyShareAuthorizationRepository
   companyShareholderAllotments: CompanyShareholderAllotmentRepository
   companyShareholderTransferNotices: CompanyShareholderTransferNoticeRepository
@@ -320,11 +343,13 @@ interface Repositories {
   companyStrikingOffRequirements: CompanyStrikingOffRequirementRepository
   companyStrikingOffResolutions: CompanyStrikingOffResolutionRepository
   companyStrikingOffWaivers: CompanyStrikingOffWaiverRepository
+  companySwitchOuts: CompanySwitchOutRepository
   companyTermOfReferences: CompanyTermOfReferenceRepository
   countries: CountryRepository
   directorDeclarationConflictOfInterests: DirectorDeclarationConflictOfInterestRepository
   directorInvitations: DirectorInvitationRepository
   directors: DirectorRepository
+  documentHandovers: DocumentHandoverRepository
   documentTemplates: DocumentTemplateRepository
   files: FileRepository
   forms: FormRepository
@@ -332,6 +357,7 @@ interface Repositories {
   geminiAi: GeminiAiRepository
   geminiAiSessions: GeminiAiSessionRepository
   holidayNotifications: HolidayNotificationRepository
+  labels: LabelRepository
   lalamove: LalamoveRepository
   logs: LogRepository
   magicLinks: MagicLinkRepository
@@ -344,11 +370,13 @@ interface Repositories {
   notifications: NotificationRepository
   orders: OrderRepository
   paymentCarts: PaymentCartRepository
+  paymentNotices: PaymentNoticeRepository
   paymentOrders: PaymentOrderRepository
   postcodes: PostcodeRepository
   products: ProductRepository
   progresses: ProgressRepository
   publics: PublicRepository
+  publicServiceAnnouncements: PublicServiceAnnouncementRepository
   purchasedDocumentTemplates: PurchasedDocumentTemplateRepository
   purchasedItemTrackers: PurchasedItemTrackerRepository
   searchCompliance: SearchComplianceRepository
@@ -391,10 +419,28 @@ export default defineNuxtPlugin((nuxtApp) => {
       "audit-trail",
       config.public.apiBaseUrl,
       getAuthToken),
+    adminCalendarEvents: new AdminCalendarEventRepository("admin/calendar-events",
+      "admin/calendar-events",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    adminEmails: new AdminEmailRepository("admin/message/email",
+      "admin/message/email",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    adminNotes: new AdminNoteRepository("admin/memo-notes",
+      "admin/memo-note",
+      config.public.apiBaseUrl,
+      getAuthToken),
     adminPaymentReceiveds: new AdminPaymentReceivedRepository("admin/payments-received",
       "admin/payment-received",
       config.public.apiBaseUrl,
       getAuthToken),
+    adminReminders: new AdminReminderRepository(
+      "admin/reminders",
+      "admin/reminder",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     adminSettings: new AdminSettingRepository("admin/settings",
       "admin/setting",
       config.public.apiBaseUrl,
@@ -500,6 +546,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       getAuthToken),
     companyAnnualReturns: new CompanyAnnualReturnRepository("company/annual-returns",
       "company/annual-return",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    companyAppointmentOfTaxAgents: new CompanyAppointmentOfTaxAgentRepository("company/appoint-tax-agents",
+      "company/appoint-tax-agent",
       config.public.apiBaseUrl,
       getAuthToken),
     companyAssetPurchases: new CompanyAssetPurchaseRepository("company/asset-purchases",
@@ -738,6 +788,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/contracts/enter",
       config.public.apiBaseUrl,
       getAuthToken),
+    companyCustomResolutions: new CompanyCustomResolutionRepository("company/custom-resolutions",
+      "company/custom-resolution",
+      config.public.apiBaseUrl,
+      getAuthToken),
     companyDelegationOfAuthorities: new CompanyDelegationOfAuthorityRepository("company/director/delegation-of-authorities",
       "company/director/delegation-of-authority",
       config.public.apiBaseUrl,
@@ -752,6 +806,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       getAuthToken),
     companyDirectorManagerAppointments: new CompanyDirectorManagerAppointmentRepository("company/director/manager/appointments",
       "company/director/manager/appointment",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    companyDirectorPayments: new CompanyDirectorPaymentRepository("company/director/payments",
+      "company/director/payment",
       config.public.apiBaseUrl,
       getAuthToken),
     companyDirectorRemovals: new CompanyDirectorRemovalRepository("company/director/removals",
@@ -776,6 +834,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       getAuthToken),
     companyFinancialStatementAuthorisedPersons: new CompanyFinancialStatementAuthorisedPersonRepository("company/financial-statements/authorised-persons",
       "company/financial-statements/authorised-person",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    companyFinancialStatements: new CompanyFinancialStatementRepository("company/financial-statements/documents",
+      "company/financial-statements/document",
       config.public.apiBaseUrl,
       getAuthToken),
     companyFinancialStatementSetups: new CompanyFinancialStatementSetupRepository("company/financial-statements/setups",
@@ -874,6 +936,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/set-financial-year-end",
       config.public.apiBaseUrl,
       getAuthToken),
+    companySettings: new CompanySettingRepository("company/settings",
+      "company/setting",
+      config.public.apiBaseUrl,
+      getAuthToken),
     companyShareAuthorizations: new CompanyShareAuthorizationRepository("company/shares/authorizations",
       "company/shares/authorization",
       config.public.apiBaseUrl,
@@ -922,6 +988,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/striking-off/waiver",
       config.public.apiBaseUrl,
       getAuthToken),
+    companySwitchOuts: new CompanySwitchOutRepository("company/switch-outs",
+      "company/switch-out",
+      config.public.apiBaseUrl,
+      getAuthToken),
     companyTermOfReferences: new CompanyTermOfReferenceRepository("company/terms-of-references",
       "company/terms-of-reference",
       config.public.apiBaseUrl,
@@ -940,6 +1010,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       getAuthToken),
     directors: new DirectorRepository("directors",
       "director",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    documentHandovers: new DocumentHandoverRepository("documents/handovers",
+      "documents/handover",
       config.public.apiBaseUrl,
       getAuthToken),
     documentTemplates: new DocumentTemplateRepository("resolution-templates",
@@ -968,6 +1042,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       getAuthToken),
     holidayNotifications: new HolidayNotificationRepository("holiday/notifications",
       "holiday/notification",
+      config.public.apiBaseUrl,
+      getAuthToken),
+    labels: new LabelRepository("labels",
+      "label",
       config.public.apiBaseUrl,
       getAuthToken),
     lalamove: new LalamoveRepository("deliveries",
@@ -1020,6 +1098,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "payment/cart",
       config.public.apiBaseUrl,
       getAuthToken),
+    paymentNotices: new PaymentNoticeRepository("notices/payments",
+      "notices/payment",
+      config.public.apiBaseUrl,
+      getAuthToken),
     paymentOrders: new PaymentOrderRepository("payment/orders",
       "payment/order",
       config.public.apiBaseUrl,
@@ -1040,22 +1122,24 @@ export default defineNuxtPlugin((nuxtApp) => {
       "public",
       config.public.apiBaseUrl,
       getAuthToken),
+    publicServiceAnnouncements: new PublicServiceAnnouncementRepository("notices/public-service-announcements",
+      "notices/public-service-announcement",
+      config.public.apiBaseUrl,
+      getAuthToken),
     purchasedDocumentTemplates: new PurchasedDocumentTemplateRepository("company/purchased-document-templates",
       "company/purchased-document-template",
       config.public.apiBaseUrl,
       getAuthToken),
-    purchasedItemTrackers: new PurchasedItemTrackerRepository(
-      "purchased-items",
+    purchasedItemTrackers: new PurchasedItemTrackerRepository("purchased-items",
       "purchased-item",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     searchCompliance: new SearchComplianceRepository("search/compliance",
       "search/compliance",
       config.public.apiBaseUrl,
       getAuthToken),
-    servicePricings: new ServicePricingRepository("prices",
-      "price",
+    servicePricings: new ServicePricingRepository("pricings",
+      "pricing",
       config.public.apiBaseUrl,
       getAuthToken),
     servicesToPay: new ServiceToPayRepository("services/to-pay",
@@ -1126,7 +1210,11 @@ declare module "#app" {
       accessRoles: import("~/scripts/repositories/AccessRoleRepository").AccessRoleRepository
       accessRules: import("~/scripts/repositories/AccessRuleRepository").AccessRuleRepository
       activityRegisters: import("~/scripts/repositories/ActivityRegisterRepository").ActivityRegisterRepository
+      adminCalendarEvents: import("~/scripts/repositories/AdminCalendarEventRepository").AdminCalendarEventRepository
+      adminEmails: import("~/scripts/repositories/AdminEmailRepository").AdminEmailRepository
+      adminNotes: import("~/scripts/repositories/AdminNoteRepository").AdminNoteRepository
       adminPaymentReceiveds: import("~/scripts/repositories/AdminPaymentReceivedRepository").AdminPaymentReceivedRepository
+      adminReminders: import("~/scripts/repositories/AdminReminderRepository").AdminReminderRepository
       adminSettings: import("~/scripts/repositories/AdminSettingRepository").AdminSettingRepository
       adminToDos: import("~/scripts/repositories/AdminToDoRepository").AdminToDoRepository
       analytics: import("~/scripts/repositories/AnalyticsRepository").AnalyticsRepository
@@ -1153,6 +1241,7 @@ declare module "#app" {
       companyAmendmentRegisteredAddresses: import("~/scripts/repositories/CompanyAmendmentRegisteredAddressRepository").CompanyAmendmentRegisteredAddressRepository
       companyAnnualReturnRequests: import("~/scripts/repositories/CompanyAnnualReturnRequestRepository").CompanyAnnualReturnRequestRepository
       companyAnnualReturns: import("~/scripts/repositories/CompanyAnnualReturnRepository").CompanyAnnualReturnRepository
+      companyAppointmentOfTaxAgents: import("~/scripts/repositories/CompanyAppointmentOfTaxAgentRepository").CompanyAppointmentOfTaxAgentRepository
       companyAssetPurchases: import("~/scripts/repositories/CompanyAssetPurchaseRepository").CompanyAssetPurchaseRepository
       companyAuditCirculations: import("~/scripts/repositories/CompanyAuditCirculationRepository").CompanyAuditCirculationRepository
       companyAuditCycles: import("~/scripts/repositories/CompanyAuditCycleRepository").CompanyAuditCycleRepository
@@ -1212,16 +1301,19 @@ declare module "#app" {
       companyConstitutionSettingWrittenDcrs: import("~/scripts/repositories/CompanyConstitutionSettingWrittenDcrRepository").CompanyConstitutionSettingWrittenDcrRepository
       companyConstitutionSettingWrittenResolutions: import("~/scripts/repositories/CompanyConstitutionSettingWrittenResolutionRepository").CompanyConstitutionSettingWrittenResolutionRepository
       companyContractEnters: import("~/scripts/repositories/CompanyContractEnterRepository").CompanyContractEnterRepository
+      companyCustomResolutions: import("~/scripts/repositories/CompanyCustomResolutionRepository").CompanyCustomResolutionRepository
       companyDelegationOfAuthorities: import("~/scripts/repositories/CompanyDelegationOfAuthorityRepository").CompanyDelegationOfAuthorityRepository
       companyDirectorAppointments: import("~/scripts/repositories/CompanyDirectorAppointmentRepository").CompanyDirectorAppointmentRepository
       companyDirectorLoans: import("~/scripts/repositories/CompanyDirectorLoanRepository").CompanyDirectorLoanRepository
       companyDirectorManagerAppointments: import("~/scripts/repositories/CompanyDirectorManagerAppointmentRepository").CompanyDirectorManagerAppointmentRepository
+      companyDirectorPayments: import("~/scripts/repositories/CompanyDirectorPaymentRepository").CompanyDirectorPaymentRepository
       companyDirectorRemovals: import("~/scripts/repositories/CompanyDirectorRemovalRepository").CompanyDirectorRemovalRepository
       companyDirectorResignations: import("~/scripts/repositories/CompanyDirectorResignationRepository").CompanyDirectorResignationRepository
       companyDividendDeclarations: import("~/scripts/repositories/CompanyDividendDeclarationRepository").CompanyDividendDeclarationRepository
       companyDocumentRequests: import("~/scripts/repositories/CompanyDocumentRequestRepository").CompanyDocumentRequestRepository
       companyFinancialPeriods: import("~/scripts/repositories/CompanyFinancialPeriodRepository").CompanyFinancialPeriodRepository
       companyFinancialStatementAuthorisedPersons: import("~/scripts/repositories/CompanyFinancialStatementAuthorisedPersonRepository").CompanyFinancialStatementAuthorisedPersonRepository
+      companyFinancialStatements: import("~/scripts/repositories/CompanyFinancialStatementRepository").CompanyFinancialStatementRepository
       companyFinancialStatementSetups: import("~/scripts/repositories/CompanyFinancialStatementSetupRepository").CompanyFinancialStatementSetupRepository
       companyFundSourceDeclarations: import("~/scripts/repositories/CompanyFundSourceDeclarationRepository").CompanyFundSourceDeclarationRepository
       companyLoanApplications: import("~/scripts/repositories/CompanyLoanApplicationRepository").CompanyLoanApplicationRepository
@@ -1246,6 +1338,7 @@ declare module "#app" {
       companySecretaries: import("~/scripts/repositories/CompanySecretaryRepository").CompanySecretaryRepository
       companySection47s: import("~/scripts/repositories/CompanySection47Repository").CompanySection47Repository
       companySetFinancialYearEnds: import("~/scripts/repositories/CompanySetFinancialYearEndRepository").CompanySetFinancialYearEndRepository
+      companySettings: import("~/scripts/repositories/CompanySettingRepository").CompanySettingRepository
       companyShareAuthorizations: import("~/scripts/repositories/CompanyShareAuthorizationRepository").CompanyShareAuthorizationRepository
       companyShareholderAllotments: import("~/scripts/repositories/CompanyShareholderAllotmentRepository").CompanyShareholderAllotmentRepository
       companyShareholderTransferNotices: import("~/scripts/repositories/CompanyShareholderTransferNoticeRepository").CompanyShareholderTransferNoticeRepository
@@ -1258,11 +1351,13 @@ declare module "#app" {
       companyStrikingOffRequirements: import("~/scripts/repositories/CompanyStrikingOffRequirementRepository").CompanyStrikingOffRequirementRepository
       companyStrikingOffResolutions: import("~/scripts/repositories/CompanyStrikingOffResolutionRepository").CompanyStrikingOffResolutionRepository
       companyStrikingOffWaivers: import("~/scripts/repositories/CompanyStrikingOffWaiverRepository").CompanyStrikingOffWaiverRepository
+      companySwitchOuts: import("~/scripts/repositories/CompanySwitchOutRepository").CompanySwitchOutRepository
       companyTermOfReferences: import("~/scripts/repositories/CompanyTermOfReferenceRepository").CompanyTermOfReferenceRepository
       countries: import("~/scripts/repositories/CountryRepository").CountryRepository
       directorDeclarationConflictOfInterests: import("~/scripts/repositories/DirectorDeclarationConflictOfInterestRepository").DirectorDeclarationConflictOfInterestRepository
       directorInvitations: import("~/scripts/repositories/DirectorInvitationRepository").DirectorInvitationRepository
       directors: import("~/scripts/repositories/DirectorRepository").DirectorRepository
+      documentHandovers: import("~/scripts/repositories/DocumentHandoverRepository").DocumentHandoverRepository
       documentTemplates: import("~/scripts/repositories/DocumentTemplateRepository").DocumentTemplateRepository
       files: import("~/scripts/repositories/FileRepository").FileRepository
       forms: import("~/scripts/repositories/FormRepository").FormRepository
@@ -1270,6 +1365,7 @@ declare module "#app" {
       geminiAi: import("~/scripts/repositories/GeminiAiRepository").GeminiAiRepository
       geminiAiSessions: import("~/scripts/repositories/GeminiAiSessionRepository").GeminiAiSessionRepository
       holidayNotifications: import("~/scripts/repositories/HolidayNotificationRepository").HolidayNotificationRepository
+      labels: import("~/scripts/repositories/LabelRepository").LabelRepository
       lalamove: import("~/scripts/repositories/LalamoveRepository").LalamoveRepository
       logs: import("~/scripts/repositories/LogRepository").LogRepository
       magicLinks: import("~/scripts/repositories/MagicLinkRepository").MagicLinkRepository
@@ -1282,11 +1378,13 @@ declare module "#app" {
       notifications: import("~/scripts/repositories/NotificationRepository").NotificationRepository
       orders: import("~/scripts/repositories/OrderRepository").OrderRepository
       paymentCarts: import("~/scripts/repositories/PaymentCartRepository").PaymentCartRepository
+      paymentNotices: import("~/scripts/repositories/PaymentNoticeRepository").PaymentNoticeRepository
       paymentOrders: import("~/scripts/repositories/PaymentOrderRepository").PaymentOrderRepository
       postcodes: import("~/scripts/repositories/PostcodeRepository").PostcodeRepository
       products: import("~/scripts/repositories/ProductRepository").ProductRepository
       progresses: import("~/scripts/repositories/ProgressRepository").ProgressRepository
       publics: import("~/scripts/repositories/PublicRepository").PublicRepository
+      publicServiceAnnouncements: import("~/scripts/repositories/PublicServiceAnnouncementRepository").PublicServiceAnnouncementRepository
       purchasedDocumentTemplates: import("~/scripts/repositories/PurchasedDocumentTemplateRepository").PurchasedDocumentTemplateRepository
       purchasedItemTrackers: import("~/scripts/repositories/PurchasedItemTrackerRepository").PurchasedItemTrackerRepository
       searchCompliance: import("~/scripts/repositories/SearchComplianceRepository").SearchComplianceRepository
@@ -1316,7 +1414,11 @@ declare module "pinia" {
       accessRoles: import("~/scripts/repositories/AccessRoleRepository").AccessRoleRepository
       accessRules: import("~/scripts/repositories/AccessRuleRepository").AccessRuleRepository
       activityRegisters: import("~/scripts/repositories/ActivityRegisterRepository").ActivityRegisterRepository
+      adminCalendarEvents: import("~/scripts/repositories/AdminCalendarEventRepository").AdminCalendarEventRepository
+      adminEmails: import("~/scripts/repositories/AdminEmailRepository").AdminEmailRepository
+      adminNotes: import("~/scripts/repositories/AdminNoteRepository").AdminNoteRepository
       adminPaymentReceiveds: import("~/scripts/repositories/AdminPaymentReceivedRepository").AdminPaymentReceivedRepository
+      adminReminders: import("~/scripts/repositories/AdminReminderRepository").AdminReminderRepository
       adminSettings: import("~/scripts/repositories/AdminSettingRepository").AdminSettingRepository
       adminToDos: import("~/scripts/repositories/AdminToDoRepository").AdminToDoRepository
       analytics: import("~/scripts/repositories/AnalyticsRepository").AnalyticsRepository
@@ -1343,6 +1445,7 @@ declare module "pinia" {
       companyAmendmentRegisteredAddresses: import("~/scripts/repositories/CompanyAmendmentRegisteredAddressRepository").CompanyAmendmentRegisteredAddressRepository
       companyAnnualReturnRequests: import("~/scripts/repositories/CompanyAnnualReturnRequestRepository").CompanyAnnualReturnRequestRepository
       companyAnnualReturns: import("~/scripts/repositories/CompanyAnnualReturnRepository").CompanyAnnualReturnRepository
+      companyAppointmentOfTaxAgents: import("~/scripts/repositories/CompanyAppointmentOfTaxAgentRepository").CompanyAppointmentOfTaxAgentRepository
       companyAssetPurchases: import("~/scripts/repositories/CompanyAssetPurchaseRepository").CompanyAssetPurchaseRepository
       companyAuditCirculations: import("~/scripts/repositories/CompanyAuditCirculationRepository").CompanyAuditCirculationRepository
       companyAuditCycles: import("~/scripts/repositories/CompanyAuditCycleRepository").CompanyAuditCycleRepository
@@ -1402,16 +1505,19 @@ declare module "pinia" {
       companyConstitutionSettingWrittenDcrs: import("~/scripts/repositories/CompanyConstitutionSettingWrittenDcrRepository").CompanyConstitutionSettingWrittenDcrRepository
       companyConstitutionSettingWrittenResolutions: import("~/scripts/repositories/CompanyConstitutionSettingWrittenResolutionRepository").CompanyConstitutionSettingWrittenResolutionRepository
       companyContractEnters: import("~/scripts/repositories/CompanyContractEnterRepository").CompanyContractEnterRepository
+      companyCustomResolutions: import("~/scripts/repositories/CompanyCustomResolutionRepository").CompanyCustomResolutionRepository
       companyDelegationOfAuthorities: import("~/scripts/repositories/CompanyDelegationOfAuthorityRepository").CompanyDelegationOfAuthorityRepository
       companyDirectorAppointments: import("~/scripts/repositories/CompanyDirectorAppointmentRepository").CompanyDirectorAppointmentRepository
       companyDirectorLoans: import("~/scripts/repositories/CompanyDirectorLoanRepository").CompanyDirectorLoanRepository
       companyDirectorManagerAppointments: import("~/scripts/repositories/CompanyDirectorManagerAppointmentRepository").CompanyDirectorManagerAppointmentRepository
+      companyDirectorPayments: import("~/scripts/repositories/CompanyDirectorPaymentRepository").CompanyDirectorPaymentRepository
       companyDirectorRemovals: import("~/scripts/repositories/CompanyDirectorRemovalRepository").CompanyDirectorRemovalRepository
       companyDirectorResignations: import("~/scripts/repositories/CompanyDirectorResignationRepository").CompanyDirectorResignationRepository
       companyDividendDeclarations: import("~/scripts/repositories/CompanyDividendDeclarationRepository").CompanyDividendDeclarationRepository
       companyDocumentRequests: import("~/scripts/repositories/CompanyDocumentRequestRepository").CompanyDocumentRequestRepository
       companyFinancialPeriods: import("~/scripts/repositories/CompanyFinancialPeriodRepository").CompanyFinancialPeriodRepository
       companyFinancialStatementAuthorisedPersons: import("~/scripts/repositories/CompanyFinancialStatementAuthorisedPersonRepository").CompanyFinancialStatementAuthorisedPersonRepository
+      companyFinancialStatements: import("~/scripts/repositories/CompanyFinancialStatementRepository").CompanyFinancialStatementRepository
       companyFinancialStatementSetups: import("~/scripts/repositories/CompanyFinancialStatementSetupRepository").CompanyFinancialStatementSetupRepository
       companyFundSourceDeclarations: import("~/scripts/repositories/CompanyFundSourceDeclarationRepository").CompanyFundSourceDeclarationRepository
       companyLoanApplications: import("~/scripts/repositories/CompanyLoanApplicationRepository").CompanyLoanApplicationRepository
@@ -1436,6 +1542,7 @@ declare module "pinia" {
       companySecretaries: import("~/scripts/repositories/CompanySecretaryRepository").CompanySecretaryRepository
       companySection47s: import("~/scripts/repositories/CompanySection47Repository").CompanySection47Repository
       companySetFinancialYearEnds: import("~/scripts/repositories/CompanySetFinancialYearEndRepository").CompanySetFinancialYearEndRepository
+      companySettings: import("~/scripts/repositories/CompanySettingRepository").CompanySettingRepository
       companyShareAuthorizations: import("~/scripts/repositories/CompanyShareAuthorizationRepository").CompanyShareAuthorizationRepository
       companyShareholderAllotments: import("~/scripts/repositories/CompanyShareholderAllotmentRepository").CompanyShareholderAllotmentRepository
       companyShareholderTransferNotices: import("~/scripts/repositories/CompanyShareholderTransferNoticeRepository").CompanyShareholderTransferNoticeRepository
@@ -1448,11 +1555,13 @@ declare module "pinia" {
       companyStrikingOffRequirements: import("~/scripts/repositories/CompanyStrikingOffRequirementRepository").CompanyStrikingOffRequirementRepository
       companyStrikingOffResolutions: import("~/scripts/repositories/CompanyStrikingOffResolutionRepository").CompanyStrikingOffResolutionRepository
       companyStrikingOffWaivers: import("~/scripts/repositories/CompanyStrikingOffWaiverRepository").CompanyStrikingOffWaiverRepository
+      companySwitchOuts: import("~/scripts/repositories/CompanySwitchOutRepository").CompanySwitchOutRepository
       companyTermOfReferences: import("~/scripts/repositories/CompanyTermOfReferenceRepository").CompanyTermOfReferenceRepository
       countries: import("~/scripts/repositories/CountryRepository").CountryRepository
       directorDeclarationConflictOfInterests: import("~/scripts/repositories/DirectorDeclarationConflictOfInterestRepository").DirectorDeclarationConflictOfInterestRepository
       directorInvitations: import("~/scripts/repositories/DirectorInvitationRepository").DirectorInvitationRepository
       directors: import("~/scripts/repositories/DirectorRepository").DirectorRepository
+      documentHandovers: import("~/scripts/repositories/DocumentHandoverRepository").DocumentHandoverRepository
       documentTemplates: import("~/scripts/repositories/DocumentTemplateRepository").DocumentTemplateRepository
       files: import("~/scripts/repositories/FileRepository").FileRepository
       forms: import("~/scripts/repositories/FormRepository").FormRepository
@@ -1460,6 +1569,7 @@ declare module "pinia" {
       geminiAi: import("~/scripts/repositories/GeminiAiRepository").GeminiAiRepository
       geminiAiSessions: import("~/scripts/repositories/GeminiAiSessionRepository").GeminiAiSessionRepository
       holidayNotifications: import("~/scripts/repositories/HolidayNotificationRepository").HolidayNotificationRepository
+      labels: import("~/scripts/repositories/LabelRepository").LabelRepository
       lalamove: import("~/scripts/repositories/LalamoveRepository").LalamoveRepository
       logs: import("~/scripts/repositories/LogRepository").LogRepository
       magicLinks: import("~/scripts/repositories/MagicLinkRepository").MagicLinkRepository
@@ -1472,11 +1582,13 @@ declare module "pinia" {
       notifications: import("~/scripts/repositories/NotificationRepository").NotificationRepository
       orders: import("~/scripts/repositories/OrderRepository").OrderRepository
       paymentCarts: import("~/scripts/repositories/PaymentCartRepository").PaymentCartRepository
+      paymentNotices: import("~/scripts/repositories/PaymentNoticeRepository").PaymentNoticeRepository
       paymentOrders: import("~/scripts/repositories/PaymentOrderRepository").PaymentOrderRepository
       postcodes: import("~/scripts/repositories/PostcodeRepository").PostcodeRepository
       products: import("~/scripts/repositories/ProductRepository").ProductRepository
       progresses: import("~/scripts/repositories/ProgressRepository").ProgressRepository
       publics: import("~/scripts/repositories/PublicRepository").PublicRepository
+      publicServiceAnnouncements: import("~/scripts/repositories/PublicServiceAnnouncementRepository").PublicServiceAnnouncementRepository
       purchasedDocumentTemplates: import("~/scripts/repositories/PurchasedDocumentTemplateRepository").PurchasedDocumentTemplateRepository
       purchasedItemTrackers: import("~/scripts/repositories/PurchasedItemTrackerRepository").PurchasedItemTrackerRepository
       searchCompliance: import("~/scripts/repositories/SearchComplianceRepository").SearchComplianceRepository

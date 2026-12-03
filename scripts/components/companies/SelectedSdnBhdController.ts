@@ -2,10 +2,21 @@ import { CompanyConstants } from "~/scripts/constants/Company"
 import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 import { Error } from "~/scripts/library/Error"
 import { Filter } from "~/scripts/library/Filter"
+import { Toast } from "~/scripts/library/Toast"
+import { UploadedDocumentChecker } from "~/scripts/library/UploadedDocumentChecker"
 import { Company } from "~/scripts/models/Company"
+import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
+import type { Director } from "~/scripts/models/Director"
+import { ServicePricing } from "~/scripts/models/ServicePricing"
+import type { Shareholder } from "~/scripts/models/Shareholder"
 import { PropsApplication } from "~/scripts/props/PropsApplication"
+import { PropsAttachedNotes } from "~/scripts/props/PropsAttachedNotes"
 import { PropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
+import { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
+import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
+import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
 import { PropsServiceWrapper } from "~/scripts/props/PropsServiceWrapper"
+import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { StringUtil } from "~/scripts/utils/String"
 
@@ -13,20 +24,26 @@ export class SelectedSdnBhdController {
   companyId: Ref<string> = ref<string>("")
   company: Ref<Company> = ref<Company>(new Company())
 
+  directorEmails: Ref<string[]> = ref<string[]>([])
+  shareholderEmails: Ref<string[]> = ref<string[]>([])
+
   emitEvents: any | null = null
 
   language = useLanguage()
 
+  eventManager = useEventManagerStore()
+
   isLoading: Ref<boolean> = ref<boolean>(false)
   isShowOptions: Ref<boolean> = ref<boolean>(false)
+  isUpdatingDetails: Ref<boolean> = ref<boolean>(false)
   isShowApplicationDocuments: Ref<boolean> = ref<boolean>(false)
 
   isOverview: Ref<boolean> = ref<boolean>(true)
-  isBusiness: Ref<boolean> = ref<boolean>(false)
-  isDirectors: Ref<boolean> = ref<boolean>(false)
   isDocuments: Ref<boolean> = ref<boolean>(false)
-  isShareholders: Ref<boolean> = ref<boolean>(false)
-  isAccounting: Ref<boolean> = ref<boolean>(false)
+  isAnnualReturn: Ref<boolean> = ref<boolean>(false)
+  isFinancialStatement: Ref<boolean> = ref<boolean>(false)
+  isRolesAndAccess: Ref<boolean> = ref<boolean>(false)
+  isTransactions: Ref<boolean> = ref<boolean>(false)
 
   selectedApplicationName: Ref<string> = ref<string>("")
   selectedApplicationId: Ref<string> = ref<string>("")
@@ -38,11 +55,31 @@ export class SelectedSdnBhdController {
   isDownloading: Ref<boolean> = ref<boolean>(false)
 
   spineRef: any | null = null
+  generateAuditExemptionCertificateRef: any | null = null
+  generateResignationAndAppointmentOfCosecRef: any | null = null
+  sendPaymentNoticeRef: any | null = null
+  section236ThreeRef: any | null = null
+  letterCosecResignRef: any | null = null
+  appointCosecRef: any | null = null
+  sendEmailRef: any | null = null
+
   isPrintingSpine: Ref<boolean> = ref<boolean>(false)
 
   isNotifyingRegularise: Ref<boolean> = ref<boolean>(false)
+  isSettingToStrikedOff: Ref<boolean> = ref<boolean>(false)
+  isSettingToSwitchedOut: Ref<boolean> = ref<boolean>(false)
+
+  isAnnualReturnPaid: Ref<boolean> = ref<boolean>(false)
+  annualReturnYear: Ref<string> = ref<string>("")
+
+  uploadedDocumentChecker = ref<UploadedDocumentChecker>(new UploadedDocumentChecker(""))
 
   applicationRefs: any[] = []
+
+  isSendingTaxAgentDetails: Ref<boolean> = ref<boolean>(false)
+
+  servicePricingForPage: Ref<ServicePricing> = ref<ServicePricing>(new ServicePricing())
+  searchTextForServicePricingPage: Ref<string> = ref<string>("")
 
   constructor(companyId: string, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -56,7 +93,7 @@ export class SelectedSdnBhdController {
     }
 
     this.companyId.value = companyId
-    await this.fetchCompany()
+    await Promise.all([this.fetchCompany(), this.fetchDirectors(), this.fetchShareholders()])
   }
 
   setDocumentRef(documentRef: any): void {
@@ -67,8 +104,36 @@ export class SelectedSdnBhdController {
     this.spineRef = spineRef
   }
 
+  setGenerateAuditExemptionCertificateRef(val: any): void {
+    this.generateAuditExemptionCertificateRef = val
+  }
+
+  setGenerateResignationAndAppointmentOfCosecRef(val: any): void {
+    this.generateResignationAndAppointmentOfCosecRef = val
+  }
+
   setApplicationRefs(index: number, ref: any): void {
     this.applicationRefs[index] = ref
+  }
+
+  setSendPaymentNoticeRef(sendPaymentNoticeRef: any): void {
+    this.sendPaymentNoticeRef = sendPaymentNoticeRef
+  }
+
+  setSection236ThreeRef(section236ThreeRef: any): void {
+    this.section236ThreeRef = section236ThreeRef
+  }
+
+  setLetterCosecResignRef(letterCosecResignRef: any): void {
+    this.letterCosecResignRef = letterCosecResignRef
+  }
+
+  setAppointCosecRef(appointCosecRef: any): void {
+    this.appointCosecRef = appointCosecRef
+  }
+
+  setSendEmailRef(sendEmailRef: any): void {
+    this.sendEmailRef = sendEmailRef
   }
 
   async fetchCompany(): Promise<void> {
@@ -92,6 +157,15 @@ export class SelectedSdnBhdController {
       }
 
       this.company.value = new Company(response)
+
+      this.uploadedDocumentChecker.value = new UploadedDocumentChecker(this.companyId.value)
+      await this.uploadedDocumentChecker.value.fetchDocuments()
+
+      if (!this.hasSubmittedForYear) {
+        await this.fetchAnnualReturn()
+      } else {
+        this.isAnnualReturnPaid.value = true
+      }
     } catch (e) {
       this.company.value = new Company()
       if (e instanceof Error) {
@@ -106,59 +180,164 @@ export class SelectedSdnBhdController {
     }
   }
 
+  async fetchDirectors(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    try {
+      let repository = useDirectorStore()
+      let response = await repository.fetchAllForCompany(this.companyId.value)
+
+      this.directorEmails.value = response.map((d: Director) => {
+        return d.email
+      })
+    } catch (e) {
+      //
+    }
+  }
+
+  async fetchShareholders(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    try {
+      let repository = useShareholderStore()
+      let response = await repository.fetchAllForCompany(this.companyId.value)
+
+      this.shareholderEmails.value = response.map((d: Shareholder) => {
+        return d.email
+      })
+    } catch (e) {
+      //
+    }
+  }
+
+  async fetchAnnualReturn(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    let repository = useCompanyAnnualReturnStore()
+    let filter = new Filter()
+    filter.companyId = this.companyId.value
+    filter.take = 5
+    filter.sortOrder = "desc"
+    filter.orderBy = "year"
+    let response = await repository.fetchAll(filter)
+
+    if (response.totalRecords <= 0) {
+      this.isAnnualReturnPaid.value = false
+      return
+    }
+
+    let requestsForYear = response.data
+      .map((d: any) => {
+        return new CompanyAnnualReturnRequest(d)
+      })
+      .filter((d: CompanyAnnualReturnRequest) => {
+        return d.year === this.yearToLodge
+      })
+
+    if (requestsForYear.length <= 0) {
+      this.isAnnualReturnPaid.value = false
+      return
+    }
+
+    let paidForYear = requestsForYear.find((d: CompanyAnnualReturnRequest) => {
+      return !StringUtil.isNullOrEmpty(d.paidAt)
+    })
+
+    if (!paidForYear) {
+      this.isAnnualReturnPaid.value = false
+      return
+    }
+
+    this.isAnnualReturnPaid.value = true
+  }
+
   onOverviewClicked(): void {
     this.isOverview.value = true
-    this.isBusiness.value = false
-    this.isDirectors.value = false
     this.isDocuments.value = false
-    this.isShareholders.value = false
-    this.isAccounting.value = false
-  }
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
-  onBusinessClicked(): void {
-    this.isOverview.value = false
-    this.isBusiness.value = true
-    this.isDirectors.value = false
-    this.isDocuments.value = false
-    this.isShareholders.value = false
-    this.isAccounting.value = false
-  }
-
-  onDirectorsClicked(): void {
-    this.isOverview.value = false
-    this.isBusiness.value = false
-    this.isDirectors.value = true
-    this.isDocuments.value = false
-    this.isShareholders.value = false
-    this.isAccounting.value = false
+    this.servicePricingForPage.value = new ServicePricing()
+    this.searchTextForServicePricingPage.value = ""
   }
 
   onDocumentsClicked(): void {
     this.isOverview.value = false
-    this.isOverview.value = false
-    this.isBusiness.value = false
-    this.isDirectors.value = false
     this.isDocuments.value = true
-    this.isShareholders.value = false
-    this.isAccounting.value = false
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
+
+    this.servicePricingForPage.value = new ServicePricing()
+    this.searchTextForServicePricingPage.value = ""
   }
 
-  onShareholdersClicked(): void {
+  async onAnnualReturnClicked(): Promise<void> {
     this.isOverview.value = false
-    this.isBusiness.value = false
-    this.isDirectors.value = false
     this.isDocuments.value = false
-    this.isShareholders.value = true
-    this.isAccounting.value = false
+    this.isAnnualReturn.value = true
+    this.isFinancialStatement.value = false
+    this.isTransactions.value = false
+
+    // Fetch service pricing
+    try {
+      let repository = useServicePricingStore()
+      let response = await repository.fetchDefault(CompanyConstants.TARGET_LODGE_ANNUAL_RETURN)
+
+      if (response) {
+        this.servicePricingForPage.value = new ServicePricing(response)
+      } else {
+        this.servicePricingForPage.value = new ServicePricing()
+      }
+    } catch (e) {
+      this.servicePricingForPage.value = new ServicePricing()
+    }
+    this.searchTextForServicePricingPage.value = "annual return"
   }
 
-  onAccountingClicked(): void {
+  onFinancialStatementClicked(): void {
     this.isOverview.value = false
-    this.isBusiness.value = false
-    this.isDirectors.value = false
     this.isDocuments.value = false
-    this.isShareholders.value = false
-    this.isAccounting.value = true
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = true
+    this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
+
+    this.searchTextForServicePricingPage.value = "financial statement"
+    this.servicePricingForPage.value = new ServicePricing()
+  }
+
+  onRolesAndAccessesClicked(): void {
+    this.isOverview.value = false
+    this.isDocuments.value = false
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = true
+    this.isTransactions.value = false
+
+    this.servicePricingForPage.value = new ServicePricing()
+    this.searchTextForServicePricingPage.value = ""
+  }
+
+  onTransactionsClicked(): void {
+    this.isOverview.value = false
+    this.isDocuments.value = false
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
+    this.isTransactions.value = true
+
+    this.servicePricingForPage.value = new ServicePricing()
+    this.searchTextForServicePricingPage.value = ""
   }
 
   onOptionsClicked(): void {
@@ -169,12 +348,98 @@ export class SelectedSdnBhdController {
     //
   }
 
-  onStrikeOffClicked(): void {
-    //
+  async onStrikeOffClicked(): Promise<void> {
+    if (this.isSettingToStrikedOff.value) {
+      return
+    }
+
+    try {
+      this.isSettingToStrikedOff.value = true
+      let repository = useCompanyStore()
+
+      let response = await repository.setToStrikedOff(this.companyId.value)
+
+      if (!response) {
+        throw repository.error
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Data Sdn Bhd telah berjaya dikemaskini."
+        : "You have marked this Sdn Bhd as Striked Off."
+      let toastMessage = this.language.isMalay()
+        ? "Data ini akan disimpan selama 7 tahun sebelum dilupus."
+        : "The data will be retained for the next 7 years."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+
+      let router = useRouter()
+      router.push("/sdnbhds/all")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isSettingToStrikedOff.value = false
+    }
   }
 
-  onSwitchOutClicked(): void {
-    // initiate switchout process
+  async onSwitchOutClicked(): Promise<void> {
+    if (this.isSettingToSwitchedOut.value) {
+      return
+    }
+
+    try {
+      this.isSettingToSwitchedOut.value = true
+      let repository = useCompanyStore()
+
+      let response = await repository.setToSwitchedOut(this.companyId.value)
+
+      if (!response) {
+        throw repository.error
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Data Sdn Bhd telah berjaya dikemaskini."
+        : "You have marked this Sdn Bhd as Switched Out."
+      let toastMessage = this.language.isMalay()
+        ? "Data ini akan disimpan selama 7 tahun sebelum dilupus."
+        : "The data will be retained for the next 7 years."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+
+      let router = useRouter()
+      router.push("/sdnbhds/all")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isSettingToSwitchedOut.value = false
+    }
+  }
+
+  onOpenGenerateAuditExemptionCertificate(): void {
+    if (!this.generateAuditExemptionCertificateRef) {
+      return
+    }
+
+    this.generateAuditExemptionCertificateRef.show()
+  }
+
+  onOpenGenerateResignationAndAppointmentOfCosec(): void {
+    if (!this.generateResignationAndAppointmentOfCosecRef) {
+      return
+    }
+
+    this.generateResignationAndAppointmentOfCosecRef.show()
   }
 
   onApplicationClicked(selectedService: string): void {
@@ -275,6 +540,86 @@ export class SelectedSdnBhdController {
     }
   }
 
+  onIsAnnualReturnPaidUpdated(isAnnualReturnPaid: boolean): void {
+    this.isAnnualReturnPaid.value = isAnnualReturnPaid
+  }
+
+  onAnnualReturnYearLodge(yearToLodge: string): void {
+    this.annualReturnYear.value = yearToLodge
+  }
+
+  onAskPaymentClicked(): void {
+    this.isShowOptions.value = false
+
+    if (this.sendPaymentNoticeRef) {
+      this.sendPaymentNoticeRef.show()
+    }
+  }
+
+  onGenerateSection236Clicked(): void {
+    this.isShowOptions.value = false
+    if (this.section236ThreeRef) {
+      this.section236ThreeRef.show()
+    }
+  }
+
+  onGenerateLetterCosecResignClicked(): void {
+    this.isShowOptions.value = false
+    if (this.letterCosecResignRef) {
+      this.letterCosecResignRef.show()
+    }
+  }
+
+  onGenerateAppointCosecClicked(): void {
+    this.isShowOptions.value = false
+    if (this.appointCosecRef) {
+      this.appointCosecRef.show()
+    }
+  }
+
+  onSendEmailClicked(): void {
+    this.isShowOptions.value = false
+    if (this.sendEmailRef) {
+      this.sendEmailRef.show()
+    }
+  }
+
+  onEmailTriggered(): void {
+    if (!this.eventManager.isSendingEmail || !this.eventManager.propsSendEmail) {
+      return
+    }
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
+  onSendTaxAgentNotice(): void {
+    this.isSendingTaxAgentDetails.value = true
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
+  onEmailClosed(): void {
+    this.isSendingTaxAgentDetails.value = false
+  }
+
+  get companyName(): string {
+    let companyName = this.company.value.getFullName()
+    companyName = companyName.replace("SDN BHD", "SDN. BHD.")
+    return companyName
+  }
+
+  get companyDashboardUrl(): string {
+    return `https://cosec.icompany.my/sdnbhd/${this.companyId.value}`
+  }
+
   get hasCompanyLogo(): boolean {
     return this.company.value.companyLogo !== null && !StringUtil.isNullOrEmpty(this.company.value.companyLogo.url)
   }
@@ -304,11 +649,19 @@ export class SelectedSdnBhdController {
   }
 
   get strikeOff(): string {
-    return this.language.isMalay() ? "Strike Off" : "Strike Off"
+    return this.language.isMalay() ? "Striked Off" : "Striked Off"
   }
 
   get switchOut(): string {
-    return this.language.isMalay() ? "Switch Out" : "Switch Out"
+    return this.language.isMalay() ? "Switched Out" : "Switched Out"
+  }
+
+  get auditExemption(): string {
+    return this.language.isMalay() ? "Switched Out" : "Switched Out"
+  }
+
+  get paymentOrder(): string {
+    return this.language.isMalay() ? "+ Payment Order" : "+ Payment Order"
   }
 
   get overview(): string {
@@ -325,6 +678,22 @@ export class SelectedSdnBhdController {
 
   get documents(): string {
     return this.language.isMalay() ? "Dokumen" : "Documents"
+  }
+
+  get annualReturn(): string {
+    return this.language.isMalay() ? `Penyata Tahunan` : `Annual Return`
+  }
+
+  get financialStatement(): string {
+    return this.language.isMalay() ? "Penyata Kewangan" : "Financial Statement"
+  }
+
+  get rolesAndAccesses(): string {
+    return this.language.isMalay() ? "Peranan & Akses" : "Roles & Access"
+  }
+
+  get payments(): string {
+    return this.language.isMalay() ? "Bayaran Dibuat" : "Payments Made"
   }
 
   get shareholders(): string {
@@ -367,5 +736,159 @@ export class SelectedSdnBhdController {
 
   get companyDocumentProps(): PropsCompanyDocument {
     return new PropsCompanyDocument(this.companyId.value, new Filter())
+  }
+
+  get incorporationDateLabel(): string {
+    return this.language.isMalay() ? "Tarikh Diperbadankan" : "Date of Incorporation"
+  }
+
+  get incorporationDate(): string {
+    if (!this.company.value) {
+      return ""
+    }
+
+    let time = useLocalTime()
+
+    return time.formatDateOnlyFull(this.company.value.incorporatedAt ?? "")
+  }
+
+  get yearToLodge(): string {
+    let dayjs = useDayjs()
+
+    // if (this.hasSubmittedForYear) {
+    //   return dayjs().add(1, "year").format("YYYY")
+    // }
+
+    let incorporatedAt = dayjs(this.company.value.incorporatedAt)
+
+    if (dayjs().year() === incorporatedAt.year()) {
+      return dayjs().add(1, "year").format("YYYY")
+    }
+
+    return dayjs().format("YYYY")
+  }
+
+  get currentYearAnnualReturnDate(): string {
+    let dayjs = useDayjs()
+
+    let currentYear = dayjs().year()
+    let incorporatedAt = dayjs(this.company.value.incorporatedAt)
+
+    let annualReturnDate = dayjs(this.company.value.incorporatedAt).year(currentYear)
+    return annualReturnDate.format("YYYY-MM-DD")
+  }
+
+  get isSubmittingForYear(): boolean {
+    let dayjs = useDayjs()
+    return this.yearToLodge === dayjs().format("YYYY")
+  }
+
+  get hasSubmittedForYear(): boolean {
+    let dayjs = useDayjs()
+    if (this.yearToLodge !== dayjs().format("YYYY")) {
+      return true //
+    }
+
+    return this.uploadedDocumentChecker.value.isDocumentUploaded(
+      DocumentTargets.TARGET_LODGE_ANNUAL_RETURN,
+      this.currentYearAnnualReturnDate
+    )
+  }
+
+  get latestSection68(): CompanyDocument | null {
+    return this.uploadedDocumentChecker.value.latestDocument(
+      DocumentTargets.TARGET_LODGE_ANNUAL_RETURN,
+      this.currentYearAnnualReturnDate
+    )
+  }
+
+  get isShowWarningForAnnualReturn(): boolean {
+    if (this.hasSubmittedForYear || !this.isSubmittingForYear) {
+      return false
+    }
+
+    return !this.isAnnualReturnPaid.value
+  }
+
+  get financialStatementSubmissionsProp(): PropsFinancialStatementSubmissions {
+    return new PropsFinancialStatementSubmissions(
+      this.company.value.id,
+      this.company.value,
+      this.company.value.name,
+      this.company.value.incorporatedAt,
+      null,
+      false,
+      false
+    )
+  }
+
+  get sendPaymentNoticeProps(): PropsSendPaymentNotice {
+    let props = new PropsSendPaymentNotice(
+      "Company",
+      this.company.value.id,
+      this.company.value.getFullName(),
+      "company",
+      this.company.value.id,
+      this.company.value.billingInfo(),
+      this.company.value.deliveryInfo()
+    )
+
+    props.emailRecipients = this.directorEmails.value
+    props.selectedServicePricings = [this.servicePricingForPage.value]
+    props.servicePricingFilter = this.searchTextForServicePricingPage.value
+
+    return props
+  }
+
+  get subscriptionExpiryDate(): string {
+    if (this.subscriptionStatus === "active") {
+      return `Due ${this.company.value.subscriptionExpiryDate()}`
+    }
+
+    return `${StringUtil.capitalize(this.subscriptionStatus)} on ${this.company.value.subscriptionExpiryDate()}`
+  }
+
+  get subscriptionStatus(): string {
+    return this.company.value.subscriptionStatus()
+  }
+
+  get sendEmailProps(): PropsSendEmail {
+    let props = new PropsSendEmail([], "", "", [])
+    if (this.eventManager.isSendingEmail && this.eventManager.propsSendEmail) {
+      props = this.eventManager.propsSendEmail
+    }
+
+    if (this.isSendingTaxAgentDetails.value) {
+      props.recipients = this.directorEmails.value
+      props.subject = this.taxAgentEmailTitle
+      props.content = this.taxAgentEmailContent
+    }
+
+    props.directorEmails = this.directorEmails.value
+    props.shareholderEmails = this.shareholderEmails.value
+
+    return props
+  }
+
+  get taxAgentEmailContent(): string {
+    let paragraphs = [
+      `Hello ${this.directorEmails.value.length <= 1 ? "Director" : "Directors"},`,
+      `We have just received this from HASIL and thought it may warrant your attention.`,
+      `We note that there is no Directors’ Circular Resolution (DCR) for the Appointment of the Tax Agent on record. While this appears to be a procedural irregularity, it may be regularised by clicking <a href="https://cosec.icompany.my/sdnbhd/${this.companyId.value}/compliance/appointment-of-tax-agent">here</a>.`,
+      `We are bringing this to your attention for your information and consideration.`,
+      `Thank you.`,
+      "",
+      `Best Wishes<br><b>iCompany Systems</b>`,
+      `------------------------------------------------`,
+    ]
+    return paragraphs.join("<br>")
+  }
+
+  get taxAgentEmailTitle(): string {
+    return "[FORWARDING] - TAJUK : TAWARAN PELANTIKAN DAN PEMBERIAN KUASA MEMFAIL SECARA ELEKTRONIK KEPADA EJEN CUKAI"
+  }
+
+  get attachedNotesProps(): PropsAttachedNotes {
+    return new PropsAttachedNotes("company", this.companyId.value)
   }
 }

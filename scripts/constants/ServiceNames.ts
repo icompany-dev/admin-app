@@ -174,6 +174,13 @@ export class ServiceNames {
     "appointment-of-auditor",
     "compliance"
   )
+  static taxAgentAppointment: ServiceName = new ServiceName(
+    "Appointment of Tax Agent",
+    "Perlantikan Tax Agent",
+    "company_tax_agent_appointment",
+    "appointment-of-tax-agent",
+    "compliance"
+  )
   static customResolution: ServiceName = new ServiceName(
     "Draft Resolution",
     "Resolusi Draf",
@@ -270,6 +277,41 @@ export class ServiceNames {
     "tekun-applications",
     "documents"
   )
+  static switchOuts: ServiceName = new ServiceName(
+    "Switch Outs",
+    "Switch Outs",
+    "company_switch_out",
+    "switch-outs",
+    "director"
+  )
+  static paymentToDirectors: ServiceName = new ServiceName(
+    "Payment to Directors",
+    "Bayaran ke Pengarah",
+    "company_director_payment",
+    "payment-to-directors",
+    "director"
+  )
+  static userPaymentTokens: ServiceName = new ServiceName(
+    "Add Tokens",
+    "Tambah Token",
+    "user_payment_token_transaction",
+    "payment-to-directors",
+    "director"
+  )
+  static paymentNotice: ServiceName = new ServiceName(
+    "Payment Order",
+    "Arahan Bayaran",
+    "payment_notice",
+    "payment-to-directors",
+    "director"
+  )
+  static strikingOff: ServiceName = new ServiceName(
+    "Striking Off",
+    "Striking Off",
+    "company_striking_off_resolution",
+    "striking-off",
+    "director"
+  )
 
   static names: ServiceName[] = [
     this.applicationIncorporation,
@@ -295,6 +337,7 @@ export class ServiceNames {
     this.auditCirculation,
     this.auditEot,
     this.auditorAppointment,
+    this.taxAgentAppointment,
     this.customResolution,
     this.setFinancialYearEnd,
     this.managementAccount,
@@ -309,5 +352,10 @@ export class ServiceNames {
     this.changeSignatories,
     this.documentRequests,
     this.tekunApplications,
+    this.switchOuts,
+    this.paymentToDirectors,
+    this.userPaymentTokens,
+    this.paymentNotice,
+    this.strikingOff,
   ]
 }

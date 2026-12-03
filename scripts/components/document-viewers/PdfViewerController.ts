@@ -78,6 +78,12 @@ export class PdfViewerController {
     }
   }
 
+  async setZoomLevel(zoomLevel: number): Promise<void> {
+    this.zoomLevel.value = zoomLevel
+
+    await this.renderPdf()
+  }
+
   getPageRange(): string[] {
     return Array.from({ length: this.numberOfPages.value }, (_, i) => (i + 1).toString())
   }
@@ -165,7 +171,7 @@ export class PdfViewerController {
       return ""
     }
 
-    let scaledHeight = this.documentHeight.value * scaleFactor
+    let scaledHeight = this.documentHeight.value * scaleFactor + 40
 
     return `transform: scale(${scaleFactor}); max-height: ${scaledHeight}px;`
   }
@@ -179,7 +185,8 @@ export class PdfViewerController {
       return "min-height: 535px;"
     }
 
-    return `max-height: ${this.documentHeight.value * this.documentScaler.value.scaleFactor}px;`
+    // 40px is the padding-bottom
+    return `max-height: ${this.documentHeight.value * this.documentScaler.value.scaleFactor + 40}px;`
   }
 
   getEnlargedClass(): string {

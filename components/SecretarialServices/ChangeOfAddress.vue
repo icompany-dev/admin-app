@@ -11,6 +11,7 @@
         @documentSelected="controller.onDocumentTargetSelected($event)"
         @download="controller.onDownloadClicked()"
         @convertToForms="controller.onConvertToForms()"
+        @dataUpdated="controller.onDataUpdated()"
       />
     </div>
     <div class="document-container">
@@ -52,6 +53,14 @@
     const target = controller.selectedDocumentTarget.value
     return target && componentMap[target] ? componentMap[target] : null
   })
+
+  watch(
+    documentRef,
+    (newVal) => {
+      controller.setDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
 </script>
 
 <style lang="scss">

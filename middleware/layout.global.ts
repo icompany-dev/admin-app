@@ -8,28 +8,28 @@ export default defineNuxtRouteMiddleware((to) => {
       },
       layoutTransition: {
         name: "layout-change",
-        mode: "in-out",
+        mode: "out-in",
       },
     },
     auth: {
       layout: "auth",
       layoutTransition: {
         name: "layout-fade",
-        mode: "in-out",
+        mode: "out-in",
       },
     },
     default: {
       layout: "default",
       layoutTransition: {
         name: "layout-fade",
-        mode: "in-out",
+        mode: "out-in",
       },
     },
     public: {
       layout: "public",
       layoutTransition: {
         name: "layout-fade",
-        mode: "in-out",
+        mode: "out-in",
       },
     },
   }
@@ -42,7 +42,7 @@ export default defineNuxtRouteMiddleware((to) => {
 
   if (isAuthRoute) {
     Object.assign(to.meta, metaPresets.auth)
-  } else if (path.startsWith("/public")) {
+  } else if (path.startsWith("/public") || path.startsWith("/blank")) {
     Object.assign(to.meta, metaPresets.public)
   } else {
     Object.assign(to.meta, metaPresets.default)

@@ -5,6 +5,9 @@ import { CompanyConstants } from "~/scripts/constants/Company"
 import { ServiceName, ServiceNames } from "../constants/ServiceNames"
 import { StringUtil } from "../utils/String"
 import { PropsSecretarialServices } from "../props/PropsSecretarialServices"
+import type { IRepositoryStore } from "../models/IRepositoryStore"
+import { SecretarialServiceUtil } from "../utils/SecretarialServices"
+import { PropsCreateNewApplication } from "../props/PropsCreateNewApplication"
 
 export class PageSdnBhdSecretarialServicesController extends PageController {
   targetName: Ref<string> = ref<string>("")
@@ -12,6 +15,10 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
   searchText: Ref<string> = ref<string>("")
   sortOrder: Ref<string> = ref<string>("asc")
   isIncludeDemo: Ref<boolean> = ref<boolean>(false)
+  isShowPaidOnly: Ref<boolean> = ref<boolean>(true)
+  isShowCustomResolution: Ref<boolean> = ref<boolean>(false)
+
+  applicationsRef: any | null = null
 
   route = useRoute()
 
@@ -22,6 +29,10 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
     super(title, description, "Secretarial Services")
 
     this.setTitleDescription()
+  }
+
+  setApplicationsRef(applicationsRef: any): void {
+    this.applicationsRef = applicationsRef
   }
 
   onSearchInput(searchInput: string): void {
@@ -36,6 +47,16 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
 
     if (data.orderColumn === "Show Demo") {
       this.isIncludeDemo.value = data.sortOrder ? true : false
+      return
+    }
+
+    if (data.orderColumn === "Show Paid Only") {
+      this.isShowPaidOnly.value = data.sortOrder ? true : false
+      return
+    }
+
+    if (data.orderColumn === "Show Custom Reso") {
+      this.isShowCustomResolution.value = data.sortOrder ? true : false
       return
     }
   }
@@ -81,6 +102,12 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
       case CompanyConstants.TARGET_AMENDMENT_NAME:
         this.pageAlias = "Change Business Name"
         break
+      case CompanyConstants.TARGET_AUDITOR_APPOINTMENT:
+        this.pageAlias = "Appoint Auditor"
+        break
+      case CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT:
+        this.pageAlias = "Appoint Tax Agent"
+        break
       case CompanyConstants.TARGET_AUDIT_CIRCULATION:
         this.pageAlias = "Financial Statement Circulation"
         break
@@ -108,6 +135,9 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
       case CompanyConstants.TARGET_DIRECTOR_MANAGER_APPOINTMENT:
         this.pageAlias = "Appoint a CEO"
         break
+      case CompanyConstants.TARGET_DIRECTOR_PAYMENT:
+        this.pageAlias = "Payment to Director"
+        break
       case CompanyConstants.TARGET_DIRECTOR_RESIGNATION:
         this.pageAlias = "Resign as Director"
         break
@@ -116,6 +146,9 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
         break
       case CompanyConstants.TARGET_AUDITOR_APPOINTMENT:
         this.pageAlias = "Appointment of Auditor"
+        break
+      case CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT:
+        this.pageAlias = "Appointment of Tax Agent"
         break
       case CompanyConstants.TARGET_SET_FINANCIAL_YEAR_END:
         this.pageAlias = "Set/Change Financial Year End"
@@ -187,6 +220,12 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
     //
   }
 
+  onProceedCreateApplication(): void {
+    if (this.applicationsRef) {
+      this.applicationsRef.init()
+    }
+  }
+
   get serviceName(): string {
     return Array.isArray(this.route.params.service_name)
       ? this.route.params.service_name[0]
@@ -202,7 +241,17 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
   }
 
   get propsDataOrders(): PropsDataOrders[] {
-    return [new PropsDataOrders(this.sortOrderLabel, "asc"), new PropsDataOrders("Show Demo", "false")]
+    let props = [
+      new PropsDataOrders(this.sortOrderLabel, "asc"),
+      new PropsDataOrders("Show Demo", "false"),
+      new PropsDataOrders("Show Paid Only", "true"),
+    ]
+
+    if (this.isDocumentRequestPage) {
+      props.push(new PropsDataOrders("Show Custom Reso", "false"))
+    }
+
+    return props
   }
 
   get tableFilterProps(): PropsTableFilter {
@@ -218,6 +267,24 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
   }
 
   get secretarialServicesProps(): PropsSecretarialServices {
-    return new PropsSecretarialServices(this.searchText.value, this.isIncludeDemo.value, this.targetName.value)
+    return new PropsSecretarialServices(
+      this.searchText.value,
+      this.isIncludeDemo.value,
+      this.isShowPaidOnly.value,
+      this.isShowCustomResolution.value,
+      this.targetName.value
+    )
+  }
+
+  get repositoryByTarget(): IRepositoryStore | null {
+    return SecretarialServiceUtil.getRepositoryByTarget(this.targetName.value)
+  }
+
+  get createNewApplicationProps(): PropsCreateNewApplication {
+    return new PropsCreateNewApplication(this.repositoryByTarget, this.targetName.value)
+  }
+
+  get isDocumentRequestPage(): boolean {
+    return this.targetName.value === CompanyConstants.TARGET_DOCUMENT_REQUEST
   }
 }

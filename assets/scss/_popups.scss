@@ -112,12 +112,17 @@
             font-size: 1.1rem;
             display: inline-block;
           }
+        }
 
-          .form-control {
-            background-color: var(--bs-white);
-            padding: 5px;
-            border-radius: 5px;
-            border: 1px solid var(--form-control-border-color);
+        .form-control {
+          background-color: var(--bs-white);
+          padding: 5px;
+          border-radius: 5px;
+          border: 1px solid var(--form-control-border-color);
+          max-width: 100%;
+
+          &::placeholder {
+            color: var(--bs-gray-500);
           }
         }
 
@@ -311,7 +316,7 @@
     opacity: 1;
     visibility: visible;
     transform: scale(1);
-    z-index: 10;
+    z-index: 51;
 
     .popup-content {
       transform: scale(1);

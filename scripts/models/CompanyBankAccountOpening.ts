@@ -9,6 +9,7 @@ import type { IModelApplication } from "./IModelApplication"
 import { OnlineBanking } from "../types/banks/OnlineBanking"
 import { AllianceBankApplicationDetails } from "../types/banks/AllianceBankApplicationDetails"
 import { AffinBankApplicationDetails } from "../types/banks/AffinBankApplicationDetails"
+import { CimbBankApplicationDetails } from "../types/banks/CimbBankApplicationDetails"
 
 export class CompanyBankAccountOpening
   extends Application
@@ -29,6 +30,7 @@ export class CompanyBankAccountOpening
 
   allianceBankApplicationDetails: AllianceBankApplicationDetails | null = null
   affinBankApplicationDetails: AffinBankApplicationDetails | null = null
+  cimbBankApplicationDetails: CimbBankApplicationDetails | null = null
 
   constructor(data: any | null = null) {
     super()
@@ -57,7 +59,11 @@ export class CompanyBankAccountOpening
             return new CompanyBankSignatory(d)
           })
         : []
-    this.metaData = data.meta_data ? JSON.parse(JSON.stringify(data.meta_data)) : {}
+    this.metaData = _.cloneDeep(data.meta_data ?? {})
+
+    if (this.metaData.location_id == null && data.location_id != null) {
+      this.metaData.location_id = data.location_id
+    }
     this.requirements = data.requirements ? JSON.parse(JSON.stringify(data.requirements)) : []
 
     if (data.meta_data) {
@@ -77,6 +83,10 @@ export class CompanyBankAccountOpening
 
       if (data.meta_data.affin_bank_details) {
         this.affinBankApplicationDetails = new AffinBankApplicationDetails(data.meta_data.affin_bank_details)
+      }
+
+      if (data.meta_data.cimb_bank_details) {
+        this.cimbBankApplicationDetails = new CimbBankApplicationDetails(data.meta_data.cimb_bank_details)
       }
     }
   }
@@ -107,6 +117,9 @@ export class CompanyBankAccountOpening
         ? new AffinBankApplicationDetails(data.affinBankApplicationDetails)
         : null
 
+    this.cimbBankApplicationDetails =
+      data.cimbBankApplicationDetails !== null ? new CimbBankApplicationDetails(data.cimbBankApplicationDetails) : null
+
     this.resolutionDate = data.resolutionDate
   }
 
@@ -122,11 +135,17 @@ export class CompanyBankAccountOpening
       meta_data: {
         type: this.signatoryType,
         online_banking: this.onlineBanking,
+        ...(this.metaData.location_id != null && {
+          location_id: this.metaData.location_id,
+        }),
         ...(this.allianceBankApplicationDetails !== null && {
           alliance_bank_details: this.allianceBankApplicationDetails,
         }),
         ...(this.affinBankApplicationDetails !== null && {
           affin_bank_details: this.affinBankApplicationDetails,
+        }),
+        ...(this.cimbBankApplicationDetails !== null && {
+          cimb_bank_details: this.cimbBankApplicationDetails,
         }),
       },
       requirements: this.requirements,

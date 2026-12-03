@@ -5,6 +5,25 @@
   >
     <div class="name human-detail">
       {{ controller.name }}
+      <span
+        @click="controller.onOpenNricClicked()"
+        class="action-icon"
+        title="Identification"
+      >
+        <i
+          class="fa-solid"
+          :class="controller.userDetail.value.identificationType === 'passport' ? 'fa-passport' : 'fa-address-card'"
+        />
+      </span>
+
+      <span
+        style="margin-left: 5px"
+        class="action-link"
+        @click="controller.onGenerateMagicLink()"
+        title="MAGIC LINK: Open User Account."
+      >
+        <i class="fa-regular fa-link"></i>
+      </span>
       <CopyValue :value="controller.name" />
     </div>
     <div class="human-detail">
@@ -13,30 +32,69 @@
       {{ controller.identificationNumber }}
       <CopyValue :value="controller.identificationNumber" />
     </div>
-    <div class="human-detail">
-      <i class="fa-brands fa-whatsapp" />
+    <div
+      class="human-detail"
+      v-if="props.isEditable && controller.isForeigner"
+    >
+      <i class="fa-regular fa-calendar" />
       <span class="human-detail-content">
-        {{ controller.phone }}
+        Passport Expires On:
+        <input
+          type="date"
+          class="form-control"
+          v-model="controller.userDetail.value.passportExpiryDate"
+          @change="emit('updatePassportExpiry', controller.passportExpiryDate)"
+        />
       </span>
-      <CopyValue :value="controller.phone" />
+      <CopyValue :value="controller.passportExpiryDate" />
     </div>
-    <div class="human-detail">
-      <i class="fa-regular fa-envelope" />
-      <span
-        class="action-clickable"
-        @click="controller.onEmailClicked()"
-      >
-        {{ controller.email }}
+    <div
+      class="human-detail date-of-birth"
+      v-if="props.isEditable"
+    >
+      <i class="fa-regular fa-calendar" />
+      <span class="human-detail-content">
+        Date of Birth
+        <input
+          type="date"
+          class="form-control"
+          v-model="controller.userDetail.value.birthdate"
+          @change="emit('updateDateOfBirth', controller.dateOfBirth)"
+        />
       </span>
-      <CopyValue :value="controller.email" />
+      <CopyValue :value="controller.dateOfBirth" />
     </div>
-
     <div class="human-detail">
       <i class="fa-regular fa-user" />
       <span class="human-detail-content">
         {{ controller.race }}
       </span>
       <CopyValue :value="controller.race" />
+    </div>
+    <div
+      class="human-detail"
+      v-if="!props.isEditable"
+    >
+      <i class="fa-regular fa-globe" />
+      <span class="human-detail-content">
+        {{ controller.nationality }}
+      </span>
+      <CopyValue :value="controller.nationality" />
+    </div>
+    <div
+      class="human-detail"
+      v-if="props.isEditable"
+    >
+      <i class="fa-regular fa-globe" />
+      <span class="human-detail-content">
+        <input
+          type="text"
+          class="form-control"
+          v-model="controller.userDetail.value.citizenship"
+          @change="emit('updateCitizenship', controller.nationality)"
+        />
+      </span>
+      <CopyValue :value="controller.nationality" />
     </div>
     <div class="human-detail align-start">
       <i class="fa-regular fa-home" />
@@ -67,16 +125,98 @@
         <CopyValue :value="controller.addressCountry" />
       </span>
     </div>
+    <div class="human-detail">
+      <i class="fa-brands fa-whatsapp" />
+      <span class="human-detail-content">
+        {{ controller.phone }}
+      </span>
+      <CopyValue :value="controller.phone" />
+    </div>
+    <div class="human-detail">
+      <i class="fa-regular fa-envelope" />
+      <span
+        class="action-clickable"
+        @click="controller.onEmailClicked()"
+      >
+        {{ controller.email }}
+      </span>
+      <CopyValue :value="controller.email" />
+    </div>
+
+    <Teleport to="body">
+      <Transition name="nric-drawer">
+        <div
+          v-if="controller.isShowNric.value"
+          class="nric-display-drawer"
+          @click.self="controller.onCloseNricClicked()"
+        >
+          <div class="nric-document-content">
+            <IdentificationDocumentWatermark
+              v-bind="controller.identificationDocumentWatermarkProps"
+              ref="identificationRef"
+            />
+          </div>
+
+          <div class="nric-document-editor">
+            <div class="nric-document-editor-input-wrapper">
+              <div class="label">Document Title:</div>
+              <input
+                type="text"
+                v-model="controller.nricDownloadTitle.value"
+                class="form-control"
+              />
+            </div>
+
+            <div class="nric-document-editor-input-wrapper">
+              <div class="label">Document Subtitle:</div>
+              <input
+                type="text"
+                v-model="controller.nricDownloadSubtitle.value"
+                class="form-control"
+              />
+            </div>
+
+            <div class="nric-document-editor-input-wrapper">
+              <div class="label">Purpose Watermark:</div>
+              <input
+                type="text"
+                v-model="controller.nricDownloadPurpose.value"
+                class="form-control"
+              />
+            </div>
+
+            <div class="action-buttons">
+              <div
+                class="btn btn-sm btn-submit"
+                @click="controller.onDownloadNricClicked()"
+              >
+                Download
+              </div>
+              <div
+                class="btn btn-sm btn-danger"
+                @click="controller.onCloseNricClicked()"
+              >
+                Close
+              </div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script lang="ts" setup>
   import CopyValue from "../Buttons/CopyValue.vue"
+  import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
   import { UserDetailController } from "~/scripts/components/users/UserDetailController"
   import type { IPropsUserDetail } from "~/scripts/props/PropsUserDetail"
 
   const props = defineProps<IPropsUserDetail>()
-  const emit = defineEmits([])
+
+  const emit = defineEmits(["updateDateOfBirth", "updateCitizenship", "updatePassportExpiry"])
+
+  const identificationRef = ref(null)
 
   const controller = new UserDetailController(props, emit)
 
@@ -86,6 +226,14 @@
       controller.setDataFromProps(newVal)
     },
     { deep: true }
+  )
+
+  watch(
+    identificationRef,
+    (newVal) => {
+      controller.setIdentificationRef(newVal)
+    },
+    { immediate: true }
   )
 </script>
 

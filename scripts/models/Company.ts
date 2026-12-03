@@ -11,6 +11,8 @@ import { CompanyBranch } from "./CompanyBranch"
 import { Error } from "~/scripts/library/Error"
 import { StringUtil } from "../utils/String"
 import { Tag } from "./Tag"
+import { DeliveryInfo } from "./DeliveryInfo"
+import fa from "zod/v4/locales/fa.cjs"
 
 export class Company implements IModel<Company> {
   id: string = ""
@@ -41,9 +43,12 @@ export class Company implements IModel<Company> {
   applicationIncorporationId: string | null = null
   applicationSwitchId: string | null = null
   companySecretaryId: string | null = null
+  hasSwitchedOut: boolean = false
+  hasStrikedOut: boolean = false
   createdAt: string | null = null
   updatedAt: string | null = null
   isDemo: boolean = false
+  formerName: string | null = null
 
   tags: Tag[] = []
 
@@ -79,6 +84,7 @@ export class Company implements IModel<Company> {
     this.applicationIncorporationId = data.application_incorporation_id ?? null
     this.applicationSwitchId = data.application_switch_id ?? null
     this.incorporatedAt = data.incorporated_at
+    this.formerName = data.former_name ?? null
     this.msicCodeAssigns =
       data.msic_code_assigns && Array.isArray(data.msic_code_assigns)
         ? data.msic_code_assigns.map((d: any) => {
@@ -88,7 +94,7 @@ export class Company implements IModel<Company> {
     this.ordinaryShares = data.ordinary_shares ?? 0
     this.preferenceShares = data.preference_shares ?? 0
     this.companySettingId = data.company_settings?.id
-    this.companySetting = new CompanySetting(data.company_setting)
+    this.companySetting = new CompanySetting(data.company_settings)
     this.subscription = new CompanySubscription(data.company_subscription)
     this.branches =
       data.company_branches && Array.isArray(data.company_branches)
@@ -98,6 +104,8 @@ export class Company implements IModel<Company> {
         : []
     this.companySecretaryId = data.company_secretary_id ?? null
     this.isDemo = data.is_demo ?? false
+    this.hasSwitchedOut = data.has_switched_out ?? false
+    this.hasStrikedOut = data.has_striked_out ?? false
     this.tags =
       data.tags && Array.isArray(data.tags)
         ? data.tags.map((t: any) => {
@@ -129,6 +137,7 @@ export class Company implements IModel<Company> {
     this.applicationSwitchId = data.applicationSwitchId
     this.companyLogo = new File(data.companyLogo)
     this.incorporatedAt = data.incorporatedAt
+    this.formerName = data.formerName
     this.msicCodeAssigns = data.msicCodeAssigns.map((d: any) => {
       return new MsicCodeAssign(d)
     })
@@ -142,6 +151,8 @@ export class Company implements IModel<Company> {
     })
     this.companySecretaryId = data.companySecretaryId
     this.isDemo = data.isDemo
+    this.hasSwitchedOut = data.hasSwitchedOut
+    this.hasStrikedOut = data.hasStrikedOut
     this.tags = data.tags.map((t: any) => {
       return new Tag(t)
     })
@@ -222,7 +233,7 @@ export class Company implements IModel<Company> {
     const dayjs = useDayjs()
     const subscriptionEndDate = dayjs(this.subscription.subscriptionEndDate)
 
-    return subscriptionEndDate.format("D MMM YYYY")
+    return subscriptionEndDate.format("D MMMM YYYY")
   }
 
   async updateLogoFile(fileId: string, repository: ReturnType<typeof useCompanyStore>): Promise<void> {
@@ -239,6 +250,8 @@ export class Company implements IModel<Company> {
   billingInfo(): BillingInfo {
     let billingInfo = new BillingInfo()
     billingInfo.name = this.getFullName().toUpperCase()
+    billingInfo.email = "-"
+    billingInfo.phone = "-"
     let address = this.businessAddressLocation
     billingInfo.addressLine1 = address?.addressLine1 ?? "-"
     billingInfo.addressLine2 = address?.addressLine2 ?? "-"
@@ -248,6 +261,22 @@ export class Company implements IModel<Company> {
     billingInfo.addressCountry = address?.country?.name ?? "Malaysia"
 
     return billingInfo
+  }
+
+  deliveryInfo(): DeliveryInfo {
+    let deliveryInfo = new DeliveryInfo()
+    deliveryInfo.name = this.getFullName().toUpperCase()
+    deliveryInfo.email = "-"
+    deliveryInfo.phone = "-"
+    let address = this.businessAddressLocation
+    deliveryInfo.addressLine1 = address?.addressLine1 ?? "-"
+    deliveryInfo.addressLine2 = address?.addressLine2 ?? "-"
+    deliveryInfo.addressPostcode = address?.postcode ?? "40400"
+    deliveryInfo.addressCity = address?.city?.name ?? "-"
+    deliveryInfo.addressState = address?.state?.name ?? "-"
+    deliveryInfo.addressCountry = address?.country?.name ?? "Malaysia"
+
+    return deliveryInfo
   }
 
   getAddress(): string {
@@ -297,5 +326,74 @@ export class Company implements IModel<Company> {
     }
 
     this.convertFromResponse(response)
+  }
+
+  async onUpdateBusinessAddress(repository: ReturnType<typeof useCompanyStore>): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.id)) {
+      let error: Error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    let data = {
+      business_address_location: this.businessAddressLocation?.getRequestBody() ?? null,
+    }
+
+    let response = await repository.update(this.id, data)
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
+    if (response instanceof Company) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
+  }
+
+  async onUpdateRegisteredAddress(repository: ReturnType<typeof useCompanyStore>): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.id)) {
+      let error: Error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    let data = {
+      registered_address_location: this.registeredAddressLocation?.getRequestBody() ?? null,
+    }
+
+    let response = await repository.update(this.id, data)
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
+    if (response instanceof Company) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
+  }
+
+  async onUpdateDescription(repository: ReturnType<typeof useCompanyStore>): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.id)) {
+      let error: Error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    let data = {
+      business_description: this.businessDescription,
+    }
+
+    let response = await repository.update(this.id, data)
+    if (repository.error !== null) {
+      throw repository.error
+    }
+
+    if (response instanceof Company) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
   }
 }

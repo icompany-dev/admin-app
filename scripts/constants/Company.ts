@@ -30,6 +30,7 @@ export class CompanyConstants {
   static TARGET_AUDIT_CIRCULATION: string = "company_audit_circulation"
   static TARGET_AUDIT_EXTENSION_OF_TIME: string = "company_audit_extension_of_time"
   static TARGET_AUDITOR_APPOINTMENT: string = "company_auditor_appointment"
+  static TARGET_TAX_AGENT_APPOINTMENT: string = "company_tax_agent_appointment"
   static TARGET_BO_DECLARATION: string = "company_bo_declaration"
   static TARGET_CHANGE_BANK_SIGNATORY: string = "company_change_bank_signatory"
   static TARGET_CLOSE_BANK_ACCOUNT: string = "company_bank_account_closure"
@@ -44,6 +45,7 @@ export class CompanyConstants {
   static TARGET_DIRECTOR_LOAN: string = "company_director_loan"
   static TARGET_DIRECTOR_CHAIRMAN_APPOINTMENT: string = "company_director_chairman_appointment"
   static TARGET_DIRECTOR_MANAGER_APPOINTMENT: string = "company_director_manager_appointment"
+  static TARGET_DIRECTOR_PAYMENT: string = "company_director_payment"
   static TARGET_DIRECTOR_RESIGNATION: string = "company_director_resignation"
   static TARGET_DIVIDEND_DECLARATION: string = "company_dividend_declaration"
   static TARGET_DIVIDEND_VOUCHER: string = "company_dividend_declaration_voucher"
@@ -76,6 +78,8 @@ export class CompanyConstants {
   static TARGET_SOURCE_OF_FUND_DECLARATION: string = "company_fund_source_declaration"
   static TARGET_STRIKING_OFF_RESOLUTION: string = "company_striking_off_resolution"
   static TARGET_SWITCH_OUT: string = "company_switch_out"
+  static TARGET_SWITCH_OUT_LETTER: string = "company_switch_out_letter"
+  static TARGET_SWITCH_OUT_DOCUMENT: string = "company_switch_out_document"
   static TARGET_SUBSCRIPTION: string = "company_subscription"
   static TARGET_SUBSCRIBE_BUSINESS_ADDRESS: string = "company_address_subscription"
   static TARGET_TERMS_OF_REFERENCE: string = "company_terms_of_reference"
@@ -97,6 +101,7 @@ export class CompanyConstants {
   static TARGET_THIRD_SCHEDULE: string = "third_schedule" //this is not a service. but a document
 
   static TARGET_MERCHANDISE_PURCHASE: string = "merchandise_purchase"
+  static TARGET_COSEC_RESIGNATION: string = "resignation_of_cosec"
 
   static DOCUMENT_TARGETS: string[] = [
     this.TARGET_AMENDMENT_ADDRESS,
@@ -117,6 +122,7 @@ export class CompanyConstants {
     this.TARGET_AUDIT_CIRCULATION,
     this.TARGET_AUDIT_EXTENSION_OF_TIME,
     this.TARGET_AUDITOR_APPOINTMENT,
+    this.TARGET_TAX_AGENT_APPOINTMENT,
     this.TARGET_BO_DECLARATION,
     this.TARGET_CHANGE_BANK_SIGNATORY,
     this.TARGET_CLOSE_BANK_ACCOUNT,
@@ -131,6 +137,7 @@ export class CompanyConstants {
     this.TARGET_DIRECTOR_LOAN,
     this.TARGET_DIRECTOR_CHAIRMAN_APPOINTMENT,
     this.TARGET_DIRECTOR_MANAGER_APPOINTMENT,
+    this.TARGET_DIRECTOR_PAYMENT,
     this.TARGET_DIRECTOR_RESIGNATION,
     this.TARGET_DIVIDEND_DECLARATION,
     this.TARGET_DIVIDEND_VOUCHER,
@@ -159,10 +166,13 @@ export class CompanyConstants {
     this.TARGET_SHAREHOLDER_TRANSFER_OF_SHARES,
     this.TARGET_STRIKING_OFF_RESOLUTION,
     this.TARGET_SWITCH_OUT,
+    this.TARGET_SWITCH_OUT_LETTER,
+    this.TARGET_SWITCH_OUT_DOCUMENT,
     this.TARGET_SUBSCRIBE_BUSINESS_ADDRESS,
     this.TARGET_SUBSCRIPTION,
     this.TARGET_THIRD_SCHEDULE,
     this.TARGET_SECTION_47,
     this.TARGET_TERMS_OF_REFERENCE,
+    this.TARGET_COSEC_RESIGNATION,
   ]
 }

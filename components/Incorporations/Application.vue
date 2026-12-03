@@ -14,118 +14,168 @@
         <ServiceApplication
           v-bind="controller.serviceApplicationProps"
           @paymentNodeSelected="controller.onPaymentStepClicked()"
+          @download="controller.onDownloadReceipt()"
         >
           <template #application>
-            <ApplicationNode
-              v-for="(nameOption, index) in controller.nameOptions"
-              v-bind="controller.nameReservationApplicationNodeProps(nameOption)"
-              @click="controller.onNameReservationStepClicked(nameOption)"
-            >
+            <ApplicationNode v-bind="controller.nameReservationNodeProps">
               <template #nodeContent>
                 <div class="application-container">
                   <div class="node-title">{{ controller.nameReservationLabel }}</div>
                   <div class="node-subtitle">({{ controller.nameReservationSublabel }})</div>
                   <div class="application-details">
-                    <span class="application-label">
-                      {{ controller.proposedNamesLabel }}
-                    </span>
-                    &nbsp;
-                    <span
-                      class="propose-name"
-                      v-html="nameOption"
-                    />
-                    <CopyValue :value="nameOption" />
-                  </div>
-                  <Transition name="fade">
-                    <div
-                      v-if="controller.isShowCrsView.value"
-                      class="application-details"
-                    >
-                      <b>{{ controller.nameDescriptionLabel }}</b>
+                    <div class="proposed-names">
                       <div
-                        class="name-description-details"
-                        v-if="controller.selectedNameDescription !== '-'"
+                        class="proposed-name"
+                        :class="{ selected: controller.isSelectingNameReservationFor(nameOption) }"
+                        v-for="(nameOption, index) in controller.nameOptions"
+                        @click="controller.onNameReservationStepClicked(nameOption)"
                       >
-                        {{ controller.selectedNameDescription }}
-                      </div>
-                      <div class="name-description-ai">
-                        <div class="ai-suggested">
-                          {{ controller.aiSuggestedNameDescription }}
-                          <CopyValue :value="controller.aiSuggestedNameDescription" />
+                        <div class="proposed-name-details">
+                          <span class="application-label">#{{ index + 1 }} {{ controller.proposedNamesLabel }}</span>
+                          <div class="proposed-name-details-name">
+                            <template v-if="!controller.isEditProposedNameAt(index)">
+                              <span
+                                class="propose-name"
+                                v-html="nameOption"
+                              />
+                            </template>
+                            <template v-if="controller.isEditProposedNameAt(index)">
+                              <input
+                                type="text"
+                                class="form-control"
+                                v-model="controller.newProposedName.value"
+                              />
+                            </template>
+                            <div class="actions-clickable">
+                              <span
+                                class="clickable edit"
+                                @click="controller.onEditProposedNameClicked(index)"
+                                v-if="!controller.isEditProposedNameAt(index)"
+                              >
+                                <i class="fa-regular fa-edit" />
+                              </span>
+                              <span
+                                class="clickable save"
+                                @click="controller.onSaveEditProposedName()"
+                                v-if="controller.isEditProposedNameAt(index) && !controller.isEditingProposedName.value"
+                              >
+                                <i class="fa-regular fa-save" />
+                              </span>
+                              <span
+                                class="clickable cancel"
+                                @click="controller.onCancelEditProposedNameClicked()"
+                                v-if="controller.isEditProposedNameAt(index) && !controller.isEditingProposedName.value"
+                              >
+                                <i class="fa-regular fa-xmark" />
+                              </span>
+                              <span
+                                class="clickable edit"
+                                v-if="controller.isEditingProposedNameAt(index)"
+                              >
+                                <i class="fa-regular fa-spinner fa-spin" />
+                              </span>
+                            </div>
+                            <CopyValue :value="nameOption" />
+                          </div>
                         </div>
-                        <button
-                          class="btn btn-primary"
-                          @click="controller.onRunAskSairaForNameDescription(nameOption)"
-                        >
-                          <i
-                            class="fa-solid"
-                            :class="
-                              controller.businessNameDescriptionAI.value.isProcessing
-                                ? 'fa-spinner fa-spin'
-                                : 'fa-sparkle'
-                            "
-                          />
-                          Ask SAIRA
-                        </button>
-                      </div>
-                      <b>{{ controller.msicCodeLabel }}</b>
-                      <div class="application-details-msic-codes">
-                        <div
-                          v-for="(msicCodeAssign, i) in controller.application.value.msicCodeAssigns"
-                          class="application-details-msic-code"
-                        >
-                          {{ msicCodeAssign.msicCode.code }} - {{ msicCodeAssign.msicCode.descriptionEn }}
-                          <CopyValue :value="msicCodeAssign.msicCode.code" />
+                        <Transition name="fade">
+                          <div
+                            v-if="controller.isShowCrsView.value"
+                            class="application-details"
+                          >
+                            <b>{{ controller.nameDescriptionLabel }}</b>
+                            <div
+                              class="name-description-details"
+                              v-if="controller.selectedNameDescription !== '-'"
+                            >
+                              {{ controller.selectedNameDescription }}
+                            </div>
+                            <div class="name-description-ai">
+                              <div class="ai-suggested">
+                                {{ controller.aiSuggestedNameDescription }}
+                                <CopyValue :value="controller.aiSuggestedNameDescription" />
+                              </div>
+                              <button
+                                class="btn btn-primary"
+                                @click="controller.onRunAskSairaForNameDescription(nameOption)"
+                              >
+                                <i
+                                  class="fa-solid"
+                                  :class="
+                                    controller.businessNameDescriptionAI.value.isProcessing
+                                      ? 'fa-spinner fa-spin'
+                                      : 'fa-sparkle'
+                                  "
+                                />
+                                Ask SAIRA
+                              </button>
+                            </div>
+                            <b>{{ controller.msicCodeLabel }}</b>
+                            <div class="application-details-msic-codes">
+                              <div
+                                v-for="(msicCodeAssign, i) in controller.application.value.msicCodeAssigns"
+                                class="application-details-msic-code"
+                              >
+                                {{ msicCodeAssign.msicCode.code }} - {{ msicCodeAssign.msicCode.descriptionEn }}
+                                <CopyValue :value="msicCodeAssign.msicCode.code" />
+                              </div>
+                            </div>
+                            <b>{{ controller.applicantLabel }}</b>
+                            <UserDetail v-bind="controller.promoterPropsUserDetail" />
+                          </div>
+                        </Transition>
+                        <div class="name-action-buttons">
+                          <div class="name-action-button">
+                            <button
+                              class="btn btn-pill btn-primary"
+                              :class="{ 'is-loading': controller.isUploadingSection27.value }"
+                              @click="controller.onUploadDocumentClicked('notification_of_name_reservation')"
+                            >
+                              {{ controller.uploadSection27Label }}
+                            </button>
+                            <span
+                              class="action-link download"
+                              v-if="controller.isSection27Uploaded"
+                              @click="controller.onDownloadSection27Clicked()"
+                            >
+                              <i class="fa-regular fa-cloud-arrow-down"></i>
+                              {{ controller.downloadDocumentSection27Label }}
+                            </span>
+                          </div>
+                          <div class="name-action-button">
+                            <button
+                              class="btn btn-pill btn-submit"
+                              :disabled="controller.hasSubmittedNameReservation"
+                              @click="controller.onSubmitNameReservation(nameOption)"
+                            >
+                              {{ controller.submitSection27ApplicationLabel }}
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                      <b>{{ controller.applicantLabel }}</b>
-                      <div class="human-details">
-                        <span class="human-detail">
-                          <b>{{ controller.applicantName }}</b>
-                          <CopyValue :value="controller.applicantName" />
-                        </span>
-                        <span class="human-detail">
-                          <span>{{ controller.applicantIdentificationType }}</span>
-                          <span>{{ controller.applicantIdentification }}</span>
-                          <CopyValue :value="controller.applicantIdentification" />
-                        </span>
-                        <span class="human-detail">
-                          <i class="fa-regular fa-envelope" />
-                          {{ controller.applicantEmail }}
-                          <CopyValue :value="controller.applicantEmail" />
-                        </span>
-                        <span class="human-detail">
-                          <i class="fa-brands fa-whatsapp" />
-                          {{ controller.applicantPhone }}
-                          <CopyValue :value="controller.applicantPhone" />
-                        </span>
-                        <span class="human-detail align-top">
-                          <i class="fa-regular fa-location-pin" />
-                          <span v-html="controller.applicantAddress" />
-                          <CopyValue :value="controller.applicantOneLineAddress" />
-                        </span>
                       </div>
                     </div>
-                  </Transition>
+                  </div>
                 </div>
               </template>
-              <template #nodeOptions>
-                <button
-                  class="btn btn-pill btn-primary"
-                  :class="{ 'is-loading': controller.isUploadingSection27.value }"
-                  @click="controller.onUploadDocumentClicked('notification_of_name_reservation')"
-                >
-                  {{ controller.uploadSection27Label }}
-                </button>
-                <span
-                  class="action-link download"
-                  v-if="controller.isSection27Uploaded"
-                  @click="controller.onDownloadSection27Clicked()"
-                >
-                  <i class="fa-regular fa-cloud-arrow-down"></i>
-                  {{ controller.downloadDocumentSection27Label }}
-                </span>
+              <template #nodeOptions></template>
+              <template #nodeActions></template>
+            </ApplicationNode>
+            <ApplicationNode
+              v-if="controller.hasSubmittedNameReservation"
+              v-bind="controller.submittedNameReservationNodeProps"
+              @click="controller.onNameReservationDetailStepClicked()"
+            >
+              <template #nodeContent>
+                <div class="application-container">
+                  <div class="node-title">{{ controller.submittedNameReservationLabel }}</div>
+                  <div class="node-subtitle">{{ controller.submittedNameReservationSublabel }}</div>
+                  <div
+                    class="application-details"
+                    v-html="controller.submittedNameReservationDetails"
+                  />
+                </div>
               </template>
+              <template #nodeOptions></template>
               <template #nodeActions>
                 <div class="actions-button-options">
                   <div
@@ -134,50 +184,39 @@
                       'is-loading': controller.isUpdatingSection27.value,
                       single: !controller.hasNextStepsForSection27,
                     }"
-                    @click="controller.onShowSection27ActionClicked(nameOption)"
+                    @click="controller.onShowSection27ActionClicked()"
                   >
                     <span class="label">{{ controller.section27ActionLabel }}</span>
                     <i
                       v-if="controller.hasNextStepsForSection27"
                       class="fa-solid fa-caret-down"
-                      :class="{ rotate: controller.isShowingNameReservationsOptionFor(nameOption) }"
+                      :class="{ rotate: controller.isShowSection27Actions.value }"
                     ></i>
                   </div>
                   <div
                     class="options"
-                    :class="{ show: controller.isShowingNameReservationsOptionFor(nameOption) }"
+                    :class="{ show: controller.isShowSection27Actions.value }"
                   >
                     <button
                       class="btn btn-pill btn-submit"
-                      :disabled="!controller.canSubmitSection27"
-                      @click="controller.onSubmitNameReservation()"
-                    >
-                      {{ controller.submitSection27ApplicationLabel }}
-                    </button>
-                    <button
-                      class="btn btn-pill btn-submit"
-                      :disabled="!controller.canUpdateSection27"
                       @click="controller.onQueryNameReservation()"
                     >
                       {{ controller.querySection27ApplicationLabel }}
                     </button>
                     <button
                       class="btn btn-pill btn-submit"
-                      :disabled="!controller.canResubmitSection27"
-                      @click="controller.onSubmitNameReservation()"
+                      @click="controller.onResubmitNameReservation()"
                     >
                       {{ controller.resubmitSection27ApplicationLabel }}
                     </button>
                     <button
                       class="btn btn-pill btn-submit"
-                      :disabled="!controller.canUpdateSection27"
                       @click="controller.onApproveNameReservation()"
                     >
                       {{ controller.approvedSection27Label }}
                     </button>
                     <button
                       class="btn btn-pill btn-submit"
-                      :disabled="!controller.canUpdateSection27"
                       @click="controller.onNameReservationRejectedClicked()"
                     >
                       {{ controller.rejectedSection27Label }}
@@ -429,21 +468,6 @@
                           @click="controller.onGenerate236Clicked()"
                         />
                       </li>
-                      <!-- <li>
-                        <span class="document-label">
-                          {{ controller.corporateProfileLabel }}
-                        </span>
-                        <i
-                          class="fa-solid fa-circle-check document-icon success"
-                          v-if="controller.hasPurchasedCorporateProfile"
-                          @click="controller.onDownloadCorporateProfile()"
-                        />
-                        <i
-                          class="fa-solid fa-circle-dollar document-icon info"
-                          v-if="!controller.hasPurchasedCorporateProfile"
-                          @click="controller.onPurchaseCorporateProfile()"
-                        />
-                      </li> -->
                     </ol>
                     <template v-if="controller.hasOtherRequirements">
                       <br />
@@ -573,6 +597,7 @@
   import ServiceApplication from "@/components/Services/ServiceApplication.vue"
   import Shareholder from "@/components/Invitations/Shareholder.vue"
   import UploadFile from "@/components/Popups/UploadFile.vue"
+  import UserDetail from "../Users/UserDetail.vue"
   import { ApplicationController } from "~/scripts/components/incorporations/ApplicationController"
   import type { IPropsIncorporationApplication } from "~/scripts/props/PropsIncorporationApplication"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"

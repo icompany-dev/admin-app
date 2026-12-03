@@ -9,15 +9,18 @@ export class DocumentTargets {
 
   static TARGET_AMENDMENT_REGISTERED_ADDRESS: string = "company_amendment_registered_address"
   static TARGET_AMENDMENT_REGISTERED_ADDRESS_RESOLUTIONS: string = "company_amendment_registered_address_resolutions"
+  static TARGET_AMENDMENT_REGISTERED_ADDRESS_PD2: string = "company_amendment_registered_address_pd2"
 
   static TARGET_AMENDMENT_BRANCH: string = "company_amendment_branch"
   static TARGET_AMENDMENT_BRANCH_RESOLUTIONS: string = "company_amendment_branch_resolutions"
+  static TARGET_AMENDMENT_BRANCH_PD2: string = "company_amendment_branch_pd2"
 
   static TARGET_AMENDMENT_CONSTITUTION: string = "company_amendment_constitution"
   static TARGET_AMENDMENT_CONSTITUTION_RESOLUTIONS: string = "company_amendment_constitution_resolutions"
 
   static TARGET_AMENDMENT_DESCRIPTION: string = "company_amendment_description"
   static TARGET_AMENDMENT_DESCRIPTION_RESOLUTIONS: string = "company_amendment_description_resolutions"
+  static TARGET_AMENDMENT_DESCRIPTION_PD2: string = "company_amendment_description_pd2"
 
   static TARGET_AMENDMENT_NAME: string = "company_amendment_name"
   static TARGET_AMENDMENT_NAME_RESOLUTIONS: string = "company_amendment_name_resolutions"
@@ -32,6 +35,8 @@ export class DocumentTargets {
 
   static TARGET_AUDITOR_APPOINTMENT: string = "company_auditor_appointment"
   static TARGET_AUDITOR_APPOINTMENT_RESOLUTIONS: string = "company_auditor_appointment_resolutions"
+
+  static TARGET_TAX_AGENT_APPOINTMENT_RESOLUTIONS: string = "company_tax_agent_appointment_resolutions"
 
   static TARGET_BO_DECLARATION: string = "company_bo_declaration"
   static TARGET_BO_DECLARATION_RESOLUTIONS: string = "company_bo_declaration_resolutions"
@@ -72,6 +77,9 @@ export class DocumentTargets {
 
   static TARGET_DIRECTOR_MANAGER_APPOINTMENT: string = "company_director_manager_appointment"
   static TARGET_DIRECTOR_MANAGER_APPOINTMENT_RESOLUTIONS: string = "company_director_manager_appointment_resolutions"
+
+  static TARGET_DIRECTOR_PAYMENT: string = "company_director_payment"
+  static TARGET_DIRECTOR_PAYMENT_RESOLUTIONS: string = "company_director_payment_resolutions"
 
   static TARGET_DIRECTOR_RESIGNATION: string = "company_director_resignation"
   static TARGET_DIRECTOR_RESIGNATION_RESOLUTIONS: string = "company_director_resignation_resolutions"
@@ -138,6 +146,7 @@ export class DocumentTargets {
   static TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES: string = "company_shareholder_allotment"
   static TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES_RESOLUTIONS: string = "company_shareholder_allotment_resolutions"
   static TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES_SECTION76: string = "company_shareholder_allotment_section76"
+  static TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES_SECTION85: string = "company_shareholder_allotment_section85"
   static TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES_ROA: string = "company_shareholder_allotment_roa"
 
   static TARGET_SHAREHOLDER_TRANSFER_OF_SHARES: string = "company_shareholder_transfer"
@@ -173,4 +182,9 @@ export class DocumentTargets {
 
   static TARGET_SWITCH_LETTER_TO_COSEC: string = "letter_to_cosec"
   static TARGET_SWITCH_RESO: string = "switch_reso"
+
+  static TARGET_SWITCH_OUT_LETTER: string = "company_switch_out_letter"
+  static TARGET_SWITCH_OUT_DOCUMENT: string = "company_switch_out_document"
+
+  static TARGET_DOCUMENT_REQUESTS: string = "company_switch_out_document"
 }

@@ -1,17 +1,22 @@
+import { DeliveryConstants } from "~/scripts/constants/Payment"
 import { StatusConstants } from "~/scripts/constants/Status"
+import { ActivityLogger } from "~/scripts/library/ActivityLogger"
 import { DocumentsAndForms } from "~/scripts/library/DocumentsAndForms"
 import { Error } from "~/scripts/library/Error"
 import { UploadedDocumentChecker } from "~/scripts/library/UploadedDocumentChecker"
 import { Application } from "~/scripts/models/Application"
 import { Director } from "~/scripts/models/Director"
 import type { IRepositoryStore } from "~/scripts/models/IRepositoryStore"
+import { PaymentCart } from "~/scripts/models/PaymentCart"
 import { PaymentOrder } from "~/scripts/models/PaymentOrder"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { SignatureGroup } from "~/scripts/models/SignatureGroup"
+import { User } from "~/scripts/models/User"
 import { PropsServiceApplication } from "~/scripts/props/PropsServiceApplication"
 import { PropsShipApplication } from "~/scripts/props/PropsShipApplication"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
+import { CurrentUser } from "~/scripts/utils/CurrentUser"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { StringUtil } from "~/scripts/utils/String"
 
@@ -24,11 +29,16 @@ export abstract class ApplicationController<Application> {
 
   paymentOrderId: Ref<string> = ref<string>("")
   paymentOrder: Ref<PaymentOrder> = ref<PaymentOrder>(new PaymentOrder())
+  paymentCart: Ref<PaymentCart> = ref<PaymentCart>(new PaymentCart())
 
   directors: Ref<Director[]> = ref<Director[]>([])
   shareholders: Ref<Shareholder[]> = ref<Shareholder[]>([])
 
   isShowReceipt: Ref<boolean> = ref<boolean>(true)
+
+  isGeneratingReso: Ref<boolean> = ref<boolean>(false)
+
+  isNotifyOnComplete: Ref<boolean> = ref<boolean>(true)
 
   isShowApprovalTypeOptions: Ref<boolean> = ref<boolean>(false)
   selectedApprovalType: Ref<string> = ref<string>("director-member")
@@ -55,6 +65,10 @@ export abstract class ApplicationController<Application> {
   serviceApplicationRef: any | null = null
   shipApplicationRef: any | null = null
   uploadDocumentRef: any | null = null
+
+  activityLogger = ref<ActivityLogger>(new ActivityLogger())
+
+  documentDate: Ref<string> = ref<string>("")
 
   constructor(
     companyId: string,
@@ -86,6 +100,9 @@ export abstract class ApplicationController<Application> {
     try {
       this.isLoading.value = true
 
+      this.activityLogger.value.role = "admin" //always
+      this.activityLogger.value.init()
+
       this.uploadedDocumentChecker.value.companyId = this.companyId.value
 
       await Promise.all([
@@ -94,6 +111,8 @@ export abstract class ApplicationController<Application> {
         this.fetchShareholders(),
         this.uploadedDocumentChecker.value.fetchDocuments(),
       ])
+
+      this.documentDate.value = this.application.value?.documentDate ?? this.dayjs().format("YYYY-MM-DD")
 
       await this.fetchPaymentOrder()
 
@@ -142,6 +161,14 @@ export abstract class ApplicationController<Application> {
 
   setServiceApplicationRef(serviceApplicationRef: any): void {
     this.serviceApplicationRef = serviceApplicationRef
+  }
+
+  setIsGeneratingReso(isGeneratingReso: boolean): void {
+    if (this.isGeneratingReso.value && !isGeneratingReso) {
+      this.uploadedDocumentChecker.value.fetchDocuments()
+    }
+
+    this.isGeneratingReso.value = isGeneratingReso
   }
 
   async initializeData(): Promise<void> {
@@ -230,6 +257,12 @@ export abstract class ApplicationController<Application> {
     this.paymentOrder.value = new PaymentOrder(response)
     this.paymentOrderId.value = this.paymentOrder.value.id
 
+    let paymentCartRepository = usePaymentCartStore()
+    let paymentCartResponse = await paymentCartRepository.fetch(this.paymentOrder.value.paymentCartId)
+    if (paymentCartResponse) {
+      this.paymentCart.value = new PaymentCart(paymentCartResponse)
+    }
+
     this.emitEvents("paymentOrder", this.paymentOrder.value)
   }
 
@@ -243,6 +276,13 @@ export abstract class ApplicationController<Application> {
   }
 
   async onProceedShipped(): Promise<void> {
+    if (
+      this.application.value.status === StatusConstants.PAID ||
+      this.application.value.status === StatusConstants.COMPLETED
+    ) {
+      this.application.value.status = StatusConstants.SHIPPED // set for UI purposes, so that we don't have to refresh
+    }
+
     await this.fetchOngoing()
   }
 
@@ -516,7 +556,7 @@ export abstract class ApplicationController<Application> {
   }
 
   get isDeliveryRequired(): boolean {
-    return this.paymentOrderItem.isDeliveryRequired
+    return this.application.value !== null && this.paymentOrderItem.hasDelivery
   }
 
   get deliveryLabel(): string {
@@ -532,27 +572,189 @@ export abstract class ApplicationController<Application> {
   }
 
   get deliveryMethod(): string {
-    return this.paymentOrderItem.deliveryType ?? "-"
+    if (!this.isDeliveryRequired) {
+      return "Email"
+    }
+
+    let deliveryMethod = "PosLaju"
+    switch (this.paymentOrderItem.deliveryType) {
+      case DeliveryConstants.DELIVERY_COURIER:
+        deliveryMethod = "PosLaju"
+        break
+      case DeliveryConstants.DELIVERY_SELF_PICKUP:
+        deliveryMethod = "Self Pick Up"
+        break
+      case DeliveryConstants.DELIVERY_THIRD_PARTY:
+        deliveryMethod = "Lalamove (Third Party Delivery Service)"
+        break
+      case DeliveryConstants.DELIVERY_INTERNATIONAL:
+        deliveryMethod = "International Courier"
+        break
+      case DeliveryConstants.DELIVERY_EMAIL:
+        deliveryMethod = "Email"
+        break
+      case DeliveryConstants.DELIVERY_WHATSAPP:
+        deliveryMethod = "WhatsApp"
+        break
+    }
+
+    return deliveryMethod
   }
 
   get deliverToLabel(): string {
     return this.language.isMalay() ? "Hantar ke" : "Deliver to"
   }
 
+  get billingName(): string {
+    return this.paymentOrder.value.billingInfo.name ?? "-"
+  }
+
+  get recipientName(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      return (this.paymentOrder.value.billingInfo.name ?? "-").toUpperCase()
+    }
+
+    let name = this.paymentCart.value.deliveryInfo.name ?? this.paymentCart.value.billingInfo.name ?? ""
+
+    return name.toUpperCase()
+  }
+
+  get recipientEmail(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      return this.paymentOrder.value.billingInfo.email ?? "-"
+    }
+
+    return this.paymentCart.value.deliveryInfo.email ?? ""
+  }
+
+  get recipientPhone(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      return this.paymentOrder.value.billingInfo.name ?? "-"
+    }
+
+    return this.paymentCart.value.deliveryInfo.phone ?? ""
+  }
+
+  get noDeliveryRequired(): string {
+    return this.language.isMalay() ? "Penghantaran Tidak Diperlukan" : "No Delivery Required"
+  }
+
+  get deliveryAddressLine1(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressLine1 ??
+        this.paymentOrder.value.billingInfo.addressLine1 ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressLine1 ?? "").toUpperCase()
+  }
+
+  get deliveryAddressLine2(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressLine2 ??
+        this.paymentOrder.value.billingInfo.addressLine2 ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressLine2 ?? "").toUpperCase()
+  }
+
+  get deliveryAddressLine3(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressLine3 ??
+        this.paymentOrder.value.billingInfo.addressLine3 ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressLine3 ?? "").toUpperCase()
+  }
+
+  get deliveryAddressPostcode(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressPostcode ??
+        this.paymentOrder.value.billingInfo.addressPostcode ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressPostcode ?? "").toUpperCase()
+  }
+
+  get deliveryAddressCity(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressCity ??
+        this.paymentOrder.value.billingInfo.addressCity ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressCity ?? "").toUpperCase()
+  }
+
+  get deliveryAddressState(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressState ??
+        this.paymentOrder.value.billingInfo.addressState ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressState ?? "").toUpperCase()
+  }
+
+  get deliveryAddressCountry(): string {
+    if (StringUtil.isNullOrEmpty(this.paymentCart.value.id)) {
+      let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+      return (
+        paymentOrderItemDelivery?.deliveryInfo.addressCountry ??
+        this.paymentOrder.value.billingInfo.addressCountry ??
+        ""
+      ).toUpperCase()
+    }
+
+    return (this.paymentCart.value.deliveryInfo.addressCountry ?? "").toUpperCase()
+  }
+
   get deliveryAddress(): string {
-    if (!this.application.value || !this.isDeliveryRequired) {
+    if (!this.application.value) {
       return this.language.isMalay() ? "Penghantaran Tidak Diperlukan" : "No Delivery Required"
     }
 
-    if (!this.application.value.company?.hasBusinessAddress) {
+    if (!this.isDeliveryRequired) {
+      return this.paymentOrder.value.billingInfo.email ?? "-"
+    }
+
+    let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+
+    if (this.paymentOrderItem.deliveryType === DeliveryConstants.DELIVERY_EMAIL) {
+      return paymentOrderItemDelivery?.deliveryInfo.email ?? this.paymentOrder.value.billingInfo.email ?? "-"
+    }
+
+    if (!paymentOrderItemDelivery) {
       let addressFragments: string[] = [`<b>${this.paymentOrder.value.billingInfo.name}</b>`]
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine1 ?? "")
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine2 ?? "")
+      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine1?.toUpperCase() ?? "")
+      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine2?.toUpperCase() ?? "")
+      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine3?.toUpperCase() ?? "")
       addressFragments.push(
-        `${this.paymentOrder.value.billingInfo.addressPostcode} ${this.paymentOrder.value.billingInfo.addressCity}`
+        `${this.paymentOrder.value.billingInfo.addressPostcode} ${this.paymentOrder.value.billingInfo.addressCity?.toUpperCase()}`
       )
       addressFragments.push(
-        `${this.paymentOrder.value.billingInfo.addressState} ${this.paymentOrder.value.billingInfo.addressCountry}`
+        `${this.paymentOrder.value.billingInfo.addressState?.toUpperCase()} ${this.paymentOrder.value.billingInfo.addressCountry?.toUpperCase()}`
       )
 
       return addressFragments
@@ -562,15 +764,31 @@ export abstract class ApplicationController<Application> {
         .join("<br>")
     }
 
-    return `
-      <b>${this.paymentOrder.value.billingInfo.name}</b><br>
-      ${this.application.value.company?.businessAddressLocation?.getMultilineAddress()}
-    `
+    let addressFragments: string[] = [`<b>${paymentOrderItemDelivery.deliveryInfo.name}</b>`]
+    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine1?.toUpperCase() ?? "")
+    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine2?.toUpperCase() ?? "")
+    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine3?.toUpperCase() ?? "")
+    addressFragments.push(
+      `${paymentOrderItemDelivery.deliveryInfo.addressPostcode} ${paymentOrderItemDelivery.deliveryInfo.addressCity?.toUpperCase()}`
+    )
+    addressFragments.push(
+      `${paymentOrderItemDelivery.deliveryInfo.addressState?.toUpperCase()} ${paymentOrderItemDelivery.deliveryInfo.addressCountry?.toUpperCase()}`
+    )
+
+    return addressFragments
+      .filter((s: string) => {
+        return !StringUtil.isNullOrEmpty(s)
+      })
+      .join("<br>")
   }
 
   get deliveryAddressToCopy(): string {
     if (!this.application.value) {
       return "-"
+    }
+
+    if (!this.isDeliveryRequired) {
+      return this.paymentOrder.value.billingInfo.email ?? "-"
     }
 
     if (!this.application.value.company?.hasBusinessAddress) {

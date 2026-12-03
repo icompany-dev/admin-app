@@ -18,46 +18,64 @@
         :title="controller.noRecordTitle"
         :subtitle="controller.noRecordSubtitle"
       />
-      <!-- <button
-        v-if="props.target === CompanyConstants.TARGET_DOCUMENT_REQUEST"
-        class="btn btn-submit"
-        @click="controller.onCreateClicked()"
-      >
-        {{ controller.createLabel }}
-      </button> -->
       <div
-        class="application"
+        class="form-check"
         v-for="(application, i) in controller.tableDataFetcher.value?.data"
         :key="i"
-        @click="controller.onApplicationClicked(application)"
       >
-        <div class="application-details">
-          <div class="application-information">
-            <div
-              class="company-name"
-              @click="controller.onCompanyNameClicked(application.companyId)"
-            >
-              {{ controller.companyName(application) }}
+        <!-- <input
+          type="checkbox"
+          class="form-check-input"
+          :checked="controller.isApplicationSelected(application.id)"
+          @click="controller.onCheckboxClicked(application.id)"
+        /> -->
+        <div class="application">
+          <div class="application-details">
+            <div class="application-information">
+              <div
+                class="company-name"
+                @click="controller.onCompanyNameClicked(application.companyId)"
+              >
+                <NuxtLink :to="`/sdnbhds/${application.companyId}`">{{ controller.companyName(application) }}</NuxtLink>
+              </div>
+              <div
+                v-if="controller.isShowDetails.value"
+                class="app-info"
+                v-html="controller.applicationDetails(application)"
+              />
+            </div>
+            <div class="application-date">
+              {{ controller.applicationDate(application) }}
             </div>
             <div
-              class="app-info"
-              v-html="controller.applicationDetails(application)"
-            />
+              class="application-status"
+              :class="controller.applicationStatusClass(application)"
+            >
+              {{ controller.applicationStatus(application) }}
+            </div>
           </div>
-          <div class="application-date">
-            {{ controller.applicationDate(application) }}
+          <div class="application-actions">
+            <button
+              class="btn btn-submit btn-pill"
+              @click="controller.onApplicationClicked(application)"
+            >
+              <NuxtLink :to="controller.getApplicationFullPath(application)">
+                {{ controller.viewApplicationLabel }}
+              </NuxtLink>
+            </button>
+            <button
+              class="btn btn-danger btn-pill"
+              @click="controller.onRemoveClicked(application)"
+            >
+              {{ controller.removeApplicationLabel }}
+            </button>
+            <button
+              class="btn btn-primary btn-pill"
+              @click="controller.onSendPaymentNoticeClicked(application)"
+            >
+              {{ controller.askPaymentApplicationLabel }}
+            </button>
           </div>
-          <div
-            class="application-status"
-            :class="controller.applicationStatusClass(application)"
-          >
-            {{ controller.applicationStatus(application) }}
-          </div>
-        </div>
-        <div class="application-actions">
-          <button class="btn btn-submit btn-pill">
-            {{ controller.viewApplicationLabel }}
-          </button>
         </div>
       </div>
     </div>
@@ -65,24 +83,42 @@
       ref="createDocumentRequestRef"
       v-bind="controller.uploadDocumentsProps"
     />
+    <ConfirmToDelete
+      ref="confirmToDeleteRef"
+      :remove-item-name="controller.itemToRemoveName"
+      @proceed="controller.onProceedRemove()"
+    />
+    <SendPaymentNotice
+      ref="sendPaymentNoticeRef"
+      v-bind="controller.sendPaymentNoticeProps"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
+  import ConfirmToDelete from "../Popups/ConfirmToDelete.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "@/components/Placeholders/NoRecord.vue"
   import CreateDocumentRequest from "../Popups/CreateDocumentRequest.vue"
+  import SendPaymentNotice from "../Popups/SendPaymentNotice.vue"
   import { AllotNewSharesController } from "~/scripts/components/secretarial-services/AllotNewSharesController"
   import { ApplicationsController } from "~/scripts/components/secretarial-services/ApplicationsController"
+  import { AppointAuditorsController } from "~/scripts/components/secretarial-services/AppointAuditorsController"
+  import { AppointTaxAgentsController } from "~/scripts/components/secretarial-services/AppointTaxAgentsController.js"
   import { AppointDirectorsController } from "~/scripts/components/secretarial-services/AppointDirectorsController"
   import { BankAccountOpeningsController } from "~/scripts/components/secretarial-services/BankAccountOpeningsController"
   import { ChangeBankSignatoriesController } from "~/scripts/components/secretarial-services/ChangeBankSignatoriesController"
   import { ChangeOfAddressesController } from "~/scripts/components/secretarial-services/ChangeOfAddressesController"
+  import { ChangeOfDescriptionsController } from "~/scripts/components/secretarial-services/ChangeOfDescriptionsController"
+  import { ChangeOfRegisteredAddressesController } from "~/scripts/components/secretarial-services/ChangeOfRegisteredAddressesController"
   import { ChangeOfNamesController } from "~/scripts/components/secretarial-services/ChangeOfNamesController"
   import { DividendDeclarationsController } from "~/scripts/components/secretarial-services/DividendDeclarationsController"
   import { DocumentRequestsController } from "~/scripts/components/secretarial-services/DocumentRequestsController"
+  import { PaymentToDirectorsController } from "~/scripts/components/secretarial-services/PaymentToDirectorsController"
   import { PurchaseAssetsController } from "~/scripts/components/secretarial-services/PurchaseAssetsController"
+  import { ResignationOfDirectorsController } from "~/scripts/components/secretarial-services/ResignationOfDirectorsController"
   import { SecretarialServicesController } from "~/scripts/components/secretarial-services/SecretarialServicesController"
+  import { SwitchOutsController } from "~/scripts/components/secretarial-services/SwitchOutsController"
   import { TransferOfSharesController } from "~/scripts/components/secretarial-services/TransferOfSharesController"
   import { CompanyConstants } from "~/scripts/constants/Company"
   import type { Application } from "~/scripts/models/Application"
@@ -94,6 +130,8 @@
   const emit = defineEmits([])
 
   const createDocumentRequestRef = ref(null)
+  const confirmToDeleteRef = ref(null)
+  const sendPaymentNoticeRef = ref(null)
 
   let controller: SecretarialServicesController<Application> = new ApplicationsController(props, emit)
 
@@ -101,14 +139,29 @@
     case CompanyConstants.TARGET_AMENDMENT_ADDRESS:
       controller = new ChangeOfAddressesController(props, emit)
       break
+    case CompanyConstants.TARGET_AMENDMENT_REGISTERED_ADDRESS:
+      controller = new ChangeOfRegisteredAddressesController(props, emit)
+      break
+    case CompanyConstants.TARGET_AMENDMENT_DESCRIPTION:
+      controller = new ChangeOfDescriptionsController(props, emit)
+      break
     case CompanyConstants.TARGET_AMENDMENT_NAME:
       controller = new ChangeOfNamesController(props, emit)
+      break
+    case CompanyConstants.TARGET_AUDITOR_APPOINTMENT:
+      controller = new AppointAuditorsController(props, emit)
+      break
+    case CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT:
+      controller = new AppointTaxAgentsController(props, emit)
       break
     case CompanyConstants.TARGET_DIRECTOR_APPOINTMENT:
       controller = new AppointDirectorsController(props, emit)
       break
     case CompanyConstants.TARGET_CHANGE_BANK_SIGNATORY:
       controller = new ChangeBankSignatoriesController(props, emit)
+      break
+    case CompanyConstants.TARGET_DIRECTOR_PAYMENT:
+      controller = new PaymentToDirectorsController(props, emit)
       break
     case CompanyConstants.TARGET_DIVIDEND_DECLARATION:
       controller = new DividendDeclarationsController(props, emit)
@@ -131,6 +184,12 @@
     case CompanyConstants.TARGET_LOAN_APPLICATION:
       controller = new TekunApplicationsController(props, emit)
       break
+    case CompanyConstants.TARGET_SWITCH_OUT:
+      controller = new SwitchOutsController(props, emit)
+      break
+    case CompanyConstants.TARGET_DIRECTOR_RESIGNATION:
+      controller = new ResignationOfDirectorsController(props, emit)
+      break
   }
 
   watch(
@@ -148,6 +207,26 @@
     },
     { immediate: true }
   )
+
+  watch(
+    confirmToDeleteRef,
+    (newVal) => {
+      controller.setConfirmToDeleteRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendPaymentNoticeRef,
+    (newVal) => {
+      controller.setSendPaymentNoticeRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  defineExpose({
+    init: controller.init.bind(controller),
+  })
 </script>
 
 <style lang="scss">

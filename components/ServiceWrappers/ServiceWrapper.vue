@@ -66,6 +66,7 @@
   import AppointManager from "./AppointManager.vue"
   import AppointmentOfDirector from "./AppointmentOfDirector.vue"
   import AppointmentOfAuditor from "./AppointmentOfAuditor.vue"
+  import AppointmentOfTaxAgent from "./AppointmentOfTaxAgent.vue"
   import AppointResponsiblePersonForFinancialStatement from "./AppointResponsiblePersonForFinancialStatement.vue"
   import AuditCirculation from "./AuditCirculation.vue"
   import AuditExtensionOfTime from "./AuditExtensionOfTime.vue"
@@ -83,6 +84,7 @@
   import DividendDeclaration from "./DividendDeclaration.vue"
   import DividendVouchers from "./DividendVouchers.vue"
   import EnterContract from "./EnterContract.vue"
+  import LetterOfTransferAndHandoverDocument from "./LetterOfTransferAndHandoverDocument.vue"
   import LetterToExistingCosec from "./LetterToExistingCosec.vue"
   import LoanToDirector from "./LoanToDirector.vue"
   import LodgeAnnualReturn from "./LodgeAnnualReturn.vue"
@@ -92,6 +94,7 @@
   import NoticeTransferOfShares from "./NoticeTransferOfShares.vue"
   import NoConstitution from "./NoConstitution.vue"
   import NotifyBankChangeOfCompanyName from "./NotifyBankChangeOfCompanyName.vue"
+  import PaymentToDirector from "./PaymentToDirector.vue"
   import PracticeDirective2 from "./PracticeDirective2.vue"
   import PreferenceShareRight from "./PreferenceShareRight.vue"
   import PurchaseAsset from "./PurchaseAsset.vue"
@@ -99,7 +102,9 @@
   import RegisterTransferOfShares from "./RegisterTransferOfShares.vue"
   import RemoveDirector from "./RemoveDirector.vue"
   import ReplaceCommonSeal from "./ReplaceCommonSeal.vue"
+  import LetterOfCosecResign from "./LetterOfCosecResign.vue"
   import ResignationOfDirector from "./ResignationOfDirector.vue"
+  import ReturnOfAllotment from "./ReturnOfAllotment.vue"
   import Section47 from "./Section47.vue"
   import SetFinancialYearEnd from "./SetFinancialYearEnd.vue"
   import ShareIssuance from "./ShareIssuance.vue"
@@ -113,6 +118,7 @@
   import Section219And221 from "./Section219And221.vue"
   import StrikingOff from "./StrikingOff.vue"
   import SubscribeBusinessAddress from "./SubscribeBusinessAddress.vue"
+  import SwitchOutHandoverDocument from "./SwitchOutHandoverDocument.vue"
   import TekunApplication from "./TekunApplication.vue"
   import TermOfReference from "./TermOfReference.vue"
   import ThirdSchedule from "./ThirdSchedule.vue"
@@ -144,6 +150,7 @@
     [CompanyConstants.TARGET_APPLICATION_SWITCH_RESO]: NewSwitch,
     [CompanyConstants.TARGET_APPOINT_JOINT_COSEC]: AppointJointCompanySecretary,
     [CompanyConstants.TARGET_AUDITOR_APPOINTMENT]: AppointmentOfAuditor,
+    [CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT]: AppointmentOfTaxAgent,
     [CompanyConstants.TARGET_APPLICATION_SWITCH]: NewSwitch,
     [CompanyConstants.TARGET_AUDIT_CIRCULATION]: AuditCirculation,
     [CompanyConstants.TARGET_AUDIT_EXTENSION_OF_TIME]: AuditExtensionOfTime,
@@ -153,6 +160,7 @@
     [CompanyConstants.TARGET_COMMON_SEAL]: AdoptCommonSeal,
     [CompanyConstants.TARGET_COMMON_SEAL_REPLACEMENT]: ReplaceCommonSeal,
     [CompanyConstants.TARGET_CONTRACT_ENTER]: EnterContract,
+    [CompanyConstants.TARGET_COSEC_RESIGNATION]: LetterOfCosecResign,
     [CompanyConstants.TARGET_DELEGATION_OF_AUTHORITY]: DelegationOfAuthority,
     [CompanyConstants.TARGET_DIRECTOR_APPOINTMENT]: AppointmentOfDirector,
     [CompanyConstants.TARGET_DIRECTOR_DECLARATION_CONFLICT_OF_INTEREST]: Section219And221,
@@ -161,6 +169,7 @@
     [CompanyConstants.TARGET_DIRECTOR_LOAN]: LoanToDirector,
     [CompanyConstants.TARGET_DIRECTOR_CHAIRMAN_APPOINTMENT]: AppointChairman,
     [CompanyConstants.TARGET_DIRECTOR_MANAGER_APPOINTMENT]: AppointManager,
+    [CompanyConstants.TARGET_DIRECTOR_PAYMENT]: PaymentToDirector,
     [CompanyConstants.TARGET_DIRECTOR_RESIGNATION]: ResignationOfDirector,
     [CompanyConstants.TARGET_DIVIDEND_DECLARATION]: DividendDeclaration,
     [CompanyConstants.TARGET_DIVIDEND_VOUCHER]: DividendVouchers,
@@ -181,13 +190,15 @@
     [CompanyConstants.TARGET_REMOVAL_OF_DIRECTOR]: RemoveDirector,
     [CompanyConstants.TARGET_SET_FINANCIAL_YEAR_END]: SetFinancialYearEnd,
     [CompanyConstants.TARGET_SHAREHOLDER_PROPOSE_ALLOTMENT]: AllotmentOfShares,
-    [CompanyConstants.TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES]: AllotmentOfShares,
+    [CompanyConstants.TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES]: ReturnOfAllotment,
     [CompanyConstants.TARGET_SHAREHOLDER_PROPOSE_TRANSFER]: NoticeTransferOfShares,
     [CompanyConstants.TARGET_SHAREHOLDER_POST_SHARE_TRANSFER]: RegisterTransferOfShares,
     [CompanyConstants.TARGET_SECTION_47]: Section47,
     [CompanyConstants.TARGET_SHAREHOLDER_TRANSFER_OF_SHARES]: NoticeTransferOfShares,
     [CompanyConstants.TARGET_STRIKING_OFF_RESOLUTION]: StrikingOff,
     [CompanyConstants.TARGET_SUBSCRIBE_BUSINESS_ADDRESS]: SubscribeBusinessAddress,
+    [CompanyConstants.TARGET_SWITCH_OUT_LETTER]: LetterOfTransferAndHandoverDocument,
+    [CompanyConstants.TARGET_SWITCH_OUT_DOCUMENT]: SwitchOutHandoverDocument,
     [CompanyConstants.TARGET_THIRD_SCHEDULE]: ThirdSchedule,
     [CompanyConstants.TARGET_TERMS_OF_REFERENCE]: TermOfReference,
   }

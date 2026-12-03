@@ -5,10 +5,15 @@ import { PropsTablePagination } from "~/scripts/props/PropsTablePagination"
 import { FilterDateShortCuts } from "~/scripts/constants/FilterValues"
 import { ServiceName, ServiceNames } from "~/scripts/constants/ServiceNames"
 import { ObjectUtil } from "~/scripts/utils/Object"
+import { DailyActivity } from "~/scripts/models/DailyActivity"
+import { AnnualReturnCalendar } from "~/scripts/models/AnnualReturnCalendar"
+import { CompanyConstants } from "~/scripts/constants/Company"
 
 export class ActivitiesController {
   todos = ref<AdminToDo[]>([])
   filteredTodos = ref<AdminToDo[]>([])
+
+  activities = ref<DailyActivity[]>([])
 
   isLoading: Ref<boolean> = ref<boolean>(false)
 
@@ -28,7 +33,7 @@ export class ActivitiesController {
     this.emitEvents = emitEvents
 
     this.filter.value = new Filter()
-    this.filter.value.take = 30
+    this.filter.value.take = 20
     this.filter.value.page = 1
     this.filter.value.totalPages = 1
     this.filter.value.totalRecords = 1
@@ -45,14 +50,77 @@ export class ActivitiesController {
       this.isLoading.value = true
       let repository = useAdminToDoStore()
 
-      let response = await repository.fetchAll(this.filter.value)
-      this.todos.value = response.data.map((d: any) => {
-        return new AdminToDo(d)
-      })
+      let promises = []
+      this.activities.value = []
 
-      this.todos.value = ObjectUtil.sort<AdminToDo>(this.todos.value, "paidAt", "desc")
+      this.filter.value.startDate = this.startDate
+      this.filter.value.endDate = this.endDate
 
-      this.setFilteredToDos()
+      promises.push(
+        repository.fetchActivities(this.filter.value).then((r) => {
+          r.data.forEach((d: any) => {
+            this.activities.value.push(new DailyActivity(d))
+          })
+        }),
+        repository.fetchPaymentReceivedToDate(this.filter.value).then((r) => {
+          r.data.forEach((d: any) => {
+            let newActivity = new DailyActivity(d)
+            newActivity.actionAt = this.dayjs(newActivity.actionAt).add(8, "hours").format("YYYY-MM-DD HH:mm::ss")
+            this.activities.value.push(newActivity)
+          })
+        }),
+        repository.fetchSignatureReceivedToDate(this.filter.value).then((r) => {
+          r.data.forEach((d: any) => {
+            this.activities.value.push(new DailyActivity(d))
+          })
+        }),
+        repository.fetchAnnualReturnCompleteCalendar(this.filter.value).then((r) => {
+          let data = new AnnualReturnCalendar(this.startDate, this.endDate, r)
+          data.items.forEach((item) => {
+            item.companiesPaid.forEach((company) => {
+              let newActivity = new DailyActivity()
+              newActivity.companyName = `${company.name} SDN BHD`
+              newActivity.entityType = "company"
+              newActivity.entityId = company.id
+              newActivity.action = "lodge_annual_return"
+              newActivity.targetType = CompanyConstants.TARGET_LODGE_ANNUAL_RETURN
+              newActivity.targetId = company.id
+              newActivity.details = {
+                date: item.date,
+                paid: true,
+              }
+              newActivity.actionAt = this.dayjs(item.date).startOf("day").format("YYYY-MM-DD HH:mm::ss")
+              this.activities.value.push(newActivity)
+            })
+
+            item.companiesUnpaid.forEach((company) => {
+              let newActivity = new DailyActivity()
+              newActivity.companyName = `${company.name} SDN BHD`
+              newActivity.entityType = "company"
+              newActivity.entityId = company.id
+              newActivity.action = "lodge_annual_return"
+              newActivity.targetType = CompanyConstants.TARGET_LODGE_ANNUAL_RETURN
+              newActivity.targetId = company.id
+              newActivity.details = {
+                date: item.date,
+                paid: false,
+              }
+              newActivity.actionAt = this.dayjs(item.date).startOf("day").format("YYYY-MM-DD HH:mm::ss")
+              this.activities.value.push(newActivity)
+            })
+          })
+        })
+      )
+
+      await Promise.allSettled(promises)
+
+      this.activities.value = ObjectUtil.sort<DailyActivity>(this.activities.value, "actionAt", "desc")
+
+      this.filter.value.page = 1
+      this.filter.value.totalRecords = this.activities.value.length
+      this.filter.value.totalPages = Math.ceil(this.filter.value.totalRecords / this.filter.value.take)
+
+      // this.setFilteredToDos()
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -76,7 +144,10 @@ export class ActivitiesController {
 
   onPeriodSelected(value: FilterDateShortCuts): void {
     this.selectedPeriod.value = value
-    this.setFilteredToDos()
+
+    this.isShowPeriodOptions.value = false
+
+    this.fetchToDos()
   }
 
   activityStatus(todo: AdminToDo): string {
@@ -98,6 +169,11 @@ export class ActivitiesController {
 
     this.filter.value.totalRecords = this.filteredTodos.value.length
     this.filter.value.totalPages = Math.ceil(this.filter.value.totalRecords / this.filter.value.take)
+  }
+
+  onNextStepClicked(todo: DailyActivity): void {
+    let router = useRouter()
+    router.push(todo.applicationPage)
   }
 
   get tablePaginationProps(): PropsTablePagination {
@@ -163,10 +239,18 @@ export class ActivitiesController {
     return endDate
   }
 
-  get activitiesOnPage(): AdminToDo[] {
+  get activitiesOnPage(): DailyActivity[] {
     let startIndex = (this.filter.value.page - 1) * this.filter.value.take
     let endIndex = startIndex + this.filter.value.take
 
-    return this.filteredTodos.value.slice(startIndex, endIndex)
+    return this.activities.value.slice(startIndex, endIndex)
+  }
+
+  get loaderLabel(): string {
+    return this.language.isMalay() ? "Memuat Aktiviti" : "Retrieving Activities"
+  }
+
+  get loaderSublabel(): string {
+    return this.language.isMalay() ? "Sila Tunggu Sebentar" : "Please Wait"
   }
 }

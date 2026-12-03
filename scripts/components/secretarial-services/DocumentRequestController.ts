@@ -5,6 +5,8 @@ import { StringUtil } from "~/scripts/utils/String"
 import { Error } from "~/scripts/library/Error"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
+import { CompanyCustomResolution } from "~/scripts/models/CompanyCustomResolution"
+import type { CompanyDocumentRequestItem } from "~/scripts/models/CompanyDocumentRequestItem"
 
 export class DocumentRequestController extends SecretarialServiceController<
   CompanyDocumentRequest,
@@ -15,6 +17,8 @@ export class DocumentRequestController extends SecretarialServiceController<
   pdfUrl: Ref<string> = ref<string>("")
 
   zoomLevel: Ref<number> = ref<number>(0)
+
+  companyCustomResolution = ref<CompanyCustomResolution>(new CompanyCustomResolution())
 
   constructor(props: PropsSecretarialService, emitEvents: any) {
     super(props, CompanyConstants.TARGET_DOCUMENT_REQUEST, emitEvents)
@@ -29,6 +33,8 @@ export class DocumentRequestController extends SecretarialServiceController<
     let response = await repository.fetch(this.applicationId.value)
 
     this.application.value = new CompanyDocumentRequest(response)
+
+    await this.fetchFullContentForCustom()
   }
 
   async onConvertToForms(): Promise<void> {
@@ -53,11 +59,69 @@ export class DocumentRequestController extends SecretarialServiceController<
     this.zoomLevel.value = 0
   }
 
+  async fetchFullContentForCustom(): Promise<void> {
+    if (!this.isRequestingCustom) {
+      return
+    }
+
+    let fileId = this.application.value.items[0].iCompanyFileId
+
+    try {
+      let repository = useCompanyCustomResolutionStore()
+      let response = await repository.fetchByFileId(fileId ?? "")
+
+      if (Array.isArray(response)) {
+        this.companyCustomResolution.value = new CompanyCustomResolution(response[0])
+      } else {
+        this.companyCustomResolution.value = new CompanyCustomResolution(response)
+      }
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
   get showPdfViewer(): boolean {
-    return !StringUtil.isNullOrEmpty(this.pdfUrl.value)
+    let isPdf =
+      !StringUtil.isNullOrEmpty(this.pdfUrl.value) &&
+      this.selectedDocumentTarget.value !== DocumentTargets.TARGET_RECEIPT
+
+    // if (!isPdf) {
+    //   return false
+    // }
+
+    // if (this.isRequestingCustom) {
+    //   return false
+    // }
+
+    return isPdf
   }
 
   get isShowReceipt(): boolean {
-    return this.selectedDocumentTarget.value === DocumentTargets.TARGET_RECEIPT
+    return (
+      this.selectedDocumentTarget.value === DocumentTargets.TARGET_RECEIPT &&
+      StringUtil.isNullOrEmpty(this.pdfUrl.value)
+    )
+  }
+
+  get isShowCustomResolution(): boolean {
+    let isPdf =
+      !StringUtil.isNullOrEmpty(this.pdfUrl.value) &&
+      this.selectedDocumentTarget.value !== DocumentTargets.TARGET_RECEIPT
+
+    return isPdf && this.isRequestingCustom
+  }
+
+  get isRequestingCustom(): boolean {
+    return (
+      this.application.value.items.every((cdri: CompanyDocumentRequestItem) => {
+        return (
+          StringUtil.contains(cdri.documentName, "custom resolution") && !StringUtil.isNullOrEmpty(cdri.iCompanyFileId)
+        )
+      }) && this.application.value.items.length === 1
+    )
+  }
+
+  get customResolutionContent(): string {
+    return this.companyCustomResolution.value.metaData?.content ?? ""
   }
 }

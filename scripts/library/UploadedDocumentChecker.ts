@@ -22,6 +22,7 @@ export class UploadedDocumentChecker {
     }
 
     this.documentsAndForms.companyId = this.companyId
+
     await this.documentsAndForms.init()
   }
 
@@ -32,11 +33,13 @@ export class UploadedDocumentChecker {
       return false
     }
 
-    let firstDocumentDate = firstDocument.documentDate
-
     let dayjs = useDayjs()
+    let firstDocumentDate = dayjs(firstDocument.documentDate).endOf("day")
 
-    return dayjs(applicationDate).isBefore(firstDocumentDate) || dayjs(applicationDate).isSame(firstDocumentDate)
+    return (
+      dayjs(applicationDate).startOf("day").isBefore(firstDocumentDate) ||
+      dayjs(applicationDate).isSame(firstDocumentDate)
+    )
   }
 
   latestDocument(target: string, applicationDate: string): CompanyDocument | null {
@@ -47,7 +50,6 @@ export class UploadedDocumentChecker {
     }
 
     let keywordParts = keyword.split(",")
-
     let matchedDocuments = this.documentsAndForms.documents.filter((d: CompanyDocument) => {
       return keywordParts.some((k: string) => {
         return StringUtil.contains(d.documentName, k)
@@ -79,10 +81,14 @@ export class UploadedDocumentChecker {
         return StatutoryFormKeywords.ChangeOfRegisteredAddress
       case DocumentTargets.TARGET_AMENDMENT_REGISTERED_ADDRESS_RESOLUTIONS:
         return StatutoryFormKeywords.ChangeOfRegisteredAddress
+      case DocumentTargets.TARGET_AMENDMENT_REGISTERED_ADDRESS_RESOLUTIONS:
+        return "PD2 - Change of Registered Address"
       case DocumentTargets.TARGET_AMENDMENT_BRANCH:
         return StatutoryFormKeywords.ChangeOfBranch
       case DocumentTargets.TARGET_AMENDMENT_BRANCH_RESOLUTIONS:
         return StatutoryFormKeywords.ChangeOfBranch
+      case DocumentTargets.TARGET_AMENDMENT_BRANCH_PD2:
+        return StatutoryFormKeywords.Pd2ChangeBranch
       case DocumentTargets.TARGET_AMENDMENT_CONSTITUTION:
         return StatutoryFormKeywords.Constitution
       case DocumentTargets.TARGET_AMENDMENT_CONSTITUTION_RESOLUTIONS:
@@ -91,6 +97,8 @@ export class UploadedDocumentChecker {
         return StatutoryFormKeywords.ChangeOfDescription
       case DocumentTargets.TARGET_AMENDMENT_DESCRIPTION_RESOLUTIONS:
         return StatutoryFormKeywords.ChangeOfDescription
+      case DocumentTargets.TARGET_AMENDMENT_DESCRIPTION_PD2:
+        return StatutoryFormKeywords.Pd2ChangeNature
       case DocumentTargets.TARGET_AMENDMENT_NAME:
         return StatutoryFormKeywords.ChangeOfName
       case DocumentTargets.TARGET_AMENDMENT_NAME_RESOLUTIONS:
@@ -111,6 +119,8 @@ export class UploadedDocumentChecker {
         return "" //StatutoryFormKeywords.AuditorAppointment
       case DocumentTargets.TARGET_AUDITOR_APPOINTMENT_RESOLUTIONS:
         return "" //StatutoryFormKeywords.AuditorAppointment
+      case DocumentTargets.TARGET_TAX_AGENT_APPOINTMENT_RESOLUTIONS:
+        return "Appointment of Tax Agent, Appoint Tax Agent, DCR - Appointment of Tax Agent" //StatutoryFormKeywords.AuditorAppointment
       case DocumentTargets.TARGET_BO_DECLARATION:
         return ""
       case DocumentTargets.TARGET_BO_DECLARATION_RESOLUTIONS:
@@ -136,9 +146,9 @@ export class UploadedDocumentChecker {
       case DocumentTargets.TARGET_DELEGATION_OF_AUTHORITY_RESOLUTIONS:
         return ""
       case DocumentTargets.TARGET_DIRECTOR_APPOINTMENT:
-        return "Section 58"
+        return StatutoryFormKeywords.AppointDirector
       case DocumentTargets.TARGET_DIRECTOR_APPOINTMENT_RESOLUTIONS:
-        return ""
+        return StatutoryFormKeywords.AppointDirectorDcr
       case DocumentTargets.TARGET_DIRECTOR_DECLARATION_CONFLICT_OF_INTEREST:
         return ""
       case DocumentTargets.TARGET_DIRECTOR_DECLARATION_CONFLICT_OF_INTEREST_RESOLUTIONS:
@@ -160,9 +170,9 @@ export class UploadedDocumentChecker {
       case DocumentTargets.TARGET_DIRECTOR_MANAGER_APPOINTMENT_RESOLUTIONS:
         return ""
       case DocumentTargets.TARGET_DIRECTOR_RESIGNATION:
-        return ""
+        return StatutoryFormKeywords.ResignationOfDirector
       case DocumentTargets.TARGET_DIRECTOR_RESIGNATION_RESOLUTIONS:
-        return ""
+        return StatutoryFormKeywords.ResignationOfDirectorDcr
       case DocumentTargets.TARGET_DIVIDEND_DECLARATION:
         return ""
       case DocumentTargets.TARGET_DIVIDEND_DECLARATION_RESOLUTIONS:
@@ -184,7 +194,7 @@ export class UploadedDocumentChecker {
       case DocumentTargets.TARGET_LOAN_APPLICATION_RESOLUTIONS:
         return ""
       case DocumentTargets.TARGET_LODGE_ANNUAL_RETURN:
-        return ""
+        return StatutoryFormKeywords.AnnualReturn
       case DocumentTargets.TARGET_LODGE_ANNUAL_RETURN_RESOLUTIONS:
         return ""
       case DocumentTargets.TARGET_MAILROOM_SERVICE:

@@ -19,16 +19,40 @@
 
           <div class="image-containers">
             <div class="idenfication-image-container">
-              <div class="marker">{{ controller.markerText.value }}</div>
-              <img :src="controller.identificationFileUrl.value" />
+              <div
+                class="marker"
+                v-if="!StringUtil.isNullOrEmpty(controller.markerText.value)"
+              >
+                {{ controller.markerText.value }}
+              </div>
+              <img
+                :src="controller.identificationFileUrl.value"
+                v-if="!controller.isPdfFile"
+              />
+              <template v-if="controller.isPdfFile">
+                <canvas
+                  v-for="(page, index) in controller.numberOfPages.value"
+                  :key="page"
+                  :ref="
+                    (el) => {
+                      return controller.setPageCanvas(page, el as HTMLCanvasElement | null)
+                    }
+                  "
+                />
+              </template>
             </div>
 
             <div
               class="idenfication-image-container"
               v-if="controller.hasAltIdentificationFile"
             >
-              <div class="marker">{{ controller.markerText.value }}</div>
-              <img :src="controller.identificationFileUrl.value" />
+              <div
+                class="marker"
+                v-if="!StringUtil.isNullOrEmpty(controller.markerText.value)"
+              >
+                {{ controller.markerText.value }}
+              </div>
+              <img :src="controller.altIdentificationFileUrl?.value ?? ''" />
             </div>
           </div>
         </div>
@@ -39,6 +63,7 @@
 
 <script lang="ts" setup>
   import Paper from "../Papers/Paper.vue"
+  import { StringUtil } from "~/scripts/utils/String.js"
   import { IdentificationDocumentWatermarkController } from "~/scripts/components/identifications/IdentificationDocumentWatermarkController"
   import type { IPropsIdentificationDocumentWatermark } from "~/scripts/props/PropsIdentificationDocumentWatermark"
 

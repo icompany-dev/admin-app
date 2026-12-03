@@ -90,11 +90,12 @@ export class CompanyRepository extends Repository<Company> {
     }
   }
 
-  async postService(targetType: string, targetId: string): Promise<any> {
+  async postService(targetType: string, targetId: string, isNotifyUser: boolean): Promise<any> {
     try {
       let data = {
         target: targetType,
         target_id: targetId,
+        is_notify_user: isNotifyUser,
       }
       const response = this.post<any>(`/api/company/post-services`, data)
       return response
@@ -109,6 +110,42 @@ export class CompanyRepository extends Repository<Company> {
       return response
     } catch (e) {
       throw e
+    }
+  }
+
+  async setToStrikedOff(companyId: string): Promise<any> {
+    try {
+      const response = this.post<any>(`${this.singleResourceUrl}/striked-out/${companyId}`, {})
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async setToSwitchedOut(companyId: string): Promise<any> {
+    try {
+      const response = this.post<any>(`${this.singleResourceUrl}/switched-out/${companyId}`, {})
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async fetchSingleCompact(id: string): Promise<any> {
+    try {
+      const response = this.get<any>(`/api/compact-company/${id}`)
+      return response
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async fetchBeforeAfter(id: string): Promise<any> {
+    try {
+      const response = this.get<any>(`/api/company/prev-next/${id}`)
+      return response
+    } catch (error) {
+      throw error
     }
   }
 }

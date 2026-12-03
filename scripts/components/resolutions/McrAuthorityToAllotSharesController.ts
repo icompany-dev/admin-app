@@ -286,7 +286,7 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     }
 
     let effectiveType = this.getEffectiveType(this.application.value.effectiveDateType as AuthorizationEffectiveType)
-    if (this.isEffectiveTypeSelected(AuthorizationEffectiveType.Revoked)) {
+    if (this.isEffectiveTypeSelected(AuthorizationEffectiveType.SpecificDate)) {
       let time = useLocalTime()
       let effectiveDate = time.formatDateOnlyFull(this.application.value.effectiveDate ?? "")
       effectiveType = `until ${effectiveDate}`
@@ -305,6 +305,8 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
         return "until specific date "
       case AuthorizationEffectiveType.OneAllotmentOnly:
         return "for this Allotment of New Shares only"
+      default:
+        return "until revoked"
     }
   }
 
@@ -399,6 +401,58 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
   }
 
   // event listeners
+  handleMaxPercentageAllowed(event: Event): void {
+    if (!this.application.value || !this.isDocumentEditable()) {
+      return
+    }
+
+    let target = event.target as HTMLInputElement
+    let value = target.value
+
+    this.application.value.maxPercentageAllowed = Number(value)
+
+    this.emitEvents("dataUpdated")
+  }
+
+  handleMaxConsiderationAmountAllowed(event: Event): void {
+    if (!this.application.value || !this.isDocumentEditable()) {
+      return
+    }
+
+    let target = event.target as HTMLInputElement
+    let value = target.value
+
+    this.application.value.maxConsiderationAmountAllowed = Number(value)
+
+    this.emitEvents("dataUpdated")
+  }
+
+  handleMaxUnitsOfSharesAllowed(event: Event): void {
+    if (!this.application.value || !this.isDocumentEditable()) {
+      return
+    }
+
+    let target = event.target as HTMLInputElement
+    let value = target.value
+
+    this.application.value.maxUnitsOfSharesAllowed = Number(value)
+
+    this.emitEvents("dataUpdated")
+  }
+
+  handlePricePerShareAllowed(event: Event): void {
+    if (!this.application.value || !this.isDocumentEditable()) {
+      return
+    }
+
+    let target = event.target as HTMLInputElement
+    let value = target.value
+
+    this.application.value.pricePerShareAllowed = Number(value)
+
+    this.emitEvents("dataUpdated")
+  }
+
   handleOnPurposeAllotmentClicked(event: Event): void {
     if (!this.application.value || !this.isDocumentEditable()) {
       return
@@ -418,6 +472,7 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     }
 
     this.setContent()
+    this.emitEvents("dataUpdated")
   }
 
   handleOnCanSetNumberSharesClicked(event: Event): void {
@@ -428,6 +483,7 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     this.application.value.canSetNumberClassShares = !this.application.value.canSetNumberClassShares
 
     this.setContent()
+    this.emitEvents("dataUpdated")
   }
 
   handleOnCanSetIssuePriceClicked(event: Event): void {
@@ -438,6 +494,7 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     this.application.value.canSetIssuePrice = !this.application.value.canSetIssuePrice
 
     this.setContent()
+    this.emitEvents("dataUpdated")
   }
 
   handleOnCanAcceptRejectClicked(event: Event): void {
@@ -448,6 +505,7 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     this.application.value.canAcceptRejectSubscription = !this.application.value.canAcceptRejectSubscription
 
     this.setContent()
+    this.emitEvents("dataUpdated")
   }
 
   handleOnEffectiveDateTypeChanged(event: Event): void {
@@ -464,6 +522,7 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     }
 
     this.setContent()
+    this.emitEvents("dataUpdated")
   }
 
   handleOnEffectiveDateChanged(event: Event): void {
@@ -477,12 +536,37 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     this.application.value.effectiveDate = value
 
     this.setContent()
+    this.emitEvents("dataUpdated")
   }
 
   attachEventListeners(): void {
     if (!this.isDocumentEditable()) {
       return
     }
+
+    const maxPercentageAlloweds = document.querySelectorAll(".maxPercentageAllowed")
+    maxPercentageAlloweds.forEach((el) => {
+      el.removeEventListener("change", this.handleMaxPercentageAllowed.bind(this))
+      el.addEventListener("change", this.handleMaxPercentageAllowed.bind(this))
+    })
+
+    const maxConsiderationAmountAlloweds = document.querySelectorAll(".maxConsiderationAmountAllowed")
+    maxConsiderationAmountAlloweds.forEach((el) => {
+      el.removeEventListener("change", this.handleMaxConsiderationAmountAllowed.bind(this))
+      el.addEventListener("change", this.handleMaxConsiderationAmountAllowed.bind(this))
+    })
+
+    const maxUnitsOfSharesAlloweds = document.querySelectorAll(".maxUnitsOfSharesAllowed")
+    maxUnitsOfSharesAlloweds.forEach((el) => {
+      el.removeEventListener("change", this.handleMaxUnitsOfSharesAllowed.bind(this))
+      el.addEventListener("change", this.handleMaxUnitsOfSharesAllowed.bind(this))
+    })
+
+    const pricePerShareAlloweds = document.querySelectorAll(".pricePerShareAllowed")
+    pricePerShareAlloweds.forEach((el) => {
+      el.removeEventListener("change", this.handlePricePerShareAllowed.bind(this))
+      el.addEventListener("change", this.handlePricePerShareAllowed.bind(this))
+    })
 
     const purposeOfAllotmentBoxes = document.querySelectorAll(".purpose-of-allotment")
     purposeOfAllotmentBoxes.forEach((el) => {
@@ -529,31 +613,32 @@ export class McrAuthorityToAllotSharesController extends ResolutionController<Co
     return Object.values(AuthorizationEffectiveType)
   }
 
-  // override async getPdfPages(): Promise<HTMLElement[]> {
-  //   if (!this.documentRef) {
-  //     return []
-  //   }
+  override async getPdfPages(): Promise<HTMLElement[]> {
+    if (!this.documentRef) {
+      return []
+    }
 
-  //   this.isGettingPdfPages.value = true
+    this.isGettingPdfPages.value = true
 
-  //   let originalResolutionContent = this.resolutionContent.value
-  //   let originalAccompanyingDocumentContent = this.accompanyingDocumentContent.value
-  //   if (!StringUtil.isNullOrEmpty(this.resolutionContent.value)) {
-  //     let templateProcessor = new TemplateProcessor(null)
-  //     this.resolutionContent.value = templateProcessor.replaceInputsWithValues(this.resolutionContent.value)
-  //     this.accompanyingDocumentContent.value = templateProcessor.replaceInputsWithValues(
-  //       this.accompanyingDocumentContent.value
-  //     )
-  //   }
+    let originalPage1 = this.resolutionContentPage1.value
+    let originalPage2 = this.resolutionContentPage2.value
+    let originalResolutionContent = this.resolutionContent.value
 
-  //   await nextTick()
-  //   let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
+    this.resolutionContent.value = this.getContent()
+    let pageContents = this.resolutionContent.value.split("&lt;pagebreak&gt;")
+    this.resolutionContentPage1.value = pageContents[0] ?? this.resolutionContent.value
+    this.resolutionContentPage2.value = pageContents[1] ?? ""
 
-  //   this.resolutionContent.value = originalResolutionContent
-  //   this.accompanyingDocumentContent.value = originalAccompanyingDocumentContent
+    await nextTick()
+    let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
 
-  //   this.isGettingPdfPages.value = false
+    setTimeout(() => {
+      this.resolutionContent.value = originalResolutionContent
+      this.resolutionContentPage1.value = originalPage1
+      this.resolutionContentPage2.value = originalPage2
+      this.isGettingPdfPages.value = false
+    }, 2000)
 
-  //   return pdfPages
-  // }
+    return pdfPages
+  }
 }

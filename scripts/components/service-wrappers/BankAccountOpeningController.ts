@@ -14,6 +14,9 @@ import { StatusConstants } from "~/scripts/constants/Status"
 import { AffinBankApplicationDetails } from "~/scripts/types/banks/AffinBankApplicationDetails"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
+import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
+import { ActionTrayDropdown } from "~/scripts/types/action-trays/ActionTrayDropdown"
+import { SelectOption } from "~/scripts/types/SelectOption"
 
 export class BankAccountOpeningController
   extends ServiceController
@@ -34,12 +37,12 @@ export class BankAccountOpeningController
   isShowing: Ref<boolean> = ref<boolean>(false)
   isAlertShown: Ref<boolean> = ref<boolean>(false)
 
-  isUpdating: Ref<boolean> = ref<boolean>(false)
-  isUpdated: Ref<boolean> = ref<boolean>(false)
   isUpdatingPending: Ref<boolean> = ref<boolean>(false)
 
   constructor(companyId: string, emitEvents: any | null, applicationId: string | null = null) {
     super(CompanyConstants.TARGET_OPEN_BANK_ACCOUNT, companyId, emitEvents)
+
+    this.resolutionHeaderType.value = "headerWithAddress"
 
     if (!StringUtil.isNullOrEmpty(applicationId)) {
       this.applicationId = applicationId
@@ -93,6 +96,28 @@ export class BankAccountOpeningController
       this.autoSaveAlertRef.show()
       this.isAlertShown.value = true
     }
+  }
+
+  override getAdditionalActionTrayElement(): Array<ActionTrayElement> {
+    return [
+      new ActionTrayDropdown(
+        "action-dropdown",
+        {
+          label: new ActionTrayLabel("Edit", "Ubah"),
+        },
+        [
+          new ActionTrayElement("header", this.onSelectResolutionHeaderType.bind(this), {
+            label: new ActionTrayLabel("Header:", "Header:"),
+            isSelectElement: true,
+            selectedElementValue: this.resolutionHeaderType.value,
+            selectElementOptions: [
+              new SelectOption("headerWithAddress", "headerWithAddress", "With Address"),
+              new SelectOption("headerWithoutAddress", "headerWithoutAddress", "Without Address"),
+            ],
+          }),
+        ]
+      ),
+    ]
   }
 
   async onSubmitClicked(): Promise<void> {
@@ -232,7 +257,7 @@ export class BankAccountOpeningController
   }
 
   override async onDownloadClicked(): Promise<void> {
-    if (this.isDownloading.value) {
+    if (this.isDownloading.value || !this.dcrRef) {
       return
     }
 
@@ -240,30 +265,24 @@ export class BankAccountOpeningController
       this.isDownloading.value = true
       this.setActionTrayElements()
 
-      let promises = []
+      const pages: HTMLElement[] = await this.dcrRef.getPdfPages()
 
-      if (this.dcrRef) {
-        let dcrPages = await this.dcrRef.getPdfPages()
-        promises.push(
-          PdfPaperUtil.generatePdfFile(
-            dcrPages,
-            20,
-            "Open Bank Account Documents.pdf",
-            PaperSize.A4,
-            PaperOrientation.Portrait
-          )
-        )
-
-        promises.push(this.dcrRef.downloadPdfs())
+      if (!pages.length) {
+        throw new Error()
       }
 
-      if (promises.length <= 0) {
-        return
-      }
+      await PdfPaperUtil.generatePdfFile(
+        pages,
+        20,
+        "Open Bank Account Documents.pdf",
+        PaperSize.A4,
+        PaperOrientation.Portrait
+      )
 
-      await Promise.all(promises)
+      // Preserve downloads of the existing supporting files.
+      await this.dcrRef.downloadPdfs()
     } catch (e) {
-      console.error(e)
+      console.error("Failed to download bank account opening documents:", e)
     } finally {
       this.isDownloading.value = false
       this.setActionTrayElements()
@@ -300,11 +319,12 @@ export class BankAccountOpeningController
     )
 
     props.isShowTag = false
+    props.isShowCompanyAddress = this.resolutionHeaderType.value === "headerWithAddress"
 
     return props
   }
 
-  get updatingLabel(): string {
+  override get updatingLabel(): string {
     if (this.isUpdated.value) {
       return this.language.isMalay() ? "Maklumat Anda telah dikemaskini!" : "Your Information is Saved!"
     }
@@ -312,7 +332,7 @@ export class BankAccountOpeningController
     return this.language.isMalay() ? "Sedang Mengemaskini Maklumat Anda" : "Saving Your Information"
   }
 
-  get updatingSublabel(): string {
+  override get updatingSublabel(): string {
     if (this.isUpdated.value) {
       return ""
     }

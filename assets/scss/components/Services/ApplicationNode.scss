@@ -48,38 +48,97 @@
   .node-content-action-options {
     width: calc(100% - 50px);
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     justify-content: space-between;
     align-items: stretch;
     gap: 20px;
   }
 
   .node-content {
-    flex: 3;
+    // flex: 3;
     opacity: 0.6;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
     gap: 10px;
-    width: calc(100% - 200px);
+    width: calc(100%);
     padding: 10px 0;
 
     .node-title {
       font-size: 1.1rem;
       font-weight: 600;
     }
+
+    .application-details {
+      .detail-title {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 5px;
+
+        .action-icons {
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-start;
+          align-items: center;
+          gap: 10px;
+
+          .clickable {
+            cursor: pointer;
+            font-size: 15px;
+
+            &.edit {
+              color: var(--bs-icompany-blue);
+            }
+
+            &.cancel {
+              color: var(--bs-danger);
+            }
+
+            &.save {
+              color: var(--bs-icompany-green);
+            }
+          }
+        }
+      }
+    }
+
+    .form-control {
+      padding: 4px 15px;
+      background-color: var(--bs-white);
+      border-radius: 5px;
+    }
   }
 
-  .node-options {
-    flex: 1;
+  .node-options-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 50px;
+    // border-top: 2px dashed var(--bs-gray-200);
     padding: 10px 0;
-  }
 
-  .node-actions {
-    flex: 1;
-    padding: 10px 15px;
-    padding-left: 0;
+    .node-options {
+      padding: 10px 0;
+
+      &:not(:has(*)) {
+        display: none;
+      }
+    }
+
+    .node-actions {
+      padding: 10px 15px;
+      padding-left: 0;
+
+      .btn {
+        min-width: 120px;
+        max-width: 200px;
+      }
+    }
   }
 
   &.is-selected {
@@ -166,7 +225,7 @@
     }
   }
 
-  @media (max-width: 500px) {
+  @media (max-width: 900px) {
     .node-content-action-options {
       flex-direction: column;
       gap: 10px;

@@ -1,15 +1,19 @@
+import { PDFDocument, PDFPage } from "pdf-lib"
 import ThirdSchedule from "~/components/LegalDocuments/ThirdSchedule.vue"
 import { DocumentsAndForms } from "~/scripts/library/DocumentsAndForms"
 import { Error } from "~/scripts/library/Error"
 import { Filter } from "~/scripts/library/Filter"
 import { Toast } from "~/scripts/library/Toast"
+import { EmailAttachment } from "~/scripts/models/AdminEmail"
 import { File } from "~/scripts/models/File"
 import { PropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
 import { PropsDocument } from "~/scripts/props/PropsDocument"
 import { PropsEditFilenames } from "~/scripts/props/PropsEditFilenames"
+import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyDocument } from "~/scripts/types/CompanyDocument"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
+import { ActionTrayDropdown } from "~/scripts/types/action-trays/ActionTrayDropdown"
 import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
 import { FileZipper } from "~/scripts/utils/FileZipper"
 import { StringUtil } from "~/scripts/utils/String"
@@ -32,12 +36,19 @@ export class DocumentsController {
   selectedDocuments: Ref<CompanyDocument[]> = ref<CompanyDocument[]>([])
 
   isDownloading: Ref<boolean> = ref<boolean>(false)
+  isPrinting: Ref<boolean> = ref<boolean>(false)
   isDeleting: Ref<boolean> = ref<boolean>(false)
   isUpdating: Ref<boolean> = ref<boolean>(false)
+  isEmailing: Ref<boolean> = ref<boolean>(false)
+
+  isSelectAll: Ref<boolean> = ref<boolean>(false)
 
   pdfUrlToView: Ref<string> = ref<string>("")
+  pdfFileNameToView: Ref<string> = ref<string>("")
+  isShowingDocument: Ref<boolean> = ref<boolean>(false)
 
   language = useLanguage()
+  eventManager = useEventManagerStore()
 
   constructor(props: PropsCompanyDocument, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -111,19 +122,18 @@ export class DocumentsController {
   }
 
   onDocumentClicked(companyDocument: CompanyDocument): void {
-    console.log("called onDocumentClicked")
     this.pdfUrlToView.value = companyDocument.fileUrl ?? ""
-
+    this.pdfFileNameToView.value = companyDocument.documentName ?? ""
+    this.isShowingDocument.value = true
     if (this.viewDocumentRef && !StringUtil.isNullOrEmpty(this.pdfUrlToView.value)) {
       this.viewDocumentRef.show()
-    } else {
-      console.log(this.pdfUrlToView.value, "url")
-      console.log(this.viewDocumentRef)
     }
   }
 
   onHideViewDocument(): void {
     this.pdfUrlToView.value = ""
+    this.pdfFileNameToView.value = ""
+    this.isShowingDocument.value = false
   }
 
   onSelectionChanged(value: boolean, companyDocument: CompanyDocument): void {
@@ -211,10 +221,16 @@ export class DocumentsController {
         }
 
         let blob = await response.blob()
-        files.push(new DownloadFileData(URL.createObjectURL(blob), `${i + 1}. ${companyDocument.documentName}`))
+        let filename = companyDocument.documentName
+        if (!StringUtil.contains(companyDocument.documentName, ".pdf")) {
+          filename = `${filename}.pdf`
+        }
+        files.push(new DownloadFileData(URL.createObjectURL(blob), `${i + 1}. ${filename}`))
       }
 
-      await FileZipper.zipAndDownload(files, `Company Documents.zip`)
+      let filename = this.documentsAndForms.value.company?.getFullName() ?? "Company Documents"
+
+      await FileZipper.zipAndDownload(files, `${filename}.zip`)
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -229,6 +245,155 @@ export class DocumentsController {
     }
   }
 
+  async onPrintClicked(): Promise<void> {
+    if (this.isPrinting.value) {
+      return
+    }
+
+    this.isPrinting.value = true
+
+    try {
+      let promises = this.selectedDocuments.value
+        .filter((cd: CompanyDocument) => {
+          return !StringUtil.isNullOrEmpty(cd.fileUrl)
+        })
+        .map(async (cd: CompanyDocument) => {
+          try {
+            let response = await fetch(cd.fileUrl ?? "")
+            if (!response.ok) {
+              return null
+            }
+
+            return {
+              name: cd.documentName || "Document",
+              buffer: await response.arrayBuffer(),
+            }
+          } catch (e) {
+            return null
+          }
+        })
+
+      const fetchedDocs = (await Promise.all(promises)).filter(Boolean)
+
+      const mergedPdf = await PDFDocument.create()
+      const encryptedBuffers: ArrayBuffer[] = []
+      let hasMergeablePages = false
+
+      for (const doc of fetchedDocs) {
+        if (!doc?.buffer) {
+          continue
+        }
+
+        try {
+          const sourcedPdf = await PDFDocument.load(doc.buffer)
+
+          if (sourcedPdf.isEncrypted) {
+            encryptedBuffers.push(doc.buffer)
+            continue
+          }
+
+          const copiedPages = await mergedPdf.copyPages(sourcedPdf, sourcedPdf.getPageIndices())
+          copiedPages.forEach((page: PDFPage) => {
+            mergedPdf.addPage(page)
+          })
+          hasMergeablePages = true
+        } catch (e) {
+          encryptedBuffers.push(doc.buffer)
+        }
+      }
+
+      if (hasMergeablePages) {
+        const mergedBytes = await mergedPdf.save()
+        this.openAndPrintBlob(new Blob([mergedBytes], { type: "application/pdf" }))
+      }
+
+      for (const encBuffer of encryptedBuffers) {
+        this.openAndPrintBlob(new Blob([encBuffer], { type: "application/pdf" }))
+      }
+    } catch (e) {
+      console.error(e)
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isPrinting.value = false
+    }
+  }
+
+  private openAndPrintBlob(blob: Blob): void {
+    const blobUrl = URL.createObjectURL(blob)
+
+    const printWindow = window.open(blobUrl, "_blank")
+    if (!printWindow) {
+      throw "Fail to open new window"
+    }
+
+    printWindow.onload = () => {
+      printWindow.focus()
+      printWindow.print()
+    }
+  }
+
+  async onEmailClicked(): Promise<void> {
+    if (this.isEmailing.value) {
+      return
+    }
+
+    try {
+      let files: globalThis.File[] = []
+      let promises = this.selectedDocuments.value
+        .filter((cd: CompanyDocument) => {
+          return !StringUtil.isNullOrEmpty(cd.fileUrl)
+        })
+        .map((cd: CompanyDocument) => {
+          return fetch(cd.fileUrl ?? "").then(async (response) => {
+            if (!response.ok) {
+              return
+            }
+
+            let blob = await response.blob()
+            files.push(new globalThis.File([blob], cd.documentName, { type: "application/pdf" }))
+          })
+        })
+
+      await Promise.all(promises)
+
+      // let emailAttachments: EmailAttachment[] = this.selectedDocuments.value
+      //   .filter((cd: CompanyDocument) => {
+      //     return !StringUtil.isNullOrEmpty(cd.fileUrl)
+      //   })
+      //   .map((cd: CompanyDocument) => {
+      //     let emailAttachment = new EmailAttachment()
+      //     emailAttachment.url = cd.fileUrl ?? ""
+      //     emailAttachment.fileName = cd.documentName
+      //     emailAttachment.mimeType = `application/pdf`
+      //     return emailAttachment
+      //   })
+
+      let propsSendEmail = new PropsSendEmail([], "", "", [], files)
+      this.eventManager.setPropsSendEmail(propsSendEmail)
+      this.eventManager.setIsSendingEmail(true)
+
+      console.log(this.eventManager.propsSendEmail)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isEmailing.value = false
+    }
+  }
+
   onCancelUpdateFilenameClicked(): void {
     this.isUpdating.value = false
   }
@@ -240,6 +405,17 @@ export class DocumentsController {
 
     this.isUpdating.value = true
     this.editFilenamesRef.show()
+  }
+
+  onSelectUnselectClicked(): void {
+    this.isSelectAll.value = !this.isSelectAll.value
+    if (this.isSelectAll.value) {
+      this.selectedDocuments.value = this.documentsAndForms.value.documents.map((cd: CompanyDocument) => {
+        return cd
+      })
+    } else {
+      this.selectedDocuments.value = []
+    }
   }
 
   async onCompleteUpdateFilename(): Promise<void> {
@@ -265,7 +441,7 @@ export class DocumentsController {
   get resolutions(): CompanyDocument[] {
     let documents = this.documentsAndForms.value.getResolutions()
     documents.forEach((cd: CompanyDocument) => {
-      cd.isSelected = false
+      cd.isSelected = this.isSelectAll.value
     })
 
     return documents
@@ -274,7 +450,7 @@ export class DocumentsController {
   get statutoryForms(): CompanyDocument[] {
     let documents = this.documentsAndForms.value.getStatutoryForms()
     documents.forEach((cd: CompanyDocument) => {
-      cd.isSelected = false
+      cd.isSelected = this.isSelectAll.value
     })
 
     return documents
@@ -283,14 +459,27 @@ export class DocumentsController {
   get others(): CompanyDocument[] {
     let documents = this.documentsAndForms.value.getNonResolutionStatutoryForms()
     documents.forEach((cd: CompanyDocument) => {
-      cd.isSelected = false
+      cd.isSelected = this.isSelectAll.value
     })
 
     return documents
   }
 
+  get vouchersAndCerts(): CompanyDocument[] {
+    let documents = this.documentsAndForms.value.getVouchersAndCertificates()
+    documents.forEach((cd: CompanyDocument) => {
+      cd.isSelected = this.isSelectAll.value
+    })
+
+    return documents
+  }
+
+  get hasVouchersOrCerts(): boolean {
+    return this.vouchersAndCerts.length > 0
+  }
+
   get numberOfDocuments(): number {
-    return this.statutoryForms.length + this.resolutions.length + this.others.length
+    return this.statutoryForms.length + this.resolutions.length + this.others.length + this.vouchersAndCerts.length
   }
 
   get resolutionsLabel(): string {
@@ -303,6 +492,10 @@ export class DocumentsController {
 
   get otherDocumentsLabel(): string {
     return this.language.isMalay() ? "Lain-Lain" : "Others"
+  }
+
+  get vouchersCertsLabel(): string {
+    return this.language.isMalay() ? "Baucar & Sijil" : "Vouchers & Certificates"
   }
 
   get loaderLabel(): string {
@@ -356,26 +549,63 @@ export class DocumentsController {
   }
 
   get actionTrayElements(): ActionTrayElement[] {
+    let prependElements = []
+    if (this.canCarryOutActions) {
+      let titleEn = this.isSelectAll.value ? "Clear Selection" : "Select All"
+      let titleBm = this.isSelectAll.value ? "Clear Selection" : "Pilih Semua"
+      prependElements.push(
+        new ActionTrayElement("select", this.onSelectUnselectClicked.bind(this), {
+          label: new ActionTrayLabel(titleEn, titleBm),
+        })
+      )
+    }
+
     return [
-      new ActionTrayElement("edit", this.onUpdateFilenameClicked.bind(this), {
-        label: new ActionTrayLabel("Update Name", "Kemaskini Nama"),
-        isDisabled: !this.canCarryOutActions,
-        iconClass: this.isUpdating.value ? "fa-regular fa-spin fa-spinner" : "",
-        isIconStart: this.isUpdating.value,
-      }),
+      ...prependElements,
       new ActionTrayElement("download", this.onDownloadClicked.bind(this), {
         label: new ActionTrayLabel("Download", "Muat Turun"),
         isDisabled: !this.canCarryOutActions,
         iconClass: this.isDownloading.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isDownloading.value,
       }),
-      new ActionTrayElement("delete", this.onRemoveDocumentsClicked.bind(this), {
-        label: new ActionTrayLabel("Remove", "Padam"),
+      new ActionTrayElement("print", this.onPrintClicked.bind(this), {
+        label: new ActionTrayLabel("Print", "Cetak"),
         isDisabled: !this.canCarryOutActions,
-        iconClass: this.isDeleting.value ? "fa-regular fa-spin fa-spinner" : "",
-        isIconStart: this.isDeleting.value,
+        iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
+        isIconStart: this.isPrinting.value,
       }),
+      new ActionTrayElement("email", this.onEmailClicked.bind(this), {
+        label: new ActionTrayLabel("Email", "Emel"),
+        isDisabled: !this.canCarryOutActions,
+        iconClass: this.isEmailing.value ? "fa-regular fa-spin fa-spinner" : "",
+        isIconStart: this.isEmailing.value,
+      }),
+      new ActionTrayDropdown(
+        "more",
+        {
+          iconClass: this.isAnyMoreActionsOngoing ? "fa-regular fa-spin fa-spinner" : "fa-solid fa-ellipsis",
+          isIconOnly: true,
+        },
+        [
+          new ActionTrayElement("edit", this.onUpdateFilenameClicked.bind(this), {
+            label: new ActionTrayLabel("Update Name", "Kemaskini Nama"),
+            isDisabled: !this.canCarryOutActions,
+            iconClass: this.isUpdating.value ? "fa-regular fa-spin fa-spinner" : "",
+            isIconStart: this.isUpdating.value,
+          }),
+          new ActionTrayElement("delete", this.onRemoveDocumentsClicked.bind(this), {
+            label: new ActionTrayLabel("Remove", "Padam"),
+            isDisabled: !this.canCarryOutActions,
+            iconClass: this.isDeleting.value ? "fa-regular fa-spin fa-spinner" : "",
+            isIconStart: this.isDeleting.value,
+          }),
+        ]
+      ),
     ]
+  }
+
+  get isAnyMoreActionsOngoing(): boolean {
+    return this.isUpdating.value || this.isDeleting.value
   }
 
   get numberOfSelection(): number {

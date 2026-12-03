@@ -8,22 +8,49 @@
     </div>
     <div class="name-actions">
       <div
-        class="company-name"
+        class="company-name-details"
         @click="controller.onCompanyClicked()"
       >
-        {{ controller.company.value.getFullName() }}
-        <Transition name="fade">
-          <span
-            class="notification"
-            v-if="controller.hasAnnualReturnDue"
-            :title="controller.annualReturnDueYears"
-          >
-            <i class="fa-solid fa-bell" />
-          </span>
-        </Transition>
+        <div class="company-name">
+          <span class="name">{{ controller.company.value.getFullName() }}</span>
+          <TransitionGroup name="fade">
+            <span
+              class="notification"
+              v-if="controller.hasAnnualReturnDue"
+              :title="controller.annualReturnDueYears"
+            >
+              <i class="fa-solid fa-bell" />
+            </span>
+            <span
+              class="badges striked-out"
+              v-if="controller.company.value.hasStrikedOut"
+            >
+              Striked Off
+            </span>
+            <span
+              class="badges switched-out"
+              v-if="controller.company.value.hasSwitchedOut"
+            >
+              Switched Out
+            </span>
+          </TransitionGroup>
+        </div>
         <div class="details">
           <div class="registration-numbers">
             {{ controller.company.value.registrationNumberNew }} ({{ controller.company.value.registrationNumberOld }})
+            <br />
+            <b>{{ controller.incorporationDateLabel }}</b>
+            :
+            {{ controller.incorporationDate }}
+            <br />
+            <b>Subscription Status</b>
+            :
+            <span
+              class="subscription-status"
+              :class="controller.subscriptionStatus"
+            >
+              {{ controller.subscriptionExpiryDate }}
+            </span>
           </div>
         </div>
       </div>
@@ -60,14 +87,14 @@
                 class="text-warning"
                 :title="'Pending Lodgement'"
               >
-                <i class="fa-solid fa-circle-exclamation" />
+                <i class="fa-solid fa-triangle-exclamation" />
               </span>
               <span
                 v-if="annualReturn.isLodged"
                 class="text-success"
                 :title="'Lodged'"
               >
-                <i class="fa-solid fa-circle-exclamation" />
+                <i class="fa-solid fa-check" />
               </span>
             </li>
           </ul>
@@ -92,14 +119,14 @@
                 class="text-warning"
                 :title="'Pending Lodgement'"
               >
-                <i class="fa-solid fa-circle-exclamation" />
+                <i class="fa-solid fa-triangle-exclamation" />
               </span>
               <span
                 v-if="annualReturn.isLodged"
                 class="text-success"
                 :title="'Lodged'"
               >
-                <i class="fa-solid fa-circle-exclamation" />
+                <i class="fa-solid fa-check" />
               </span>
             </li>
           </ul>
@@ -124,14 +151,14 @@
                 class="text-warning"
                 :title="'Pending Lodgement'"
               >
-                <i class="fa-solid fa-circle-exclamation" />
+                <i class="fa-solid fa-triangle-exclamation" />
               </span>
               <span
                 v-if="annualReturn.isLodged"
                 class="text-success"
                 :title="'Lodged'"
               >
-                <i class="fa-solid fa-circle-exclamation" />
+                <i class="fa-solid fa-check" />
               </span>
             </li>
           </ul>
@@ -158,6 +185,15 @@
         </button>
       </div> -->
       <Tags v-bind="controller.tagsProps" />
+    </div>
+    <div class="open-new-tab">
+      <a
+        :href="controller.link"
+        target="_blank"
+        :title="controller.tooltip"
+      >
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
     </div>
   </div>
 </template>

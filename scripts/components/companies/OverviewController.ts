@@ -8,7 +8,7 @@ import { CompanyBank } from "~/scripts/models/CompanyBank"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import type { ChartData, ChartOptions } from "chart.js"
 import { Filter } from "~/scripts/library/Filter"
-import type { CompanyBranch } from "~/scripts/models/CompanyBranch"
+import { CompanyBranch } from "~/scripts/models/CompanyBranch"
 import { CompanyAuditor } from "~/scripts/models/CompanyAuditor"
 import { PropsAddCompanyAuditor } from "~/scripts/props/PropsAddCompanyAuditor"
 import { UserDetail } from "~/scripts/models/UserDetail"
@@ -17,6 +17,16 @@ import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import { PaymentOrder } from "~/scripts/models/PaymentOrder"
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
 import { PurchasedItemTracker } from "~/scripts/models/PurchasedItemTracker"
+import { CompanySetting, CompanySettingTaxDetails } from "~/scripts/models/CompanySetting"
+import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
+import { User } from "~/scripts/models/User"
+import { City, Country, Location, PostcodeMapping, State } from "~/scripts/models/Location"
+import { CompanyFinancialPeriod } from "~/scripts/models/CompanyFinancialPeriod"
+import { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
+import { PropsTags } from "~/scripts/props/PropsTags"
+import { AnnualReturnRecord } from "~/scripts/types/AnnualReturnRecord"
+import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
+import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -37,6 +47,9 @@ export class OverviewController {
   emitEvents: any | null = null
 
   addCompanyAuditorRef: any | null = null
+  businessAddressRef: any | null = null
+  registeredAddressRef: any | null = null
+  confirmToDeleteRef: any | null = null
 
   companyAuditor = ref<CompanyAuditor>(new CompanyAuditor())
 
@@ -46,6 +59,46 @@ export class OverviewController {
   purchasedItemTrackers: Ref<PurchasedItemTracker[]> = ref<PurchasedItemTracker[]>([])
 
   isOrderingChop: Ref<boolean> = ref<boolean>(false)
+
+  isEditTaxNumber: Ref<boolean> = ref<boolean>(false)
+  isUpdatingTaxNumber: Ref<boolean> = ref<boolean>(false)
+  newIncomeTaxNumber: Ref<string> = ref<string>("")
+  newEmployerTaxNumber: Ref<string> = ref<string>("")
+
+  isEditingAddress: Ref<boolean> = ref<boolean>(false)
+  isUpdatingAddress: Ref<boolean> = ref<boolean>(false)
+  addressLocation: Ref<Location> = ref<Location>(new Location())
+
+  isEditingRegisteredAddress: Ref<boolean> = ref<boolean>(false)
+  isUpdatingRegisteredAddress: Ref<boolean> = ref<boolean>(false)
+  registeredAddressLocation: Ref<Location> = ref<Location>(new Location())
+
+  isEditingDescription: Ref<boolean> = ref<boolean>(false)
+  isUpdatingDescription: Ref<boolean> = ref<boolean>(false)
+  newBusinessDescription: Ref<string> = ref<string>("")
+
+  isAssignNewMsicCode: Ref<boolean> = ref<boolean>(false)
+  isUpdatingMsicCode: Ref<boolean> = ref<boolean>(false)
+  newMsicCodeAssign: Ref<MsicCodeAssign> = ref<MsicCodeAssign>(new MsicCodeAssign())
+
+  isAddingNewBranch: Ref<boolean> = ref<boolean>(false)
+  isAddingNewBank: Ref<boolean> = ref<boolean>(false)
+
+  isPastEditFYE: Ref<boolean> = ref<boolean>(false)
+  isEditFYE: Ref<boolean> = ref<boolean>(false)
+  isPastEditingFYE: Ref<boolean> = ref<boolean>(false)
+  isEditingFYE: Ref<boolean> = ref<boolean>(false)
+  companyFinancialPeriods = ref<CompanyFinancialPeriod[]>([])
+  fyeStartDate: Ref<string> = ref<string>("")
+  fyeEndDate: Ref<string> = ref<string>("")
+  auditMonth: Ref<string> = ref<string>("")
+  auditYear: Ref<string> = ref<string>("")
+
+  companyAuditorToRemove = ref<CompanyAuditor>(new CompanyAuditor())
+
+  hasCommonSeal: Ref<boolean> = ref<boolean>(false)
+
+  sendReminderRef: any | null = null
 
   language = useLanguage()
   time = useLocalTime()
@@ -64,6 +117,22 @@ export class OverviewController {
 
   setAddCompanyAuditorRef(addCompanyAuditorRef: any): void {
     this.addCompanyAuditorRef = addCompanyAuditorRef
+  }
+
+  setBusinessAddressRef(businessAddressRef: any): void {
+    this.businessAddressRef = businessAddressRef
+  }
+
+  setRegisteredAddressRef(registeredAddressRef: any): void {
+    this.registeredAddressRef = registeredAddressRef
+  }
+
+  setConfirmToDeleteRef(confirmToDeleteRef: any): void {
+    this.confirmToDeleteRef = confirmToDeleteRef
+  }
+
+  setSendReminderRef(sendReminderRef: any): void {
+    this.sendReminderRef = sendReminderRef
   }
 
   async init(): Promise<void> {
@@ -91,11 +160,15 @@ export class OverviewController {
         this.fetchCompanyBanks(),
         this.fetchCompanyAuditors(),
         this.fetchPurchasedItemTrackers(),
+        this.fetchFinancialPeriods(),
       ])
 
-      await this.fetchPaymentOrderItems()
+      this.addressLocation.value = new Location(this.company.value.businessAddressLocation)
+      this.registeredAddressLocation.value = new Location(this.company.value.registeredAddressLocation)
 
-      console.log("latest", this.latestPaymentOrderItemForChop)
+      this.hasCommonSeal.value = this.companySetting.hasCommonSeal
+
+      this.fetchPaymentOrderItems()
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -129,6 +202,14 @@ export class OverviewController {
     this.directors.value = response.map((d: any) => {
       return new Director(d)
     })
+
+    let promises = this.directors.value.map((d: Director) => {
+      return d.getRegisteredUser(useUserStore()).then((r) => {
+        d.user = new User(r)
+      })
+    })
+
+    await Promise.all(promises)
   }
 
   async fetchShareholders(): Promise<void> {
@@ -203,8 +284,20 @@ export class OverviewController {
   async fetchPurchasedItemTrackers(): Promise<void> {
     let repository = usePurchasedItemTrackerStore()
     let response = await repository.ongoingForCompany(this.companyId.value)
+  }
 
-    console.log(response)
+  async fetchFinancialPeriods(): Promise<void> {
+    let repository = useCompanyFinancialPeriodStore()
+    let filter = new Filter()
+    filter.companyId = this.companyId.value
+    filter.sortOrder = "desc"
+    filter.orderBy = "end_date"
+    filter.take = 3
+    let response = await repository.fetchAll(filter)
+
+    this.companyFinancialPeriods.value = response.data.map((r: any) => {
+      return new CompanyFinancialPeriod(r)
+    })
   }
 
   onShowSharePercentageClicked(): void {
@@ -224,6 +317,45 @@ export class OverviewController {
 
     if (this.addCompanyAuditorRef) {
       this.addCompanyAuditorRef.show()
+    }
+  }
+
+  onRemoveCompanyAuditor(companyAuditor: any): void {
+    this.companyAuditorToRemove.value = new CompanyAuditor(companyAuditor)
+
+    if (this.confirmToDeleteRef) {
+      this.confirmToDeleteRef.show()
+    }
+  }
+
+  async onProceedRemoveCompanyAuditor(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.companyAuditorToRemove.value.id)) {
+      return
+    }
+
+    try {
+      this.auditors.value = this.auditors.value.filter((ca: any) => {
+        return ca.id !== this.companyAuditorToRemove.value.id
+      })
+
+      await this.companyAuditorToRemove.value.remove(useCompanyAuditorStore())
+
+      let toastTitle = this.language.isMalay()
+        ? "Juruaudit telah dikeluarkan dari Sdn Bhd ini."
+        : "The Auditor is removed from this Sdn Bhd."
+      let toastMessage = this.language.isMalay()
+        ? "Sila ke Peranan & Akses bagi menarik balik akses yang telah diberi."
+        : "Please go to Roles & Accesses to revoke any access granted."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
     }
   }
 
@@ -346,6 +478,490 @@ ${detailsOfBO.join("\n")}
     }
   }
 
+  onEditTaxClicked(): void {
+    this.isEditTaxNumber.value = true
+    this.newIncomeTaxNumber.value = this.company.value.companySetting?.tax?.incomeTaxNo ?? ""
+    this.newEmployerTaxNumber.value = this.company.value.companySetting?.tax?.employerTaxNo ?? ""
+  }
+
+  onCancelEditTaxClicked(): void {
+    this.isEditTaxNumber.value = false
+  }
+
+  async onSaveTaxNumberClicked(): Promise<void> {
+    if (this.isUpdatingTaxNumber.value) {
+      return
+    }
+
+    this.isUpdatingTaxNumber.value = true
+
+    try {
+      if (this.company.value.companySetting !== null) {
+        this.company.value.companySetting.tax = new CompanySettingTaxDetails()
+        this.company.value.companySetting.tax.incomeTaxNo = this.newIncomeTaxNumber.value
+        this.company.value.companySetting.tax.employerTaxNo = this.newEmployerTaxNumber.value
+
+        await this.company.value.companySetting.update(useCompanySettingStore())
+
+        let toastTitle = this.language.isMalay()
+          ? "Anda telah berjaya kemaskini maklumat cukai syarikat."
+          : "You have successfully updated the tax information."
+        let toast = new Toast(toastTitle, "")
+        toast.success()
+
+        this.isEditTaxNumber.value = false
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        throw error
+      }
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingTaxNumber.value = false
+    }
+  }
+
+  getPropsUserDetail(human: Director | Shareholder): PropsUserDetail {
+    return new PropsUserDetail(human.user ?? new User(), human.user?.detail ?? new UserDetail())
+  }
+
+  getPropsShareholderDetails(human: Shareholder): PropsShareholderDetail {
+    let props = new PropsShareholderDetail(human)
+    props.isEditable = false
+
+    return props
+  }
+
+  //Update business address
+  onEditBusinessAddressClicked(): void {
+    this.isEditingAddress.value = true
+  }
+
+  onCancelEditBusinessAddressClicked(): void {
+    this.isEditingAddress.value = false
+  }
+
+  async onSaveBusinessAddressClicked(): Promise<void> {
+    try {
+      this.isUpdatingAddress.value = true
+      this.company.value.businessAddressLocation = new Location(this.addressLocation.value)
+      await this.company.value.onUpdateBusinessAddress(useCompanyStore())
+
+      let toastTitle = this.language.isMalay()
+        ? "Alamat Perniagaan telah dikemaskini."
+        : "The Business Address is Updated."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+
+      this.isEditingAddress.value = false
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingAddress.value = false
+    }
+  }
+
+  onUpdateAddressLine1(data: any): void {
+    this.addressLocation.value.addressLine1 = data
+  }
+
+  onUpdateAddressLine2(data: any): void {
+    this.addressLocation.value.addressLine2 = data
+  }
+
+  onUpdateAddressLine3(data: any): void {
+    this.addressLocation.value.addressLine3 = data
+  }
+
+  onUpdateState(data: any): void {
+    this.addressLocation.value.state = data
+  }
+
+  onUpdateCity(data: any): void {
+    this.addressLocation.value.city = data
+  }
+
+  onUpdatePostcode(data: any): void {
+    this.addressLocation.value.postcode = data
+  }
+
+  onUpdateCountry(data: any): void {
+    this.addressLocation.value.country = data
+  }
+
+  //Update business address
+  onEditRegisteredAddressClicked(): void {
+    this.isEditingRegisteredAddress.value = true
+  }
+
+  onCancelEditRegisteredAddressClicked(): void {
+    this.isEditingRegisteredAddress.value = false
+  }
+
+  async onSaveRegisteredAddressClicked(): Promise<void> {
+    try {
+      this.isUpdatingRegisteredAddress.value = true
+      if (this.registeredAddressRef) {
+        let registeredAddress = new Location(this.registeredAddressRef.getAddress())
+        this.company.value.registeredAddressLocation = new Location(registeredAddress)
+      }
+      await this.company.value.onUpdateRegisteredAddress(useCompanyStore())
+
+      let toastTitle = this.language.isMalay()
+        ? "Alamat Perniagaan telah dikemaskini."
+        : "The Registered Address is Updated."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+
+      this.isEditingRegisteredAddress.value = false
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingRegisteredAddress.value = false
+    }
+  }
+
+  onUpdateRegisteredAddressLine1(data: any): void {
+    this.registeredAddressLocation.value.addressLine1 = data
+  }
+
+  onUpdateRegisteredAddressLine2(data: any): void {
+    this.registeredAddressLocation.value.addressLine2 = data
+  }
+
+  onUpdateRegisteredAddressLine3(data: any): void {
+    this.registeredAddressLocation.value.addressLine3 = data
+  }
+
+  onUpdateRegisteredState(data: any): void {
+    this.registeredAddressLocation.value.state = data
+  }
+
+  onUpdateRegisteredCity(data: any): void {
+    this.registeredAddressLocation.value.city = data
+  }
+
+  onUpdateRegisteredPostcode(data: any): void {
+    this.registeredAddressLocation.value.postcode = data
+  }
+
+  onUpdateRegisteredCountry(data: any): void {
+    this.registeredAddressLocation.value.country = data
+  }
+
+  // Update description
+  onEditBusinessDescriptionClicked(): void {
+    this.newBusinessDescription.value = this.businessDescription
+    this.isEditingDescription.value = true
+    this.isUpdatingDescription.value = false
+  }
+
+  onCancelEditBusinessDescriptionClicked(): void {
+    this.newBusinessDescription.value = ""
+    this.isEditingDescription.value = false
+    this.isUpdatingDescription.value = false
+  }
+
+  async onSaveBusinessDescriptionClicked(): Promise<void> {
+    try {
+      this.isUpdatingDescription.value = true
+      this.company.value.businessDescription = this.newBusinessDescription.value
+      await this.company.value.onUpdateDescription(useCompanyStore())
+
+      let toastTitle = this.language.isMalay()
+        ? "Perihal Perniagaan telah dikemaskini."
+        : "The Business Description is Updated."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+
+      this.isEditingDescription.value = false
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingDescription.value = false
+    }
+  }
+
+  //Update MSIC Codes
+  async onRemoveMsicCode(msicCodeAssign: MsicCodeAssign): Promise<void> {
+    try {
+      let idToDelete = msicCodeAssign.id
+      this.company.value.msicCodeAssigns = this.company.value.msicCodeAssigns.filter(
+        (msicCodeAssign: MsicCodeAssign) => {
+          return msicCodeAssign.id !== idToDelete
+        }
+      )
+
+      let repository = useMsicCodeAssignStore()
+      await repository.remove(idToDelete)
+
+      let toastTitle = this.language.isMalay() ? "Kod MSIC telah dipadamkan." : "The MSIC Code is removed"
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    }
+  }
+
+  onAddMsicCodeClicked(): void {
+    this.newMsicCodeAssign.value = new MsicCodeAssign()
+    this.isAssignNewMsicCode.value = true
+  }
+
+  onCancelAddMsicCodeClicked(): void {
+    this.isAssignNewMsicCode.value = false
+  }
+
+  onSelectedNewMsicCode(newMsicCodeAssign: MsicCodeAssign): void {
+    this.newMsicCodeAssign.value = new MsicCodeAssign(newMsicCodeAssign)
+  }
+
+  async assignMsicCode(): Promise<void> {
+    if (this.isUpdatingMsicCode.value) {
+      return
+    }
+
+    this.isUpdatingMsicCode.value = true
+    try {
+      await this.newMsicCodeAssign.value.create(useMsicCodeAssignStore())
+
+      this.company.value.msicCodeAssigns.push(new MsicCodeAssign(this.newMsicCodeAssign.value))
+
+      let toastTitle = this.language.isMalay() ? "Kod MSIC telah ditambah." : "The MSIC Code is added"
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+
+      this.isAssignNewMsicCode.value = false
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingMsicCode.value = false
+    }
+  }
+
+  // Edit FYE
+  onEditPastFyeClicked(): void {
+    this.isEditFYE.value = false
+    this.isEditingFYE.value = false
+
+    let past = this.orderedFinancialPeriods.find((cp: CompanyFinancialPeriod) => {
+      return cp.status === "past"
+    })
+
+    this.fyeStartDate.value = past ? this.dayjs(past.startDate).format("YYYY-MM-MM") : ""
+    this.fyeEndDate.value = past ? this.dayjs(past.endDate).format("YYYY-MM-MM") : ""
+
+    this.isPastEditFYE.value = true
+  }
+
+  onEditFyeClicked(): void {
+    let current = this.orderedFinancialPeriods.find((cp: CompanyFinancialPeriod) => {
+      return cp.status === "active"
+    })
+    this.fyeStartDate.value = current ? this.dayjs(current.startDate).format("YYYY-MM-MM") : ""
+    this.fyeEndDate.value = current ? this.dayjs(current.endDate).format("YYYY-MM-MM") : ""
+
+    this.isEditFYE.value = true
+    this.isPastEditFYE.value = false
+  }
+
+  onCancelEditFyeClicked(): void {
+    this.isEditFYE.value = false
+    this.isPastEditFYE.value = false
+  }
+
+  async onSaveFYEDatesClicked(): Promise<void> {
+    if (this.isEditingFYE.value) {
+      return
+    }
+
+    this.isEditingFYE.value = true
+    try {
+      let repository = useCompanyFinancialPeriodStore()
+      let promises = []
+      if (this.isEditFYE.value) {
+        let current = this.orderedFinancialPeriods.find((cp: CompanyFinancialPeriod) => {
+          return cp.status === "active"
+        })
+
+        if (current) {
+          promises.push(repository.remove(current.id))
+        }
+
+        let newCompanyFinancialPeriod = new CompanyFinancialPeriod()
+        newCompanyFinancialPeriod.companyId = this.companyId.value
+        newCompanyFinancialPeriod.startDate = this.fyeStartDate.value
+        newCompanyFinancialPeriod.endDate = this.fyeEndDate.value
+        newCompanyFinancialPeriod.status = "active"
+        promises.push(newCompanyFinancialPeriod.create(repository))
+      } else if (this.isPastEditFYE.value) {
+        let past = this.orderedFinancialPeriods.find((cp: CompanyFinancialPeriod) => {
+          return cp.status === "past"
+        })
+
+        if (past) {
+          past.startDate = this.fyeStartDate.value
+          past.endDate = this.fyeEndDate.value
+          promises.push(past.update(useCompanyFinancialPeriodStore()))
+        } else {
+          let newCompanyFinancialPeriod = new CompanyFinancialPeriod()
+          newCompanyFinancialPeriod.companyId = this.companyId.value
+          newCompanyFinancialPeriod.startDate = this.fyeStartDate.value
+          newCompanyFinancialPeriod.endDate = this.fyeEndDate.value
+          newCompanyFinancialPeriod.status = "past"
+          promises.push(newCompanyFinancialPeriod.create(repository))
+        }
+      }
+
+      await Promise.allSettled(promises)
+
+      await this.fetchFinancialPeriods()
+
+      let toastTitle = this.language.isMalay()
+        ? "Anda telah kemaskini FYE bagi Sdn Bhd ini."
+        : "You have updated the Financial Year End Date for this Sdn Bhd."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+    } finally {
+      this.isEditingFYE.value = false
+      this.isEditFYE.value = false
+      this.isPastEditFYE.value = false
+    }
+  }
+
+  // branches
+  onBranchUpdated(companyBranch: CompanyBranch): void {
+    // let existing = this.company.value.branches.find((cb: CompanyBranch) => {
+    //   return cb.id === companyBranch.id
+    // })
+    // if (existing) {
+    //   existing = new CompanyBranch(companyBranch)
+    //   return
+    // }
+    // let newBranch = this.company.value.branches.find((cb: CompanyBranch) => {
+    //   return StringUtil.isNullOrEmpty(cb.id)
+    // })
+    // newBranch = new CompanyBranch(companyBranch)
+  }
+
+  onAddBranch(): void {
+    // this.company.value.branches.push(new CompanyBranch())
+    this.isAddingNewBranch.value = true
+  }
+
+  onCancelAddBranch(): void {
+    this.isAddingNewBranch.value = false
+  }
+
+  onNewBranchAdded(branch: CompanyBranch): void {
+    this.company.value.branches.push(branch)
+    this.isAddingNewBranch.value = false
+  }
+
+  onBranchRemoved(branchId: string): void {
+    this.company.value.branches = this.company.value.branches.filter((cb: CompanyBranch) => {
+      return cb.id !== branchId
+    })
+  }
+
+  // banks
+  onBankUpdated(companyBank: CompanyBank): void {
+    // let matchedCompanyBank = this.companyBanks.value.find((cb: CompanyBank) => {
+    //   return cb.id === companyBank.id
+    // })
+    // if (matchedCompanyBank) {
+    //   matchedCompanyBank.clone(companyBank)
+    // } else {
+    //   this.companyBanks.value.push(companyBank)
+    // }
+  }
+
+  onAddBank(): void {
+    this.isAddingNewBank.value = true
+  }
+
+  onCancelAddBank(): void {
+    this.isAddingNewBank.value = false
+  }
+
+  onNewBankAdded(companyBank: CompanyBank): void {
+    this.companyBanks.value.push(companyBank)
+    this.isAddingNewBank.value = false
+  }
+
+  onRemoved(companyBankId: string): void {
+    this.companyBanks.value = this.companyBanks.value.filter((cb: CompanyBank) => {
+      return cb.id !== companyBankId
+    })
+  }
+
+  // update has common seal
+  async onHasCommonSealChanged(): Promise<void> {
+    try {
+      let repository = useCompanySettingStore()
+      let data = {
+        has_common_seal: this.hasCommonSeal.value,
+      }
+
+      await repository.update(this.companySetting.id, data)
+
+      let toastTitle = this.language.isMalay()
+        ? "Anda telah kemas kini status common seal syarikat ini."
+        : `You have updated the status of this Sdn Bhd Common Seal.`
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      //
+    }
+  }
+
+  // Send reminders
+  onSendReminderClicked(): void {
+    if (!this.sendReminderRef) {
+      return
+    }
+
+    this.sendReminderRef.show()
+  }
+
   // getters
   get noneText(): string {
     return this.language.isMalay() ? "TIADA" : "NONE"
@@ -402,6 +1018,10 @@ ${detailsOfBO.join("\n")}
 
   get businessBranchesLabel(): string {
     return this.language.isMalay() ? "Cawangan Perniagaan" : "Business Branch"
+  }
+
+  get companyBranches(): CompanyBranch[] {
+    return this.company.value.branches
   }
 
   get branchAddresses(): string[] {
@@ -545,5 +1165,269 @@ ${detailsOfBO.join("\n")}
     let orderedChops = ObjectUtil.sort<PaymentOrderItem>(this.paymentOrderItemsForChop, "paidAt", "desc")
 
     return orderedChops[0]
+  }
+
+  get companySetting(): CompanySetting {
+    if (!this.company.value.companySetting) {
+      return new CompanySetting()
+    }
+
+    return this.company.value.companySetting
+  }
+
+  get incomeTaxLabel(): string {
+    return this.language.isMalay() ? "Cukai Pendapatan" : "Income Tax"
+  }
+
+  get employerTaxLabel(): string {
+    return this.language.isMalay() ? "No Cukai Majikan" : "Employer Tax Number"
+  }
+
+  get taxInformation(): CompanySettingTaxDetails | null {
+    return this.companySetting.tax
+  }
+
+  get incomeTaxNumber(): string {
+    if (!this.taxInformation || StringUtil.isNullOrEmpty(this.taxInformation.incomeTaxNo)) {
+      return "-"
+    }
+
+    return `C ${this.taxInformation.incomeTaxNo}`
+  }
+
+  get employerTaxNumber(): string {
+    if (!this.taxInformation || StringUtil.isNullOrEmpty(this.taxInformation.employerTaxNo)) {
+      return "-"
+    }
+
+    return `E ${this.taxInformation.employerTaxNo}`
+  }
+
+  get financialYearEndLabel(): string {
+    return this.language.isMalay() ? "Tarikh Akhir Tahun Kewangan" : "Financial Year End"
+  }
+
+  // This will always be financial year end
+  get previousFYE(): string {
+    // get first
+    let ascendingOrdered = ObjectUtil.sort<CompanyFinancialPeriod>(this.companyFinancialPeriods.value, "endDate", "asc")
+
+    let past =
+      ascendingOrdered.find((cp: CompanyFinancialPeriod) => {
+        return cp.status === "past"
+      }) ?? null
+
+    let eighteenMonthsLater = this.dayjs(this.company.value.incorporatedAt ?? "")
+      .add(17, "months")
+      .endOf("month")
+
+    if (!past) {
+      return `${this.time.formatDateOnlyShort(this.incorporatedAtDate)} - ${this.time.formatDateOnlyShort(eighteenMonthsLater.format("YYYY-MM-DD"))}`
+    }
+
+    let isMoreThanEighteenMonths = this.dayjs(this.company.value.incorporatedAt ?? "")
+      .add(18, "months")
+      .isBefore(this.dayjs(past.endDate))
+    if (isMoreThanEighteenMonths) {
+      let endDate = this.dayjs(past.endDate).year(eighteenMonthsLater.year())
+      let isStillMoreThanEighteenMonths = eighteenMonthsLater.isBefore(endDate)
+      if (isStillMoreThanEighteenMonths) {
+        endDate = endDate.subtract(1, "year")
+      }
+      return `${this.time.formatDateOnlyShort(this.incorporatedAtDate)}  - ${this.time.formatDateOnlyShort(endDate.format("YYYY-MM-DD"))}`
+    }
+
+    return `${this.time.formatDateOnlyShort(this.incorporatedAtDate)}  - ${this.time.formatDateOnlyShort(past.endDate)}`
+  }
+
+  get currentFYE(): string {
+    let current =
+      this.orderedFinancialPeriods.find((cp: CompanyFinancialPeriod) => {
+        return cp.status === "active"
+      }) ?? null
+
+    if (!current) {
+      return this.language.isMalay() ? "FYE tidak ditetapkan" : "FYE is not set"
+    }
+
+    return `${this.time.formatDateOnlyShort(current.startDate)} - ${this.time.formatDateOnlyShort(current.endDate)}`
+  }
+
+  get isShowCurrentFYE(): boolean {
+    return this.currentFYE !== this.previousFYE
+  }
+
+  get orderedFinancialPeriods(): CompanyFinancialPeriod[] {
+    if (this.companyFinancialPeriods.value.length <= 0) {
+      return []
+    }
+
+    return ObjectUtil.sort<CompanyFinancialPeriod>(this.companyFinancialPeriods.value, "endDate", "desc")
+  }
+
+  get canAddNewBranch(): boolean {
+    return this.company.value.branches.every((cb: CompanyBranch) => {
+      return !StringUtil.isNullOrEmpty(cb.id)
+    })
+  }
+
+  get canAddNewBank(): boolean {
+    return (
+      this.companyBanks.value.every((cb: CompanyBank) => {
+        return !StringUtil.isNullOrEmpty(cb.id)
+      }) && !this.isAddingNewBank.value
+    )
+  }
+
+  get businessDescriptionLabel(): string {
+    return this.language.isMalay() ? "Keterangan Perniagaan" : "Business Description"
+  }
+
+  get businessDescription(): string {
+    return this.company.value.businessDescription?.toUpperCase() ?? ""
+  }
+
+  get msicCodesLabel(): string {
+    return this.language.isMalay() ? "Kod MSIC" : "MSIC Codes"
+  }
+
+  get msicCodeAssigns(): MsicCodeAssign[] {
+    return this.company.value.msicCodeAssigns ?? []
+  }
+
+  get tagsLabel(): string {
+    return this.language.isMalay() ? "Tag" : "Tags"
+  }
+
+  get tagsProps(): PropsTags {
+    return new PropsTags("company", this.company.value.id, this.company.value.tags ?? [])
+  }
+
+  get annualReturnLabel(): string {
+    return this.language.isMalay() ? "Penyata Tahunan" : "Annual Return"
+  }
+
+  get annualReturns(): AnnualReturnRecord[] {
+    if (!this.company.value.incorporatedAt) {
+      return []
+    }
+
+    let currentYear = this.dayjs().year()
+    let incorporatedAt = this.dayjs(this.company.value.incorporatedAt)
+    let firstAnnualReturn = this.dayjs(incorporatedAt).add(1, "year").year()
+    let endYear = Math.max(currentYear, firstAnnualReturn)
+
+    let annualReturns: AnnualReturnRecord[] = []
+    for (let annualReturnYear = firstAnnualReturn; annualReturnYear <= endYear; annualReturnYear++) {
+      let annualReturnDate = this.dayjs(incorporatedAt).year(annualReturnYear)
+      let lodgementDueDate = this.dayjs(incorporatedAt).year(annualReturnYear).add(30, "days")
+      let daysTillLodgment = this.dayjs().diff(lodgementDueDate, "days")
+
+      let record = new AnnualReturnRecord()
+      record.year = annualReturnYear
+      record.date = this.time.formatDateOnlyShort(annualReturnDate.format("YYYY-MM-DD"))
+      record.lodgementDueDate = this.time.formatDateOnlyShort(lodgementDueDate.format("YYYY-MM-DD"))
+      record.daysTillLodgment = daysTillLodgment
+      record.isIncoming = annualReturnYear === currentYear && Math.abs(daysTillLodgment) <= 28
+
+      let isOutstanding = this.compliance.value.annualReturnYearsToLodge.includes(annualReturnYear)
+      if (isOutstanding) {
+        if (daysTillLodgment > 0) {
+          record.isOverdue = true
+          record.isPaid = false
+          record.isLodged = false
+          record.noOfDaysOverDue = daysTillLodgment
+        } else {
+          record.isOverdue = false
+          record.isPaid = false
+          record.isLodged = false
+        }
+      } else {
+        record.isOverdue = false
+        record.isPaid = annualReturnYear <= currentYear
+        record.isLodged = daysTillLodgment >= 0
+        record.noOfDaysOverDue = 0
+      }
+
+      annualReturns.push(record)
+    }
+
+    return annualReturns
+  }
+
+  get pastAnnualReturnLabel(): string {
+    return this.language.isMalay() ? `${this.annualReturnLabel} Yang Lepas` : `Past ${this.annualReturnLabel}`
+  }
+
+  get currentAnnualReturnLabel(): string {
+    let currentYear = this.dayjs().year()
+
+    return this.language.isMalay()
+      ? `${this.annualReturnLabel} Untuk ${currentYear}`
+      : `${this.annualReturnLabel} For ${currentYear}`
+  }
+
+  get futureAnnualReturnLabel(): string {
+    return this.language.isMalay() ? `${this.annualReturnLabel} Akan Datang` : `Future ${this.annualReturnLabel}`
+  }
+
+  get annualReturnGroups(): { label: string; records: AnnualReturnRecord[] }[] {
+    let currentYear = this.dayjs().year()
+    let annualReturns = this.annualReturns
+
+    return [
+      {
+        label: this.pastAnnualReturnLabel,
+        records: annualReturns.filter((record: AnnualReturnRecord) => {
+          return record.year < currentYear
+        }),
+      },
+      {
+        label: this.currentAnnualReturnLabel,
+        records: annualReturns.filter((record: AnnualReturnRecord) => {
+          return record.year === currentYear
+        }),
+      },
+      {
+        label: this.futureAnnualReturnLabel,
+        records: annualReturns.filter((record: AnnualReturnRecord) => {
+          return record.year > currentYear
+        }),
+      },
+    ]
+  }
+
+  getAnnualReturnStatus(record: AnnualReturnRecord): string {
+    if (record.isOverdue) {
+      return "overdue"
+    }
+
+    if (!record.isLodged && record.isPaid) {
+      return "pending"
+    }
+
+    if (record.isLodged) {
+      return "lodged"
+    }
+
+    return ""
+  }
+
+  get removeAuditorName(): string {
+    return this.language.isMalay() ? "Juruaudit" : "Auditor"
+  }
+
+  get sendReminderProps(): PropsSendReminder {
+    let props = new PropsSendReminder("company", this.companyId.value, "email")
+
+    props.directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
+
+    return props
   }
 }

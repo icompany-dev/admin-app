@@ -25,6 +25,93 @@
                 <b>{{ controller.latestSignatureLabel }} :</b>
                 {{ controller.lastSignatureDate }}
               </div>
+              <div class="application-details">
+                <br />
+                <div class="detail-title">
+                  <b>New Business Address:</b>
+                  <div class="action-icons">
+                    <span
+                      class="clickable edit"
+                      @click="controller.onEditAddressClicked()"
+                      v-if="!controller.isEditBusinessAddress.value"
+                    >
+                      <i class="fa-regular fa-edit" />
+                    </span>
+                    <span
+                      class="clickable cancel"
+                      @click="controller.onCancelEditClicked()"
+                      v-if="controller.isEditBusinessAddress.value && !controller.isUpdatingBusinessAddress.value"
+                    >
+                      <i class="fa-regular fa-xmark" />
+                    </span>
+                    <span
+                      class="clickable save"
+                      @click="controller.onSaveAddressClicked()"
+                      v-if="controller.isEditBusinessAddress.value && !controller.isUpdatingBusinessAddress.value"
+                    >
+                      <i class="fa-regular fa-save" />
+                    </span>
+                    <span
+                      class="clickable loading"
+                      v-if="controller.isEditBusinessAddress.value && controller.isUpdatingBusinessAddress.value"
+                    >
+                      <i class="fa-regular fa-spinner fa-spin" />
+                    </span>
+                  </div>
+                </div>
+                <template v-if="controller.isAddressCompleted">
+                  <div v-if="!controller.isEditBusinessAddress.value">
+                    {{ controller.addressLine1 }}
+                    <CopyValue :value="controller.addressLine1" />
+                    <br />
+                    <span :class="{ placeholder: !controller.hasAddressLine2 }">{{ controller.addressLine2 }}</span>
+                    <CopyValue
+                      :value="controller.addressLine2"
+                      v-if="controller.hasAddressLine2"
+                    />
+                    <br />
+                    <span :class="{ placeholder: !controller.hasAddressLine3 }">{{ controller.addressLine3 }}</span>
+                    <CopyValue
+                      :value="controller.addressLine3"
+                      v-if="controller.hasAddressLine3"
+                    />
+                    <br />
+                    {{ controller.postcode }}
+                    <CopyValue :value="controller.postcode" />
+                    <br />
+                    {{ controller.cityName }}
+                    <CopyValue :value="controller.cityName" />
+                    <br />
+                    {{ controller.stateName }}
+                    <CopyValue :value="controller.stateName" />
+                    <br />
+                    {{ controller.countryName }}
+                    <CopyValue :value="controller.countryName" />
+                  </div>
+                  <AddressInput
+                    v-if="controller.isEditBusinessAddress.value"
+                    :location="controller.addressLocation.value"
+                    @updateAddressLine1="controller.onUpdateAddressLine1($event)"
+                    @updateAddressLine2="controller.onUpdateAddressLine2($event)"
+                    @updateAddressLine3="controller.onUpdateAddressLine3($event)"
+                    @updateState="controller.onUpdateState($event)"
+                    @updateCity="controller.onUpdateCity($event)"
+                    @updatePostcode="controller.onUpdatePostcode($event)"
+                    @updateCountry="controller.onUpdateCountry($event)"
+                  />
+                </template>
+                <template v-if="!controller.isAddressCompleted">Address is incomplete.</template>
+                <br />
+                <br />
+                <b>Document Date:</b>
+                &nbsp;
+                <input
+                  type="date"
+                  class="form-control"
+                  v-model="controller.documentDate.value"
+                  @change="controller.onDocumentDateChanged()"
+                />
+              </div>
             </div>
           </template>
           <template #nodeOptions>
@@ -87,34 +174,20 @@
             >
               {{ controller.uploadPD2Label }}
             </button>
-          </template>
-          <template #nodeActions>
-            <div class="actions-button-options">
-              <div
-                class="btn btn-pill btn-submit selected"
-                :class="{ 'is-loading': controller.isUpdatingPd2.value }"
-                @click="controller.onShowRegistrationActions()"
+            <div v-if="controller.isPD2Uploaded">
+              <span
+                class="action-link download"
+                @click="controller.onDownloadPD2Clicked()"
               >
-                <span class="label">{{ controller.section28ActionLabel }}</span>
                 <i
-                  class="fa-solid fa-caret-down"
-                  :class="{ rotate: controller.isShowPd2Actions.value }"
-                ></i>
-              </div>
-              <div
-                class="options"
-                :class="{ show: controller.isShowPd2Actions.value }"
-              >
-                <button
-                  class="btn btn-pill btn-submit"
-                  :disabled="!controller.canSubmitToSSM"
-                  @click="controller.onSubmitToSSMClicked()"
-                >
-                  {{ controller.registrationOfAddressButtonLabel }}
-                </button>
-              </div>
+                  class="fa-regular"
+                  :class="controller.isDownloadingPD2.value ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-down'"
+                />
+                {{ controller.pd2FileLabel }}
+              </span>
             </div>
           </template>
+          <template #nodeActions></template>
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.completeApplicationProps"
@@ -152,7 +225,9 @@
 </template>
 
 <script lang="ts" setup>
+  import AddressInput from "../Forms/AddressInput.vue"
   import ApplicationNode from "./ApplicationNode.vue"
+  import CopyValue from "../Buttons/CopyValue.vue"
   import PopupShipApplication from "@/components/Popups/ShipApplication.vue"
   import PopupUploadDocument from "@/components/Popups/UploadDocument.vue"
   import ServiceApplication from "./ServiceApplication.vue"

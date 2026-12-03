@@ -14,20 +14,17 @@ import { CompanyDocumentRequest } from "~/scripts/models/CompanyDocumentRequest"
 import { Bank } from "~/scripts/models/Bank"
 import { Filter } from "~/scripts/library/Filter"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
-import type { PaymentOrderItemMandatory } from "~/scripts/models/PaymentOrderItemMandatory"
-import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
-import type { PaymentOrder } from "~/scripts/models/PaymentOrder"
 import { CtcConstants, DeliveryConstants } from "~/scripts/constants/Payment"
 import type { CompanyDocumentRequestItem } from "~/scripts/models/CompanyDocumentRequestItem"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { FileZipper } from "~/scripts/utils/FileZipper"
+import { PDFDocument, PDFPage } from "pdf-lib"
 
 export class DocumentRequestApplicationController extends ApplicationController<CompanyDocumentRequest> {
   resolutionsRef: any | null = null
 
-  banks: Ref<Bank[]> = ref<Bank[]>([])
-
   isDownloading: Ref<boolean> = ref<boolean>(false)
+  isPrinting: Ref<boolean> = ref<boolean>(false)
 
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
@@ -45,27 +42,10 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
     this.minimumMajorityRequired.value = 0
     this.selectedApprovalType.value = "director" // this is fixed for this service
-
-    this.fetchBanks()
   }
 
   setResolutionsRef(resolutionsRef: any): void {
     this.resolutionsRef = resolutionsRef
-  }
-
-  async fetchBanks(): Promise<void> {
-    try {
-      let repository = useBankStore()
-      let filter = new Filter()
-      filter.takeAll = true
-      let response = await repository.fetchAll(filter)
-
-      this.banks.value = response.data.map((d: any) => {
-        return new Bank(d)
-      })
-    } catch (e) {
-      console.error(e)
-    }
   }
 
   onPaymentStepClicked(): void {
@@ -73,6 +53,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
     this.isShowResolutions.value = false
     this.isShowCompleted.value = false
 
+    this.emitEvents("show", "")
     this.emitEvents("documentSelected", DocumentTargets.TARGET_RECEIPT)
   }
 
@@ -81,7 +62,11 @@ export class DocumentRequestApplicationController extends ApplicationController<
     this.isShowResolutions.value = true
     this.isShowCompleted.value = false
 
-    // this.emitEvents("documentSelected", DocumentTargets.TARGET_PURCHASE_ASSET_RESOLUTIONS)
+    let firstItem = this.documents[0] ?? null
+    if (firstItem && firstItem.iCompanyFile?.url) {
+      this.onDocumentClicked(firstItem)
+    }
+    // this.emitEvents("documentSelected", DocumentTargets.TARGET_DOCUMENT_REQUESTS)
   }
 
   onCompleteApplicationClickedClicked(): void {
@@ -89,7 +74,10 @@ export class DocumentRequestApplicationController extends ApplicationController<
     this.isShowResolutions.value = false
     this.isShowCompleted.value = true
 
-    // this.emitEvents("documentSelected", DocumentTargets.TARGET_PURCHASE_ASSET_RESOLUTIONS)
+    let firstItem = this.documents[0] ?? null
+    if (firstItem && firstItem.iCompanyFile?.url) {
+      this.onDocumentClicked(firstItem)
+    }
   }
 
   async onDownloadClicked(): Promise<void> {
@@ -119,7 +107,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
             }
 
             let blob = await response.blob()
-            files.push(new DownloadFileData(URL.createObjectURL(blob), item.documentName))
+            files.push(new DownloadFileData(URL.createObjectURL(blob), `${item.documentName}.pdf`))
           })
         )
       })
@@ -135,7 +123,97 @@ export class DocumentRequestApplicationController extends ApplicationController<
   }
 
   async onPrintClicked(): Promise<void> {
-    //
+    if (this.isPrinting.value || !this.application.value) {
+      return
+    }
+
+    this.isPrinting.value = true
+
+    try {
+      let promises = this.application.value.items
+        .filter((d: CompanyDocumentRequestItem) => {
+          return !StringUtil.isNullOrEmpty(d.iCompanyFile?.url ?? "")
+        })
+        .map(async (cd: CompanyDocumentRequestItem) => {
+          try {
+            let response = await fetch(cd.iCompanyFile?.url ?? "")
+            if (!response.ok) {
+              return null
+            }
+
+            return {
+              name: cd.documentName || "Document",
+              buffer: await response.arrayBuffer(),
+            }
+          } catch (e) {
+            return null
+          }
+        })
+
+      const fetchedDocs = (await Promise.all(promises)).filter(Boolean)
+
+      const mergedPdf = await PDFDocument.create()
+      const encryptedBuffers: ArrayBuffer[] = []
+      let hasMergeablePages = false
+
+      for (const doc of fetchedDocs) {
+        if (!doc?.buffer) {
+          continue
+        }
+
+        try {
+          const sourcedPdf = await PDFDocument.load(doc.buffer)
+
+          if (sourcedPdf.isEncrypted) {
+            encryptedBuffers.push(doc.buffer)
+            continue
+          }
+
+          const copiedPages = await mergedPdf.copyPages(sourcedPdf, sourcedPdf.getPageIndices())
+          copiedPages.forEach((page: PDFPage) => {
+            mergedPdf.addPage(page)
+          })
+          hasMergeablePages = true
+        } catch (e) {
+          encryptedBuffers.push(doc.buffer)
+        }
+      }
+
+      if (hasMergeablePages) {
+        const mergedBytes = await mergedPdf.save()
+        this.openAndPrintBlob(new Blob([mergedBytes], { type: "application/pdf" }))
+      }
+
+      for (const encBuffer of encryptedBuffers) {
+        this.openAndPrintBlob(new Blob([encBuffer], { type: "application/pdf" }))
+      }
+    } catch (e) {
+      console.error(e)
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isPrinting.value = false
+    }
+  }
+
+  private openAndPrintBlob(blob: Blob): void {
+    const blobUrl = URL.createObjectURL(blob)
+
+    const printWindow = window.open(blobUrl, "_blank")
+    if (!printWindow) {
+      throw "Fail to open new window"
+    }
+
+    printWindow.onload = () => {
+      printWindow.focus()
+      printWindow.print()
+    }
   }
 
   async onShippedClicked(): Promise<void> {
@@ -167,7 +245,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
       let repository = useCompanyDocumentRequestStore()
       this.application.value.status = StatusConstants.COMPLETED
 
-      await repository.complete(this.application.value.id)
+      await repository.complete(this.application.value.id, true)
 
       let toastTitle = this.language.isMalay() ? "Permohonan ini selesai" : "You have completed this application"
       let toastMessage = this.language.isMalay()
@@ -177,7 +255,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
       toast.success()
 
       let router = useRouter()
-      router.push(`/sdnbhds/${this.application.value.companyId}`)
+      router.push(`/services/document-requests`)
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -196,11 +274,12 @@ export class DocumentRequestApplicationController extends ApplicationController<
       return
     }
 
+    this.emitEvents("documentSelected", "")
     this.emitEvents("show", item.iCompanyFile?.url)
   }
 
   canShowDocument(item: CompanyDocumentRequestItem): boolean {
-    return item.iCompanyFile?.url !== null
+    return !StringUtil.isNullOrEmpty(item.iCompanyFile?.url ?? "")
   }
 
   //getters
@@ -286,34 +365,12 @@ export class DocumentRequestApplicationController extends ApplicationController<
     )
   }
 
-  override get deliveryAddressToCopy(): string {
-    if (!this.application.value) {
-      return "-"
-    }
-
-    if (!this.application.value.company?.hasBusinessAddress) {
-      let addressFragments: string[] = []
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine1 ?? "")
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine2 ?? "")
-      addressFragments.push(
-        `${this.paymentOrder.value.billingInfo.addressPostcode} ${this.paymentOrder.value.billingInfo.addressCity}`
-      )
-      addressFragments.push(
-        `${this.paymentOrder.value.billingInfo.addressState} ${this.paymentOrder.value.billingInfo.addressCountry}`
-      )
-
-      return addressFragments
-        .filter((s: string) => {
-          return !StringUtil.isNullOrEmpty(s)
-        })
-        .join(", ")
-    }
-
-    return this.application.value.company?.businessAddressLocation?.getOnelineAddress() ?? ""
-  }
-
   get downloadLabel(): string {
     return this.language.isMalay() ? "Muat Turun" : "Download"
+  }
+
+  get printLabel(): string {
+    return this.language.isMalay() ? "Cetak" : "Print"
   }
 
   get shipLabel(): string {
@@ -328,8 +385,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
     return (
       this.application.value.status === StatusConstants.SHIPPED ||
       this.application.value.status === StatusConstants.DELIVERED ||
-      this.application.value.status === StatusConstants.CONVERTED ||
-      this.application.value.status === StatusConstants.COMPLETED
+      this.application.value.status === StatusConstants.CONVERTED
     )
   }
 
@@ -354,10 +410,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
       return false
     }
 
-    return (
-      this.application.value.status === StatusConstants.CONVERTED ||
-      this.application.value.status === StatusConstants.COMPLETED
-    )
+    return this.application.value.status === StatusConstants.CONVERTED
   }
 
   get applicationCompletedLabel(): string {

@@ -11,6 +11,8 @@ import { ObjectUtil } from "~/scripts/utils/Object"
 import { File } from "~/scripts/models/File"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyConstants } from "~/scripts/constants/Company"
+import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { Location } from "~/scripts/models/Location"
 
 export class ChangeOfAddressApplicationController extends ApplicationController<CompanyAmendmentAddress> {
   isShowApprovalAction: Ref<boolean> = ref<boolean>(false)
@@ -38,6 +40,12 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   isShowPD2: Ref<boolean> = ref<boolean>(false)
   isShowCON: Ref<boolean> = ref<boolean>(false)
   isShowComplete: Ref<boolean> = ref<boolean>(false)
+
+  isDownloadingPD2: Ref<boolean> = ref<boolean>(false)
+
+  isEditBusinessAddress: Ref<boolean> = ref<boolean>(false)
+  isUpdatingBusinessAddress: Ref<boolean> = ref<boolean>(false)
+  addressLocation: Ref<Location> = ref<Location>(new Location())
 
   resolutionsRef: any | null = null
   fileInputRef: any | null = null
@@ -71,6 +79,110 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
 
   setUploadDocumentPopup(uploadDocumentPopup: any): void {
     this.uploadDocumentPopup = uploadDocumentPopup
+  }
+
+  //edit details region
+  onEditAddressClicked(): void {
+    if (!this.application.value) {
+      return
+    }
+
+    this.addressLocation.value = new Location(this.application.value?.businessAddressLocation)
+    this.isEditBusinessAddress.value = true
+  }
+
+  onCancelEditClicked(): void {
+    this.isEditBusinessAddress.value = false
+  }
+
+  async onSaveAddressClicked(): Promise<void> {
+    if (this.isUpdatingBusinessAddress.value || !this.application.value) {
+      return
+    }
+
+    this.isUpdatingBusinessAddress.value = true
+
+    try {
+      this.application.value.businessAddressLocation = new Location(this.addressLocation.value)
+      await this.application.value.update(useCompanyAmendmentAddressStore())
+
+      this.activityLogger.value.addUpdateLog(
+        this.application.value.companyId,
+        this.target.value,
+        this.application.value.id,
+        "success"
+      )
+      this.isEditBusinessAddress.value = false
+      this.emitEvents("dataUpdated")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingBusinessAddress.value = false
+    }
+  }
+
+  onUpdateAddressLine1(data: any): void {
+    this.addressLocation.value.addressLine1 = data
+  }
+
+  onUpdateAddressLine2(data: any): void {
+    this.addressLocation.value.addressLine2 = data
+  }
+
+  onUpdateAddressLine3(data: any): void {
+    this.addressLocation.value.addressLine3 = data
+  }
+
+  onUpdateState(data: any): void {
+    this.addressLocation.value.state = data
+  }
+
+  onUpdateCity(data: any): void {
+    this.addressLocation.value.city = data
+  }
+
+  onUpdatePostcode(data: any): void {
+    this.addressLocation.value.postcode = data
+  }
+
+  onUpdateCountry(data: any): void {
+    this.addressLocation.value.country = data
+  }
+
+  async onDocumentDateChanged(): Promise<void> {
+    if (!this.application.value) {
+      return
+    }
+
+    try {
+      this.application.value.documentDate = this.dayjs(this.documentDate.value).format("YYYY-MM-DD")
+      // this.application.value.businessAddressLocation = new Location(this.addressLocation.value)
+      await this.application.value.update(useCompanyAmendmentAddressStore())
+
+      this.activityLogger.value.addUpdateLog(
+        this.application.value.companyId,
+        this.target.value,
+        this.application.value.id,
+        "success"
+      )
+      this.emitEvents("dataUpdated")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    }
   }
 
   onPaymentStepClicked(): void {
@@ -138,7 +250,9 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   }
 
   async onUploadedDocument(): Promise<void> {
+    this.isDownloadingPd2.value = true
     await this.uploadedDocumentChecker.value.fetchDocuments()
+    this.isDownloadingPd2.value = false
   }
 
   async onDownloadSection28Clicked(): Promise<void> {
@@ -179,6 +293,44 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
     this.isShowPd2Actions.value = !this.isShowPd2Actions.value
   }
 
+  async onDownloadPD2Clicked(): Promise<void> {
+    if (!this.isPD2Uploaded || this.isDownloadingPD2.value) {
+      return
+    }
+
+    try {
+      let companyDocument = this.uplaodedPD2
+
+      if (!companyDocument || !companyDocument.fileUrl || StringUtil.isNullOrEmpty(companyDocument.fileUrl)) {
+        throw "new file"
+      }
+
+      this.isDownloadingPD2.value = true
+      let url = companyDocument.fileUrl
+
+      const response = await fetch(url)
+      if (!response.ok) {
+        throw "Unable to fetch PDF document from source."
+      }
+
+      const blob = await response.blob()
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = blobUrl
+      link.setAttribute("download", companyDocument.documentName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (e) {
+      let error = new Error()
+      error.setForFetch()
+      error.handle()
+    } finally {
+      this.isDownloadingPD2.value = false
+    }
+  }
+
   async onSubmitToSSMClicked(): Promise<void> {
     this.isShowPd2Actions.value = false
 
@@ -188,6 +340,7 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
 
     try {
       this.isUpdatingPd2.value = true
+      this.application.value.status = "submitted"
       await this.application.value.submit(useCompanyAmendmentAddressStore())
     } catch (e) {
       if (e instanceof Error) {
@@ -215,10 +368,6 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   }
 
   onShowCompleteActions(): void {
-    // if (!this.isCONUploaded) {
-    //   return
-    // }
-
     this.isShowCompletedActions.value = !this.isShowCompletedActions.value
   }
 
@@ -301,12 +450,52 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
     return false
   }
 
-  get AddressReservationLabel(): string {
-    return this.language.isMalay() ? "Permohonan Tempahan Nama" : "Application of Address Reservation"
+  get isAddressCompleted(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.businessAddressLocation?.addressLine1 ?? "")
   }
 
-  get AddressReservationSublabel(): string {
-    return this.language.isMalay() ? "Seksyen 27 Akta Syarikat 2016" : "Section 27 of the Act"
+  get addressLine1(): string {
+    return this.application.value?.businessAddressLocation?.addressLine1.toUpperCase() ?? "(Address Incomplete)"
+  }
+
+  get hasAddressLine2(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.businessAddressLocation?.addressLine2 ?? "")
+  }
+
+  get addressLine2(): string {
+    if (StringUtil.isNullOrEmpty(this.application.value?.businessAddressLocation?.addressLine2 ?? "")) {
+      return "(No Address Line 2)"
+    }
+
+    return this.application.value?.businessAddressLocation?.addressLine2?.toUpperCase() ?? "(No Address Line 2)"
+  }
+
+  get hasAddressLine3(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.businessAddressLocation?.addressLine3 ?? "")
+  }
+
+  get addressLine3(): string {
+    if (StringUtil.isNullOrEmpty(this.application.value?.businessAddressLocation?.addressLine3 ?? "")) {
+      return "(No Address Line 3)"
+    }
+
+    return this.application.value?.businessAddressLocation?.addressLine3?.toUpperCase() ?? "(No Address Line 3)"
+  }
+
+  get postcode(): string {
+    return this.application.value?.businessAddressLocation?.postcode ?? ""
+  }
+
+  get cityName(): string {
+    return this.application.value?.businessAddressLocation?.city?.name?.toUpperCase() ?? ""
+  }
+
+  get stateName(): string {
+    return this.application.value?.businessAddressLocation?.state?.name?.toUpperCase() ?? ""
+  }
+
+  get countryName(): string {
+    return this.application.value?.businessAddressLocation?.country?.name?.toUpperCase() ?? ""
   }
 
   get AddressReservationNodeProps(): PropsServiceApplicationNode {
@@ -337,18 +526,6 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
     return this.language.isMalay() ? "Nama yang Dicadangkan" : "Proposed Addresss"
   }
 
-  // get hasNextStepsForSection27(): boolean {
-  //   return this.canSubmitSection27 || this.canUpdateSection27
-  // }
-
-  // get canSubmitSection27(): boolean {
-  //   return !this.latestSection27Application || this.latestSection27Application.status === StatusConstants.REJECTED
-  // }
-
-  // get canUpdateSection27(): boolean {
-  //   return this.latestSection27Application !== null && this.latestSection27Application.status === StatusConstants.PAID
-  // }
-
   get submitSection27ApplicationLabel(): string {
     return this.language.isMalay() ? "Hantar" : "Submit"
   }
@@ -362,10 +539,6 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   }
 
   get uploadSection27Label(): string {
-    // if (this.isSection27Uploaded) {
-    //   return this.language.isMalay() ? "Muat Naik Semula" : "Upload Again"
-    // }
-
     return this.language.isMalay() ? "Muat Naik" : "Upload"
   }
 
@@ -373,15 +546,8 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
     return this.language.isMalay() ? "Seksyen 27" : "Section 27"
   }
 
-  // get AddressReservationRejectedProps(): PropsAddressReservationRejected {
-  //   return new PropsAddressReservationRejected(
-  //     this.application.value?.company?.getFullAddress() ?? "Company",
-  //     this.latestSection27Application?.proposedAddress ?? "PROPOSED Address"
-  //   )
-  // }
-
   get isRegistrationOfAddressSubmitted(): boolean {
-    return this.application.value?.status === StatusConstants.SUBMITTED
+    return this.application.value?.status === StatusConstants.SUBMITTED || this.isPD2Uploaded
   }
 
   get registrationOfAddressChangeProps(): PropsServiceApplicationNode {
@@ -397,7 +563,7 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   }
 
   get completeApplicationProps(): PropsServiceApplicationNode {
-    let props = new PropsServiceApplicationNode(false, false, this.isShowComplete.value)
+    let props = new PropsServiceApplicationNode(this.isRegistrationOfAddressSubmitted, false, this.isShowComplete.value)
 
     props.isLastNode = true
 
@@ -417,7 +583,7 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
       return false
     }
 
-    return this.application.value.status === StatusConstants.PAID && this.isApprovalReceived
+    return this.application.value.status === StatusConstants.PAID
   }
 
   get hasSubmittedToSSM(): boolean {
@@ -444,14 +610,6 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   get certifcateOfAddressChangeSublabel(): string {
     return this.language.isMalay() ? "Seksyen 28(4) Akta" : "Section 28(4) of the Act"
   }
-
-  // get uploadCONLabel(): string {
-  //   if (this.isCONUploaded) {
-  //     return this.language.isMalay() ? "Muat Naik Semula" : "Upload Again"
-  //   }
-
-  //   return this.language.isMalay() ? "Muat Naik" : "Upload"
-  // }
 
   get uploadPD2Label(): string {
     if (this.isPD2Uploaded) {
@@ -489,14 +647,24 @@ export class ChangeOfAddressApplicationController extends ApplicationController<
   get isPD2Uploaded(): boolean {
     return this.uploadedDocumentChecker.value.isDocumentUploaded(
       DocumentTargets.TARGET_PD2,
-      this.application.value?.createdAt ?? ""
+      this.application.value?.paidAt ?? ""
     )
   }
 
-  // get isCONUploaded(): boolean {
-  //   return this.uploadedDocumentChecker.value.isDocumentUploaded(
-  //     DocumentTargets.TARGET_AMENDMENT_ADDRESS_SECTION28,
-  //     this.application.value?.createdAt ?? ""
-  //   )
-  // }
+  get pd2FileLabel(): string {
+    return "PD2 - Change of Business Address"
+  }
+
+  get uplaodedPD2(): CompanyDocument | null {
+    if (!this.isPD2Uploaded) {
+      return null
+    }
+
+    let companyDocument = this.uploadedDocumentChecker.value.latestDocument(
+      DocumentTargets.TARGET_PD2,
+      this.application.value?.paidAt ?? ""
+    )
+
+    return companyDocument ?? null
+  }
 }

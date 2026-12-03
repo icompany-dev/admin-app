@@ -1,6 +1,6 @@
 <template>
   <div
-    ref="declarationRef"
+    ref="documentRef"
     id="company-no-constitution-declaration"
   >
     <Paper
@@ -12,7 +12,36 @@
       :page-number="1"
     >
       <template #paperContent>
-        <div class="document-date">Date: {{ controller.documentDate() }}</div>
+        <div
+          class="document-header"
+          style="text-align: center"
+        >
+          <b class="company-name">{{ SecretaryInformation.FIRM_NAME }}</b>
+          <br />
+          Company No: {{ SecretaryInformation.FIRM_REGISTRATION_NO_NEW }} ({{
+            SecretaryInformation.FIRM_REGISTRATION_NO_OLD
+          }})
+          <br />
+          <br />
+          <div v-html="SecretaryInformation.FIRM_ADDRESS.getMultilineAddress()" />
+        </div>
+        <br />
+        <br />
+
+        <div class="document-date">
+          <b>Dated:</b>
+          <input
+            type="date"
+            v-model="controller.application.value.createdAt"
+            v-if="controller.isDocumentEditable()"
+          />
+          <span
+            v-if="!controller.isDocumentEditable()"
+            :class="{ 'value-placeholder': !controller.hasDocumentDate }"
+          >
+            {{ controller.documentDate() }}
+          </span>
+        </div>
         <div
           class="letter-title"
           @click="controller.onTitleClicked($event)"
@@ -30,10 +59,17 @@
               src="https://icompany-public.s3.ap-southeast-1.amazonaws.com/public/signatures/cosec-signature.png"
             />
           </div>
-          <div class="cosec-name">
+          <div
+            class="cosec-name"
+            style="border-top-style: dotted"
+          >
             {{ SecretaryInformation.SECRETARY_NAME }}
             <br />
-            <span class="cosec-role">Company Secretary</span>
+            <span>
+              <b>COMPANY SECRETARY</b>
+            </span>
+            <br />
+            <span class="cosec-role">BC/A/2271 (SSM PC NO. 202608000324)</span>
           </div>
         </div>
       </template>
@@ -64,7 +100,7 @@
 
   const emit = defineEmits(["applicationLoaded"])
 
-  const declarationRef = ref(null)
+  const documentRef = ref(null)
 
   const controller = new NoConstitutionDeclarationController(props.companyId, props.applicationId, emit)
 
@@ -90,15 +126,16 @@
   )
 
   watch(
-    declarationRef,
+    documentRef,
     (newVal) => {
-      controller.setDeclarationRef(newVal)
+      controller.setDocumentRef(newVal)
     },
     { immediate: true }
   )
 
   defineExpose({
     getPaperElements: controller.getPaperElements.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller),
   })
 </script>
 

@@ -1,8 +1,5 @@
 <template>
-  <div
-    id="company-selected-sdn-bhd"
-    :class="{ 'is-showing-documents': controller.showDocument }"
-  >
+  <div id="company-selected-sdn-bhd">
     <template v-if="controller.isLoading.value">
       <LoaderPrepare
         :label="controller.loaderLabel"
@@ -12,17 +9,25 @@
     <template v-if="!controller.isLoading.value">
       <div class="company-details">
         <div class="name-logo">
-          <div
-            class="logo"
-            :class="{ 'no-logo': !controller.hasCompanyLogo }"
-          >
-            <img :src="controller.companyLogo" />
-          </div>
-          <div class="name-registration-numbers-actions">
+          <div class="name-registration-numbers-logo">
+            <div
+              class="logo"
+              :class="{ 'no-logo': !controller.hasCompanyLogo }"
+            >
+              <img :src="controller.companyLogo" />
+            </div>
             <div class="name-registration-number">
               <div class="company-name">
-                {{ controller.company.value.getFullName() }}
-                <CopyValue :value="controller.company.value.getFullName()" />
+                {{ controller.companyName }}
+                <CopyValue :value="controller.companyName" />
+                &nbsp;
+                <a
+                  :href="controller.companyDashboardUrl"
+                  target="_blank"
+                  title="Go to Sdn Bhd Dashboard"
+                >
+                  <i class="fa-regular fa-link" />
+                </a>
               </div>
               <div class="registration-numbers">
                 {{ controller.company.value.registrationNumberNew }}
@@ -30,61 +35,136 @@
                 ({{ controller.company.value.registrationNumberOld }}
                 <CopyValue :value="controller.company.value.registrationNumberOld" />
                 )
+                <br />
+                <b>{{ controller.incorporationDateLabel }}</b>
+                : {{ controller.incorporationDate }}
+                <br />
+                <b>Subscription Status</b>
+                :
+                <span
+                  class="subscription-status"
+                  :class="controller.subscriptionStatus"
+                >
+                  {{ controller.subscriptionExpiryDate }}
+                </span>
               </div>
             </div>
-            <div class="actions-button-options">
-              <div
-                class="btn btn-pill btn-submit selected"
-                @click="controller.onOptionsClicked()"
+          </div>
+          <div
+            class="actions-button-options"
+            :class="{ active: controller.isShowOptions.value }"
+          >
+            <div
+              class="btn btn-pill btn-submit selected"
+              :class="{ 'is-loading': controller.isUpdatingDetails.value }"
+              :disabled="controller.isUpdatingDetails.value"
+              @click="controller.onOptionsClicked()"
+            >
+              <span class="label">{{ controller.more }}</span>
+              <i
+                class="fa-solid fa-caret-down"
+                :class="{ rotate: controller.isShowOptions.value }"
+              ></i>
+            </div>
+            <div
+              class="options"
+              :class="{ show: controller.isShowOptions.value }"
+            >
+              <button
+                class="btn btn-pill btn-submit invert"
+                :class="{ 'is-loading': controller.isPrintingSpine.value }"
+                :disabled="controller.isPrintingSpine.value"
+                @click="controller.onPrintSpineClicked()"
               >
-                <span class="label">{{ controller.more }}</span>
-                <i
-                  class="fa-solid fa-caret-down"
-                  :class="{ rotate: controller.isShowOptions.value }"
-                ></i>
-              </div>
-              <div
-                class="options"
-                :class="{ show: controller.isShowOptions.value }"
+                {{ controller.printSpine }}
+              </button>
+              <button
+                class="btn btn-pill btn-submit invert"
+                :class="{ 'is-loading': controller.isNotifyingRegularise.value }"
+                :disabled="controller.isNotifyingRegularise.value"
+                @click="controller.notifyDocumentRegularised()"
               >
-                <button
-                  class="btn btn-pill btn-submit"
-                  :class="{ 'is-loading': controller.isPrintingSpine.value }"
-                  :disabled="controller.isPrintingSpine.value"
-                  @click="controller.onPrintSpineClicked()"
-                >
-                  {{ controller.printSpine }}
-                </button>
-                <button
-                  class="btn btn-pill btn-submit"
-                  :class="{ 'is-loading': controller.isNotifyingRegularise.value }"
-                  :disabled="controller.isNotifyingRegularise.value"
-                  @click="controller.notifyDocumentRegularised()"
-                >
-                  {{ controller.notifyRegularise }}
-                </button>
-                <button
-                  class="btn btn-pill btn-submit"
-                  disabled
-                  @click="controller.onEditClicked()"
-                >
-                  {{ controller.edit }}
-                </button>
-                <button
-                  class="btn btn-pill btn-submit"
-                  disabled
-                  @click="controller.onStrikeOffClicked()"
-                >
-                  {{ controller.strikeOff }}
-                </button>
-                <button
-                  class="btn btn-pill btn-submit"
-                  disabled
-                  @click="controller.onSwitchOutClicked()"
-                >
-                  {{ controller.switchOut }}
-                </button>
-              </div>
+                {{ controller.notifyRegularise }}
+              </button>
+              <button
+                class="btn btn-pill btn-submit invert"
+                disabled
+                @click="controller.onEditClicked()"
+              >
+                {{ controller.edit }}
+              </button>
+              <button
+                class="btn btn-pill btn-submit invert"
+                :class="{ 'is-loading': controller.isSettingToStrikedOff.value }"
+                :disabled="controller.isSettingToStrikedOff.value"
+                @click="controller.onStrikeOffClicked()"
+              >
+                {{ controller.strikeOff }}
+              </button>
+              <button
+                class="btn btn-pill btn-submit invert"
+                :class="{ 'is-loading': controller.isSettingToSwitchedOut.value }"
+                :disabled="controller.isSettingToSwitchedOut.value"
+                @click="controller.onSwitchOutClicked()"
+              >
+                {{ controller.switchOut }}
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onGenerateAppointCosecClicked()"
+              >
+                Generate Appointment of Company Secretary
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onGenerateLetterCosecResignClicked()"
+              >
+                Generate Resignation of Company Secretary
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onOpenGenerateResignationAndAppointmentOfCosec()"
+              >
+                Resign & Appoint Cosec
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onGenerateSection236Clicked()"
+              >
+                Generate Consent to Act as Company Secretary
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onOpenGenerateAuditExemptionCertificate()"
+              >
+                Generate Audit Exemption Certificate
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onAskPaymentClicked()"
+              >
+                {{ controller.paymentOrder }}
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onSendEmailClicked()"
+              >
+                Send Email
+              </button>
+
+              <button
+                class="btn btn-pill btn-submit invert"
+                @click="controller.onSendTaxAgentNotice()"
+              >
+                Forward Notice from HASIL
+              </button>
             </div>
           </div>
         </div>
@@ -102,20 +182,6 @@
           </div>
           <div
             class="page-tab"
-            :class="{ selected: controller.isBusiness.value }"
-            @click="controller.onBusinessClicked()"
-          >
-            {{ controller.business }}
-          </div>
-          <div
-            class="page-tab"
-            :class="{ selected: controller.isDirectors.value }"
-            @click="controller.onDirectorsClicked()"
-          >
-            {{ controller.directors }}
-          </div>
-          <div
-            class="page-tab"
             :class="{ selected: controller.isDocuments.value }"
             @click="controller.onDocumentsClicked()"
           >
@@ -123,17 +189,46 @@
           </div>
           <div
             class="page-tab"
-            :class="{ selected: controller.isShareholders.value }"
-            @click="controller.onShareholdersClicked()"
+            :class="{ selected: controller.isAnnualReturn.value }"
+            @click="controller.onAnnualReturnClicked()"
           >
-            {{ controller.shareholders }}
+            {{ controller.annualReturn }}
+            <TransitionGroup name="fade">
+              <span
+                class="text-danger"
+                v-if="controller.isShowWarningForAnnualReturn"
+                :title="`No Payment Received`"
+              >
+                <i class="fa-solid fa-circle-dollar" />
+              </span>
+              <span
+                class="text-success"
+                v-if="controller.hasSubmittedForYear && controller.isSubmittingForYear"
+              >
+                <i class="fa-solid fa-circle-check" />
+              </span>
+            </TransitionGroup>
           </div>
           <div
             class="page-tab"
-            :class="{ selected: controller.isAccounting.value }"
-            @click="controller.onAccountingClicked()"
+            :class="{ selected: controller.isFinancialStatement.value }"
+            @click="controller.onFinancialStatementClicked()"
           >
-            {{ controller.accounting }}
+            {{ controller.financialStatement }}
+          </div>
+          <div
+            class="page-tab"
+            :class="{ selected: controller.isRolesAndAccess.value }"
+            @click="controller.onRolesAndAccessesClicked()"
+          >
+            {{ controller.rolesAndAccesses }}
+          </div>
+          <div
+            class="page-tab"
+            :class="{ selected: controller.isTransactions.value }"
+            @click="controller.onTransactionsClicked()"
+          >
+            {{ controller.payments }}
           </div>
         </TransitionGroup>
         <TransitionGroup name="slide-left">
@@ -145,99 +240,110 @@
           </div>
           <div
             class="application-contents"
-            v-if="controller.isBusiness.value"
-          >
-            <ChangeOfNameApplication
-              :ref="(el) => controller.setApplicationRefs(0, el)"
-              v-bind="controller.applicationProps"
-              @applicationId="controller.onApplicationIdUpdated($event)"
-              @paymentOrderId="controller.onPaymentOrderIdUpdated($event)"
-              @documentSelected="controller.onDocumentTargetSelected($event, CompanyConstants.TARGET_AMENDMENT_NAME)"
-              @download="controller.onDownloadClicked()"
-              @show="controller.onPanelShow(0)"
-            />
-            <ChangeOfAddressApplication
-              :ref="(el) => controller.setApplicationRefs(1, el)"
-              v-bind="controller.applicationProps"
-              @applicationId="controller.onApplicationIdUpdated($event)"
-              @paymentOrderId="controller.onPaymentOrderIdUpdated($event)"
-              @documentSelected="controller.onDocumentTargetSelected($event, CompanyConstants.TARGET_AMENDMENT_ADDRESS)"
-              @download="controller.onDownloadClicked()"
-              @show="controller.onPanelShow(1)"
-            />
-            <ChangeOfBranchApplication
-              :ref="(el) => controller.setApplicationRefs(2, el)"
-              v-bind="controller.applicationProps"
-              @applicationId="controller.onApplicationIdUpdated($event)"
-              @paymentOrderId="controller.onPaymentOrderIdUpdated($event)"
-              @documentSelected="controller.onDocumentTargetSelected($event, CompanyConstants.TARGET_AMENDMENT_BRANCH)"
-              @download="controller.onDownloadClicked()"
-              @show="controller.onPanelShow(2)"
-            />
-            <BankAccountOpeningApplication
-              :ref="(el) => controller.setApplicationRefs(3, el)"
-              v-bind="controller.applicationProps"
-              @applicationId="controller.onApplicationIdUpdated($event)"
-              @paymentOrderId="controller.onPaymentOrderIdUpdated($event)"
-              @documentSelected="controller.onDocumentTargetSelected($event, CompanyConstants.TARGET_OPEN_BANK_ACCOUNT)"
-              @download="controller.onDownloadClicked()"
-              @show="controller.onPanelShow(3)"
-            />
-          </div>
-          <div
-            class="application-contents"
             v-if="controller.isDocuments.value"
           >
             <Documents v-bind="controller.companyDocumentProps" />
           </div>
+          <div
+            class="application-contents"
+            v-if="controller.isAnnualReturn.value"
+          >
+            <AnnualReturn
+              :company="controller.company.value"
+              @goToDocuments="controller.onDocumentsClicked()"
+            />
+          </div>
+          <div
+            class="application-contents"
+            v-if="controller.isFinancialStatement.value"
+          >
+            <FinancialStatementSubmissions v-bind="controller.financialStatementSubmissionsProp" />
+          </div>
+          <div
+            class="application-contents"
+            v-if="controller.isRolesAndAccess.value"
+          >
+            <RolesAccesses :company-id="controller.companyId.value" />
+          </div>
+          <div
+            class="application-contents"
+            v-if="controller.isTransactions.value"
+          >
+            <TransactionHistory
+              :company-id="controller.companyId.value"
+              :company-name="controller.company.value.name"
+            />
+          </div>
         </TransitionGroup>
       </div>
-      <TransitionGroup name="slide-left-leave-right">
-        <div
-          class="application-document-container"
-          v-if="controller.showDocument"
-        >
-          <component
-            ref="documentRef"
-            :is="activeDocumentComponent"
-            :company-id="controller.companyId.value"
-            :view-type="'existing'"
-            :application-id="controller.selectedApplicationId.value"
-            :target-id="controller.selectedPaymentOrderId.value"
-            :target-type="controller.selectedApplicationName.value"
-          />
-        </div>
-      </TransitionGroup>
       <Teleport to="body">
         <SdnBhdSpine
           ref="spineRef"
           :company-id="controller.companyId.value"
         />
       </Teleport>
+      <QuickGenerateAuditExemptionCertificate
+        ref="generateAuditExemptionCertificateRef"
+        :company-id="controller.companyId.value"
+      />
+      <QuickGenerateResignationAndAppointmentOfCosec
+        ref="generateResignationAndAppointmentOfCosecRef"
+        :company-id="controller.companyId.value"
+      />
+      <Section236Three
+        ref="section236ThreeRef"
+        :company-id="controller.companyId.value"
+        :company-name="controller.company.value.getFullName()"
+        :registration-number-new="controller.company.value.registrationNumberNew"
+        :registration-number-old="controller.company.value.registrationNumberOld"
+      />
+      <LetterCosecResign
+        ref="letterCosecResignRef"
+        :company-id="controller.companyId.value"
+      />
+      <AppointCosec
+        ref="appointCosecRef"
+        :company-id="controller.companyId.value"
+      />
+      <SendPaymentNotice
+        ref="sendPaymentNoticeRef"
+        v-bind="controller.sendPaymentNoticeProps"
+      />
+      <SendEmail
+        ref="sendEmailRef"
+        v-bind="controller.sendEmailProps"
+        @close="controller.onEmailClosed()"
+      />
     </template>
+    <AttachedNotes v-bind="controller.attachedNotesProps" />
   </div>
 </template>
 
 <script lang="ts" setup>
-  import BankAccountOpeningApplication from "@/components/Services/BankAccountOpeningApplication.vue"
+  import AnnualReturn from "./AnnualReturn.vue"
+  import AppointCosec from "../QuickGenerate/AppointCosec.vue"
+  import AttachedNotes from "../Drawers/AttachedNotes.vue"
   import BankAccountOpeningService from "@/components/CompanyServices/BankAccountOpeningService.vue"
-  import ChangeOfNameApplication from "@/components/Services/ChangeOfNameApplication.vue"
-  import ChangeOfAddressApplication from "@/components/Services/ChangeOfAddressApplication.vue"
-  import ChangeOfBranchApplication from "@/components/Services/ChangeOfBranchApplication.vue"
   import ChangeOfAddressService from "@/components/CompanyServices/ChangeOfBusinessAddressService.vue"
   import ChangeOfBusinessBranchService from "@/components/CompanyServices/ChangeOfBusinessBranchService.vue"
   import ChangeOfNameService from "@/components/CompanyServices/ChangeOfNameService.vue"
   import CopyValue from "@/components/Buttons/CopyValue.vue"
   import Documents from "./Documents.vue"
+  import LetterCosecResign from "../QuickGenerate/LetterCosecResign.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import Overview from "@/components/Companies/Overview.vue"
   import PracticeDirective2Service from "@/components/CompanyServices/PracticeDirective2Service.vue"
   import ReceiptInvoiceService from "@/components/CompanyServices/ReceiptInvoiceService.vue"
+  import RolesAccesses from "./RolesAccesses.vue"
   import SdnBhdSpine from "@/components/LegalDocuments/SdnBhdSpine.vue"
+  import Section236Three from "../QuickGenerate/Section236Three.vue"
   import Section27Service from "@/components/CompanyServices/Section27Service.vue"
   import Section28Service from "@/components/CompanyServices/Section28Service.vue"
+  import SendEmail from "../Drawers/SendEmail.vue"
+  import SendPaymentNotice from "../Popups/SendPaymentNotice.vue"
+  import FinancialStatementSubmissions from "@/components/FinancialStatements/Submissions.vue"
+  import TransactionHistory from "../Transactions/TransactionHistory.vue"
   import { SelectedSdnBhdController } from "~/scripts/components/companies/SelectedSdnBhdController"
-  import { CompanyConstants } from "~/scripts/constants/Company"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 
   const props = defineProps({
@@ -251,6 +357,13 @@
 
   const documentRef = ref(null)
   const spineRef = ref(null)
+  const generateAuditExemptionCertificateRef = ref(null)
+  const generateResignationAndAppointmentOfCosecRef = ref(null)
+  const sendPaymentNoticeRef = ref(null)
+  const section236ThreeRef = ref(null)
+  const letterCosecResignRef = ref(null)
+  const appointCosecRef = ref(null)
+  const sendEmailRef = ref(null)
 
   const controller = new SelectedSdnBhdController(props.companyId, emit)
 
@@ -289,6 +402,70 @@
     spineRef,
     (newVal) => {
       controller.setSpineRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    generateAuditExemptionCertificateRef,
+    (newVal) => {
+      controller.setGenerateAuditExemptionCertificateRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    generateResignationAndAppointmentOfCosecRef,
+    (newVal) => {
+      controller.setGenerateResignationAndAppointmentOfCosecRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendPaymentNoticeRef,
+    (newVal) => {
+      controller.setSendPaymentNoticeRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    section236ThreeRef,
+    (newVal) => {
+      controller.setSection236ThreeRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    letterCosecResignRef,
+    (newVal) => {
+      controller.setLetterCosecResignRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    appointCosecRef,
+    (newVal) => {
+      controller.setAppointCosecRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    () => controller.eventManager.isSendingEmail,
+    (newVal) => {
+      controller.onEmailTriggered()
     },
     { immediate: true }
   )

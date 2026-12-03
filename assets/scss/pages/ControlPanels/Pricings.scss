@@ -1,0 +1,45 @@
+#page-control-panel-pricings {
+  width: 90%;
+  margin: auto;
+
+  .page-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+
+    .items {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .add-icon {
+      font-size: 30px;
+      opacity: 0.5;
+      transition: all 0.7s ease;
+      cursor: pointer;
+      color: var(--bs-icompany-purple);
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    .view-services {
+      cursor: pointer;
+      background-color: var(--bs-icompany-purple);
+      color: var(--bs-white);
+      padding: 5px 15px;
+      border-radius: 5px;
+      opacity: 0.5;
+      transition: all 0.7s ease;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+  }
+}

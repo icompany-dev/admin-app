@@ -55,6 +55,14 @@
       type: Boolean,
       default: false,
     },
+    isOverdueAnnualReturn: {
+      type: Boolean,
+      default: false,
+    },
+    selectedStartWith: {
+      type: String,
+      default: "",
+    },
   })
 
   const emit = defineEmits(["sdnbhdSelected"])
@@ -88,6 +96,20 @@
       if (newVal) {
         controller.onCompanyUnselected()
       }
+    }
+  )
+
+  watch(
+    () => props.isOverdueAnnualReturn,
+    (newVal) => {
+      controller.setIsOverdueAnnualReturn(newVal)
+    }
+  )
+
+  watch(
+    () => props.selectedStartWith,
+    (newVal) => {
+      controller.setSelectedStartWith(newVal)
     }
   )
 

@@ -25,6 +25,10 @@ export class Sidebar {
 
     return route.fullPath.includes(this.route)
   }
+
+  get path(): string {
+    return `/${this.route}`
+  }
 }
 
 export class SidebarGroup {
@@ -54,10 +58,12 @@ export class SidebarGroup {
 export class PageSidebar {
   static commandCentre: Sidebar = new Sidebar("Command Centre", "Pusat Kawalan", "", false)
   static analytics: Sidebar = new Sidebar("Analytics", "Analytics", "command-centre/analytics", false)
+  static payments: Sidebar = new Sidebar("Transactions", "Transaction", "transactions", false)
+  static announcements: Sidebar = new Sidebar("Announcements", "Announcements", "command-centre/announcements", false)
   static dashboardGroup: SidebarGroup = new SidebarGroup(
     "Dashboard",
     "Dashboard",
-    [this.commandCentre, this.analytics],
+    [this.commandCentre, this.analytics, this.payments],
     true
   )
 
@@ -93,10 +99,17 @@ export class PageSidebar {
     "sdnbhds/assign-cosec",
     false
   )
+  static sdnbhdResign: Sidebar = new Sidebar(
+    "Resign as Company Secretary",
+    "Letak Jawatan Setiausaha Syarikat",
+    "sdnbhds/resign-cosec",
+    false
+  )
   static sdnbhdDirectors: Sidebar = new Sidebar("Directors", "Pengarah", "sdnbhds/directors", false)
   static sdnbhdGroup: SidebarGroup = new SidebarGroup("Company", "Syarikat", [
     this.sdnbhdAll,
     this.sdnbhdAssign,
+    this.sdnbhdResign,
     this.sdnbhdDirectors,
   ])
 
@@ -104,6 +117,12 @@ export class PageSidebar {
     "Change of Name",
     "Penukaran Nama",
     "services/change-business-name",
+    false
+  )
+  static changeBusinessDescription: Sidebar = new Sidebar(
+    "Change of Nature",
+    "Penukaran Perihal",
+    "services/change-business-description",
     false
   )
   static openBankAccount: Sidebar = new Sidebar(
@@ -117,6 +136,12 @@ export class PageSidebar {
     "Appoint New Director",
     "Lantik Pengarah",
     "services/appoint-director-new",
+    false
+  )
+  static resignDirector: Sidebar = new Sidebar(
+    "Resignation of Director",
+    "Perletakan Jawatan Pengarah",
+    "services/resign-director",
     false
   )
   static transferOfShares: Sidebar = new Sidebar(
@@ -149,17 +174,30 @@ export class PageSidebar {
     "services/change-business-address",
     false
   )
-  static servicesGroup: SidebarGroup = new SidebarGroup("Secretarial Services", "Servis Setiausaha", [
-    this.changeBusinessName,
-    this.changeAddress,
-    this.openBankAccount,
-    this.appointDirector,
-    this.transferOfShares,
-    this.allotNewShares,
-    this.purchaseAssets,
-    this.declareDividends,
-    this.changeBankSignatories,
-  ])
+  static changeRegisteredAddress: Sidebar = new Sidebar(
+    "Change of Registered Address",
+    "Penukaran Alamat Berdaftar",
+    "services/change-registered-address",
+    false
+  )
+  static auditorAppointment: Sidebar = new Sidebar(
+    "Appointment of Auditor",
+    "Perlantikan Juruaudit",
+    "services/appointment-of-auditor",
+    false
+  )
+  static taxAgentAppointment: Sidebar = new Sidebar(
+    "Appointment of Tax Agent",
+    "Perlantikan Tax Agent",
+    "services/appointment-of-tax-agent",
+    false
+  )
+  static paymentToDirectors: Sidebar = new Sidebar(
+    "Payment to Directors",
+    "Bayaran ke Pengarah",
+    "services/payment-to-directors",
+    false
+  )
 
   static documentRequests: Sidebar = new Sidebar(
     "Document Requests",
@@ -179,6 +217,30 @@ export class PageSidebar {
     "services/management-accounts/new",
     false
   )
+
+  static switchOut: Sidebar = new Sidebar("Switch Outs", "Switch Out", "services/switch-outs", false)
+  static servicesGroup: SidebarGroup = new SidebarGroup("Secretarial Services", "Servis Setiausaha", [
+    this.changeBusinessName,
+    this.changeBusinessDescription,
+    this.changeAddress,
+    this.changeRegisteredAddress,
+    this.openBankAccount,
+    this.appointDirector,
+    this.resignDirector,
+    this.paymentToDirectors,
+    this.transferOfShares,
+    this.allotNewShares,
+    this.purchaseAssets,
+    this.declareDividends,
+    this.changeBankSignatories,
+    this.auditorAppointment,
+    this.taxAgentAppointment,
+    this.switchOut,
+    this.documentRequests,
+    this.tekunApplications,
+    this.newManagementAccount,
+  ])
+
   static otherServiceGroup: SidebarGroup = new SidebarGroup("Others Services", "Servis Lain Lain", [
     this.documentRequests,
     this.tekunApplications,
@@ -205,28 +267,28 @@ export class PageSidebar {
     [this.personsDraft, this.personsRegistered, this.personsAuditors, this.personsAccountants]
   )
 
-  static controlPanelPricing: Sidebar = new Sidebar("Pricing", "Harga", "control-panel/pricings", false)
-  static controlPanelMailroom: Sidebar = new Sidebar("Mail Room", "Bilik Surat", "control-panel/mail-room", false)
+  static controlPanelPricing: Sidebar = new Sidebar("Pricing", "Harga", "control-panels/pricings", false)
+  static controlPanelMailroom: Sidebar = new Sidebar("Mail Room", "Bilik Surat", "control-panels/mail-room", false)
   static controlPanelLocation: Sidebar = new Sidebar(
     "Location and Postal Address",
     "Lokasi dan Alamat Menyurat",
-    "control-panel/postal-location",
+    "control-panels/postal-location",
     true
   )
   static controlPanelServiceGeneralSettings: Sidebar = new Sidebar(
     "Service General Settings",
     "Tetapan Umum Perkhidmatan",
-    "control-panel/service-settings",
+    "control-panels/service-settings",
     false
   )
-  static controlPanelRonda: Sidebar = new Sidebar("RONDA", "RONDA", "control-panel/ronda", false)
+  static controlPanelRonda: Sidebar = new Sidebar("RONDA", "RONDA", "control-panels/ronda", false)
   static controlPanelMSICCode: Sidebar = new Sidebar(
     "MSIC Codes Assist",
     "Bantuan Kod MSIC",
-    "control-panel/msic-code-assists",
+    "control-panels/msic-code-assists",
     true
   )
-  static controlPanelAppearance: Sidebar = new Sidebar("Appearance", "Tetapan Rupa", "control-panel/appearance", true)
+  static controlPanelAppearance: Sidebar = new Sidebar("Appearance", "Tetapan Rupa", "control-panels/appearance", true)
   static controlPanelGroup: SidebarGroup = new SidebarGroup("Control Panel", "Panel Tetapan", [
     this.controlPanelPricing,
     this.controlPanelMailroom,
@@ -243,7 +305,7 @@ export class PageSidebar {
     this.switchGroup,
     this.sdnbhdGroup,
     this.servicesGroup,
-    this.otherServiceGroup,
+    // this.otherServiceGroup,
     this.personsGroup,
     this.controlPanelGroup,
   ]

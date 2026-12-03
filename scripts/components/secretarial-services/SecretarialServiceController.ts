@@ -99,7 +99,9 @@ export abstract class SecretarialServiceController<T, R> {
   }
 
   async onDownloadClicked(): Promise<void> {
+    console.log("called?? downloads")
     if (this.isDownloading.value || !this.documentRef) {
+      console.log("skipping?", this.isDownloading.value, this.documentRef)
       return
     }
 
@@ -128,6 +130,7 @@ export abstract class SecretarialServiceController<T, R> {
       })
 
       let uploadedFile = new UploadedFile()
+      uploadedFile.name = generateDocumentDetails.filename
       await uploadedFile.uploadFile(pdfFile, useFileStore())
 
       let form = new Form()
@@ -154,6 +157,8 @@ export abstract class SecretarialServiceController<T, R> {
     let props = new PropsApplication("", this.applicationId.value)
 
     props.canCompleteService = this.canCompleteService.value
+    props.isDownloadCompleted = !this.isDownloading.value
+    props.isGenerating = this.isGenerating.value
 
     return props
   }
