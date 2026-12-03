@@ -104,4 +104,28 @@ export class UserRepository extends Repository<User> {
       throw error
     }
   }
+
+  async updateRegisteredEmail(id: string, email: string): Promise<any> {
+    try {
+      let data = {
+        email: email,
+      }
+      let response = this.post<any>(`${this.singleResourceUrl}/update-email/${id}`, data)
+      return response
+    } catch (error) {
+      throw error
+    }
+  }
+
+  async updateRegisteredPhone(id: string, phone: string): Promise<any> {
+    try {
+      let data = {
+        phone: phone,
+      }
+      let response = this.post<any>(`${this.singleResourceUrl}/update-phone/${id}`, data)
+      return response
+    } catch (error) {
+      throw error
+    }
+  }
 }

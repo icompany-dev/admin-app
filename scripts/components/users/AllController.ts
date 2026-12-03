@@ -20,6 +20,7 @@ export class AllController {
   selectedUser: Ref<User | null> = ref<User | null>(null)
 
   sendEmailRef: any | null = null
+  userProfileDrawerRef: any | null = null
 
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
@@ -34,6 +35,10 @@ export class AllController {
 
   setSendEmailRef(sendEmailRef: any | null): void {
     this.sendEmailRef = sendEmailRef
+  }
+
+  setUserProfileDrawerRef(userProfileDrawerRef: any | null): void {
+    this.userProfileDrawerRef = userProfileDrawerRef
   }
 
   async setSearch(searchText: string): Promise<void> {
@@ -146,6 +151,14 @@ export class AllController {
     this.selectedUser.value = null
   }
 
+  onViewProfileClicked(user: User): void {
+    this.selectedUser.value = user
+
+    if (this.userProfileDrawerRef) {
+      this.userProfileDrawerRef.show()
+    }
+  }
+
   // getters
   get loaderLabel(): string {
     return this.language.isMalay() ? "Sedang Memaut" : "Retrieving Your"
@@ -179,5 +192,9 @@ export class AllController {
     let props = new PropsSendEmail()
     props.recipients = [this.selectedUser.value?.email ?? ""]
     return props
+  }
+
+  get userForProfileDrawer(): User {
+    return this.selectedUser.value ?? new User()
   }
 }

@@ -1,6 +1,13 @@
 // This contains the strings for global emit messages
 export class EmitMessages {
   static BACK: string = "back"
+  static NEXT: string = "next"
+  static CANCEL: string = "cancel"
+  static CLOSE: string = "close"
+  static RETRY: string = "retry"
+  static SUBMIT: string = "submit"
+  static SIGNED: string = "signed"
+
   static DONE_LOADING: string = "doneLoading"
   static GO_TO_NEW: string = "goToNew"
   static GO_TO_EXISTING: string = "goToExisting"

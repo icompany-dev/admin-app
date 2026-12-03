@@ -1,4 +1,3 @@
-import { StringUtil } from "../utils/String"
 import { File } from "./File"
 import { Location } from "./Location"
 
@@ -16,12 +15,12 @@ export class UserDetail {
   verificationFileAlt: File | null = null
   identificationVerified: boolean = false
   licenseNumber: string = ""
+  emailAlt: string | null = null
+  phoneAlt: string | null = null
+  salutation: string | null = null
 
   createdAt: string | null = null
   updatedAt: string | null = null
-
-  passportExpiryDate: string = ""
-  birthdate: string = ""
 
   constructor(data: any = null) {
     if (data !== null) {
@@ -47,6 +46,9 @@ export class UserDetail {
     this.verificationFileAlt = new File(data.verification_file_alt ?? null)
     this.identificationVerified = data.identification_verified
     this.licenseNumber = data.license_number
+    this.emailAlt = data.email_alt ?? null
+    this.phoneAlt = data.phone_alt ?? null
+    this.salutation = data.salutation ?? null
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
   }
@@ -65,6 +67,9 @@ export class UserDetail {
     this.verificationFileAlt = new File(data.verificationFileAlt ?? null)
     this.identificationVerified = data.identificationVerified
     this.licenseNumber = data.licenseNumber
+    this.emailAlt = data.emailAlt
+    this.phoneAlt = data.phoneAlt
+    this.salutation = data.salutation
     this.createdAt = data.createdAt
     this.updatedAt = data.updatedAt
   }
@@ -79,6 +84,9 @@ export class UserDetail {
       custom_race: this.customRace,
       license_number: this.licenseNumber,
       identification_verified: this.identificationVerified,
+      email_alt: this.emailAlt,
+      phone_alt: this.phoneAlt,
+      salutation: this.salutation,
     }
 
     if (this.image && this.image.id) {
@@ -93,7 +101,7 @@ export class UserDetail {
       body.verification_file_alt_id = this.verificationFileAlt.id
     }
 
-    if (this.location && !StringUtil.isNullOrEmpty(this.location.addressLine1)) {
+    if (this.location) {
       body.location = this.location.getRequestBody()
     }
 

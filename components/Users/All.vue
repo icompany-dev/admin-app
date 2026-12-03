@@ -102,7 +102,12 @@
                   <!-- <td class="ekyc">{{ controller.getEkycStatusLabel(user) }}</td> -->
                   <td class="actions">
                     <div class="action-icons">
-                      <span class="clickable edit"><i class="fa-regular fa-edit"></i></span>
+                      <!-- <span
+                        class="clickable edit"
+                        @click="controller.onViewProfileClicked(user)"
+                      >
+                        <i class="fa-regular fa-edit"></i>
+                      </span> -->
                       <span
                         class="clickable edit"
                         @click="controller.generateMagicLink(user)"
@@ -130,6 +135,10 @@
       v-bind="controller.sendEmailProps"
       @close="controller.onSendEmailClosed()"
     />
+    <!-- <UserProfileDrawer
+      ref="userProfileDrawerRef"
+      :user="controller.userForProfileDrawer"
+    /> -->
   </div>
 </template>
 
@@ -137,6 +146,7 @@
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import SendEmail from "../Drawers/SendEmail.vue"
+  import UserProfileDrawer from "../Drawers/UserProfile.vue"
   import TablePagination from "~/components/Paginations/TablePagination.vue"
   import { AllController } from "~/scripts/components/users/AllController"
 
