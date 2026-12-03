@@ -652,4 +652,52 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
 
     return props
   }
+
+  get hasResolutions(): boolean {
+    return this.documentsAndForms.value.getResolutions().length > 0
+  }
+
+  get resolutions(): CompanyDocument[] {
+    return this.documentsAndForms.value.getResolutions()
+  }
+
+  get resolutionsLabel(): string {
+    return this.language.isMalay() ? "Resolusi" : "Resolutions"
+  }
+
+  get hasStatutories(): boolean {
+    return this.documentsAndForms.value.getStatutoryForms().length > 0
+  }
+
+  get statutories(): CompanyDocument[] {
+    return this.documentsAndForms.value.getStatutoryForms()
+  }
+
+  get statutoriesLabel(): string {
+    return this.language.isMalay() ? "Borang Berkanun" : "Statutory Forms"
+  }
+
+  get hasOthers(): boolean {
+    return this.documentsAndForms.value.getNonResolutionStatutoryForms().length > 0
+  }
+
+  get others(): CompanyDocument[] {
+    return this.documentsAndForms.value.getNonResolutionStatutoryForms()
+  }
+
+  get othersLabel(): string {
+    return this.language.isMalay() ? "Dokumen Lain-lain" : "Other Documents"
+  }
+
+  get hasVouchers(): boolean {
+    return this.documentsAndForms.value.getVouchersAndCertificates().length > 0
+  }
+
+  get vouchers(): CompanyDocument[] {
+    return this.documentsAndForms.value.getVouchersAndCertificates()
+  }
+
+  get vouchersLabel(): string {
+    return this.language.isMalay() ? "Baucar & Sijil" : "Vouchers & Certificates"
+  }
 }

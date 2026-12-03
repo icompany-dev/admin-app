@@ -70,21 +70,52 @@
                 {{ controller.handoverDocumentsSublabel }}
               </div>
             </div>
-            <!-- <div class="application-details">
-              <b>{{ controller.itemsToPrepareLabel }}</b>
-              <ol>
-                <li
-                  v-for="(item, i) in controller.itemsToPrepare"
-                  :key="i"
-                >
-                  {{ item }}
-                </li>
-              </ol>
-              <b>{{ controller.deliverToLabel }}</b>
-              <br />
-              <span v-html="controller.deliveryAddress" />
-              <CopyValue :value="controller.deliveryAddressToCopy" />
-            </div> -->
+            <div class="application-details">
+              <template v-if="controller.hasResolutions">
+                <b>{{ controller.resolutionsLabel }}</b>
+                <ol>
+                  <li
+                    v-for="(item, i) in controller.resolutions"
+                    :key="i"
+                  >
+                    {{ item.documentName }}
+                  </li>
+                </ol>
+              </template>
+              <template v-if="controller.hasStatutories">
+                <b>{{ controller.statutoriesLabel }}</b>
+                <ol>
+                  <li
+                    v-for="(item, i) in controller.statutories"
+                    :key="i"
+                  >
+                    {{ item.documentName }}
+                  </li>
+                </ol>
+              </template>
+              <template v-if="controller.hasOthers">
+                <b>{{ controller.othersLabel }}</b>
+                <ol>
+                  <li
+                    v-for="(item, i) in controller.others"
+                    :key="i"
+                  >
+                    {{ item.documentName }}
+                  </li>
+                </ol>
+              </template>
+              <template v-if="controller.hasVouchers">
+                <b>{{ controller.vouchersLabel }}</b>
+                <ol>
+                  <li
+                    v-for="(item, i) in controller.vouchers"
+                    :key="i"
+                  >
+                    {{ item.documentName }}
+                  </li>
+                </ol>
+              </template>
+            </div>
           </template>
           <template #nodeOptions>
             <button
