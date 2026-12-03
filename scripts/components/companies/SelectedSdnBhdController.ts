@@ -6,9 +6,10 @@ import { Toast } from "~/scripts/library/Toast"
 import { UploadedDocumentChecker } from "~/scripts/library/UploadedDocumentChecker"
 import { Company } from "~/scripts/models/Company"
 import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
-import type { Director } from "~/scripts/models/Director"
+import { Director } from "~/scripts/models/Director"
 import { ServicePricing } from "~/scripts/models/ServicePricing"
-import type { Shareholder } from "~/scripts/models/Shareholder"
+import { Shareholder } from "~/scripts/models/Shareholder"
+import { User } from "~/scripts/models/User"
 import { PropsApplication } from "~/scripts/props/PropsApplication"
 import { PropsAttachedNotes } from "~/scripts/props/PropsAttachedNotes"
 import { PropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
@@ -17,6 +18,7 @@ import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
 import { PropsServiceWrapper } from "~/scripts/props/PropsServiceWrapper"
 import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { UserContactCard } from "~/scripts/types/UserContactCard"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { StringUtil } from "~/scripts/utils/String"
 
@@ -24,7 +26,9 @@ export class SelectedSdnBhdController {
   companyId: Ref<string> = ref<string>("")
   company: Ref<Company> = ref<Company>(new Company())
 
+  companyDirectors: Ref<Director[]> = ref<Director[]>([])
   directorEmails: Ref<string[]> = ref<string[]>([])
+  companyShareholders: Ref<Shareholder[]> = ref<Shareholder[]>([])
   shareholderEmails: Ref<string[]> = ref<string[]>([])
 
   emitEvents: any | null = null
@@ -189,9 +193,20 @@ export class SelectedSdnBhdController {
       let repository = useDirectorStore()
       let response = await repository.fetchAllForCompany(this.companyId.value)
 
+      this.companyDirectors.value = response.map((d: Director) => {
+        return new Director(d)
+      })
       this.directorEmails.value = response.map((d: Director) => {
         return d.email
       })
+
+      let promises = this.companyDirectors.value.map((d: Director) => {
+        return d.getRegisteredUser(useUserStore()).then((r) => {
+          d.user = new User(r)
+        })
+      })
+
+      await Promise.all(promises)
     } catch (e) {
       //
     }
@@ -206,9 +221,20 @@ export class SelectedSdnBhdController {
       let repository = useShareholderStore()
       let response = await repository.fetchAllForCompany(this.companyId.value)
 
+      this.companyShareholders.value = response.map((d: Shareholder) => {
+        return new Shareholder(d)
+      })
       this.shareholderEmails.value = response.map((d: Shareholder) => {
         return d.email
       })
+
+      let promises = this.companyShareholders.value.map((d: Shareholder) => {
+        return d.getRegisteredUser(useUserStore()).then((r) => {
+          d.user = new User(r)
+        })
+      })
+
+      await Promise.all(promises)
     } catch (e) {
       //
     }
@@ -889,6 +915,26 @@ export class SelectedSdnBhdController {
   }
 
   get attachedNotesProps(): PropsAttachedNotes {
-    return new PropsAttachedNotes("company", this.companyId.value)
+    let props = new PropsAttachedNotes("company", this.companyId.value)
+
+    let contactCards = this.companyDirectors.value.map((d: Director) => {
+      return new UserContactCard(d.user ?? new User(), "Director")
+    })
+
+    this.companyShareholders.value.forEach((s: Shareholder) => {
+      let existing = contactCards.find((c: UserContactCard) => {
+        return c.user.id === s.user?.id
+      })
+
+      if (!existing) {
+        contactCards.push(new UserContactCard(s.user ?? new User(), "Shareholder"))
+      } else {
+        existing.role = `${existing.role} & Shareholder`
+      }
+    })
+
+    props.contacts = contactCards
+
+    return props
   }
 }
