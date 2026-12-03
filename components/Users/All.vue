@@ -23,7 +23,7 @@
                   Email
                 </th>
                 <th class="phone">Phone</th>
-                <th>Portfolio</th>
+                <th class="portfolio">Portfolio</th>
                 <th
                   class="registration-date clickable"
                   @click="controller.onHeaderClicked('created_at')"
@@ -31,12 +31,13 @@
                   Registration Date
                 </th>
                 <th class="ekyc">eKYC Status</th>
+                <th class="actions">Actions</th>
               </tr>
             </thead>
             <tbody>
               <template v-if="controller.tableDataFetcher.value.isLoading">
                 <tr>
-                  <td colspan="7">
+                  <td colspan="8">
                     <LoaderPrepare
                       :label="controller.loaderLabel"
                       :sublabel="controller.loaderSublabel"
@@ -46,7 +47,7 @@
               </template>
               <template v-if="!controller.tableDataFetcher.value.isLoading">
                 <tr v-if="controller.tableDataFetcher.value.data.length === 0">
-                  <td colspan="7">
+                  <td colspan="8">
                     <NoRecord
                       :title="controller.noRecordTitle"
                       :subtitle="controller.noRecordSubtitle"
@@ -60,9 +61,17 @@
                   <td>{{ user.name }}</td>
                   <td class="email">{{ user.email }}</td>
                   <td class="phone">{{ user.phone }}</td>
-                  <td>// details on list of companies and roles</td>
+                  <td class="portfolio">
+                    <span class="placeholder">Coming Soon</span>
+                  </td>
                   <td class="registration-date">{{ controller.formatRegistrationDate(user) }}</td>
                   <td class="ekyc">{{ controller.getEkycStatusLabel(user) }}</td>
+                  <td class="actions">
+                    <div class="action-icons">
+                      <span class="clickable edit"><i class="fa-regular fa-edit"></i></span>
+                      <span class="clickable edit"><i class="fa-regular fa-link"></i></span>
+                    </div>
+                  </td>
                 </tr>
               </template>
             </tbody>
@@ -96,9 +105,9 @@
       type: Boolean,
       default: false,
     },
-    isUnselectSdnBhd: {
-      type: Boolean,
-      default: false,
+    selectedStartWith: {
+      type: String,
+      default: "",
     },
   })
 
@@ -117,6 +126,13 @@
     () => props.sortOrder,
     (newVal) => {
       controller.setSortOrder(newVal)
+    }
+  )
+
+  watch(
+    () => props.selectedStartWith,
+    (newVal) => {
+      controller.setSelectedStartWith(newVal)
     }
   )
 </script>

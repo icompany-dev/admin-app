@@ -9,7 +9,7 @@
           @order="pageController.onSortOrderChanged($event)"
           @clearSearch="pageController.onSearchInput('')"
         />
-        <!-- <div class="alphabet-filters">
+        <div class="alphabet-filters">
           <div
             v-for="(alphabet, i) in pageController.alphabetsList"
             class="alphabet"
@@ -18,7 +18,7 @@
           >
             {{ alphabet }}
           </div>
-        </div> -->
+        </div>
       </div>
     </div>
     <All

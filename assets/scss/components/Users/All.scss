@@ -67,6 +67,40 @@
               width: 100px;
               text-align: center;
             }
+
+            &.portfolio {
+              text-align: center;
+            }
+
+            &.actions {
+              width: 100px;
+              text-align: center;
+            }
+
+            .action-icons {
+              display: flex;
+              flex-direction: row;
+              justify-content: center;
+              align-items: center;
+              gap: 10px;
+              font-size: 16px;
+            }
+
+            .clickable {
+              cursor: pointer;
+
+              &.edit {
+                color: var(--bs-icompany-blue);
+              }
+
+              &.save {
+                color: var(--bs-icompany-green);
+              }
+
+              &.cancel {
+                color: var(--bs-danger);
+              }
+            }
           }
 
           th {
@@ -74,6 +108,12 @@
             color: var(--bs-white);
             text-align: center !important;
             text-transform: uppercase;
+          }
+
+          &:hover {
+            td {
+              background-color: var(--bs-gray-200);
+            }
           }
         }
       }

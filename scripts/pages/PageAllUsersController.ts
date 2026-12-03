@@ -24,6 +24,18 @@ export class PageAllUsersController extends PageController {
     }
   }
 
+  onAlphabetClicked(alphabet: string): void {
+    if (this.isAlphabetSelected(alphabet)) {
+      this.selectedStartWith.value = ""
+    } else {
+      this.selectedStartWith.value = alphabet
+    }
+  }
+
+  isAlphabetSelected(alphabet: string): boolean {
+    return this.selectedStartWith.value === alphabet
+  }
+
   get breadCrumbProps(): PropsBreadCrumb {
     return new PropsBreadCrumb([new PropsBreadCrumbItem("Users", ""), new PropsBreadCrumbItem("All", "")])
   }
@@ -46,5 +58,11 @@ export class PageAllUsersController extends PageController {
       new PropsDataDateFilter("", "", ""),
       false
     )
+  }
+
+  get alphabetsList(): string[] {
+    let alphabets = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i))
+
+    return ["#", ...alphabets]
   }
 }
