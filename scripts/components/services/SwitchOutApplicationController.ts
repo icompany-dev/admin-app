@@ -151,9 +151,6 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
 
     this.isDownloadingAllDocuments.value = true
     try {
-      this.documentsAndForms.value.companyId = this.application.value.companyId
-      await this.documentsAndForms.value.fetchDocuments()
-
       await Promise.all([
         this.downloadAndZipResolutions(),
         this.downloadAndZipStatutories(),
@@ -305,9 +302,6 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
         : "This process might take some time."
       let toast = new Toast(toastTitle, toastMessage)
       toast.warning()
-
-      this.documentsAndForms.value.companyId = this.application.value.companyId
-      await this.documentsAndForms.value.fetchDocuments()
 
       let files: File[] = []
       let promises = [

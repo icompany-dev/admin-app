@@ -191,6 +191,11 @@ export abstract class ApplicationController<Application> {
       this.uploadedDocumentChecker.value.companyId = this.application.value.companyId
       await this.uploadedDocumentChecker.value.fetchDocuments()
     }
+
+    if (StringUtil.isNullOrEmpty(this.documentsAndForms.value.companyId)) {
+      this.documentsAndForms.value.companyId = this.application.value.companyId
+      this.documentsAndForms.value.fetchDocuments()
+    }
   }
 
   async fetchOngoing(): Promise<void> {
