@@ -228,7 +228,7 @@
         table: false,
         toolbar: [
           [{ header: [1, 2, 3, false] }],
-          ["bold", "italic", "underline"],
+          ["bold", "italic", "underline", "link"],
           [{ list: "ordered" }, { list: "bullet" }],
           [{ indent: "-1" }, { indent: "+1" }],
           [{ script: "sub" }, { script: "super" }],

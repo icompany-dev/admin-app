@@ -62,6 +62,13 @@
               <i class="fa-regular fa-envelope" />
               Send Reminder
             </button>
+            <button
+              class="btn btn-pill btn-primary"
+              @click="controller.onSendEmailClicked(financialPeriod)"
+            >
+              <i class="fa-regular fa-envelope" />
+              Notify Lodged
+            </button>
             <template v-if="!controller.isPaid(financialPeriod)">
               <button
                 class="btn btn-pill btn-submit invert"
@@ -196,6 +203,10 @@
       ref="sendReminderRef"
       v-bind="controller.sendReminderProps"
     />
+    <SendEmail
+      ref="sendEmailRef"
+      v-bind="controller.sendEmailProps"
+    />
   </div>
 </template>
 
@@ -204,6 +215,7 @@
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
+  import SendEmail from "../Drawers/SendEmail.vue"
   import SendPaymentNotice from "../Popups/SendPaymentNotice.vue"
   import SendReminder from "../Drawers/SendReminder.vue"
   import UnauditedFinancialStatement from "@/components/LegalDocuments/UnauditedFinancialStatement.vue"
@@ -216,6 +228,7 @@
 
   const sendPaymentNoticeRef = ref(null)
   const sendReminderRef = ref(null)
+  const sendEmailRef = ref(null)
 
   const controller = new SubmissionsController(props, emit)
 
@@ -239,6 +252,14 @@
     sendReminderRef,
     (newVal) => {
       controller.setSendReminderRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
     },
     { immediate: true }
   )
