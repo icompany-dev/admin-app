@@ -53,9 +53,10 @@
                           <i class="fa-solid fa-trash-alt" />
                         </span>
                       </div>
-                      <div class="note">
-                        {{ note.note }}
-                      </div>
+                      <div
+                        class="note"
+                        v-html="note.note"
+                      />
                       <div class="message-details">
                         <span>{{ note.author.name }}</span>
                         <span><i class="fa-regular fa-clock" /></span>

@@ -64,10 +64,11 @@ export class AdminNote {
   }
 
   getRequestBody(): object {
+    let cleanNote = StringUtil.nl2br(this.note).trim()
     return {
       target_type: this.target,
       target_id: this.targetId,
-      note: this.note,
+      note: cleanNote,
       respond_to_note_id: this.respondToNoteId,
       meta_data: this.metaData,
     }
