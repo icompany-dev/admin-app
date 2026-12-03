@@ -590,6 +590,12 @@ export abstract class ApplicationController<Application> {
       case DeliveryConstants.DELIVERY_INTERNATIONAL:
         deliveryMethod = "International Courier"
         break
+      case DeliveryConstants.DELIVERY_EMAIL:
+        deliveryMethod = "Email"
+        break
+      case DeliveryConstants.DELIVERY_WHATSAPP:
+        deliveryMethod = "WhatsApp"
+        break
     }
 
     return deliveryMethod
@@ -734,16 +740,21 @@ export abstract class ApplicationController<Application> {
     }
 
     let paymentOrderItemDelivery = this.paymentOrderItem.delivery
+
+    if (this.paymentOrderItem.deliveryType === DeliveryConstants.DELIVERY_EMAIL) {
+      return paymentOrderItemDelivery?.deliveryInfo.email ?? this.paymentOrder.value.billingInfo.email ?? "-"
+    }
+
     if (!paymentOrderItemDelivery) {
       let addressFragments: string[] = [`<b>${this.paymentOrder.value.billingInfo.name}</b>`]
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine1 ?? "")
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine2 ?? "")
-      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine3 ?? "")
+      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine1?.toUpperCase() ?? "")
+      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine2?.toUpperCase() ?? "")
+      addressFragments.push(this.paymentOrder.value.billingInfo.addressLine3?.toUpperCase() ?? "")
       addressFragments.push(
-        `${this.paymentOrder.value.billingInfo.addressPostcode} ${this.paymentOrder.value.billingInfo.addressCity}`
+        `${this.paymentOrder.value.billingInfo.addressPostcode} ${this.paymentOrder.value.billingInfo.addressCity?.toUpperCase()}`
       )
       addressFragments.push(
-        `${this.paymentOrder.value.billingInfo.addressState} ${this.paymentOrder.value.billingInfo.addressCountry}`
+        `${this.paymentOrder.value.billingInfo.addressState?.toUpperCase()} ${this.paymentOrder.value.billingInfo.addressCountry?.toUpperCase()}`
       )
 
       return addressFragments
@@ -754,14 +765,14 @@ export abstract class ApplicationController<Application> {
     }
 
     let addressFragments: string[] = [`<b>${paymentOrderItemDelivery.deliveryInfo.name}</b>`]
-    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine1 ?? "")
-    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine2 ?? "")
-    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine3 ?? "")
+    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine1?.toUpperCase() ?? "")
+    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine2?.toUpperCase() ?? "")
+    addressFragments.push(paymentOrderItemDelivery.deliveryInfo.addressLine3?.toUpperCase() ?? "")
     addressFragments.push(
-      `${paymentOrderItemDelivery.deliveryInfo.addressPostcode} ${paymentOrderItemDelivery.deliveryInfo.addressCity}`
+      `${paymentOrderItemDelivery.deliveryInfo.addressPostcode} ${paymentOrderItemDelivery.deliveryInfo.addressCity?.toUpperCase()}`
     )
     addressFragments.push(
-      `${paymentOrderItemDelivery.deliveryInfo.addressState} ${paymentOrderItemDelivery.deliveryInfo.addressCountry}`
+      `${paymentOrderItemDelivery.deliveryInfo.addressState?.toUpperCase()} ${paymentOrderItemDelivery.deliveryInfo.addressCountry?.toUpperCase()}`
     )
 
     return addressFragments

@@ -6,6 +6,8 @@ import { FilterDateShortCuts } from "~/scripts/constants/FilterValues"
 import { ServiceName, ServiceNames } from "~/scripts/constants/ServiceNames"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { DailyActivity } from "~/scripts/models/DailyActivity"
+import { AnnualReturnCalendar } from "~/scripts/models/AnnualReturnCalendar"
+import { CompanyConstants } from "~/scripts/constants/Company"
 
 export class ActivitiesController {
   todos = ref<AdminToDo[]>([])
@@ -31,7 +33,7 @@ export class ActivitiesController {
     this.emitEvents = emitEvents
 
     this.filter.value = new Filter()
-    this.filter.value.take = 30
+    this.filter.value.take = 20
     this.filter.value.page = 1
     this.filter.value.totalPages = 1
     this.filter.value.totalRecords = 1
@@ -71,6 +73,42 @@ export class ActivitiesController {
           r.data.forEach((d: any) => {
             this.activities.value.push(new DailyActivity(d))
           })
+        }),
+        repository.fetchAnnualReturnCompleteCalendar(this.filter.value).then((r) => {
+          let data = new AnnualReturnCalendar(this.startDate, this.endDate, r)
+          data.items.forEach((item) => {
+            item.companiesPaid.forEach((company) => {
+              let newActivity = new DailyActivity()
+              newActivity.companyName = `${company.name} SDN BHD`
+              newActivity.entityType = "company"
+              newActivity.entityId = company.id
+              newActivity.action = "lodge_annual_return"
+              newActivity.targetType = CompanyConstants.TARGET_LODGE_ANNUAL_RETURN
+              newActivity.targetId = company.id
+              newActivity.details = {
+                date: item.date,
+                paid: true,
+              }
+              newActivity.actionAt = this.dayjs(item.date).startOf("day").format("YYYY-MM-DD HH:mm::ss")
+              this.activities.value.push(newActivity)
+            })
+
+            item.companiesUnpaid.forEach((company) => {
+              let newActivity = new DailyActivity()
+              newActivity.companyName = `${company.name} SDN BHD`
+              newActivity.entityType = "company"
+              newActivity.entityId = company.id
+              newActivity.action = "lodge_annual_return"
+              newActivity.targetType = CompanyConstants.TARGET_LODGE_ANNUAL_RETURN
+              newActivity.targetId = company.id
+              newActivity.details = {
+                date: item.date,
+                paid: false,
+              }
+              newActivity.actionAt = this.dayjs(item.date).startOf("day").format("YYYY-MM-DD HH:mm::ss")
+              this.activities.value.push(newActivity)
+            })
+          })
         })
       )
 
@@ -78,7 +116,11 @@ export class ActivitiesController {
 
       this.activities.value = ObjectUtil.sort<DailyActivity>(this.activities.value, "actionAt", "desc")
 
-      this.setFilteredToDos()
+      this.filter.value.page = 1
+      this.filter.value.totalRecords = this.activities.value.length
+      this.filter.value.totalPages = Math.ceil(this.filter.value.totalRecords / this.filter.value.take)
+
+      // this.setFilteredToDos()
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -102,6 +144,8 @@ export class ActivitiesController {
 
   onPeriodSelected(value: FilterDateShortCuts): void {
     this.selectedPeriod.value = value
+
+    this.isShowPeriodOptions.value = false
 
     this.fetchToDos()
   }
@@ -200,5 +244,13 @@ export class ActivitiesController {
     let endIndex = startIndex + this.filter.value.take
 
     return this.activities.value.slice(startIndex, endIndex)
+  }
+
+  get loaderLabel(): string {
+    return this.language.isMalay() ? "Memuat Aktiviti" : "Retrieving Activities"
+  }
+
+  get loaderSublabel(): string {
+    return this.language.isMalay() ? "Sila Tunggu Sebentar" : "Please Wait"
   }
 }

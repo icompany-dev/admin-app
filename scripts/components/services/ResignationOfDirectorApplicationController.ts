@@ -244,12 +244,14 @@ export class ResignationOfDirectorApplicationController extends ApplicationContr
   }
 
   async proceedCompleteService(): Promise<void> {
-    if (!this.application.value) {
+    if (!this.application.value || this.isCompleting.value) {
       return
     }
+
+    this.isCompleting.value = true
     try {
       let repository = useCompanyStore()
-      await repository.postService(this.target.value, this.application.value.id, true)
+      await repository.postService(this.target.value, this.application.value.id, this.isNotifyOnComplete.value)
 
       if (repository.error !== null) {
         throw repository.error
@@ -346,6 +348,7 @@ export class ResignationOfDirectorApplicationController extends ApplicationContr
     }
 
     return (
+      this.application.value.signatureGroups.length > 0 ||
       this.application.value.status === StatusConstants.APPROVED ||
       this.application.value.status === StatusConstants.SHIPPED ||
       this.application.value.status === StatusConstants.DELIVERED ||
@@ -362,9 +365,17 @@ export class ResignationOfDirectorApplicationController extends ApplicationContr
     return this.language.isMalay() ? "Hantar" : "Shipped"
   }
 
+  get isPhysicalDeliveryRequired(): boolean {
+    return this.paymentOrderItem.isPhysicalDelivery
+  }
+
   get isShipped(): boolean {
     if (!this.application.value) {
       return false
+    }
+
+    if (!this.isPhysicalDeliveryRequired) {
+      return true
     }
 
     return (
@@ -401,7 +412,7 @@ export class ResignationOfDirectorApplicationController extends ApplicationContr
   }
 
   get applicationCompletedLabel(): string {
-    if (this.isDeliveryRequired) {
+    if (this.isDeliveryRequired && this.isPhysicalDeliveryRequired) {
       return this.language.isMalay() ? "Dokumen Dihantar" : "Documents Delivered"
     }
     return this.language.isMalay() ? "Permohonan Selesai" : "Completion of Application"

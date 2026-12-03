@@ -730,7 +730,7 @@ export class SendPaymentNoticeController extends BasePopupController {
 
   get paymentCart(): PaymentCart {
     let cart = new PaymentCart()
-    cart.entityType = this.entityType.value
+    cart.entityType = this.entityType.value.toLowerCase() // We need this because it is supposed to be snake case
     cart.entityId = this.entityId.value
     cart.billingInfo = this.billingInfo.value
     cart.deliveryInfo = this.deliveryInfo.value

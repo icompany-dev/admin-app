@@ -1,0 +1,381 @@
+#command-centres-calendar {
+  position: relative;
+  padding: 40px;
+  background-color: var(--bs-white);
+  border-radius: 10px;
+
+  .loader-container {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(2px);
+  }
+
+  .ar-event {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    margin-bottom: 2px;
+    transition: filter 0.15s ease;
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+
+  // Soft pastel override (or omit background-color/color to use solid #10b981 / #f59e0b from color/contrastColor)
+  .ar-paid {
+    background-color: #ecfdf5 !important;
+    border: 1px solid #a7f3d0 !important;
+    border-left: 3px solid #10b981 !important;
+    color: #065f46 !important;
+  }
+
+  .ar-unpaid {
+    background-color: #fffbeb !important;
+    border: 1px solid #fde68a !important;
+    border-left: 3px solid #f59e0b !important;
+    color: #92400e !important;
+  }
+
+  .ar-deadline {
+    background-color: #ccd8f5 !important;
+    border: 1px solid #a7bef3 !important;
+    border-left: 3px solid #0c50ef !important;
+    color: #182137 !important;
+  }
+
+  .calendar-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+      background-color: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+
+      &:hover {
+        background-color: #f3f4f6;
+      }
+
+      .status-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+      }
+
+      .filter-count {
+        padding: 0.05rem 0.45rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background-color: #e5e7eb;
+        color: #374151;
+        border-radius: 9999px;
+      }
+
+      &--paid .status-dot {
+        background-color: #10b981;
+      }
+
+      &--unpaid .status-dot {
+        background-color: #f59e0b;
+      }
+
+      // Active states
+      &--all.is-active {
+        background-color: #1f2937;
+        border-color: #1f2937;
+        color: #ffffff;
+
+        .filter-count {
+          background-color: rgba(255, 255, 255, 0.2);
+          color: #ffffff;
+        }
+      }
+
+      &--paid.is-active {
+        background-color: #ecfdf5;
+        border-color: #10b981;
+        color: #065f46;
+
+        .filter-count {
+          background-color: #a7f3d0;
+          color: #065f46;
+        }
+      }
+
+      &--unpaid.is-active {
+        background-color: #fffbeb;
+        border-color: #f59e0b;
+        color: #92400e;
+
+        .filter-count {
+          background-color: #fde68a;
+          color: #92400e;
+        }
+      }
+    }
+  }
+
+  .calendar-toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .calendar-filter-bar {
+      margin-bottom: 0;
+    }
+  }
+
+  .calendar-search-box {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+
+    .search-input {
+      width: calc(100% - 30px);
+      padding: 5px 15px;
+      font-size: 1rem;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+
+      &:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+      }
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      top: 50%;
+      right: 0.5rem;
+      transform: translateY(-50%);
+      padding: 0 0.25rem;
+      font-size: 1.05rem;
+      line-height: 1;
+      color: #9ca3af;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  .search-empty-banner {
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #6b7280;
+    background-color: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+  }
+}
+
+.detail-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
+.ar-detail-popover {
+  position: fixed;
+  z-index: 50;
+  width: 280px;
+  padding: 0.85rem 1rem;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+  pointer-events: auto;
+
+  .popover-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid #f3f4f6;
+
+    .company-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      text-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .close-btn {
+      flex-shrink: 0;
+      padding: 0 0.25rem;
+      font-size: 1.1rem;
+      line-height: 1;
+      color: #9ca3af;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+
+      &:hover {
+        color: #374151;
+      }
+    }
+  }
+
+  .detail-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+
+      dt {
+        margin: 0;
+        color: #6b7280;
+        font-weight: 500;
+      }
+
+      dd {
+        margin: 0;
+        color: #111827;
+        font-weight: 600;
+        text-align: right;
+
+        &.deadline-text {
+          color: #b91c1c;
+        }
+      }
+    }
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 9999px;
+
+    &--paid {
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    &--unpaid {
+      background-color: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+  }
+
+  .lodgement-badge {
+    display: inline-block;
+    padding: 0.12rem 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #1e40af;
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 9999px;
+  }
+}
+
+.date-context-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 210px;
+  padding: 0.35rem;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.14), 0 4px 10px -2px rgba(0, 0, 0, 0.06);
+
+  .context-menu-date {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #6b7280;
+    border-bottom: 1px solid #f3f4f6;
+    margin-bottom: 0.25rem;
+  }
+
+  .context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #111827;
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+
+    .plus-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #065f46;
+      background-color: #ecfdf5;
+      border-radius: 4px;
+    }
+
+    &:hover {
+      background-color: #f3f4f6;
+      color: #065f46;
+    }
+  }
+}

@@ -31,6 +31,12 @@
           <div class="cover-page">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <div class="alt-name">
+                  (FORMERLY KNOWN AS
+                  {{ controller.companyFormerName() }})
+                </div>
+              </template>
             </div>
             <div class="cover-page-item company-registration-number">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -58,6 +64,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -165,6 +175,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -362,6 +376,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -487,6 +505,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -590,6 +612,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -662,6 +688,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -679,9 +709,11 @@
               </b>
               being the Director primarily responsible for the financial management of
               <b>
-                {{ controller.companyName() }} (Company No.: {{ controller.registrationNumberNew() }} ({{
-                  controller.registrationNumberOld()
-                }}))
+                {{ controller.companyName() }}
+                <template v-if="controller.hasFormerName()">
+                  (formerly known as {{ controller.companyFormerName() }})
+                </template>
+                (Company No.: {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }}))
               </b>
               , do solemnly and sincerely declare that the its unaudited financial statements are, in my opinion,
               correct and I make this solemn declaration conscientiously believing the same to be true, and by virtue of
@@ -769,7 +801,7 @@
         </template>
       </Paper>
 
-      <!-- <Paper
+      <Paper
         :additional-css-class="controller.additionalCssClass"
         :paper-orientation="controller.paperOrientation"
         :total-pages="controller.totalPages.value"
@@ -780,6 +812,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -824,6 +860,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -862,6 +902,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -874,9 +918,25 @@
               {{ controller.formattedFinancialYearEnd.toUpperCase() }}
             </span>
           </div>
-          <div class="financial-statement-table">
+          <div class="financial-statement-table equity">
             <table>
+              <thead>
+                <tr>
+                  <th></th>
+                  <th v-for="(h, i) in controller.statementOfChangesInEquityHeaders">{{ h }}</th>
+                </tr>
+              </thead>
               <tbody>
+                <tr v-for="(r, i) in controller.statementOfChangesInEquityRows">
+                  <td v-for="item in controller.splitChangeOfEquityString(r.description)">{{ item }}</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr v-for="(r, i) in controller.statementOfChangesInEquityTotal">
+                  <td v-for="item in controller.splitChangeOfEquityString(r.description)">{{ item }}</td>
+                </tr>
+              </tfoot>
+              <!-- <tbody>
                 <tr
                   v-for="(item, i) in controller.statementOfChangesInEquity"
                   :class="item.itemType"
@@ -884,7 +944,7 @@
                   <td>{{ item.description }}</td>
                   <td>{{ controller.formatAmount(item.amount) }}</td>
                 </tr>
-              </tbody>
+              </tbody> -->
             </table>
           </div>
         </template>
@@ -900,6 +960,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -940,6 +1004,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -977,7 +1045,7 @@
             </template>
           </div>
         </template>
-      </Paper> -->
+      </Paper>
 
       <Paper
         :additional-css-class="controller.additionalCssClass"
@@ -990,6 +1058,10 @@
           <div class="document-header">
             <div class="company-name">
               {{ controller.companyName() }}
+              <template v-if="controller.hasFormerName()">
+                <br />
+                <small>(FORMERLY KNOWN AS {{ controller.companyFormerName() }})</small>
+              </template>
             </div>
             <div class="registration-numbers">
               {{ controller.registrationNumberNew() }} ({{ controller.registrationNumberOld() }})
@@ -1039,6 +1111,15 @@
                     v-model="controller.application.value.circulationDate"
                   />
                 </template>
+                <span
+                  v-if="!controller.isDocumentEditable"
+                  class="empty-field"
+                  :class="{
+                    placeholder: controller.isPlaceholderRequired,
+                  }"
+                >
+                  {{ controller.application.value.circulationDate }}
+                </span>
                 <!-- <template v-if="!controller.isDocumentEditable">
                   <span :class="{ placeholder: controller.isPlaceholderRequired }">
                     {{ controller.formattedCirculationDate }}

@@ -14,11 +14,25 @@
         <div class="detail">
           <div class="detail-row">
             <div class="lodged-button">
-              <button
+              <b>Date Lodged to SSM:</b>
+              <input
+                type="date"
+                v-model="controller.submissionDate.value"
+                class="form-control"
+              />
+              <!-- <button
                 class="btn btn-submit"
                 :class="{ 'is-loading': controller.isUploadingDocument.value }"
                 :disabled="controller.isUploadingDocument.value"
                 @click="controller.uploadDocumentClicked()"
+              >
+                {{ controller.completeAnnualReturnLabel }}
+              </button> -->
+              <button
+                class="btn btn-submit"
+                :class="{ 'is-loading': controller.isMarkingAsSubmitted.value }"
+                :disabled="controller.isMarkingAsSubmitted.value"
+                @click="controller.markSubmitted()"
               >
                 {{ controller.completeAnnualReturnLabel }}
               </button>
@@ -75,6 +89,15 @@
                   <td>
                     <span :class="{ 'text-danger': !controller.isPaid && !controller.hasSubmittedForYear }">
                       {{ controller.paymentDate }}
+                    </span>
+                    <br />
+                    <br />
+                    <span
+                      class="btn btn-submit invert"
+                      @click="controller.onSendReminderClicked()"
+                    >
+                      <i class="fa-regular fa-envelope" />
+                      Send Reminder
                     </span>
                   </td>
                 </tr>
@@ -363,6 +386,7 @@
       <ViewDocument
         ref="viewDocumentRef"
         :pdf-url="controller.pdfUrl"
+        :filename="''"
         @hide="controller.onHideSection68()"
       />
       <UploadDocument
@@ -371,12 +395,17 @@
         @proceed="controller.onProceedUploadDocument()"
       />
     </Teleport>
+    <SendReminder
+      ref="sendReminderRef"
+      v-bind="controller.sendReminderProps"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import CopyValue from "../Buttons/CopyValue.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
+  import SendReminder from "../Drawers/SendReminder.vue"
   import Shareholder from "../Users/Shareholder.vue"
   import UploadDocument from "../Popups/UploadDocument.vue"
   import UserDetail from "@/components/Users/UserDetail.vue"
@@ -397,6 +426,7 @@
 
   const viewDocumentRef = ref(null)
   const uploadDocumentRef = ref(null)
+  const sendReminderRef = ref(null)
 
   const controller = new AnnualReturnController(props.company, emit)
 
@@ -419,6 +449,14 @@
     uploadDocumentRef,
     (newVal) => {
       controller.setUploadDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendReminderRef,
+    (newVal) => {
+      controller.setSendReminderRef(newVal)
     },
     { immediate: true }
   )

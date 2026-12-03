@@ -19,6 +19,7 @@ import type { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
 import { UserDetail } from "~/scripts/models/UserDetail"
+import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
@@ -48,6 +49,8 @@ export class AnnualReturnController {
   uploadDocumentRef: any | null = null
   isUploadingDocument: Ref<boolean> = ref<boolean>(false)
 
+  sendReminderRef: any | null = null
+
   emitEvents: any | null = null
 
   language = useLanguage()
@@ -57,6 +60,9 @@ export class AnnualReturnController {
   annualReturnDataForYear: Ref<AnnualReturnLodgementData> = ref<AnnualReturnLodgementData>(
     new AnnualReturnLodgementData()
   )
+
+  isMarkingAsSubmitted: Ref<boolean> = ref<boolean>(false)
+  submissionDate: Ref<string> = ref<string>("")
 
   constructor(company: Company, emitEvents: any) {
     this.setCompany(company)
@@ -82,6 +88,10 @@ export class AnnualReturnController {
 
   setUploadDocumentRef(uploadDocumentRef: any): void {
     this.uploadDocumentRef = uploadDocumentRef
+  }
+
+  setSendReminderRef(sendReminderRef: any): void {
+    this.sendReminderRef = sendReminderRef
   }
 
   async initializeData(): Promise<void> {
@@ -402,6 +412,14 @@ export class AnnualReturnController {
     })
   }
 
+  onSendReminderClicked(): void {
+    if (!this.sendReminderRef) {
+      return
+    }
+
+    this.sendReminderRef.show()
+  }
+
   async onGenerateXBRLClicked(): Promise<void> {
     if (this.isGenerating.value) {
       return
@@ -537,15 +555,16 @@ ${detailsOfBO.join("\n")}
         )
       }
 
-      await repository.notifyRegularise(this.companyId.value)
+      // Note: Disabled Notification so that cosec can trigger the notifications
+      // await repository.notifyRegularise(this.companyId.value)
 
       let toastTitle = this.language.isMalay()
         ? "Dokumen telah dimuat naik. Penyata Tahunan telah dilengkapkan."
         : "The Document is uploaded. Annual Return is completed."
-      let toastMessage = this.language.isMalay()
-        ? "Pengarah telah diberitahun melalui emel dan WhatsApp."
-        : "The Directors is informed through email and WhatsApp."
-      let toast = new Toast(toastTitle, toastMessage)
+      // let toastMessage = this.language.isMalay()
+      //   ? "Pengarah telah diberitahun melalui emel dan WhatsApp."
+      //   : "The Directors is informed through email and WhatsApp."
+      let toast = new Toast(toastTitle, "")
       toast.success()
 
       this.emitEvents("goToDocuments")
@@ -553,6 +572,59 @@ ${detailsOfBO.join("\n")}
       //
     } finally {
       this.isUploadingDocument.value = false
+    }
+  }
+
+  async markSubmitted(): Promise<void> {
+    if (this.isMarkingAsSubmitted.value || StringUtil.isNullOrEmpty(this.companyAnnualReturnRequest.value.id)) {
+      return
+    }
+
+    if (StringUtil.isNullOrEmpty(this.submissionDate.value)) {
+      let error = new Error()
+      error.type = Error.ERROR_TYPE_DATA
+      error.title = this.language.isMalay() ? "Sila nyatakan Tarikh Serahan." : "Please specify the Lodgement Date."
+      error.message = this.language.isMalay()
+        ? "Tarikh ini akan digunakan untuk mengingatkan anda tentang Seksyen 68"
+        : "We will use this date to remind you to upload Section 68."
+      error.handle()
+      return
+    }
+
+    this.isMarkingAsSubmitted.value = true
+    try {
+      let dayjs = useDayjs()
+
+      let repository = useCompanyAnnualReturnRequestStore()
+      let data = {
+        submitted_at: dayjs(this.submissionDate.value).format("YYYY-MM-DD"),
+      }
+
+      await repository.update(this.companyAnnualReturnRequest.value.id, data)
+
+      if (repository.error !== null) {
+        throw repository.error
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Penyata Tahunan ini telah dikemaskini."
+        : "The Annual Return is marked as submitted."
+      let toastMessage = this.language.isMalay()
+        ? "Sila muat naik Seksyen 68 dalam masa tiga hari."
+        : "Please remember to upload Section 68 in three days."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isMarkingAsSubmitted.value = false
     }
   }
 
@@ -988,5 +1060,19 @@ ${detailsOfBO.join("\n")}
     }
 
     return SecretaryInformation.SECRETARY_NAME_LIST
+  }
+
+  get sendReminderProps(): PropsSendReminder {
+    let props = new PropsSendReminder("company", this.companyId.value, "email")
+
+    props.directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
+
+    return props
   }
 }

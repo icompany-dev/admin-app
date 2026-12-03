@@ -66,6 +66,36 @@ export const useAdminToDoStore = defineStore("adminToDo", () => {
     }
   }
 
+  async function fetchAnnualReturnCalendar(filter: Filter): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminToDos.fetchAnnualReturnCalendar(filter)
+      return response
+    } catch (e) {
+      console.error(e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchAnnualReturnCompleteCalendar(filter: Filter): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminToDos.fetchAnnualReturnCompleteCalendar(filter)
+      return response
+    } catch (e) {
+      console.error(e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   return {
     adminToDos,
     adminToDo,
@@ -76,5 +106,7 @@ export const useAdminToDoStore = defineStore("adminToDo", () => {
     fetchActivities,
     fetchPaymentReceivedToDate,
     fetchSignatureReceivedToDate,
+    fetchAnnualReturnCalendar,
+    fetchAnnualReturnCompleteCalendar,
   }
 })

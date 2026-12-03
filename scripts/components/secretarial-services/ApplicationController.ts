@@ -1,14 +1,26 @@
 import { Company } from "~/scripts/models/Company"
+import { PropsAttachedNotes } from "~/scripts/props/PropsAttachedNotes"
+import type { PropsSecretarialService } from "~/scripts/props/PropsSecretarialService"
 import { StringUtil } from "~/scripts/utils/String"
 
 export class ApplicationController {
   company = ref<Company>(new Company())
   emitEvents: any | null = null
 
+  target: Ref<string> = ref<string>("")
+  targetId: Ref<string> = ref<string>("")
+
   language = useLanguage()
 
-  constructor(props: any, emitEvents: any) {
+  constructor(props: PropsSecretarialService, emitEvents: any) {
     this.emitEvents = emitEvents
+
+    this.setDataFromProps(props)
+  }
+
+  setDataFromProps(props: PropsSecretarialService): void {
+    this.target.value = props.target
+    this.targetId.value = props.applicationId
   }
 
   onCompanyUpdated(company: Company): void {
@@ -37,5 +49,9 @@ export class ApplicationController {
 
   get sdnbhdLink(): string {
     return `${window.location.origin}/sdnbhds/${this.company.value.id}`
+  }
+
+  get attachedNotesProps(): PropsAttachedNotes {
+    return new PropsAttachedNotes(this.target.value, this.targetId.value)
   }
 }

@@ -223,6 +223,13 @@
           >
             {{ controller.rolesAndAccesses }}
           </div>
+          <div
+            class="page-tab"
+            :class="{ selected: controller.isTransactions.value }"
+            @click="controller.onTransactionsClicked()"
+          >
+            {{ controller.payments }}
+          </div>
         </TransitionGroup>
         <TransitionGroup name="slide-left">
           <div
@@ -257,6 +264,15 @@
             v-if="controller.isRolesAndAccess.value"
           >
             <RolesAccesses :company-id="controller.companyId.value" />
+          </div>
+          <div
+            class="application-contents"
+            v-if="controller.isTransactions.value"
+          >
+            <TransactionHistory
+              :company-id="controller.companyId.value"
+              :company-name="controller.company.value.name"
+            />
           </div>
         </TransitionGroup>
       </div>
@@ -299,12 +315,14 @@
         @close="controller.onEmailClosed()"
       />
     </template>
+    <AttachedNotes v-bind="controller.attachedNotesProps" />
   </div>
 </template>
 
 <script lang="ts" setup>
   import AnnualReturn from "./AnnualReturn.vue"
   import AppointCosec from "../QuickGenerate/AppointCosec.vue"
+  import AttachedNotes from "../Drawers/AttachedNotes.vue"
   import BankAccountOpeningService from "@/components/CompanyServices/BankAccountOpeningService.vue"
   import ChangeOfAddressService from "@/components/CompanyServices/ChangeOfBusinessAddressService.vue"
   import ChangeOfBusinessBranchService from "@/components/CompanyServices/ChangeOfBusinessBranchService.vue"
@@ -324,6 +342,7 @@
   import SendEmail from "../Drawers/SendEmail.vue"
   import SendPaymentNotice from "../Popups/SendPaymentNotice.vue"
   import FinancialStatementSubmissions from "@/components/FinancialStatements/Submissions.vue"
+  import TransactionHistory from "../Transactions/TransactionHistory.vue"
   import { SelectedSdnBhdController } from "~/scripts/components/companies/SelectedSdnBhdController"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 

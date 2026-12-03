@@ -54,6 +54,7 @@
         />
       </div>
     </div>
+    <Calendar />
     <div class="activities-row">
       <div class="activities-container">
         <Activities />
@@ -68,10 +69,13 @@
 <script setup lang="ts">
   import Activities from "@/components/CommandCentres/Activities.vue"
   import BreadCrumb from "@/components/BreadCrumbs/Default.vue"
+  import Calendar from "~/components/CommandCentres/Calendar.vue"
   import Deliveries from "~/components/CommandCentres/Deliveries.vue"
   import PaymentsReceived from "@/components/CommandCentres/PaymentsReceived.vue"
   import Statistic from "@/components/CommandCentres/Statistic.vue"
   import { PageCommandCentreController } from "~/scripts/pages/PageCommandCentreController"
+  import "@fullcalendar/vue3/skeleton.css"
+  import "@fullcalendar/vue3/themes/classic/theme.css"
 
   const nameReservationStatisticRef = ref(null)
   const newIncorporationStatisticRef = ref(null)

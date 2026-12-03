@@ -28,35 +28,44 @@
       </span>
     </div>
     <div class="activities-table">
-      <table class="activities">
-        <tbody>
-          <tr
-            v-for="(todo, index) in controller.activitiesOnPage"
-            :key="index"
-          >
-            <td class="no-logo">
-              <img src="/img/logo/default-logo.png" />
-            </td>
-            <td class="company-name">
-              {{ todo.companyNameForDisplay }}
-            </td>
-            <td class="status">
-              <b>{{ todo.applicationName }}</b>
-              <br />
-              {{ todo.actionDescription }}
-            </td>
-            <td class="date">{{ todo.actionAtFormatted }}</td>
-            <td>
-              <button
-                class="btn btn-standard btn-submit"
-                @click="controller.onNextStepClicked(todo)"
-              >
-                <NuxtLink :to="todo.applicationPage">Next Step</NuxtLink>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="controller.isLoading.value">
+        <LoaderPrepare
+          :label="controller.loaderLabel"
+          :sublabel="controller.loaderSublabel"
+        />
+      </div>
+      <template v-if="!controller.isLoading.value">
+        <table class="activities">
+          <tbody>
+            <tr
+              v-for="(todo, index) in controller.activitiesOnPage"
+              :key="index"
+            >
+              <td class="no-logo">
+                <img src="/img/logo/default-logo.png" />
+              </td>
+              <td class="company-name">
+                {{ todo.companyNameForDisplay }}
+              </td>
+              <td class="status">
+                <b>{{ todo.applicationName }}</b>
+                <br />
+                {{ todo.actionDescription }}
+              </td>
+              <td class="date">{{ todo.actionAtFormatted }}</td>
+              <td>
+                <button
+                  v-if="todo.hasNextStep"
+                  class="btn btn-standard btn-submit"
+                  @click="controller.onNextStepClicked(todo)"
+                >
+                  <NuxtLink :to="todo.applicationPage">Next Step</NuxtLink>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
     </div>
     <TablePagination
       v-bind="controller.tablePaginationProps"
@@ -66,6 +75,7 @@
 </template>
 
 <script lang="ts" setup>
+  import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import TablePagination from "@/components/Paginations/TablePagination.vue"
   import { ActivitiesController } from "~/scripts/components/command-centres/ActivitiesController"
   import { StringUtil } from "~/scripts/utils/String"

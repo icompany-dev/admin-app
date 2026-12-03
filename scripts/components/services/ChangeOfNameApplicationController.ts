@@ -371,26 +371,25 @@ export class ChangeOfNameApplicationController extends ApplicationController<Com
 
     try {
       this.isCompleting.value = true
-      let companyId = this.application.value?.companyId
 
-      // Generate documents
-      this.emitEvents("documentSelected", DocumentTargets.TARGET_AMENDMENT_NAME_RESOLUTIONS)
-      await nextTick()
-      this.emitEvents("convertToForms")
-
-      setTimeout(async () => {
-        if (!this.application.value) {
-          return
-        }
-
+      if (StringUtil.isNullOrEmpty(this.application.value.confirmedName?.name ?? "")) {
         this.application.value.confirmedName = this.application.value.name1
-        await this.application.value.update(useCompanyAmendmentNameStore())
+      }
+      await this.application.value.update(useCompanyAmendmentNameStore())
 
-        await this.application.value?.complete(useCompanyAmendmentNameStore())
+      await this.application.value?.complete(useCompanyAmendmentNameStore())
 
-        let router = useRouter()
-        router.push({ path: `/sdnbhds/${companyId}` })
-      }, 3000)
+      let toastTitle = this.language.isMalay()
+        ? "Permohonan telah selesai. Nama Syarikat telah dikemaskini."
+        : "The Application is completed. The Company Name is updated."
+      let toastMessage = this.language.isMalay()
+        ? "Pengarah telah diberitahu melalui emel dan WhatsApp."
+        : "The Directors are notified via Email and WhatsApp."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+
+      let router = useRouter()
+      router.push({ path: "/services/change-business-name" })
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -536,6 +535,10 @@ export class ChangeOfNameApplicationController extends ApplicationController<Com
   }
 
   get isNameReservationApproved(): boolean {
+    if (this.isCONUploaded) {
+      return true
+    }
+
     return (
       this.latestSection27Application !== null && this.latestSection27Application.status === StatusConstants.APPROVED
     )
@@ -711,7 +714,7 @@ export class ChangeOfNameApplicationController extends ApplicationController<Com
   }
 
   get isRegistrationOfNameSubmitted(): boolean {
-    return this.application.value?.status === StatusConstants.SUBMITTED
+    return this.application.value?.status === StatusConstants.SUBMITTED || this.isCONUploaded
   }
 
   get registrationOfNameChangeProps(): PropsServiceApplicationNode {
@@ -793,7 +796,7 @@ export class ChangeOfNameApplicationController extends ApplicationController<Com
   }
 
   get downloadDocumentCONLabel(): string {
-    return this.language.isMalay() ? "Sijil" : "Certificate"
+    return "Section 28 - Certificate of Change of Name"
   }
 
   get conActionLabel(): string {
