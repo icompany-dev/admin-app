@@ -30,14 +30,14 @@
                 >
                   Registration Date
                 </th>
-                <th class="ekyc">eKYC Status</th>
+                <!-- <th class="ekyc">eKYC Status</th> -->
                 <th class="actions">Actions</th>
               </tr>
             </thead>
             <tbody>
               <template v-if="controller.tableDataFetcher.value.isLoading">
                 <tr>
-                  <td colspan="8">
+                  <td colspan="7">
                     <LoaderPrepare
                       :label="controller.loaderLabel"
                       :sublabel="controller.loaderSublabel"
@@ -47,7 +47,7 @@
               </template>
               <template v-if="!controller.tableDataFetcher.value.isLoading">
                 <tr v-if="controller.tableDataFetcher.value.data.length === 0">
-                  <td colspan="8">
+                  <td colspan="7">
                     <NoRecord
                       :title="controller.noRecordTitle"
                       :subtitle="controller.noRecordSubtitle"
@@ -58,7 +58,21 @@
                   <td>
                     {{ controller.getActualNumber(index) }}
                   </td>
-                  <td>{{ user.name }}</td>
+                  <td>
+                    <div class="user-name-details">
+                      <span class="name">{{ user.name }}</span>
+                      <span
+                        class="ekyc-status"
+                        :class="controller.hasCompletedEkyc(user) ? 'completed' : 'pending'"
+                        :title="controller.hasCompletedEkyc(user) ? 'eKYC Completed' : 'eKYC Pending'"
+                      >
+                        <i
+                          class="fa-solid"
+                          :class="controller.hasCompletedEkyc(user) ? 'fa-circle-check' : 'fa-circle-exclamation'"
+                        />
+                      </span>
+                    </div>
+                  </td>
                   <td class="email">{{ user.email }}</td>
                   <td class="phone">
                     {{ user.phone }}
@@ -75,7 +89,7 @@
                     <span class="placeholder">Coming Soon</span>
                   </td>
                   <td class="registration-date">{{ controller.formatRegistrationDate(user) }}</td>
-                  <td class="ekyc">{{ controller.getEkycStatusLabel(user) }}</td>
+                  <!-- <td class="ekyc">{{ controller.getEkycStatusLabel(user) }}</td> -->
                   <td class="actions">
                     <div class="action-icons">
                       <span class="clickable edit"><i class="fa-regular fa-edit"></i></span>

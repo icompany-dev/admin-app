@@ -44,12 +44,34 @@
 
             &:nth-child(2) {
               width: 350px;
-              font-weight: 300;
-              text-overflow: ellipsis;
-              text-wrap: nowrap;
-              overflow: hidden;
-              font-weight: 600;
-              text-transform: uppercase;
+
+              .user-name-details {
+                width: 100%;
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+
+                .name {
+                  font-weight: 300;
+                  text-overflow: ellipsis;
+                  text-wrap: nowrap;
+                  overflow: hidden;
+                  font-weight: 600;
+                  text-transform: uppercase;
+                }
+
+                .ekyc-status {
+                  &.completed {
+                    color: var(--bs-icompany-green);
+                  }
+
+                  &.pending {
+                    color: var(--bs-icompany-orange);
+                  }
+                }
+              }
             }
 
             &.email {

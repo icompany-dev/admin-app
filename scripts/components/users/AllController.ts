@@ -87,6 +87,10 @@ export class AllController {
         : "Pending"
   }
 
+  hasCompletedEkyc(user: User): boolean {
+    return !StringUtil.isNullOrEmpty(user.detail?.identification ?? "")
+  }
+
   async generateMagicLink(user: User): Promise<void> {
     if (this.isGeneratingMagicLink.value || this.selectedUser.value !== null) {
       return
