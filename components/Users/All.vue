@@ -2,10 +2,7 @@
   <div id="users-all">
     <TransitionGroup class="fade">
       <div class="content">
-        <div
-          class="users-container"
-          v-if="controller.tableDataFetcher.value.data.length > 0"
-        >
+        <div class="users-container">
           <table class="users-table">
             <thead>
               <tr>
@@ -83,6 +80,7 @@
                     >
                       <i class="fa-regular fa-envelope"></i>
                     </span>
+                    <CopyValue :value="user.email" />
                   </td>
                   <td class="phone">
                     {{ user.phone }}
@@ -94,6 +92,7 @@
                     >
                       <i class="fa-brands fa-whatsapp"></i>
                     </span>
+                    <CopyValue :value="user.phone" />
                   </td>
                   <td class="portfolio">
                     <span class="placeholder">Coming Soon</span>
@@ -143,6 +142,7 @@
 </template>
 
 <script lang="ts" setup>
+  import CopyValue from "../Buttons/CopyValue.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import SendEmail from "../Drawers/SendEmail.vue"
