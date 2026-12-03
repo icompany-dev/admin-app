@@ -15,6 +15,9 @@ export class AllController {
 
   emitEvents: any | null = null
 
+  isGeneratingMagicLink: Ref<boolean> = ref<boolean>(false)
+  selectedUser: Ref<User | null> = ref<User | null>(null)
+
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -82,6 +85,42 @@ export class AllController {
       : this.language.isMalay()
         ? "Belum Selesai"
         : "Pending"
+  }
+
+  async generateMagicLink(user: User): Promise<void> {
+    if (this.isGeneratingMagicLink.value || this.selectedUser.value !== null) {
+      return
+    }
+
+    this.isGeneratingMagicLink.value = true
+    this.selectedUser.value = user
+    try {
+      let repository = useUserStore()
+      let response = await repository.generateMagicLink(user.id)
+      let magicLinkId = response?.data?.magic_link_id ?? response?.magic_link_id
+
+      window.open(`https://cosec.icompany.my/login/${magicLinkId}`, "_blank")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.title = this.language.isMalay()
+          ? "Kami menghadapi masalah yang tidak disangka."
+          : "We faced an unexpected error to generate the magic link."
+        error.message = this.language.isMalay() ? "Sila cuba sebentar lagi." : "Please try again later."
+        error.type = Error.ERROR_TYPE_API
+
+        error.handle()
+      }
+    } finally {
+      this.isGeneratingMagicLink.value = false
+      this.selectedUser.value = null
+    }
+  }
+
+  isGeneratingMagicLinkFor(user: User): boolean {
+    return this.selectedUser.value?.id === user.id && this.isGeneratingMagicLink.value
   }
 
   // getters

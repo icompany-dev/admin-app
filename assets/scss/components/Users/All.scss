@@ -8,6 +8,8 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 50px;
   }
 
   .users-container {
@@ -55,7 +57,8 @@
             }
 
             &.phone {
-              width: 120px;
+              width: 150px;
+              text-align: right;
             }
 
             &.registration-date {
@@ -75,6 +78,11 @@
             &.actions {
               width: 100px;
               text-align: center;
+            }
+
+            .whatsapp {
+              color: var(--bs-icompany-green);
+              font-size: 16px;
             }
 
             .action-icons {

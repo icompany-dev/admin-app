@@ -60,7 +60,17 @@
                   </td>
                   <td>{{ user.name }}</td>
                   <td class="email">{{ user.email }}</td>
-                  <td class="phone">{{ user.phone }}</td>
+                  <td class="phone">
+                    {{ user.phone }}
+                    &nbsp;
+                    <span
+                      class="clickable whatsapp"
+                      @click="user.goToSleekflow()"
+                      title="Go to Sleekflow"
+                    >
+                      <i class="fa-brands fa-whatsapp"></i>
+                    </span>
+                  </td>
                   <td class="portfolio">
                     <span class="placeholder">Coming Soon</span>
                   </td>
@@ -69,7 +79,15 @@
                   <td class="actions">
                     <div class="action-icons">
                       <span class="clickable edit"><i class="fa-regular fa-edit"></i></span>
-                      <span class="clickable edit"><i class="fa-regular fa-link"></i></span>
+                      <span
+                        class="clickable edit"
+                        @click="controller.generateMagicLink(user)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isGeneratingMagicLinkFor(user) ? 'fa-spin fa-spinner' : 'fa-link'"
+                        ></i>
+                      </span>
                     </div>
                   </td>
                 </tr>
