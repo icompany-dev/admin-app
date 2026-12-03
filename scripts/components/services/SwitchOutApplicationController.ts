@@ -32,6 +32,8 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
   isDownloadingOthers: Ref<boolean> = ref<boolean>(false)
   isDownloadingVouchers: Ref<boolean> = ref<boolean>(false)
 
+  isCompleting: Ref<boolean> = ref<boolean>(false)
+
   constructor(props: IPropsApplication, emitEvents: any | null) {
     super(
       props.companyId,
@@ -95,7 +97,42 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
   }
 
   async onCompleteClicked(): Promise<void> {
-    //
+    if (this.isCompleting.value) {
+      return
+    }
+
+    try {
+      this.isCompleting.value = true
+
+      let targetId = this.application.value?.id ?? ""
+      let repository = useCompanyStore()
+      await repository.postService(CompanyConstants.TARGET_SWITCH_OUT, targetId, true)
+
+      if (repository.error !== null) {
+        throw repository.error
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Permohonan telah Selesai. Syarikat ini telah ditanda sebagai Switched Out."
+        : "Application is Completed. The Company is marked as Switched Out."
+      let toastMessage = ""
+
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+
+      let router = useRouter()
+      router.push({ path: `/services/switch-outs` })
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isCompleting.value = false
+    }
   }
 
   async onDownloadAllCompanyDocumentsClicked(): Promise<void> {
