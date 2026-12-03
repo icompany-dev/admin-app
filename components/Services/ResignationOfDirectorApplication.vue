@@ -74,14 +74,14 @@
             </div>
           </template>
           <template #nodeActions>
-            <button
+            <!-- <button
               class="btn btn-pill btn-submit"
               :class="{ 'is-loading': controller.isApproving.value }"
               :disabled="controller.isApproving.value"
               @click="controller.onApprovedClicked()"
             >
               {{ controller.approveLabel }}
-            </button>
+            </button> -->
           </template>
         </ApplicationNode>
         <ApplicationNode
@@ -111,10 +111,11 @@
             </div>
           </template>
           <!--This will be where the print slips be-->
-          <template #nodeOptions></template>
+          <!-- <template #nodeOptions></template> -->
           <template #nodeActions>
             <button
               class="btn btn-pill btn-submit"
+              v-if="controller.isPhysicalDeliveryRequired"
               @click="controller.onShippedClicked()"
             >
               {{ controller.shipLabel }}
@@ -156,12 +157,23 @@
             </div>
           </template>
           <template #nodeActions>
-            <button
-              class="btn btn-pill btn-submit"
-              @click="controller.onCompleteClicked()"
-            >
-              {{ controller.markCompletedLabel }}
-            </button>
+            <div class="action-buttons">
+              <button
+                class="btn btn-pill btn-submit"
+                @click="controller.onCompleteClicked()"
+              >
+                {{ controller.markCompletedLabel }}
+              </button>
+
+              <div class="form-check">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  v-model="controller.isNotifyOnComplete.value"
+                />
+                <span>Notify Directors via Email and WhatsApp</span>
+              </div>
+            </div>
           </template>
         </ApplicationNode>
       </template>

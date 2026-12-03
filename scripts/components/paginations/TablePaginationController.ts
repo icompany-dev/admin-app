@@ -44,10 +44,14 @@ export class TablePaginationController {
 
   get pageRanges(): number[] {
     if (this.filter.value.totalPages <= this.maxPageCount) {
-      return Array.from({ length: this.filter.value.totalPages }, (_, i) => i)
+      return Array.from({ length: this.filter.value.totalPages }, (_, i) => i + 1)
     } else {
       let half = Math.floor(this.maxPageCount / 2)
       let startRange = Math.max(1, this.filter.value.page - half)
+      if (startRange <= 0) {
+        startRange = 1
+      }
+
       let endRange = Math.min(startRange + this.maxPageCount, this.filter.value.totalPages)
 
       return Array.from({ length: this.maxPageCount }, (_, i) => i + startRange)

@@ -19,6 +19,7 @@ import type { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
 import { UserDetail } from "~/scripts/models/UserDetail"
+import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
@@ -47,6 +48,8 @@ export class AnnualReturnController {
 
   uploadDocumentRef: any | null = null
   isUploadingDocument: Ref<boolean> = ref<boolean>(false)
+
+  sendReminderRef: any | null = null
 
   emitEvents: any | null = null
 
@@ -85,6 +88,10 @@ export class AnnualReturnController {
 
   setUploadDocumentRef(uploadDocumentRef: any): void {
     this.uploadDocumentRef = uploadDocumentRef
+  }
+
+  setSendReminderRef(sendReminderRef: any): void {
+    this.sendReminderRef = sendReminderRef
   }
 
   async initializeData(): Promise<void> {
@@ -403,6 +410,14 @@ export class AnnualReturnController {
     return this.companySecretaries.value.some((s: Secretary) => {
       return s.nric === secretary.nric
     })
+  }
+
+  onSendReminderClicked(): void {
+    if (!this.sendReminderRef) {
+      return
+    }
+
+    this.sendReminderRef.show()
   }
 
   async onGenerateXBRLClicked(): Promise<void> {
@@ -1045,5 +1060,19 @@ ${detailsOfBO.join("\n")}
     }
 
     return SecretaryInformation.SECRETARY_NAME_LIST
+  }
+
+  get sendReminderProps(): PropsSendReminder {
+    let props = new PropsSendReminder("company", this.companyId.value, "email")
+
+    props.directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
+
+    return props
   }
 }

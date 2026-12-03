@@ -604,6 +604,17 @@
                   </span>
                 </template>
               </template>
+              <br />
+              <br />
+              <span
+                class="btn btn-pill btn-primary"
+                @click="controller.onSendReminderClicked()"
+              >
+                <i class="fa-regular fa-envelope" />
+                Send Reminder
+              </span>
+              <br />
+              <br />
             </td>
           </tr>
           <tr>
@@ -640,6 +651,13 @@
     <div class="company-overview-section">
       <div class="overview-title">
         {{ controller.annualReturnLabel }}
+        <span
+          class="btn btn-submit invert"
+          @click="controller.onSendReminderClicked()"
+        >
+          <i class="fa-regular fa-envelope" />
+          Send Reminder
+        </span>
       </div>
 
       <div class="annual-return-compliance">
@@ -749,6 +767,10 @@
       :remove-item-name="controller.removeAuditorName"
       @proceed="controller.onProceedRemoveCompanyAuditor()"
     />
+    <SendReminder
+      ref="sendReminderRef"
+      v-bind="controller.sendReminderProps"
+    />
   </div>
 </template>
 
@@ -761,6 +783,7 @@
   import ConfirmToDelete from "../Popups/ConfirmToDelete.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
   import Tags from "../Tags/Tags.vue"
+  import SendReminder from "../Drawers/SendReminder.vue"
   import Shareholder from "../Users/Shareholder.vue"
   import UserDetail from "../Users/UserDetail.vue"
   import { Pie } from "vue-chartjs"
@@ -781,6 +804,7 @@
   const businessAddressRef = ref(null)
   const registeredAddressRef = ref(null)
   const confirmToDeleteRef = ref(null)
+  const sendReminderRef = ref(null)
 
   const controller = new OverviewController(props.companyId, emit)
 
@@ -819,6 +843,14 @@
     confirmToDeleteRef,
     (newVal) => {
       controller.setConfirmToDeleteRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendReminderRef,
+    (newVal) => {
+      controller.setSendReminderRef(newVal)
     },
     { immediate: true }
   )

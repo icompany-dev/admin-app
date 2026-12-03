@@ -10,6 +10,7 @@ import type { Director } from "~/scripts/models/Director"
 import { ServicePricing } from "~/scripts/models/ServicePricing"
 import type { Shareholder } from "~/scripts/models/Shareholder"
 import { PropsApplication } from "~/scripts/props/PropsApplication"
+import { PropsAttachedNotes } from "~/scripts/props/PropsAttachedNotes"
 import { PropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
 import { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
@@ -42,6 +43,7 @@ export class SelectedSdnBhdController {
   isAnnualReturn: Ref<boolean> = ref<boolean>(false)
   isFinancialStatement: Ref<boolean> = ref<boolean>(false)
   isRolesAndAccess: Ref<boolean> = ref<boolean>(false)
+  isTransactions: Ref<boolean> = ref<boolean>(false)
 
   selectedApplicationName: Ref<string> = ref<string>("")
   selectedApplicationId: Ref<string> = ref<string>("")
@@ -261,6 +263,7 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = false
     this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     this.servicePricingForPage.value = new ServicePricing()
     this.searchTextForServicePricingPage.value = ""
@@ -272,6 +275,7 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = false
     this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     this.servicePricingForPage.value = new ServicePricing()
     this.searchTextForServicePricingPage.value = ""
@@ -282,7 +286,7 @@ export class SelectedSdnBhdController {
     this.isDocuments.value = false
     this.isAnnualReturn.value = true
     this.isFinancialStatement.value = false
-    this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     // Fetch service pricing
     try {
@@ -306,6 +310,7 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = true
     this.isRolesAndAccess.value = false
+    this.isTransactions.value = false
 
     this.searchTextForServicePricingPage.value = "financial statement"
     this.servicePricingForPage.value = new ServicePricing()
@@ -317,6 +322,19 @@ export class SelectedSdnBhdController {
     this.isAnnualReturn.value = false
     this.isFinancialStatement.value = false
     this.isRolesAndAccess.value = true
+    this.isTransactions.value = false
+
+    this.servicePricingForPage.value = new ServicePricing()
+    this.searchTextForServicePricingPage.value = ""
+  }
+
+  onTransactionsClicked(): void {
+    this.isOverview.value = false
+    this.isDocuments.value = false
+    this.isAnnualReturn.value = false
+    this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
+    this.isTransactions.value = true
 
     this.servicePricingForPage.value = new ServicePricing()
     this.searchTextForServicePricingPage.value = ""
@@ -674,6 +692,10 @@ export class SelectedSdnBhdController {
     return this.language.isMalay() ? "Peranan & Akses" : "Roles & Access"
   }
 
+  get payments(): string {
+    return this.language.isMalay() ? "Bayaran Dibuat" : "Payments Made"
+  }
+
   get shareholders(): string {
     return this.language.isMalay() ? "Pemegang Saham" : "Shareholders"
   }
@@ -864,5 +886,9 @@ export class SelectedSdnBhdController {
 
   get taxAgentEmailTitle(): string {
     return "[FORWARDING] - TAJUK : TAWARAN PELANTIKAN DAN PEMBERIAN KUASA MEMFAIL SECARA ELEKTRONIK KEPADA EJEN CUKAI"
+  }
+
+  get attachedNotesProps(): PropsAttachedNotes {
+    return new PropsAttachedNotes("company", this.companyId.value)
   }
 }

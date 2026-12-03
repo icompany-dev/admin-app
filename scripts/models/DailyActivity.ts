@@ -2,6 +2,7 @@ import _ from "lodash"
 import { StringUtil } from "../utils/String"
 import { ServiceName, ServiceNames } from "../constants/ServiceNames"
 import { NumberUtil } from "../utils/Number"
+import { CompanyConstants } from "../constants/Company"
 
 export class DailyActivity {
   companyName: string = ""
@@ -84,6 +85,22 @@ export class DailyActivity {
       return "Affixed Signture"
     }
 
+    if (this.action === "lodge_annual_return") {
+      if (this.details.paid === true) {
+        return "Annual Return to Lodge (Paid)"
+      }
+
+      return "Annual Return to Lodge (Pending Payment)"
+    }
+
+    if (this.targetType === "user") {
+      if (this.details.status === "completed") {
+        return "Completed eKYC"
+      }
+
+      return "Pending eKYC"
+    }
+
     return "Updated Details of Application"
   }
 
@@ -93,6 +110,10 @@ export class DailyActivity {
     })
 
     if (!serviceName) {
+      if (this.targetType === "user") {
+        return "New User Registration"
+      }
+
       return this.targetType
     }
 
@@ -121,6 +142,14 @@ export class DailyActivity {
       return `/switches/ongoings/${this.targetId}`
     }
 
+    if (this.targetType === CompanyConstants.TARGET_LODGE_ANNUAL_RETURN) {
+      return `/sdnbhds/${this.entityId}`
+    }
+
     return `/services/${serviceName.link}/${this.targetId}`
+  }
+
+  get hasNextStep(): boolean {
+    return this.targetType !== "user"
   }
 }

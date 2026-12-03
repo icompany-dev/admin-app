@@ -13,9 +13,9 @@ import { generateStores } from "./stores/generate-stores.js"
 // Add or remove classes here. This is the only source of truth.
 const classes = [
   {
-    name: "AdminCalendarEvent",
-    url: "admin/calendar-events",
-    singleUrl: "admin/calendar-events",
+    name: "AdminReminder",
+    url: "admin/reminders",
+    singleUrl: "admin/reminder",
   },
 ]
 

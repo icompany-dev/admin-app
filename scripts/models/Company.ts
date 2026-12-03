@@ -48,6 +48,7 @@ export class Company implements IModel<Company> {
   createdAt: string | null = null
   updatedAt: string | null = null
   isDemo: boolean = false
+  formerName: string | null = null
 
   tags: Tag[] = []
 
@@ -83,6 +84,7 @@ export class Company implements IModel<Company> {
     this.applicationIncorporationId = data.application_incorporation_id ?? null
     this.applicationSwitchId = data.application_switch_id ?? null
     this.incorporatedAt = data.incorporated_at
+    this.formerName = data.former_name ?? null
     this.msicCodeAssigns =
       data.msic_code_assigns && Array.isArray(data.msic_code_assigns)
         ? data.msic_code_assigns.map((d: any) => {
@@ -135,6 +137,7 @@ export class Company implements IModel<Company> {
     this.applicationSwitchId = data.applicationSwitchId
     this.companyLogo = new File(data.companyLogo)
     this.incorporatedAt = data.incorporatedAt
+    this.formerName = data.formerName
     this.msicCodeAssigns = data.msicCodeAssigns.map((d: any) => {
       return new MsicCodeAssign(d)
     })
