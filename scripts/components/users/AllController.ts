@@ -4,6 +4,7 @@ import { PropsTablePagination } from "~/scripts/props/PropsTablePagination"
 import { TableDataFetcher } from "~/scripts/library/TableDataFetcher"
 import { StringUtil } from "~/scripts/utils/String"
 import { User } from "~/scripts/models/User"
+import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 
 export class AllController {
   tableDataFetcher = ref<TableDataFetcher<User>>(new TableDataFetcher(User, useUserStore()))
@@ -18,6 +19,8 @@ export class AllController {
   isGeneratingMagicLink: Ref<boolean> = ref<boolean>(false)
   selectedUser: Ref<User | null> = ref<User | null>(null)
 
+  sendEmailRef: any | null = null
+
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -27,6 +30,10 @@ export class AllController {
     this.tableDataFetcher.value.filter.sortOrder = "asc"
 
     this.tableDataFetcher.value.fetchData()
+  }
+
+  setSendEmailRef(sendEmailRef: any | null): void {
+    this.sendEmailRef = sendEmailRef
   }
 
   async setSearch(searchText: string): Promise<void> {
@@ -127,6 +134,18 @@ export class AllController {
     return this.selectedUser.value?.id === user.id && this.isGeneratingMagicLink.value
   }
 
+  onSendEmailClicked(user: User): void {
+    this.selectedUser.value = user
+
+    if (this.sendEmailRef) {
+      this.sendEmailRef.show()
+    }
+  }
+
+  onSendEmailClosed(): void {
+    this.selectedUser.value = null
+  }
+
   // getters
   get loaderLabel(): string {
     return this.language.isMalay() ? "Sedang Memaut" : "Retrieving Your"
@@ -154,5 +173,11 @@ export class AllController {
 
   get tablePaginationProps(): PropsTablePagination {
     return new PropsTablePagination(this.tableDataFetcher.value.filter)
+  }
+
+  get sendEmailProps(): PropsSendEmail {
+    let props = new PropsSendEmail()
+    props.recipients = [this.selectedUser.value?.email ?? ""]
+    return props
   }
 }

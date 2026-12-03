@@ -73,7 +73,17 @@
                       </span>
                     </div>
                   </td>
-                  <td class="email">{{ user.email }}</td>
+                  <td class="email">
+                    {{ user.email }}
+                    &nbsp;
+                    <span
+                      class="clickable email"
+                      @click="controller.onSendEmailClicked(user)"
+                      title="Send Email"
+                    >
+                      <i class="fa-regular fa-envelope"></i>
+                    </span>
+                  </td>
                   <td class="phone">
                     {{ user.phone }}
                     &nbsp;
@@ -115,12 +125,18 @@
         />
       </div>
     </TransitionGroup>
+    <SendEmail
+      ref="sendEmailRef"
+      v-bind="controller.sendEmailProps"
+      @close="controller.onSendEmailClosed()"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
+  import SendEmail from "../Drawers/SendEmail.vue"
   import TablePagination from "~/components/Paginations/TablePagination.vue"
   import { AllController } from "~/scripts/components/users/AllController"
 
@@ -145,6 +161,8 @@
 
   const emit = defineEmits([])
 
+  const sendEmailRef = ref(null)
+
   const controller = new AllController(emit)
 
   watch(
@@ -166,6 +184,14 @@
     (newVal) => {
       controller.setSelectedStartWith(newVal)
     }
+  )
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
+    },
+    { immediate: true }
   )
 </script>
 
