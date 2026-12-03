@@ -7,7 +7,6 @@ import { Toast } from "~/scripts/library/Toast"
 import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 import { StringUtil } from "~/scripts/utils/String"
 import { ObjectUtil } from "~/scripts/utils/Object"
-import { File } from "~/scripts/models/File"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import { CompanySwitchOut } from "~/scripts/models/CompanySwitchOut"
@@ -18,6 +17,7 @@ import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItem
 import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { FileZipper } from "~/scripts/utils/FileZipper"
+import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 
 export class SwitchOutApplicationController extends ApplicationController<CompanySwitchOut> {
   resolutionsRef: any | null = null
@@ -33,6 +33,11 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
   isDownloadingVouchers: Ref<boolean> = ref<boolean>(false)
 
   isCompleting: Ref<boolean> = ref<boolean>(false)
+
+  isSendingZipEmail: Ref<boolean> = ref<boolean>(false)
+  zipFilesForEmail: Ref<File[]> = ref<File[]>([])
+
+  sendEmailRef: any | null = null
 
   constructor(props: IPropsApplication, emitEvents: any | null) {
     super(
@@ -50,6 +55,10 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
 
   setResolutionsRef(resolutionsRef: any): void {
     this.resolutionsRef = resolutionsRef
+  }
+
+  setSendEmailRef(sendEmailRef: any): void {
+    this.sendEmailRef = sendEmailRef
   }
 
   onPaymentStepClicked(): void {
@@ -144,7 +153,6 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
     try {
       this.documentsAndForms.value.companyId = this.application.value.companyId
       await this.documentsAndForms.value.fetchDocuments()
-      console.log("documents", this.documentsAndForms.value.getResolutions())
 
       await Promise.all([
         this.downloadAndZipResolutions(),
@@ -280,6 +288,142 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
     }
 
     await FileZipper.zipAndDownload(files, zipFileName)
+  }
+
+  async onSendEmailClicked(): Promise<void> {
+    if (!this.application.value || this.isSendingZipEmail.value) {
+      return
+    }
+
+    this.isSendingZipEmail.value = true
+    try {
+      let toastTitle = this.language.isMalay()
+        ? "Kami sedang memuat turun semua dokumen untuk email. Sila tunggu sebentar."
+        : "We are downloading all the documents and preparing the email. Please wait."
+      let toastMessage = this.language.isMalay()
+        ? "Proses ini akan mengambil sedikit masa."
+        : "This process might take some time."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.warning()
+
+      this.documentsAndForms.value.companyId = this.application.value.companyId
+      await this.documentsAndForms.value.fetchDocuments()
+
+      let files: File[] = []
+      let promises = [
+        this.zipResolutions().then((file: File | null) => {
+          if (file) {
+            files.push(file)
+          }
+        }),
+        this.zipStatutories().then((file: File | null) => {
+          if (file) {
+            files.push(file)
+          }
+        }),
+        this.zipOthers().then((file: File | null) => {
+          if (file) {
+            files.push(file)
+          }
+        }),
+        this.zipVouchers().then((file: File | null) => {
+          if (file) {
+            files.push(file)
+          }
+        }),
+      ]
+
+      await Promise.all(promises)
+
+      this.zipFilesForEmail.value = files
+
+      if (this.sendEmailRef) {
+        this.sendEmailRef.show()
+      } else {
+        this.isSendingZipEmail.value = false
+      }
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.type = Error.ERROR_TYPE_DATA
+        error.title = this.language.isMalay()
+          ? "Terdapat masalah ketika memuat turun dokumen-dokumen"
+          : "There is an error while downloading the documents."
+        error.message = this.language.isMalay() ? "Sila cuba sebentar lagi." : "Please try again in a few minutes."
+        error.handle()
+      }
+    } finally {
+      //
+    }
+  }
+
+  async getZipFileForEmail(documents: CompanyDocument[], filename: string): Promise<File | null> {
+    let files: DownloadFileData[] = []
+
+    let promises = documents
+      .filter((doc: CompanyDocument) => {
+        return !StringUtil.isNullOrEmpty(doc.fileUrl)
+      })
+      .map((doc: CompanyDocument) => {
+        return fetch(doc.fileUrl ?? "").then(async (response: any) => {
+          if (!response.ok) {
+            return
+          }
+
+          let blob = await response.blob()
+          let filename = doc.documentName
+          if (!StringUtil.contains(filename, ".pdf")) {
+            filename += ".pdf"
+          }
+          files.push(new DownloadFileData(URL.createObjectURL(blob), filename))
+        })
+      })
+
+    if (promises.length <= 0) {
+      return null
+    }
+
+    await Promise.all(promises)
+
+    if (files.length <= 0) {
+      return null
+    }
+
+    let blob = await FileZipper.getZipBlob(files)
+
+    let file = new File([blob], filename, { type: "application/zip" })
+
+    return file
+  }
+
+  async zipResolutions(): Promise<File | null> {
+    let documents = this.documentsAndForms.value.getResolutions()
+
+    return await this.getZipFileForEmail(documents, "Resolutions.zip")
+  }
+
+  async zipStatutories(): Promise<File | null> {
+    let documents = this.documentsAndForms.value.getStatutoryForms()
+
+    return await this.getZipFileForEmail(documents, "Statutory Forms.zip")
+  }
+
+  async zipOthers(): Promise<File | null> {
+    let documents = this.documentsAndForms.value.getNonResolutionStatutoryForms()
+
+    return await this.getZipFileForEmail(documents, "Other Documents.zip")
+  }
+
+  async zipVouchers(): Promise<File | null> {
+    let documents = this.documentsAndForms.value.getVouchersAndCertificates()
+
+    return await this.getZipFileForEmail(documents, "Vouchers and Certificates.zip")
+  }
+
+  onSendEmailCompleted(): void {
+    this.isSendingZipEmail.value = false
   }
 
   //getters
@@ -433,6 +577,10 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
     return this.language.isMalay() ? "Hantar" : "Shipped"
   }
 
+  get sendEmailLabel(): string {
+    return this.language.isMalay() ? "Hantar melalui Emel" : "Send via Email"
+  }
+
   get isShipped(): boolean {
     if (!this.application.value) {
       return false
@@ -499,5 +647,15 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
 
   get markCompletedLabel(): string {
     return this.language.isMalay() ? "Tanda Lengkap" : "Mark Completed"
+  }
+
+  get sendEmailProps(): PropsSendEmail {
+    let props = new PropsSendEmail()
+
+    if (this.isSendingZipEmail.value) {
+      props.files = this.zipFilesForEmail.value
+    }
+
+    return props
   }
 }

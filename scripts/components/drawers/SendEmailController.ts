@@ -278,8 +278,6 @@ export class SendEmailController extends BaseDrawerController {
 
       if (this.files.value.length > 0) {
         await this.prepareAttachments()
-
-        console.log("attachments", this.adminEmail.value.fileAttachments)
       }
 
       if (!this.canProceed) {

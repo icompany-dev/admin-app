@@ -101,6 +101,17 @@
             >
               {{ controller.shipLabel }}
             </button>
+            &nbsp;
+            <button
+              class="btn btn-pill btn-submit invert"
+              :class="{ 'is-loading': controller.isSendingZipEmail.value }"
+              :disabled="controller.isSendingZipEmail.value"
+              @click="controller.onSendEmailClicked()"
+            >
+              <i class="fa-regular fa-envelope" />
+              &nbsp;
+              {{ controller.sendEmailLabel }}
+            </button>
           </template>
         </ApplicationNode>
         <ApplicationNode
@@ -139,6 +150,11 @@
       ref="shipApplicationRef"
       @proceed="controller.onProceedShipped()"
     />
+    <SendEmail
+      v-bind="controller.sendEmailProps"
+      ref="sendEmailRef"
+      @close="controller.onSendEmailCompleted()"
+    />
   </div>
 </template>
 
@@ -147,6 +163,7 @@
   import CopyValue from "../Buttons/CopyValue.vue"
   import PopupShipApplication from "@/components/Popups/ShipApplication.vue"
   import PopupUploadDocument from "@/components/Popups/UploadDocument.vue"
+  import SendEmail from "@/components/Drawers/SendEmail.vue"
   import ServiceApplication from "./ServiceApplication.vue"
   import { SwitchOutApplicationController } from "~/scripts/components/services/SwitchOutApplicationController"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
@@ -157,6 +174,7 @@
   const resolutionsRef = ref(null)
   const shipApplicationRef = ref(null)
   const serviceApplicationRef = ref(null)
+  const sendEmailRef = ref(null)
 
   const emit = defineEmits(EmitMessages.APPLICATION_SERVICES)
 
@@ -189,6 +207,14 @@
     serviceApplicationRef,
     (newVal) => {
       controller.setServiceApplicationRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
     },
     { immediate: true }
   )
