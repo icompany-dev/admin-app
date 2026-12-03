@@ -6,6 +6,7 @@ import { useUserStore } from "~/stores/Users"
 import { useSleekflowStore } from "~/stores/Sleekflow"
 import type { IModel } from "./IModel"
 import { BillingInfo } from "./BillingInfo"
+import { Toast } from "../library/Toast"
 
 export class User implements IModel<User> {
   id: string = ""
@@ -138,6 +139,14 @@ export class User implements IModel<User> {
   async goToSleekflow() {
     const conversationId = await this.getSleekflowConversationId()
     if (StringUtil.isNullOrEmpty(conversationId)) {
+      let toastTitle =
+        "There are no records of conversation between this person and your team. You can start a new conversation adding the contact in Sleekflow."
+      let toast = new Toast(toastTitle, "")
+      toast.warning()
+
+      setTimeout(() => {
+        window.open(`https://app.sleekflow.io/en/contacts?search=${this.phone}`, "_blank")
+      }, 2000)
       return
     }
 

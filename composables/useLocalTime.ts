@@ -117,7 +117,7 @@ export function useLocalTime() {
   }
 
   const formatDateTimeShort = (date: string, useTimezone: boolean | null = null) => {
-    return parseInputDate(date, useTimezone).format("D MM YYYY h:mm a")
+    return parseInputDate(date, useTimezone).format("D MMM YYYY h:mm a")
   }
 
   const formatDateTimeFull = (date: string, useTimezone: boolean | null = null) => {

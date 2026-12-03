@@ -23,6 +23,7 @@ export class Filter {
 
   includeDeleted: boolean = false
   includeTestAccount: boolean = false
+  includeIncomplete: boolean = false
 
   isUnassigned: boolean | null = null
   isWithoutSignatures: boolean | null = null
@@ -106,6 +107,8 @@ export class Filter {
     if (this.includeDeleted) {
       slugElements.push(`include_deleted=${this.includeDeleted ? "1" : "0"}`)
     }
+
+    slugElements.push(`include_incomplete=${this.includeIncomplete ? "1" : "0"}`)
 
     if (this.includeTestAccount) {
       slugElements.push(`include_test_account=${this.includeTestAccount ? "1" : "0"}`)

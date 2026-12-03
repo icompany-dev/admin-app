@@ -53,9 +53,10 @@
                           <i class="fa-solid fa-trash-alt" />
                         </span>
                       </div>
-                      <div class="note">
-                        {{ note.note }}
-                      </div>
+                      <div
+                        class="note"
+                        v-html="note.note"
+                      />
                       <div class="message-details">
                         <span>{{ note.author.name }}</span>
                         <span><i class="fa-regular fa-clock" /></span>
@@ -64,15 +65,29 @@
                     </div>
                   </div>
                 </template>
+              </div>
+              <div class="drawer-footer">
+                <div
+                  v-if="controller.hasContactCards"
+                  class="contact-cards"
+                >
+                  <div
+                    class="card"
+                    v-for="(contact, i) in controller.contactCards.value"
+                    @click="controller.onWhatsAppClicked(contact.user)"
+                  >
+                    <i class="fa-brands fa-whatsapp" />
+                    &nbsp; {{ contact.user.name }} ({{ contact.role }})
+                  </div>
+                </div>
                 <div class="new-note">
                   <textarea
                     class="form-control"
                     v-model="controller.newNote.value.note"
                     :disabled="controller.isInputFieldDisabled"
+                    placeholder="Type your note here..."
                   />
                 </div>
-              </div>
-              <div class="drawer-footer">
                 <div class="action-buttons">
                   <button
                     class="btn btn-danger"
@@ -123,7 +138,8 @@
     () => props,
     (newVal) => {
       controller.setDataFromProps(newVal)
-    }
+    },
+    { deep: true }
   )
 
   watch(
