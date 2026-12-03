@@ -11,20 +11,26 @@ import { File } from "~/scripts/models/File"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import { CompanySwitchOut } from "~/scripts/models/CompanySwitchOut"
-import { Bank } from "~/scripts/models/Bank"
 import { Filter } from "~/scripts/library/Filter"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import type { PaymentOrderItemMandatory } from "~/scripts/models/PaymentOrderItemMandatory"
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
+import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { DownloadFileData } from "~/scripts/types/DownloadFileData"
+import { FileZipper } from "~/scripts/utils/FileZipper"
 
 export class SwitchOutApplicationController extends ApplicationController<CompanySwitchOut> {
   resolutionsRef: any | null = null
 
-  banks: Ref<Bank[]> = ref<Bank[]>([])
-
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
   isShowDocuments: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
+
+  isDownloadingAllDocuments: Ref<boolean> = ref<boolean>(false)
+  isDownloadingResolutions: Ref<boolean> = ref<boolean>(false)
+  isDownloadingStatutory: Ref<boolean> = ref<boolean>(false)
+  isDownloadingOthers: Ref<boolean> = ref<boolean>(false)
+  isDownloadingVouchers: Ref<boolean> = ref<boolean>(false)
 
   constructor(props: IPropsApplication, emitEvents: any | null) {
     super(
@@ -38,27 +44,10 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
 
     this.minimumMajorityRequired.value = 0
     this.selectedApprovalType.value = "director" // this is fixed for this service
-
-    this.fetchBanks()
   }
 
   setResolutionsRef(resolutionsRef: any): void {
     this.resolutionsRef = resolutionsRef
-  }
-
-  async fetchBanks(): Promise<void> {
-    try {
-      let repository = useBankStore()
-      let filter = new Filter()
-      filter.takeAll = true
-      let response = await repository.fetchAll(filter)
-
-      this.banks.value = response.data.map((d: any) => {
-        return new Bank(d)
-      })
-    } catch (e) {
-      console.error(e)
-    }
   }
 
   onPaymentStepClicked(): void {
@@ -109,6 +98,153 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
     //
   }
 
+  async onDownloadAllCompanyDocumentsClicked(): Promise<void> {
+    if (!this.application.value || this.isDownloadingAllDocuments.value) {
+      return
+    }
+
+    this.isDownloadingAllDocuments.value = true
+    try {
+      this.documentsAndForms.value.companyId = this.application.value.companyId
+      await this.documentsAndForms.value.fetchDocuments()
+      console.log("documents", this.documentsAndForms.value.getResolutions())
+
+      await Promise.all([
+        this.downloadAndZipResolutions(),
+        this.downloadAndZipStatutories(),
+        this.downloadAndZipOthers(),
+        this.downloadAndZipVouchers(),
+      ])
+
+      let toastTitle = this.language.isMalay()
+        ? "Dokumen telah dimuat turun."
+        : "The documents are zipped and downloaded."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.type = Error.ERROR_TYPE_DATA
+        error.title = this.language.isMalay()
+          ? "Terdapat masalah ketika memuat turun dokumen-dokumen"
+          : "There is an error while downloading the documents."
+        error.message = this.language.isMalay() ? "Sila cuba sebentar lagi." : "Please try again in a few minutes."
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingAllDocuments.value = false
+    }
+  }
+
+  async downloadAndZipResolutions(): Promise<void> {
+    if (this.isDownloadingResolutions.value) {
+      return
+    }
+
+    this.isDownloadingResolutions.value = true
+    try {
+      let documents = this.documentsAndForms.value.getResolutions()
+
+      await this.downloadAndZipDocuments(documents, "Resolutions.zip")
+    } catch (e) {
+      console.error("Error downloading and zipping resolutions:", e)
+      throw e
+    } finally {
+      this.isDownloadingResolutions.value = false
+    }
+  }
+
+  async downloadAndZipStatutories(): Promise<void> {
+    if (this.isDownloadingStatutory.value) {
+      return
+    }
+
+    this.isDownloadingStatutory.value = true
+    try {
+      let documents = this.documentsAndForms.value.getStatutoryForms()
+
+      await this.downloadAndZipDocuments(documents, "Statutory Forms.zip")
+    } catch (e) {
+      console.error("Error downloading and zipping resolutions:", e)
+      throw e
+    } finally {
+      this.isDownloadingStatutory.value = false
+    }
+  }
+
+  async downloadAndZipOthers(): Promise<void> {
+    if (this.isDownloadingOthers.value) {
+      return
+    }
+
+    this.isDownloadingOthers.value = true
+    try {
+      let documents = this.documentsAndForms.value.getNonResolutionStatutoryForms()
+
+      await this.downloadAndZipDocuments(documents, "Other Documents.zip")
+    } catch (e) {
+      console.error("Error downloading and zipping resolutions:", e)
+      throw e
+    } finally {
+      this.isDownloadingOthers.value = false
+    }
+  }
+
+  async downloadAndZipVouchers(): Promise<void> {
+    if (this.isDownloadingVouchers.value) {
+      return
+    }
+
+    this.isDownloadingVouchers.value = true
+    try {
+      let documents = this.documentsAndForms.value.getVouchersAndCertificates()
+
+      await this.downloadAndZipDocuments(documents, "Vouchers and Certificates.zip")
+    } catch (e) {
+      console.error("Error downloading and zipping resolutions:", e)
+      throw e
+    } finally {
+      this.isDownloadingVouchers.value = false
+    }
+  }
+
+  async downloadAndZipDocuments(documents: CompanyDocument[], zipFileName: string): Promise<void> {
+    let files: DownloadFileData[] = []
+
+    let promises = documents
+      .filter((doc: CompanyDocument) => {
+        return !StringUtil.isNullOrEmpty(doc.fileUrl)
+      })
+      .map((doc: CompanyDocument) => {
+        return fetch(doc.fileUrl ?? "").then(async (response: any) => {
+          if (!response.ok) {
+            return
+          }
+
+          let blob = await response.blob()
+          let filename = doc.documentName
+          if (!StringUtil.contains(filename, ".pdf")) {
+            filename += ".pdf"
+          }
+          files.push(new DownloadFileData(URL.createObjectURL(blob), filename))
+        })
+      })
+
+    if (promises.length <= 0) {
+      return
+    }
+
+    await Promise.all(promises)
+
+    if (files.length <= 0) {
+      return
+    }
+
+    await FileZipper.zipAndDownload(files, zipFileName)
+  }
+
   //getters
   get serviceName(): string {
     return this.language.isMalay() ? "Tukar ke Setiausaha Baharu" : "Switch Out"
@@ -129,26 +265,6 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
   get applicationDetailsSublabel(): string {
     return this.language.isMalay() ? "Butiran Setiausaha Syarikat Baharu" : "New Company Secretary Details"
   }
-
-  // get bankLabel(): string {
-  //   return "Bank"
-  // }
-
-  // get bankName(): string {
-  //   return this.application.value?.bank.name ?? "-"
-  // }
-
-  // get branchLabel(): string {
-  //   return this.language.isMalay() ? "Cawangan" : "Branch"
-  // }
-
-  // get branchName(): string {
-  //   return this.application.value?.bankBranch.name ?? "-"
-  // }
-
-  // get branchAddress(): string {
-  //   return this.application.value?.bankBranch.address ?? "-"
-  // }
 
   get itemsToPrepareLabel(): string {
     return this.language.isMalay() ? "Perkara perlu disediakan" : "Items to Prepare"
@@ -270,6 +386,10 @@ export class SwitchOutApplicationController extends ApplicationController<Compan
 
   get downloadLabel(): string {
     return this.language.isMalay() ? "Muat Turun" : "Download"
+  }
+
+  get downloadAllDocumentsLabel(): string {
+    return this.language.isMalay() ? "Muat Turun Dokumen Syarikat" : "Download Company Documents"
   }
 
   get shipLabel(): string {

@@ -47,12 +47,14 @@
             </button>
           </template>
           <template #nodeActions>
-            <!-- <button
+            <button
               class="btn btn-pill btn-submit"
-              @click="controller.onShippedClicked()"
+              :class="{ 'is-loading': controller.isDownloadingAllDocuments.value }"
+              :disabled="controller.isDownloadingAllDocuments.value"
+              @click="controller.onDownloadAllCompanyDocumentsClicked()"
             >
-              {{ controller.shipLabel }}
-            </button> -->
+              {{ controller.downloadAllDocumentsLabel }}
+            </button>
           </template>
         </ApplicationNode>
         <ApplicationNode
