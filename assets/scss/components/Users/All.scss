@@ -1,3 +1,82 @@
 #users-all {
-  // Styles go here
+  padding: 20px 0;
+  min-height: 80dvh;
+
+  .content {
+    height: 80dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .users-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+
+    .users-table {
+      width: 100%;
+      table-layout: fixed;
+
+      thead,
+      tbody {
+        tr {
+
+          td,
+          th {
+            padding: 5px;
+            background-color: var(--bs-white);
+
+            &.clickable {
+              cursor: pointer;
+            }
+
+            &:first-child {
+              width: 20px;
+              text-align: right;
+            }
+
+            &:nth-child(2) {
+              width: 350px;
+              font-weight: 300;
+              text-overflow: ellipsis;
+              text-wrap: nowrap;
+              overflow: hidden;
+              font-weight: 600;
+              text-transform: uppercase;
+            }
+
+            &.email {
+              width: 250px;
+            }
+
+            &.phone {
+              width: 120px;
+            }
+
+            &.registration-date {
+              width: 150px;
+              text-align: right;
+            }
+
+            &.ekyc {
+              width: 100px;
+              text-align: center;
+            }
+          }
+
+          th {
+            background-color: var(--bs-icompany-purple);
+            color: var(--bs-white);
+            text-align: center !important;
+            text-transform: uppercase;
+          }
+        }
+      }
+    }
+  }
 }

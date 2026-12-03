@@ -9,6 +9,7 @@ export class AllController {
   tableDataFetcher = ref<TableDataFetcher<User>>(new TableDataFetcher(User, useUserStore()))
 
   language = useLanguage()
+  time = useLocalTime()
 
   filter = ref<Filter>(new Filter())
 
@@ -17,7 +18,7 @@ export class AllController {
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
 
-    this.tableDataFetcher.value.filter.take = 20
+    this.tableDataFetcher.value.filter.take = 30
     this.tableDataFetcher.value.filter.takeAll = false
     this.tableDataFetcher.value.filter.orderBy = "name"
     this.tableDataFetcher.value.filter.sortOrder = "asc"
@@ -32,6 +33,23 @@ export class AllController {
 
   async setSortOrder(sortOrder: string): Promise<void> {
     this.tableDataFetcher.value.filter.sortOrder = sortOrder
+    this.tableDataFetcher.value.filter.orderBy = "name"
+    await this.tableDataFetcher.value.fetchData()
+  }
+
+  async onHeaderClicked(header: string): Promise<void> {
+    if (this.tableDataFetcher.value.filter.orderBy === header) {
+      if (this.tableDataFetcher.value.filter.sortOrder === "asc") {
+        this.tableDataFetcher.value.filter.sortOrder = "desc"
+      } else {
+        this.tableDataFetcher.value.filter.orderBy = "name"
+        this.tableDataFetcher.value.filter.sortOrder = "asc"
+      }
+    } else {
+      this.tableDataFetcher.value.filter.orderBy = header
+      this.tableDataFetcher.value.filter.sortOrder = "asc"
+    }
+
     await this.tableDataFetcher.value.fetchData()
   }
 
@@ -39,6 +57,26 @@ export class AllController {
     let router = useRouter()
 
     router.push(`/users/${userId}`)
+  }
+
+  getActualNumber(index: number): number {
+    return (this.tableDataFetcher.value.filter.page - 1) * this.tableDataFetcher.value.filter.take + index + 1
+  }
+
+  formatRegistrationDate(user: User): string {
+    return this.time.formatDateTimeShort(user.createdAt ?? "")
+  }
+
+  getEkycStatusLabel(user: User): string {
+    let hasCompletedEkyc = !StringUtil.isNullOrEmpty(user.detail?.identification ?? "")
+
+    return hasCompletedEkyc
+      ? this.language.isMalay()
+        ? "Selesai"
+        : "Completed"
+      : this.language.isMalay()
+        ? "Belum Selesai"
+        : "Pending"
   }
 
   // getters
@@ -57,7 +95,7 @@ export class AllController {
   get noRecordSubtitle(): string {
     if (!StringUtil.isNullOrEmpty(this.tableDataFetcher.value.filter.searchText)) {
       return this.language.isMalay()
-        ? `Tiada syarikat ditemui dengan kata kunci tersebut.`
+        ? `Tiada Pengguna ditemui dengan kata kunci tersebut.`
         : `Use a different keyword and search again.`
     }
 
