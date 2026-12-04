@@ -15,6 +15,7 @@ import { File as UploadedFile } from "~/scripts/models/File"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
+import { PropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 import type { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
@@ -82,6 +83,10 @@ export class SubmissionsController {
   selectedFinancialPeriodForEmail: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(
     new CompanyFinancialPeriod()
   )
+
+  isEditingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
+  selectedFinancialPeriodToEdit: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
+  isUpdatingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
 
   constructor(props: PropsFinancialStatementSubmissions, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -245,6 +250,14 @@ export class SubmissionsController {
     await Promise.all(promises)
   }
 
+  getSubmissionProps(financialPeriod: CompanyFinancialPeriod): PropsFinancialStatementSubmission {
+    return new PropsFinancialStatementSubmission(
+      financialPeriod,
+      this.getFinancialStatement(financialPeriod),
+      this.getFinancialStatementSetup(financialPeriod)
+    )
+  }
+
   getStartDate(financialPeriod: CompanyFinancialPeriod): string {
     return this.time.formatDateOnlyFull(financialPeriod.startDate)
   }
@@ -259,6 +272,10 @@ export class SubmissionsController {
     }
 
     return financialPeriod.isSubmittingAudited ? "Audited" : "Unaudited"
+  }
+
+  onEditFinancialPeriodClicked(financialPeriod: CompanyFinancialPeriod): void {
+    this.selectedFinancialPeriodToEdit.value = new CompanyFinancialPeriod(financialPeriod)
   }
 
   getStatusOfSubmission(financialPeriod: CompanyFinancialPeriod): string {

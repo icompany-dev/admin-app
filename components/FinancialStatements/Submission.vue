@@ -1,0 +1,204 @@
+<template>
+  <div
+    id="financial-statements-submission"
+    class="submission"
+  >
+    <div class="details">
+      <span>
+        <b>Start Date:</b>
+        {{ controller.startDate }}
+      </span>
+      <span>
+        <b>End Date:</b>
+        {{ controller.endDate }}
+      </span>
+      <span>
+        <b>Type of Submission:</b>
+        {{ controller.typeOfSubmission }}
+      </span>
+      <span>
+        <b>Status:</b>
+        {{ controller.statusOfSubmission }}
+      </span>
+      <span>
+        <b>Payment:</b>
+        {{ controller.lodgementPaymentStatus }}
+      </span>
+      <div class="action-buttons">
+        <button
+          class="btn btn-pill btn-primary"
+          :class="{ invert: controller.isShowingDetails.value }"
+          @click="controller.onFinancialPeriodClicked()"
+        >
+          <i
+            class="fa-regular"
+            :class="controller.isShowingDetails.value ? 'fa-eye' : 'fa-eye-closed'"
+          />
+          View Documents
+        </button>
+        <button
+          class="btn btn-pill btn-primary"
+          @click="emit('sendReminder')"
+        >
+          <i class="fa-regular fa-envelope" />
+          Send Reminder
+        </button>
+        <button
+          class="btn btn-pill btn-primary"
+          @click="emit('notifyLodged')"
+        >
+          <i class="fa-regular fa-envelope" />
+          Notify Lodged
+        </button>
+        <template v-if="!controller.isPaid">
+          <button
+            class="btn btn-pill btn-submit invert"
+            @click="emit('paymentOrder')"
+          >
+            + Payment Order
+          </button>
+        </template>
+      </div>
+    </div>
+    <Transition name="fade">
+      <div
+        class="statement-details"
+        v-if="controller.isShowingDetails.value"
+      >
+        <template v-if="controller.hasUploadedDocuments">
+          <div class="submission-documents">
+            <div
+              class="management-account"
+              v-if="controller.hasUploadedManagementAccount"
+            >
+              <Teleport
+                to="body"
+                :disabled="!controller.isManagementAccountEnlarged.value"
+              >
+                <div
+                  :class="{ 'document-view show': controller.isManagementAccountEnlarged.value }"
+                  @click.self="controller.onManagementAccountClicked()"
+                >
+                  <PdfViewer
+                    :company-id="controller.companyId ?? ''"
+                    :pdf-url="controller.managementAccountUrl"
+                    :filename="'managementaccount.pdf'"
+                    :can-zoom="false"
+                    :zoom-level="controller.isManagementAccountEnlarged.value ? 1 : 0"
+                    @click="controller.onManagementAccountClicked()"
+                  />
+                  <ActionTray
+                    v-if="controller.isManagementAccountEnlarged"
+                    :actions="controller.actionTrayElementForFS"
+                  />
+                </div>
+              </Teleport>
+              <div class="action-buttons">
+                <button
+                  class="btn btn-submit invert"
+                  :class="{ 'is-loading': controller.isDownloadingManagementAccount.value }"
+                  :disabled="controller.isDownloadingManagementAccount.value"
+                  @click="controller.onDownloadManagementAccount()"
+                >
+                  Download
+                </button>
+                <button
+                  v-if="controller.isShowGenerateUFSButton"
+                  class="btn btn-submit"
+                  :class="{ 'is-loading': controller.isGeneratingUFS.value }"
+                  :disabled="controller.isGeneratingUFS.value"
+                  @click="controller.onGenerateUFSClicked()"
+                >
+                  Generate UFS
+                </button>
+              </div>
+            </div>
+            <div
+              class="financial-statement"
+              @click="controller.onFinancialStatementClicked()"
+            >
+              <Teleport
+                to="body"
+                :disabled="!controller.isFinancialStatementEnlarged.value"
+              >
+                <div
+                  :class="{
+                    'document-view show': controller.isFinancialStatementEnlarged.value,
+                    'financial-statement-document': !controller.isFinancialStatementEnlarged.value,
+                  }"
+                  @click.self="controller.onFinancialStatementClicked()"
+                >
+                  <template v-if="controller.isShowEditableUFS">
+                    <UnauditedFinancialStatement
+                      :ref="
+                        (el: any) => {
+                          if (controller.isFinancialStatementEnlarged.value) {
+                            controller.setUfsRef(el)
+                          }
+                        }
+                      "
+                      v-bind="controller.propsForFinancialStatement"
+                    />
+                  </template>
+                  <template v-if="controller.isShowUploadedFinancialStatementUrl">
+                    <PdfViewer
+                      :company-id="controller.companyId ?? ''"
+                      :pdf-url="controller.financialStatementUrl"
+                      :filename="'financialstatement.pdf'"
+                      :can-zoom="false"
+                      :zoom-level="controller.isFinancialStatementEnlarged.value ? 1 : 0"
+                    />
+                  </template>
+                  <template v-if="controller.isShowFinancialStatementNotUploaded">
+                    <NoRecord
+                      :title="controller.noRecordFinancialStatementLabel"
+                      :subtitle="controller.noRecordFinancialStatementSublabel"
+                    />
+                  </template>
+                  <ActionTray
+                    v-if="controller.isFinancialStatementEnlarged.value"
+                    :actions="controller.actionTrayElementForFS"
+                  />
+                </div>
+              </Teleport>
+            </div>
+          </div>
+        </template>
+        <template v-if="!controller.hasUploadedDocuments">
+          <NoRecord
+            :title="controller.noRecordFinancialStatementLabel"
+            :subtitle="controller.noRecordFinancialStatementSublabel"
+          />
+        </template>
+      </div>
+    </Transition>
+  </div>
+</template>
+
+<script lang="ts" setup>
+  import NoRecord from "../Placeholders/NoRecord.vue"
+  import { SubmissionController } from "~/scripts/components/financial-statements/SubmissionController"
+  import type { IPropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
+
+  const props = defineProps<IPropsFinancialStatementSubmission>()
+
+  const emit = defineEmits(["paymentOrder", "sendReminder", "notifyLodged", "show", "hide"])
+
+  const controller = new SubmissionController(props, emit)
+
+  watch(
+    () => props,
+    (newVal) => {
+      controller.setDataFromProps(newVal)
+    },
+    { deep: true }
+  )
+
+  defineExpose({
+    hideDetails: controller.hideDetails.bind(controller),
+  })
+</script>
+
+<style lang="scss">
+  @use "~/assets/scss/components/FinancialStatements/Submission" as *;
+</style>
