@@ -64,7 +64,13 @@
               <td>
                 <div class="compliance-container">
                   <span class="compliance">
-                    {{ controller.annualReturnComplianceLabel }} - {{ controller.currentYearAnnualReturn }}
+                    <span class="compliance-label">{{ controller.annualReturnComplianceLabel }}</span>
+                    <span
+                      class="compliance-date"
+                      :class="{ loading: controller.isFetchingCompliance.value }"
+                    >
+                      {{ controller.currentYearAnnualReturn }}
+                    </span>
                     <Transition name="fade">
                       <span
                         class="status"
@@ -78,8 +84,24 @@
                       </span>
                     </Transition>
                   </span>
-                  <span class="compliance">{{ controller.fyeLabel }} - {{ controller.currentFinancialYearEnd }}</span>
-                  <span class="compliance">{{ controller.taxFilingLabel }} - {{ controller.taxFilingDate }}</span>
+                  <span class="compliance">
+                    <span class="compliance-label">{{ controller.fyeLabel }}</span>
+                    <span
+                      class="compliance-date"
+                      :class="{ loading: controller.isFetchingCompliance.value }"
+                    >
+                      {{ controller.currentFinancialYearEnd }}
+                    </span>
+                  </span>
+                  <span class="compliance">
+                    <span class="compliance-label">{{ controller.taxFilingLabel }}</span>
+                    <span
+                      class="compliance-date"
+                      :class="{ loading: controller.isFetchingCompliance.value }"
+                    >
+                      {{ controller.taxFilingDate }}
+                    </span>
+                  </span>
                 </div>
               </td>
             </tr>
