@@ -60,8 +60,21 @@
           }
         }
 
+        .add-cc-bcc-emails {
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-start;
+          align-items: center;
+          gap: 20px;
+          width: calc(100% - 20px);
+
+          .recipient-input-field {
+            width: calc(100% - 10px) !important;
+          }
+        }
+
         .recipients {
-          width: 100%;
+          width: calc(100% - 30px) !important;
 
           .recipient-input-field {
             margin-top: 3px;
