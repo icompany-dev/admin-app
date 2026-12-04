@@ -95,6 +95,7 @@ export class SendPaymentNoticeController extends BasePopupController {
     this.targetIds.value = props.targetIds || []
     this.billingInfo.value = props.billingInfo
     this.deliveryInfo.value = props.deliveryInfo
+
     this.emailRecipients.value = props.emailRecipients
     this.searchTextFromProps.value = props.servicePricingFilter
 
