@@ -31,121 +31,208 @@
     }
   }
 
-  .name-actions {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-    gap: 5px;
-    width: calc(100% - 200px);
-
+  .company-details {
     .company-name {
-      font-size: 1.5rem;
-      font-weight: 600;
-      line-height: 1.8rem;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       justify-content: flex-start;
-      align-items: center;
-      gap: 5px;
+      align-items: flex-start;
+      margin-bottom: 5px;
 
       .name {
         cursor: pointer;
         font-size: 1.5rem;
         font-weight: 600;
         line-height: 1.8rem;
-      }
+        color: var(----color-text-primary);
 
-      .notification {
-        font-size: 1.5rem;
-        line-height: 1.8rem;
-        color: var(--bs-icompany-orange-dark);
-      }
-    }
-
-    .registration-numbers {
-      font-weight: normal;
-      font-size: 1.1rem;
-
-      .subscription-status {
-        &.expiring {
-          font-weight: 600;
-          color: var(--bs-icompany-orange-dark);
-        }
-
-        &.expired {
-          font-weight: 600;
-          color: var(--bs-danger);
+        a {
+          text-decoration: none;
+          color: var(----color-text-primary);
         }
       }
-    }
 
-    .msic-codes {
-      ul {
-        margin: 5px 0;
-        padding-left: 15px;
-
-        li {
-          font-weight: normal;
-        }
-      }
-    }
-
-    .action-buttons {
-      justify-content: flex-start;
-    }
-
-    .display-detail {
-      text-align: justify;
-    }
-  }
-
-  .compliance-details {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: flex-start;
-    gap: 20px;
-    width: 100%;
-
-    .compliance {
-      width: 150px;
-
-      .label {
+      .previous-name {
+        font-size: 1rem;
         font-weight: 600;
+        line-height: 1.3rem;
+        opacity: 0.6;
       }
+    }
 
-      ul,
-      ol {
-        margin: 5px 0;
-        padding-left: 15px;
+    .other-details {
+      table {
+        tbody {
+          tr {
+            td {
+              vertical-align: top;
+              font-size: 13px;
+              padding: 2px 5px;
 
-        li {
-          padding-bottom: 3px;
+              &:first-child {
+                padding-left: 0;
+              }
 
-          .text-danger {
-            color: var(--bs-danger);
-          }
+              .subscription-status {
+                &.expiring {
+                  font-weight: 600;
+                  color: var(--bs-icompany-orange-dark);
+                }
 
-          .text-warning {
-            color: var(--bs-icompany-orange);
-          }
+                &.expired {
+                  font-weight: 600;
+                  color: var(--bs-danger);
+                }
+              }
 
-          .text-success {
-            color: var(--bs-icompany-green);
+              .compliance-container {
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                align-items: flex-start;
+                gap: 3px;
+
+                .compliance {
+                  .status {
+                    display: inline-block;
+                    padding-left: 5px;
+
+                    &.paid {
+                      color: var(--bs-icompany-green);
+                    }
+
+                    &.pending {
+                      color: var(--bs-icompany-orange-dark);
+                    }
+
+                    &.overdue {
+                      color: var(--bs-danger);
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     }
   }
 
-  .open-new-tab {
-    a {
-      font-size: 18px;
-      color: var(--bs-icompany-blue);
-    }
-  }
+  // .name-actions {
+  //   display: flex;
+  //   flex-direction: column;
+  //   justify-content: flex-start;
+  //   align-items: stretch;
+  //   gap: 5px;
+  //   width: calc(100% - 200px);
+
+  //   .company-name {
+  //     font-size: 1.5rem;
+  //     font-weight: 600;
+  //     line-height: 1.8rem;
+  //     display: flex;
+  //     flex-direction: row;
+  //     justify-content: flex-start;
+  //     align-items: center;
+  //     gap: 5px;
+
+  //     .name {
+  //       cursor: pointer;
+  //       font-size: 1.5rem;
+  //       font-weight: 600;
+  //       line-height: 1.8rem;
+  //     }
+
+  //     .notification {
+  //       font-size: 1.5rem;
+  //       line-height: 1.8rem;
+  //       color: var(--bs-icompany-orange-dark);
+  //     }
+  //   }
+
+  //   .registration-numbers {
+  //     font-weight: normal;
+  //     font-size: 1.1rem;
+
+  //     .subscription-status {
+  //       &.expiring {
+  //         font-weight: 600;
+  //         color: var(--bs-icompany-orange-dark);
+  //       }
+
+  //       &.expired {
+  //         font-weight: 600;
+  //         color: var(--bs-danger);
+  //       }
+  //     }
+  //   }
+
+  //   .msic-codes {
+  //     ul {
+  //       margin: 5px 0;
+  //       padding-left: 15px;
+
+  //       li {
+  //         font-weight: normal;
+  //       }
+  //     }
+  //   }
+
+  //   .action-buttons {
+  //     justify-content: flex-start;
+  //   }
+
+  //   .display-detail {
+  //     text-align: justify;
+  //   }
+  // }
+
+  // .compliance-details {
+  //   margin-top: 10px;
+  //   display: flex;
+  //   flex-direction: row;
+  //   justify-content: flex-start;
+  //   align-items: flex-start;
+  //   gap: 20px;
+  //   width: 100%;
+
+  //   .compliance {
+  //     width: 150px;
+
+  //     .label {
+  //       font-weight: 600;
+  //     }
+
+  //     ul,
+  //     ol {
+  //       margin: 5px 0;
+  //       padding-left: 15px;
+
+  //       li {
+  //         padding-bottom: 3px;
+
+  //         .text-danger {
+  //           color: var(--bs-danger);
+  //         }
+
+  //         .text-warning {
+  //           color: var(--bs-icompany-orange);
+  //         }
+
+  //         .text-success {
+  //           color: var(--bs-icompany-green);
+  //         }
+  //       }
+  //     }
+  //   }
+  // }
+
+  // .open-new-tab {
+  //   a {
+  //     font-size: 18px;
+  //     color: var(--bs-icompany-blue);
+  //   }
+  // }
 
   .badges {
     font-size: 11px;

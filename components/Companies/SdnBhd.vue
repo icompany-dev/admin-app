@@ -6,7 +6,88 @@
     >
       <img :src="controller.companyLogo" />
     </div>
-    <div class="name-actions">
+    <div class="company-details">
+      <div class="company-name">
+        <div class="name">
+          <NuxtLink :to="controller.link">{{ controller.company.value.getFullName() }}</NuxtLink>
+        </div>
+        <Transition name="fade">
+          <div
+            class="previous-name"
+            v-if="controller.hasFormerName"
+          >
+            ({{ controller.company.value.formerName }})
+          </div>
+        </Transition>
+      </div>
+      <div class="other-details">
+        <table>
+          <tbody>
+            <tr>
+              <td>
+                <b>{{ controller.incorporationDateLabel }}</b>
+              </td>
+              <td>:</td>
+              <td>{{ controller.incorporationDate }}</td>
+            </tr>
+            <tr>
+              <td>
+                <b>{{ controller.registrationNumberLabel }}</b>
+              </td>
+              <td>:</td>
+              <td>
+                {{ controller.company.value.registrationNumberNew }}
+                <CopyValue :value="controller.company.value.registrationNumberNew" />
+                ({{ controller.company.value.registrationNumberOld }})
+                <CopyValue :value="controller.company.value.registrationNumberOld" />
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b>{{ controller.subscriptionLabel }}</b>
+              </td>
+              <td>:</td>
+              <td>
+                <span
+                  class="subscription-status"
+                  :class="controller.subscriptionStatus"
+                >
+                  {{ controller.subscriptionExpiryDate }}
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <b>{{ controller.complianceLabel }}</b>
+              </td>
+              <td>:</td>
+              <td>
+                <div class="compliance-container">
+                  <span class="compliance">
+                    {{ controller.annualReturnComplianceLabel }} - {{ controller.currentYearAnnualReturn }}
+                    <Transition name="fade">
+                      <span
+                        class="status"
+                        :class="controller.annualReturnStatus"
+                        v-if="!controller.isFetchingCompliance.value"
+                      >
+                        <i
+                          class="fa-solid"
+                          :class="controller.annualReturnIcon"
+                        />
+                      </span>
+                    </Transition>
+                  </span>
+                  <span class="compliance">{{ controller.fyeLabel }} -</span>
+                  <span class="compliance">{{ controller.taxFilingLabel }} -</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- <div class="name-actions">
       <div
         class="company-name-details"
         @click="controller.onCompanyClicked()"
@@ -164,26 +245,6 @@
           </ul>
         </div>
       </div>
-      <!-- <div class="action-buttons">
-        <button
-          class="btn btn-pill btn-submit"
-          @click="controller.onEditClicked()"
-        >
-          {{ controller.edit }}
-        </button>
-        <button
-          class="btn btn-pill btn-submit"
-          @click="controller.onStrikeOffClicked()"
-        >
-          {{ controller.strikeOff }}
-        </button>
-        <button
-          class="btn btn-pill btn-submit"
-          @click="controller.onSwitchOutClicked()"
-        >
-          {{ controller.switchOut }}
-        </button>
-      </div> -->
       <Tags v-bind="controller.tagsProps" />
     </div>
     <div class="open-new-tab">
@@ -194,7 +255,7 @@
       >
         <i class="fa-solid fa-arrow-up-right-from-square"></i>
       </a>
-    </div>
+    </div> -->
   </div>
 </template>
 
