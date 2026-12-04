@@ -36,6 +36,7 @@ export class SendPaymentNoticeController extends BasePopupController {
   isNotify: Ref<boolean> = ref<boolean>(false)
   isCustomPricing: Ref<boolean> = ref<boolean>(false)
   isSubmitting: Ref<boolean> = ref<boolean>(false)
+  isMarkingAsPaid: Ref<boolean> = ref<boolean>(false)
 
   searchText: Ref<string> = ref<string>("")
   searchTexts: Ref<string[]> = ref<string[]>([])
@@ -421,6 +422,62 @@ export class SendPaymentNoticeController extends BasePopupController {
     this.newServicePricing.value.config.isDsfMandatory = this.newServicePricing.value.config.handlingFees > 0
   }
 
+  async createPaymentCartAndNotice(): Promise<void> {
+    // find the ones that need to create first
+    let promises = this.selectedPricings.value
+      .filter((sp: ServicePricing) => {
+        return sp.isCustom
+      })
+      .map((sp: ServicePricing) => {
+        sp.isCustom = true
+        return sp.create(useServicePricingStore())
+      })
+
+    if (promises.length > 0) {
+      await Promise.all(promises)
+    }
+
+    // create notices
+    let notices = this.paymentNotices
+    let promiseNotices = notices.map((pn: PaymentNotice) => {
+      return pn.create(usePaymentNoticeStore())
+    })
+
+    await Promise.all(promiseNotices)
+
+    let cart = this.paymentCart
+    cart.items.forEach((pci) => {
+      let notice = notices.find((pn: PaymentNotice) => {
+        return pn.servicePricingId === pci.servicePricingId
+      })
+
+      if (!notice) {
+        return
+      }
+
+      pci.targetType = "payment_notice"
+      pci.targetId = notice.id
+    })
+
+    // Remove the ones without targetId
+    cart.items = cart.items.filter((pci: PaymentCartItem) => {
+      return pci.targetId !== ""
+    })
+
+    await cart.create(usePaymentCartStore())
+
+    if (this.isMarkingAsPaid.value) {
+      let dayjs = useDayjs()
+      let paidAt = dayjs().format("YYYY-MM-DD")
+      let promisesToMarkPaid = notices.map((pn: PaymentNotice) => {
+        let repository = usePaymentNoticeStore()
+        return repository.markPaid(pn.id, paidAt)
+      })
+
+      await Promise.all(promisesToMarkPaid)
+    }
+  }
+
   async onProceedClicked(): Promise<void> {
     if (this.isSubmitting.value) {
       return
@@ -429,51 +486,7 @@ export class SendPaymentNoticeController extends BasePopupController {
     try {
       this.isSubmitting.value = true
 
-      // find the ones that need to create first
-      let promises = this.selectedPricings.value
-        .filter((sp: ServicePricing) => {
-          return sp.isCustom
-        })
-        .map((sp: ServicePricing) => {
-          sp.isCustom = true
-          return sp.create(useServicePricingStore())
-        })
-
-      if (promises.length > 0) {
-        await Promise.all(promises)
-      }
-
-      // create notices
-      let notices = this.paymentNotices
-      let promiseNotices = notices.map((pn: PaymentNotice) => {
-        return pn.create(usePaymentNoticeStore())
-      })
-
-      await Promise.all(promiseNotices)
-
-      // let notice = this.paymentNotice
-      // await notice.create(usePaymentNoticeStore())
-
-      let cart = this.paymentCart
-      cart.items.forEach((pci) => {
-        let notice = notices.find((pn: PaymentNotice) => {
-          return pn.servicePricingId === pci.servicePricingId
-        })
-
-        if (!notice) {
-          return
-        }
-
-        pci.targetType = "payment_notice"
-        pci.targetId = notice.id
-      })
-
-      // Remove the ones without targetId
-      cart.items = cart.items.filter((pci: PaymentCartItem) => {
-        return pci.targetId !== ""
-      })
-
-      await cart.create(usePaymentCartStore())
+      await this.createPaymentCartAndNotice()
 
       if (this.isNotify.value) {
         // Create custom notice using admin Email
@@ -507,6 +520,56 @@ export class SendPaymentNoticeController extends BasePopupController {
     } finally {
       this.isSubmitting.value = false
     }
+  }
+
+  async onPaidToAccountClicked(): Promise<void> {
+    if (this.isMarkingAsPaid.value) {
+      return
+    }
+
+    try {
+      this.isMarkingAsPaid.value = true
+
+      await this.createPaymentCartAndNotice()
+
+      if (this.isNotify.value) {
+        // Create custom notice using admin Email
+        let adminEmail = new AdminEmail()
+        adminEmail.subject = this.emailTitle
+        adminEmail.content = this.emailContent
+        adminEmail.recipients = this.emailRecipients.value
+
+        await adminEmail.sendEmail(useAdminEmailStore())
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Arahan Bayaran telah dibuat dan ditanda sebagai berbayar."
+        : "Payment Order is created and marked as paid."
+      let toastMessage = ""
+      if (this.isNotify.value) {
+        toastMessage = this.language.isMalay()
+          ? "Penerima telah dimaklumkan melalui e-mel."
+          : "Recipients is notified via email."
+      }
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+
+      this.hide()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error: Error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isMarkingAsPaid.value = false
+    }
+  }
+
+  get areButtonsDisabled(): boolean {
+    return this.isSubmitting.value || this.isMarkingAsPaid.value
   }
 
   get title(): string {
@@ -876,5 +939,13 @@ export class SendPaymentNoticeController extends BasePopupController {
 
   get canNotify(): boolean {
     return this.emailRecipients.value.length > 0
+  }
+
+  override get proceedLabel(): string {
+    return this.language.isMalay() ? "Hantar Arahan Bayaran" : "Send Payment Order"
+  }
+
+  get markPaidLabel(): string {
+    return this.language.isMalay() ? "Paid to Account" : "Paid to Account"
   }
 }
