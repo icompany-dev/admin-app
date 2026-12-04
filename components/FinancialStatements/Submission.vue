@@ -4,25 +4,42 @@
     class="submission"
   >
     <div class="details">
-      <span>
-        <b>Start Date:</b>
-        {{ controller.startDate }}
+      <span class="detail">
+        <span class="detail-label"><b>Start Date:</b></span>
+        <span class="detail-content">{{ controller.startDate }}</span>
       </span>
-      <span>
-        <b>End Date:</b>
-        {{ controller.endDate }}
+      <span class="detail">
+        <span class="detail-label"><b>End Date:</b></span>
+        <span class="detail-content">{{ controller.endDate }}</span>
       </span>
-      <span>
-        <b>Type of Submission:</b>
-        {{ controller.typeOfSubmission }}
+      <span class="detail">
+        <span class="detail-label"><b>Type of Submission:</b></span>
+        <span class="form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            :checked="controller.companyFinancialPeriod.value.isSubmittingAudited ?? false"
+            @click="controller.onSubmissionTypeChanged(true)"
+          />
+          <span>Audited</span>
+        </span>
+        <span class="form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            :checked="!controller.companyFinancialPeriod.value.isSubmittingAudited"
+            @click="controller.onSubmissionTypeChanged(false)"
+          />
+          <span>Unaudited</span>
+        </span>
       </span>
-      <span>
-        <b>Status:</b>
-        {{ controller.statusOfSubmission }}
+      <span class="detail">
+        <span class="detail-label"><b>Status:</b></span>
+        <span class="detail-content">{{ controller.statusOfSubmission }}</span>
       </span>
-      <span>
-        <b>Payment:</b>
-        {{ controller.lodgementPaymentStatus }}
+      <span class="detail">
+        <span class="detail-label"><b>Payment:</b></span>
+        <span class="detail-content">{{ controller.lodgementPaymentStatus }}</span>
       </span>
       <div class="action-buttons">
         <button

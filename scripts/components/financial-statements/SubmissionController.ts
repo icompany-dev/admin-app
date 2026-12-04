@@ -12,6 +12,7 @@ import { Ocr } from "~/scripts/library/Ocr"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
 import { DocumentTypes } from "~/scripts/constants/DocumentTypes"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
+import { Toast } from "~/scripts/library/Toast"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
@@ -60,6 +61,34 @@ export class SubmissionController {
 
   hideDetails(): void {
     this.isShowingDetails.value = false
+  }
+
+  async onSubmissionTypeChanged(value: boolean): Promise<void> {
+    try {
+      this.companyFinancialPeriod.value.isSubmittingAudited = value
+
+      let repository = useCompanyFinancialPeriodStore()
+      let data = {
+        is_submitting_audited: value,
+      }
+
+      await repository.update(this.companyFinancialPeriod.value.id, data)
+
+      let toastTitle = this.language.isMalay()
+        ? "Jenis serahan telah dikemaskini."
+        : "The type of submission is updated."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    }
   }
 
   onFinancialPeriodClicked(): void {
