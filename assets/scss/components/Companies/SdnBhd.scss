@@ -32,12 +32,17 @@
   }
 
   .company-details {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+
     .company-name {
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
       align-items: flex-start;
-      margin-bottom: 5px;
 
       .name {
         cursor: pointer;
