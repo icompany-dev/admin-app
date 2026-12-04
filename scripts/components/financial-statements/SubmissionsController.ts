@@ -33,6 +33,9 @@ export class SubmissionsController {
   isShowWithStatementOnly: Ref<boolean> = ref<boolean>(false)
   isShowPendingOnly: Ref<boolean> = ref<boolean>(false)
 
+  directorEmails: Ref<string[]> = ref<string[]>([])
+  shareholderEmails: Ref<string[]> = ref<string[]>([])
+
   emitEvents: any | null = null
 
   ufsRef: any | null = null
@@ -94,6 +97,9 @@ export class SubmissionsController {
     this.endDate.value = props.endDate
     this.isShowWithStatementOnly.value = props.isShowWithStatementOnly
     this.isShowPendingOnly.value = props.isShowPendingOnly
+    this.directorEmails.value = props.directorEmails
+
+    console.log("director emails", this.directorEmails.value)
 
     await this.init()
   }
@@ -803,9 +809,9 @@ export class SubmissionsController {
         this.company.value.deliveryInfo()
       )
 
-      props.servicePricingFilter = "financial statement"
+      props.emailRecipients = this.directorEmails.value
 
-      console.log(props, "props")
+      props.servicePricingFilter = "financial statement"
 
       return props
     }
@@ -822,8 +828,7 @@ export class SubmissionsController {
     )
 
     props.servicePricingFilter = "financial statement"
-
-    console.log(props, "props alt")
+    props.emailRecipients = this.directorEmails.value
 
     return props
   }
