@@ -123,6 +123,7 @@ export class AttachedNotesController extends BaseDrawerController {
 
       this.adminNotes.value.push(new AdminNote(this.newNote.value))
 
+      this.emitEvents("added", new AdminNote(this.newNote.value))
       this.newNote.value = new AdminNote()
       this.newNote.value.target = this.target.value
       this.newNote.value.targetId = this.targetId.value
@@ -156,6 +157,8 @@ export class AttachedNotesController extends BaseDrawerController {
       this.adminNotes.value = this.adminNotes.value.filter((an: AdminNote) => {
         return an.id !== this.noteToRemove.value.id
       })
+
+      this.emitEvents("removed", this.noteToRemove.value)
 
       await this.noteToRemove.value.remove(useAdminNoteStore())
       this.noteToRemove.value = new AdminNote()

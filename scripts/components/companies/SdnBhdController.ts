@@ -3,6 +3,7 @@ import { DocumentsAndForms } from "~/scripts/library/DocumentsAndForms"
 import { Company } from "~/scripts/models/Company"
 import { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
 import type { MyDataDocument } from "~/scripts/models/MyDataDocuments"
+import { PropsLatestNote } from "~/scripts/props/PropsLatestNote"
 import { PropsTags } from "~/scripts/props/PropsTags"
 import { AnnualReturnRecord } from "~/scripts/types/AnnualReturnRecord"
 import { StringUtil } from "~/scripts/utils/String"
@@ -323,5 +324,11 @@ export class SdnBhdController {
 
   get taxFilingLabel(): string {
     return this.language.isMalay() ? "Serah Simpan Cukai" : "Tax Filing"
+  }
+
+  get latestNotesProps(): PropsLatestNote {
+    let props = new PropsLatestNote("company", this.company.value.id)
+
+    return props
   }
 }

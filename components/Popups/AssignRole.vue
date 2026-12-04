@@ -82,7 +82,6 @@
           >
             <label>
               {{ controller.licenseLabel }}
-              <span class="required">*</span>
             </label>
             <input
               type="text"

@@ -109,12 +109,14 @@
         </table>
       </div>
       <Tags v-bind="controller.tagsProps" />
+      <LatestNote v-bind="controller.latestNotesProps" />
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
   import CopyValue from "../Buttons/CopyValue.vue"
+  import LatestNote from "../Notes/LatestNote.vue"
   import Tags from "../Tags/Tags.vue"
   import { SdnBhdController } from "~/scripts/components/companies/SdnBhdController"
   import { Company } from "~/scripts/models/Company"
