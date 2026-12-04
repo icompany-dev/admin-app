@@ -75,6 +75,7 @@
     <CreateNewAccessRole
       ref="createAccessRoleRef"
       :company-id="controller.companyId.value"
+      @proceed="controller.onNewRoleCreated($event)"
     />
     <AssignRole
       ref="assignRoleRef"

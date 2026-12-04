@@ -43,7 +43,7 @@ export class CreateNewAccessRoleController extends BasePopupController {
       let toast = new Toast(toastTitle, "")
       toast.success()
 
-      this.emitEvents(EmitMessages.PROCEED)
+      this.emitEvents(EmitMessages.PROCEED, this.accessRole.value)
 
       this.hide()
     } catch (e) {
