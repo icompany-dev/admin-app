@@ -98,13 +98,28 @@ export class SdnBhdController {
     })
   }
 
+  get hasLodgedAnnualReturnWithSSM(): boolean {
+    let dayjs = useDayjs()
+    let annualReturnYear = dayjs(this.currentYearAnnualReturn).year()
+
+    return this.myDataAnnualReturnDocuments.some((mdd: MyDataDocument) => {
+      let documentDateYear = dayjs(mdd.documentDate).year()
+
+      return annualReturnYear === documentDateYear
+    })
+  }
+
   get annualReturnIcon(): string {
     if (this.isFetchingCompliance.value || this.isAnnualReturnInFuture) {
       return ""
     }
 
-    if (this.hasPaidForAnnualReturn) {
+    if (this.hasLodgedAnnualReturnWithSSM) {
       return "fa-circle-check"
+    }
+
+    if (this.hasPaidForAnnualReturn) {
+      return "fa-circle-malaysian-ringgit"
     }
 
     return "fa-bell"
