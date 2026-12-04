@@ -78,8 +78,8 @@
                       </span>
                     </Transition>
                   </span>
-                  <span class="compliance">{{ controller.fyeLabel }} -</span>
-                  <span class="compliance">{{ controller.taxFilingLabel }} -</span>
+                  <span class="compliance">{{ controller.fyeLabel }} - {{ controller.currentFinancialYearEnd }}</span>
+                  <span class="compliance">{{ controller.taxFilingLabel }} - {{ controller.taxFilingDate }}</span>
                 </div>
               </td>
             </tr>

@@ -41,22 +41,19 @@ export class SdnBhdController {
       return
     }
 
-    this.compliance.value = new Compliance(this.company.value.id)
+    this.compliance.value.companyId = this.company.value.id //new Compliance(this.company.value.id)
     this.documentsAndForms.value = new DocumentsAndForms(this.company.value.id)
-    await Promise.all([this.compliance.value.setupAnnualReturn(), this.documentsAndForms.value.fetchMyDataDocuments()])
-    this.isFetchingCompliance.value = false
-  }
-
-  onEditClicked(): void {
-    //
-  }
-
-  onStrikeOffClicked(): void {
-    //
-  }
-
-  onSwitchOutClicked(): void {
-    // initiate switchout process
+    try {
+      await Promise.all([
+        this.compliance.value.setupAnnualReturn(),
+        this.compliance.value.fetchCurrentFinancialPeriod(),
+        this.documentsAndForms.value.fetchMyDataDocuments(),
+      ])
+    } catch (e) {
+      //
+    } finally {
+      this.isFetchingCompliance.value = false
+    }
   }
 
   get hasCompanyLogo(): boolean {
@@ -215,6 +212,55 @@ export class SdnBhdController {
         mdd.formType.includes("559") || mdd.formType.includes("AR") || mdd.formDescription.includes("annual return")
       )
     })
+  }
+
+  get currentFinancialYearEnd(): string {
+    if (this.isFetchingCompliance.value) {
+      return ""
+    }
+
+    if (this.company.value.id === "c39c047d-a6ae-4293-868a-2fabb69ba581") {
+      console.log("fye", this.compliance.value.currentFYEEndDate)
+      console.log("c", this.compliance.value.currentFinancialPeriod)
+    }
+
+    let dayjs = useDayjs()
+    let time = useLocalTime()
+
+    let fye = this.compliance.value.currentFYEEndDate
+    if (!fye || StringUtil.isNullOrEmpty(fye)) {
+      if (this.isWithinFirstFinancialYear) {
+        let eighteenMonthsLater = dayjs(this.incorporationDate).add(17, "months").endOf("month").format("YYYY-MM-DD")
+        return time.formatDateOnlyFull(eighteenMonthsLater)
+      }
+
+      return this.language.isMalay() ? "FYE tidak ditetapkan" : "FYE is not set"
+    }
+
+    return time.formatDateOnlyFull(fye)
+  }
+
+  get isWithinFirstFinancialYear(): boolean {
+    let dayjs = useDayjs()
+    let eighteenMonthsLater = dayjs(this.incorporationDate).add(18, "months")
+
+    return eighteenMonthsLater.isAfter(dayjs())
+  }
+
+  get taxFilingDate(): string {
+    if (this.isFetchingCompliance.value) {
+      return ""
+    }
+
+    if (this.currentFinancialYearEnd === "FYE is not set" || this.currentFinancialYearEnd === "FYE tidak ditetapkan") {
+      return this.currentFinancialYearEnd
+    }
+
+    let dayjs = useDayjs()
+    let time = useLocalTime()
+    let eightMonthsAfterFye = dayjs(this.currentFinancialYearEnd).add(8, "months").format("YYYY-MM-DD")
+
+    return time.formatDateOnlyFull(eightMonthsAfterFye)
   }
 
   get tagsProps(): PropsTags {
