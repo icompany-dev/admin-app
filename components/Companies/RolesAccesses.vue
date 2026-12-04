@@ -32,8 +32,14 @@
         >
           <div class="user-image">
             <img
-              :src="userAccessRole.user?.detail?.image?.url"
+              v-if="userAccessRole.hasProfilePicture()"
+              :src="userAccessRole.getProfilePicture() ?? ''"
               :alt="'LOGO'"
+            />
+            <i
+              v-if="!userAccessRole.hasProfilePicture()"
+              :title="'No Profile Image'"
+              class="fa-solid fa-user"
             />
           </div>
           <div class="user-name">{{ userAccessRole.user?.name ?? "UNKNOWN BUGGER" }}</div>
