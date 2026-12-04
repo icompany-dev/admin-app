@@ -75,18 +75,6 @@ export class SdnBhdController {
     return !StringUtil.isNullOrEmpty(this.company.value.formerName)
   }
 
-  get edit(): string {
-    return this.language.isMalay() ? "Kemas Kini" : "Edit"
-  }
-
-  get strikeOff(): string {
-    return this.language.isMalay() ? "Strike Off" : "Strike Off"
-  }
-
-  get switchOut(): string {
-    return this.language.isMalay() ? "Switch Out" : "Switch Out"
-  }
-
   get currentYearAnnualReturn(): string {
     let dayjs = useDayjs()
     let time = useLocalTime()
@@ -146,36 +134,6 @@ export class SdnBhdController {
     let oneMonthAgoFromToday = dayjs().subtract(1, "month")
 
     return dayjs(this.currentYearAnnualReturn).isBefore(dayjs()) && !this.hasPaidForAnnualReturn
-  }
-
-  get hasAnnualReturnDue(): boolean {
-    return this.compliance.value.annualReturnYearsToLodge.length > 0
-  }
-
-  get annualReturnDueYears(): string {
-    if (!this.hasAnnualReturnDue) {
-      return ""
-    }
-
-    let sortedYears = this.compliance.value.annualReturnYearsToLodge
-      .sort((a, b) => {
-        return a - b
-      })
-      .map((year) => {
-        return year.toString()
-      })
-
-    let years = StringUtil.oxfordJoin("&", sortedYears)
-
-    return this.language.isMalay()
-      ? `Penyata Tahunan Perlu Dikemukakan untuk ${years}`
-      : `Annual Return Due for ${years}`
-  }
-
-  get msicCodes(): string[] {
-    return this.company.value.msicCodeAssigns.map((msicCodeAssign: MsicCodeAssign) => {
-      return `${msicCodeAssign.msicCode.code} - ${msicCodeAssign.msicCode.descriptionEn}`
-    })
   }
 
   get annualReturnLabel(): string {
@@ -241,62 +199,6 @@ export class SdnBhdController {
       return (
         mdd.formType.includes("559") || mdd.formType.includes("AR") || mdd.formDescription.includes("annual return")
       )
-    })
-  }
-
-  get pastAnnualReturnLabel(): string {
-    return this.language.isMalay() ? `${this.annualReturnLabel} Yang Lepas` : `Past ${this.annualReturnLabel}`
-  }
-
-  get hasPastAnnualReturn(): boolean {
-    return this.pastAnnualReturn.length > 0
-  }
-
-  get pastAnnualReturn(): AnnualReturnRecord[] {
-    let dayjs = useDayjs()
-    let currentYear = dayjs().year()
-
-    return this.annualReturns.filter((record: AnnualReturnRecord) => {
-      return record.year < currentYear
-    })
-  }
-
-  get currentAnnualReturnLabel(): string {
-    let dayjs = useDayjs()
-    let currentYear = dayjs().year()
-
-    return this.language.isMalay()
-      ? `${this.annualReturnLabel} Untuk ${currentYear}`
-      : `${this.annualReturnLabel} For ${currentYear}`
-  }
-
-  get hasCurrentAnnualReturn(): boolean {
-    return this.currentAnnualReturn.length > 0
-  }
-
-  get currentAnnualReturn(): AnnualReturnRecord[] {
-    let dayjs = useDayjs()
-    let currentYear = dayjs().year()
-
-    return this.annualReturns.filter((record: AnnualReturnRecord) => {
-      return record.year === currentYear
-    })
-  }
-
-  get futureAnnualReturnLabel(): string {
-    return this.language.isMalay() ? `${this.annualReturnLabel} Akan Datang` : `Future ${this.annualReturnLabel}`
-  }
-
-  get hasFutureAnnualReturn(): boolean {
-    return this.futureAnnualReturn.length > 0
-  }
-
-  get futureAnnualReturn(): AnnualReturnRecord[] {
-    let dayjs = useDayjs()
-    let currentYear = dayjs().year()
-
-    return this.annualReturns.filter((record: AnnualReturnRecord) => {
-      return record.year > currentYear
     })
   }
 
