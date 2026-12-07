@@ -1,0 +1,152 @@
+#users-all {
+  padding: 20px 0;
+  min-height: 80dvh;
+
+  .content {
+    height: 80dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 50px;
+  }
+
+  .users-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+
+    .users-table {
+      width: 100%;
+      table-layout: fixed;
+
+      thead,
+      tbody {
+        tr {
+
+          td,
+          th {
+            padding: 5px;
+            background-color: var(--bs-white);
+
+            &.clickable {
+              cursor: pointer;
+            }
+
+            &:first-child {
+              width: 20px;
+              text-align: right;
+            }
+
+            &:nth-child(2) {
+              width: 350px;
+
+              .user-name-details {
+                width: 100%;
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+
+                .name {
+                  font-weight: 300;
+                  text-overflow: ellipsis;
+                  text-wrap: nowrap;
+                  overflow: hidden;
+                  font-weight: 600;
+                  text-transform: uppercase;
+                }
+
+                .ekyc-status {
+                  &.completed {
+                    color: var(--bs-icompany-green);
+                  }
+
+                  &.pending {
+                    color: var(--bs-icompany-orange);
+                  }
+                }
+              }
+            }
+
+            &.email {
+              width: 250px;
+            }
+
+            &.phone {
+              width: 150px;
+              text-align: right;
+            }
+
+            &.registration-date {
+              width: 150px;
+              text-align: right;
+            }
+
+            &.ekyc {
+              width: 100px;
+              text-align: center;
+            }
+
+            &.portfolio {
+              text-align: center;
+            }
+
+            &.actions {
+              width: 100px;
+              text-align: center;
+            }
+
+            .whatsapp {
+              color: var(--bs-icompany-green);
+              font-size: 16px;
+            }
+
+            .action-icons {
+              display: flex;
+              flex-direction: row;
+              justify-content: center;
+              align-items: center;
+              gap: 10px;
+              font-size: 16px;
+            }
+
+            .clickable {
+              cursor: pointer;
+
+              &.edit {
+                color: var(--bs-icompany-blue);
+              }
+
+              &.save {
+                color: var(--bs-icompany-green);
+              }
+
+              &.cancel {
+                color: var(--bs-danger);
+              }
+            }
+          }
+
+          th {
+            background-color: var(--bs-icompany-purple);
+            color: var(--bs-white);
+            text-align: center !important;
+            text-transform: uppercase;
+          }
+
+          &:hover {
+            td {
+              background-color: var(--bs-gray-200);
+            }
+          }
+        }
+      }
+    }
+  }
+}

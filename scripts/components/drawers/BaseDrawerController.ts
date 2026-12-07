@@ -5,6 +5,12 @@ export abstract class BaseDrawerController {
 
   language = useLanguage()
 
+  drawerContentRef: any | null = null
+
+  setDrawerContentRef(drawerContentRef: any): void {
+    this.drawerContentRef = drawerContentRef
+  }
+
   constructor(emitEvents: any | null) {
     this.emitEvents = emitEvents
   }

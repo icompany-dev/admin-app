@@ -80,6 +80,10 @@ export class UserAccessRole implements IModel<UserAccessRole> {
     return null
   }
 
+  hasProfilePicture(): boolean {
+    return !StringUtil.isNullOrEmpty(this.getProfilePicture())
+  }
+
   getGender(): string {
     if (this.user.detail?.gender) {
       return this.user.detail.gender

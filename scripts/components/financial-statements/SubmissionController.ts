@@ -1,0 +1,464 @@
+import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
+import { CompanyFinancialPeriod } from "~/scripts/models/CompanyFinancialPeriod"
+import { CompanyFinancialStatement, FinancialStatementData } from "~/scripts/models/CompanyFinancialStatement"
+import { CompanyFinancialStatementSetup } from "~/scripts/models/CompanyFinancialStatementSetup"
+import type { PropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
+import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
+import { StringUtil } from "~/scripts/utils/String"
+import { File as UploadedFile } from "~/scripts/models/File"
+import { Error } from "~/scripts/library/Error"
+import { Ocr } from "~/scripts/library/Ocr"
+import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
+import { DocumentTypes } from "~/scripts/constants/DocumentTypes"
+import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
+import { Toast } from "~/scripts/library/Toast"
+
+export class SubmissionController {
+  companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
+  companyFinancialStatement = ref<CompanyFinancialStatement>(new CompanyFinancialStatement())
+  companyFinancialStatementSetup = ref<CompanyFinancialStatementSetup | null>(null)
+
+  isShowingDetails: Ref<boolean> = ref<boolean>(false)
+  isGeneratingUFS: Ref<boolean> = ref<boolean>(false)
+  isEditing: Ref<boolean> = ref<boolean>(false)
+
+  isManagementAccountEnlarged: Ref<boolean> = ref<boolean>(false)
+  isDownloadingManagementAccount: Ref<boolean> = ref<boolean>(false)
+
+  isFinancialStatementEnlarged: Ref<boolean> = ref<boolean>(false)
+  isDownloadingFs: Ref<boolean> = ref<boolean>(false)
+
+  ocr = ref<Ocr>(new Ocr())
+  isOcrRunning: Ref<boolean> = ref<boolean>(false)
+  isOcrCompleted: Ref<boolean> = ref<boolean>(false)
+  jobStatusResponses: Ref<GeminiAiJobStatusResponse[]> = ref<GeminiAiJobStatusResponse[]>([])
+
+  ufsRef: any | null = null
+
+  emitEvents: any | null = null
+
+  time = useLocalTime()
+  language = useLanguage()
+
+  constructor(props: PropsFinancialStatementSubmission, emitEvents: any) {
+    this.emitEvents = emitEvents
+
+    this.setDataFromProps(props)
+  }
+
+  setDataFromProps(props: PropsFinancialStatementSubmission): void {
+    this.companyFinancialPeriod.value = new CompanyFinancialPeriod(props.companyFinancialPeriod)
+    this.companyFinancialStatement.value = new CompanyFinancialStatement(props.companyFinancialStatement)
+    this.companyFinancialStatementSetup.value = props.companyFinancialStatementSetup
+      ? new CompanyFinancialStatementSetup(props.companyFinancialStatementSetup)
+      : null
+  }
+
+  setUfsRef(ufsRef: any): void {
+    this.ufsRef = ref
+  }
+
+  hideDetails(): void {
+    this.isShowingDetails.value = false
+  }
+
+  async onSubmissionTypeChanged(value: boolean): Promise<void> {
+    try {
+      this.companyFinancialPeriod.value.isSubmittingAudited = value
+
+      let repository = useCompanyFinancialPeriodStore()
+      let data = {
+        is_submitting_audited: value,
+      }
+
+      await repository.update(this.companyFinancialPeriod.value.id, data)
+
+      let toastTitle = this.language.isMalay()
+        ? "Jenis serahan telah dikemaskini."
+        : "The type of submission is updated."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    }
+  }
+
+  onFinancialPeriodClicked(): void {
+    if (this.isGeneratingUFS.value) {
+      console.log("ini?")
+      return
+    }
+
+    if (!this.isShowingDetails.value) {
+      setTimeout(() => {
+        this.isShowingDetails.value = true
+        this.emitEvents("show")
+      }, 500)
+    } else {
+      this.isShowingDetails.value = false
+      this.isManagementAccountEnlarged.value = false
+      this.emitEvents("hide")
+    }
+  }
+
+  onManagementAccountClicked(): void {
+    this.isManagementAccountEnlarged.value = !this.isManagementAccountEnlarged.value
+  }
+
+  onMinimizeManagementAccount(): void {
+    this.isManagementAccountEnlarged.value = false
+  }
+
+  onFinancialStatementClicked(): void {
+    this.isFinancialStatementEnlarged.value = !this.isFinancialStatementEnlarged.value
+  }
+
+  onMinimizeFinancialStatement(): void {
+    this.isFinancialStatementEnlarged.value = false
+  }
+
+  async onDownloadFinancialStatement(): Promise<void> {
+    if (this.isDownloadingFs.value) {
+      return
+    }
+
+    try {
+      this.isDownloadingFs.value = true
+
+      if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementId)) {
+        if (this.ufsRef) {
+          let pages = await this.ufsRef.getPdfElements()
+          let filename = `Unaudited Financial Statement.pdf`
+
+          await PdfPaperUtil.generatePdfFile(pages, 20, filename, PaperSize.A4, PaperOrientation.Portrait)
+        }
+      } else {
+        let filename = this.companyFinancialPeriod.value.financialStatement?.name ?? "Financial Statement.pdf"
+        if (!StringUtil.contains(filename, ".pdf")) {
+          filename = `${filename}.pdf`
+        }
+        let url = this.companyFinancialPeriod.value.financialStatement?.url ?? ""
+        let response = await fetch(url)
+        if (response.ok) {
+          let blob = await response.blob()
+          const blobUrl = window.URL.createObjectURL(blob)
+          const link = document.createElement("a")
+          link.href = blobUrl
+          link.setAttribute("download", filename)
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+          window.URL.revokeObjectURL(blobUrl)
+        }
+      }
+    } catch (e) {
+      console.error(e)
+    } finally {
+      this.isDownloadingFs.value = false
+    }
+  }
+
+  async onDownloadManagementAccount(): Promise<void> {
+    if (this.isDownloadingManagementAccount.value) {
+      return
+    }
+
+    try {
+      this.isDownloadingManagementAccount.value = true
+
+      let managementAccount = this.managementAccount
+
+      let filename = managementAccount?.name ?? "Management Account.pdf"
+      if (!StringUtil.contains(filename, ".pdf")) {
+        filename = `${filename}.pdf`
+      }
+      let url = managementAccount?.url ?? ""
+      let response = await fetch(url)
+      if (response.ok) {
+        let blob = await response.blob()
+        const blobUrl = window.URL.createObjectURL(blob)
+        const link = document.createElement("a")
+        link.href = blobUrl
+        link.setAttribute("download", filename)
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(blobUrl)
+      }
+    } catch (e) {
+      console.error(e)
+    } finally {
+      this.isDownloadingManagementAccount.value = false
+    }
+  }
+
+  async onGenerateUFSClicked(): Promise<void> {
+    if (this.isGeneratingUFS.value || !this.hasUploadedManagementAccount) {
+      return
+    }
+
+    try {
+      this.isGeneratingUFS.value = true
+
+      await this.runOcr()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        console.error(e)
+      }
+      this.isGeneratingUFS.value = false
+    }
+  }
+
+  async runOcr(): Promise<void> {
+    if (!this.hasUploadedManagementAccount) {
+      return
+    }
+
+    let dayjs = useDayjs()
+    let endDate = dayjs(this.companyFinancialPeriod.value.endDate).format("YYYY-MM-DD")
+    let startDate = dayjs(this.companyFinancialPeriod.value.startDate).format("YYYY-MM-DD")
+
+    let managementAccount = this.managementAccount
+    let fileUrl = managementAccount.url
+    const response = await fetch(fileUrl)
+    const blob = await response.blob()
+    const file = new File([blob], managementAccount.name, {
+      type: managementAccount.mimeType || blob.type || "application/octet-stream",
+      lastModified: Date.now(),
+    })
+    this.ocr.value.documentCategory = DocumentTypes.CATEGORY_UNAUDITED
+    this.ocr.value.financialYearEnd = endDate
+    this.ocr.value.totalShares = 100 // we will allow them to change in the document itself
+    this.isOcrRunning.value = true
+    this.isOcrCompleted.value = false
+    await this.ocr.value.processFile(file)
+    await this.ocr.value.run()
+
+    this.checkOcrStatus()
+  }
+
+  async checkOcrStatus(): Promise<void> {
+    if (this.ocr.value.isProcessing) {
+      setTimeout(() => {
+        this.checkOcrStatus()
+      }, 500)
+      return
+    }
+
+    await this.postOcrCompleted()
+    this.isOcrRunning.value = false
+  }
+
+  async postOcrCompleted(): Promise<void> {
+    this.isOcrCompleted.value = true
+
+    this.jobStatusResponses.value = this.ocr.value.geminiAi.jobStatuses.map((js: GeminiAiJobStatusResponse) => {
+      return new GeminiAiJobStatusResponse(js)
+    })
+
+    if (this.jobStatusResponses.value.length <= 0) {
+      return
+    }
+
+    let firstResponse = this.jobStatusResponses.value[0]
+    const data = firstResponse.result
+    const regex = /```([\s\S]*?)```/
+    const matchedData = data.match(regex)
+
+    if (!matchedData || !matchedData[0]) {
+      return
+    }
+
+    let info = matchedData[1].trim()
+    info = info.replace("json", "")
+
+    let jsonObject = JSON.parse(info)
+
+    let financialStatement = this.companyFinancialStatement.value
+
+    financialStatement.isProfitable = jsonObject.is_profit_or_loss === "profit" ?? false
+    financialStatement.exemptionType = jsonObject.type_of_exemption ?? []
+    financialStatement.statementData = new FinancialStatementData(jsonObject)
+
+    if (!StringUtil.isNullOrEmpty(financialStatement.id)) {
+      await financialStatement.update(useCompanyFinancialStatementStore())
+    }
+
+    this.companyFinancialStatement.value = new CompanyFinancialStatement(financialStatement)
+
+    this.isGeneratingUFS.value = false
+  }
+
+  get startDate(): string {
+    return this.time.formatDateOnlyFull(this.companyFinancialPeriod.value.startDate)
+  }
+
+  get endDate(): string {
+    return this.time.formatDateOnlyFull(this.companyFinancialPeriod.value.endDate)
+  }
+
+  get typeOfSubmission(): string {
+    if (this.language.isMalay()) {
+      return this.companyFinancialPeriod.value.isSubmittingAudited ? "Beraudit" : "Tidak Beraudit"
+    }
+
+    return this.companyFinancialPeriod.value.isSubmittingAudited ? "Audited" : "Unaudited"
+  }
+
+  get statusOfSubmission(): string {
+    if (StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.id)) {
+      return this.companyFinancialPeriod.value.financialStatementStatus ?? "Pending"
+    }
+
+    if (this.companyFinancialPeriod.value.financialStatementStatus === "pending") {
+      return StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.statementId) ? "Pending" : "Uploaded"
+    }
+
+    return this.companyFinancialPeriod.value.financialStatementStatus ?? "Pending"
+  }
+
+  get lodgementPaymentStatus(): string {
+    let setup = this.companyFinancialStatementSetup.value
+    if (setup) {
+      if (setup.status === "draft" || setup.status === "pending") {
+        return this.language.isMalay() ? "Menunggu Bayaran" : "Awaiting Payment"
+      }
+
+      let status = setup.status ?? "Pending"
+      if (!StringUtil.isNullOrEmpty(setup.paidAt)) {
+        let time = useLocalTime()
+        let paymentDate = time.formatDateTimeFull(setup.paidAt ?? "")
+
+        return this.language.isMalay() ? `Dibayar pada ${paymentDate}` : `Paid on ${paymentDate}`
+      }
+
+      return this.language.isMalay() ? "Menunggu Bayaran" : "Awaiting Payment"
+    }
+
+    let financialStatement = this.companyFinancialStatement.value
+    if (StringUtil.isNullOrEmpty(financialStatement.id)) {
+      return this.language.isMalay() ? "Menunggu Bayaran" : "Awaiting Payment"
+    }
+
+    if (!StringUtil.isNullOrEmpty(financialStatement.paidAt)) {
+      let time = useLocalTime()
+      let paymentDate = time.formatDateTimeFull(financialStatement.paidAt ?? "")
+
+      return this.language.isMalay() ? `Dibayar pada ${paymentDate}` : `Paid on ${paymentDate}`
+    }
+
+    return this.language.isMalay() ? "Menunggu Bayaran" : "Awaiting Payment"
+  }
+
+  get isPaid(): boolean {
+    let setup = this.companyFinancialStatementSetup.value
+    if (setup) {
+      return !StringUtil.isNullOrEmpty(setup.paidAt)
+    }
+
+    let financialStatement = this.companyFinancialStatement.value
+    return !StringUtil.isNullOrEmpty(financialStatement.paidAt)
+  }
+
+  get hasUploadedDocuments(): boolean {
+    return this.hasUploadedManagementAccount || this.isShowUploadedFinancialStatementUrl
+  }
+
+  get hasUploadedManagementAccount(): boolean {
+    return !StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.statementId)
+  }
+
+  get isShowUploadedFinancialStatementUrl(): boolean {
+    return !StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementId)
+  }
+
+  get companyId(): string {
+    return this.companyFinancialPeriod.value.companyId
+  }
+
+  get managementAccountUrl(): string {
+    return this.companyFinancialStatement.value.statementFile?.url ?? ""
+  }
+
+  get managementAccount(): UploadedFile {
+    return this.companyFinancialStatement.value.statementFile ?? new UploadedFile()
+  }
+
+  get actionTrayElementForFS(): ActionTrayElement[] {
+    return [
+      new ActionTrayElement("download", this.onDownloadFinancialStatement.bind(this), {
+        label: new ActionTrayLabel("Download", "Muat Turun"),
+        isDisabled: this.isDownloadingFs.value,
+        iconClass: this.isDownloadingFs.value ? "fa-solid fa-spin fa-spinner" : "",
+        isIconStart: this.isDownloadingFs.value,
+      }),
+    ]
+  }
+
+  get isShowGenerateUFSButton(): boolean {
+    return (
+      StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementId) &&
+      !this.companyFinancialPeriod.value.isSubmittingAudited
+    )
+  }
+
+  get isShowEditableUFS(): boolean {
+    return (
+      StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementId) &&
+      !this.companyFinancialPeriod.value.isSubmittingAudited
+    )
+  }
+
+  get propsForFinancialStatement(): PropsResolutionDocument<CompanyFinancialStatement> {
+    let props = new PropsResolutionDocument<CompanyFinancialStatement>(
+      this.companyFinancialPeriod.value.companyId,
+      this.companyFinancialStatement.value.id,
+      this.companyFinancialStatement.value as CompanyFinancialStatement,
+      false,
+      "",
+      false,
+      false
+    )
+
+    props.financialYearEnd = this.companyFinancialPeriod.value.endDate
+
+    return props
+  }
+
+  get financialStatementUrl(): string {
+    if (!this.isShowUploadedFinancialStatementUrl) {
+      return ""
+    }
+
+    return this.companyFinancialPeriod.value.financialStatement?.url ?? ""
+  }
+
+  get isShowFinancialStatementNotUploaded(): boolean {
+    return (
+      StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementId) &&
+      this.companyFinancialPeriod.value.isSubmittingAudited === true
+    )
+  }
+
+  get noRecordFinancialStatementLabel(): string {
+    return this.language.isMalay()
+      ? "Sdn Bhd ini masih belum memuat naik penyata kewangan."
+      : "This Sdn Bhd has not uploaded any financial statement."
+  }
+
+  get noRecordFinancialStatementSublabel(): string {
+    return this.language.isMalay()
+      ? "Ia akan dipaparkan di sini jika ada."
+      : "It will be displayed here when it is available."
+  }
+}

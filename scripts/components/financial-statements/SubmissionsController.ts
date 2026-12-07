@@ -9,13 +9,16 @@ import { CompanyFinancialPeriod } from "~/scripts/models/CompanyFinancialPeriod"
 import { CompanyFinancialStatement, FinancialStatementData } from "~/scripts/models/CompanyFinancialStatement"
 import { CompanyFinancialStatementAuthorisedPerson } from "~/scripts/models/CompanyFinancialStatementAuthorisedPerson"
 import { CompanyFinancialStatementSetup } from "~/scripts/models/CompanyFinancialStatementSetup"
+import { CompanySetting, CompanySettingTaxDetails } from "~/scripts/models/CompanySetting"
 import { Director } from "~/scripts/models/Director"
 import { File as UploadedFile } from "~/scripts/models/File"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
+import { PropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 import type { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
+import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
 import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
@@ -30,6 +33,9 @@ export class SubmissionsController {
   endDate: Ref<string | null> = ref<string | null>(null)
   isShowWithStatementOnly: Ref<boolean> = ref<boolean>(false)
   isShowPendingOnly: Ref<boolean> = ref<boolean>(false)
+
+  directorEmails: Ref<string[]> = ref<string[]>([])
+  shareholderEmails: Ref<string[]> = ref<string[]>([])
 
   emitEvents: any | null = null
 
@@ -72,6 +78,15 @@ export class SubmissionsController {
   sendPaymentNoticeRef: any | null = null
 
   sendReminderRef: any | null = null
+  sendEmailRef: any | null = null
+
+  selectedFinancialPeriodForEmail: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(
+    new CompanyFinancialPeriod()
+  )
+
+  isEditingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
+  selectedFinancialPeriodToEdit: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
+  isUpdatingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
 
   constructor(props: PropsFinancialStatementSubmissions, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -87,6 +102,9 @@ export class SubmissionsController {
     this.endDate.value = props.endDate
     this.isShowWithStatementOnly.value = props.isShowWithStatementOnly
     this.isShowPendingOnly.value = props.isShowPendingOnly
+    this.directorEmails.value = props.directorEmails
+
+    console.log("director emails", this.directorEmails.value)
 
     await this.init()
   }
@@ -101,6 +119,10 @@ export class SubmissionsController {
 
   setSendReminderRef(sendReminderRef: any): void {
     this.sendReminderRef = sendReminderRef
+  }
+
+  setSendEmailRef(sendEmailRef: any): void {
+    this.sendEmailRef = sendEmailRef
   }
 
   async init(): Promise<void> {
@@ -228,6 +250,14 @@ export class SubmissionsController {
     await Promise.all(promises)
   }
 
+  getSubmissionProps(financialPeriod: CompanyFinancialPeriod): PropsFinancialStatementSubmission {
+    return new PropsFinancialStatementSubmission(
+      financialPeriod,
+      this.getFinancialStatement(financialPeriod),
+      this.getFinancialStatementSetup(financialPeriod)
+    )
+  }
+
   getStartDate(financialPeriod: CompanyFinancialPeriod): string {
     return this.time.formatDateOnlyFull(financialPeriod.startDate)
   }
@@ -242,6 +272,10 @@ export class SubmissionsController {
     }
 
     return financialPeriod.isSubmittingAudited ? "Audited" : "Unaudited"
+  }
+
+  onEditFinancialPeriodClicked(financialPeriod: CompanyFinancialPeriod): void {
+    this.selectedFinancialPeriodToEdit.value = new CompanyFinancialPeriod(financialPeriod)
   }
 
   getStatusOfSubmission(financialPeriod: CompanyFinancialPeriod): string {
@@ -675,6 +709,16 @@ export class SubmissionsController {
     this.sendReminderRef.show()
   }
 
+  onSendEmailClicked(financialPeriod: CompanyFinancialPeriod): void {
+    this.selectedFinancialPeriodForEmail.value = new CompanyFinancialPeriod(financialPeriod)
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
   get selectedFinancialPeriod(): CompanyFinancialPeriod {
     return new CompanyFinancialPeriod(
       this.companyFinancialPeriods.value.find((fp: CompanyFinancialPeriod) => {
@@ -782,9 +826,23 @@ export class SubmissionsController {
         this.company.value.deliveryInfo()
       )
 
-      props.servicePricingFilter = "financial statement"
+      if (StringUtil.isNullOrEmpty(this.company.value.billingInfo().addressLine1)) {
+        props.billingInfo.addressLine1 = "-"
+        props.billingInfo.addressPostcode = "-"
+        props.billingInfo.addressState = "-"
+        props.billingInfo.addressCountry = "-"
+      }
 
-      console.log(props, "props")
+      if (StringUtil.isNullOrEmpty(this.company.value.deliveryInfo().addressLine1)) {
+        props.deliveryInfo.addressLine1 = "-"
+        props.deliveryInfo.addressPostcode = "-"
+        props.deliveryInfo.addressState = "-"
+        props.deliveryInfo.addressCountry = "-"
+      }
+
+      props.emailRecipients = this.directorEmails.value
+
+      props.servicePricingFilter = "financial statement"
 
       return props
     }
@@ -800,9 +858,22 @@ export class SubmissionsController {
       this.company.value.deliveryInfo()
     )
 
-    props.servicePricingFilter = "financial statement"
+    if (StringUtil.isNullOrEmpty(this.company.value.billingInfo().addressLine1)) {
+      props.billingInfo.addressLine1 = "-"
+      props.billingInfo.addressPostcode = "-"
+      props.billingInfo.addressState = "-"
+      props.billingInfo.addressCountry = "-"
+    }
 
-    console.log(props, "props alt")
+    if (StringUtil.isNullOrEmpty(this.company.value.deliveryInfo().addressLine1)) {
+      props.deliveryInfo.addressLine1 = "-"
+      props.deliveryInfo.addressPostcode = "-"
+      props.deliveryInfo.addressState = "-"
+      props.deliveryInfo.addressCountry = "-"
+    }
+
+    props.servicePricingFilter = "financial statement"
+    props.emailRecipients = this.directorEmails.value
 
     return props
   }
@@ -819,5 +890,65 @@ export class SubmissionsController {
     })
 
     return props
+  }
+
+  get sendEmailProps(): PropsSendEmail {
+    let directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    let recipients = directorEmails
+    let subject = `[NOTICE] - Financial Statement is Lodged for ${this.company.value.getFullName()}`
+    let contentParts = [
+      `<p>Dear Director${this.directors.value.length > 1 ? "s" : ""},</p>`,
+      `<p>The Financial Statements of <b>${this.company.value.getFullName()}</b> for the Financial Year Ended ${this.time.formatDateOnlyFull(this.selectedFinancialPeriodForEmail.value.endDate)} is lodged with the Companies Commission of Malaysia (SSM).</p>`,
+      `<p><b>Access to Financial Statements</b></p><p>Both the Financial Statements and the corresponding XBRL lodged format in SSM’s MBRS are now available for viewing and downloading under <a href="https://cosec.icompany.my/sdnbhd/${this.companyId.value}/documents"><b>Company Documents</b><a> in iCompany Systems.</p>`,
+      `<p>You may also purchase the latest <b>SSM Corporate Profile</b> through iCompany Systems, should you require an updated corporate record.</p>`,
+      `<p>No further action is required from you in respect of this FYE lodgement of Financial Statements.</p>`,
+      `<p style="font-size:11px;"><b>Important Reminder:</b></p>`,
+      `<p style="font-size:11px;"><b>1. Tax Compliance</b></p><p style="font-size:11px;">Please be reminded that the lodgement of Financial Statements with SSM does not constitute the submission of your Company’s Income Tax Return to HASiL (LHDN).<br>The Directors remain responsible for ensuring that the Company’s tax obligations are duly complied with.</p>`,
+      `<p style="font-size:11px;">Should you wish to appoint a Tax Agent, please liaise directly with your preferred Tax Agent to confirm the terms of engagement.</p><p style="font-size:11px;">Upon confirmation, you may proceed with the Appointment of Tax Agent application in iCompany Systems to formalise the appointment by way of a Directors’ Resolution.</p>`,
+    ]
+
+    if (this.taxInformation && !StringUtil.isNullOrEmpty(this.taxInformation.incomeTaxNo)) {
+      contentParts.push(
+        `<p style="font-size:11px;"><b>2. Tax Identification Number (TIN)</b><br>For your convenience, your Company’s TIN is as follows:<br><b>TIN Number:</b> ${this.incomeTaxNumber}</p>`
+      )
+      contentParts.push(
+        `<p style="font-size:11px;">You may also retrieve this information at any time in <b>TIN Number</b>.</p>`
+      )
+    }
+
+    let content = contentParts.join("<p></p>")
+
+    let props = new PropsSendEmail(recipients, subject, content)
+
+    props.directorEmails = directorEmails
+
+    props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
+
+    return props
+  }
+
+  get companySetting(): CompanySetting {
+    if (!this.company.value.companySetting) {
+      return new CompanySetting()
+    }
+
+    return this.company.value.companySetting
+  }
+
+  get taxInformation(): CompanySettingTaxDetails | null {
+    return this.companySetting.tax
+  }
+
+  get incomeTaxNumber(): string {
+    if (!this.taxInformation || StringUtil.isNullOrEmpty(this.taxInformation.incomeTaxNo)) {
+      return "-"
+    }
+
+    return `C ${this.taxInformation.incomeTaxNo}`
   }
 }

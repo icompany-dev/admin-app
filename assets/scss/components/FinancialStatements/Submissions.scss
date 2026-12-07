@@ -25,6 +25,18 @@
         gap: 5px;
         cursor: pointer;
 
+        .detail {
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-start;
+          align-items: center;
+          gap: 5px;
+
+          .detail-label {
+            width: 150px;
+          }
+        }
+
         .action-buttons {
           margin-top: 10px;
           width: fit-content;

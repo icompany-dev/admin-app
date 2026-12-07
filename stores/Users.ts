@@ -165,6 +165,38 @@ export const useUserStore = defineStore("user", () => {
     }
   }
 
+  async function updateRegisteredEmail(id: string, email: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response = await $repositories.users.updateRegisteredEmail(id, email)
+      return response
+    } catch (e: any) {
+      error.value = e.message || `Failed to update registered email`
+      console.error(`Error to update registered email`, e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function updateRegisteredPhone(id: string, phone: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response = await $repositories.users.updateRegisteredPhone(id, phone)
+      return response
+    } catch (e: any) {
+      error.value = e.message || `Failed to update registered email`
+      console.error(`Error to update registered email`, e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   return {
     users,
     user,
@@ -180,5 +212,7 @@ export const useUserStore = defineStore("user", () => {
     fetchDirectorToCompany,
     fetchRoles,
     generateMagicLink,
+    updateRegisteredEmail,
+    updateRegisteredPhone,
   }
 })

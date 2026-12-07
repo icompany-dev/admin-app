@@ -3,6 +3,8 @@ import { StringUtil } from "../utils/String"
 
 export class AdminEmail {
   recipients: string[] = []
+  ccEmails: string[] = []
+  bccEmails: string[] = []
   subject: string = ""
   content: string = ""
   fileAttachments: EmailAttachment[] = []
@@ -38,6 +40,8 @@ export class AdminEmail {
   getRequestBody(): object {
     let data = {
       recipients: this.recipients,
+      cc_emails: this.ccEmails,
+      bcc_emails: this.bccEmails,
       subject: this.subject,
       content: this.content,
       file_details: this.fileAttachments.map((d: EmailAttachment) => {

@@ -5,11 +5,14 @@ import { Error } from "~/scripts/library/Error"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { StringUtil } from "~/scripts/utils/String"
 import { Toast } from "~/scripts/library/Toast"
+import { UserContactCard } from "~/scripts/types/UserContactCard"
+import type { User } from "~/scripts/models/User"
 
 export class AttachedNotesController extends BaseDrawerController {
   adminNotes: Ref<AdminNote[]> = ref<AdminNote[]>([])
   target: Ref<string> = ref<string>("")
   targetId: Ref<string> = ref<string>("")
+  contactCards: Ref<UserContactCard[]> = ref<UserContactCard[]>([])
 
   newNote: Ref<AdminNote> = ref<AdminNote>(new AdminNote())
   noteToEdit: Ref<AdminNote> = ref<AdminNote>(new AdminNote())
@@ -54,6 +57,11 @@ export class AttachedNotesController extends BaseDrawerController {
 
     this.newNote.value.target = this.target.value
     this.newNote.value.targetId = this.targetId.value
+
+    this.contactCards.value = props.contacts.map((c: UserContactCard) => {
+      return new UserContactCard(c.user, c.role)
+    })
+
     await this.fetchAdminNotes()
   }
 
@@ -115,6 +123,7 @@ export class AttachedNotesController extends BaseDrawerController {
 
       this.adminNotes.value.push(new AdminNote(this.newNote.value))
 
+      this.emitEvents("added", new AdminNote(this.newNote.value))
       this.newNote.value = new AdminNote()
       this.newNote.value.target = this.target.value
       this.newNote.value.targetId = this.targetId.value
@@ -148,6 +157,8 @@ export class AttachedNotesController extends BaseDrawerController {
       this.adminNotes.value = this.adminNotes.value.filter((an: AdminNote) => {
         return an.id !== this.noteToRemove.value.id
       })
+
+      this.emitEvents("removed", this.noteToRemove.value)
 
       await this.noteToRemove.value.remove(useAdminNoteStore())
       this.noteToRemove.value = new AdminNote()
@@ -232,6 +243,10 @@ export class AttachedNotesController extends BaseDrawerController {
     return time.formatDateTimeFull(note.createdAt)
   }
 
+  onWhatsAppClicked(user: User): void {
+    user.goToSleekflow()
+  }
+
   get drawerTitle(): string {
     return this.language.isMalay() ? "Nota" : "Notes"
   }
@@ -270,5 +285,9 @@ export class AttachedNotesController extends BaseDrawerController {
 
   override get cancelLabel(): string {
     return this.language.isMalay() ? "Tutup" : "Close"
+  }
+
+  get hasContactCards(): boolean {
+    return this.contactCards.value.length > 0
   }
 }
