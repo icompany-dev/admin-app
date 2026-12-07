@@ -1,3 +1,5 @@
+import { Error } from "../library/Error"
+import { StringUtil } from "../utils/String"
 import type { IModel } from "./IModel"
 
 export class CompanySubscription implements IModel<CompanySubscription> {
@@ -59,5 +61,55 @@ export class CompanySubscription implements IModel<CompanySubscription> {
       status: this.status,
       duration_in_months: this.durationInMonths,
     }
+  }
+
+  canSubmit(): boolean {
+    return (
+      !StringUtil.isNullOrEmpty(this.companyId) && !StringUtil.isNullOrEmpty(this.status) && this.durationInMonths > 0
+    )
+  }
+
+  async create(repository: ReturnType<typeof useCompanySubscriptionStore>): Promise<void> {
+    if (!this.canSubmit()) {
+      let error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    let data = this.getRequestBody()
+    let response = await repository.create(data)
+
+    if (response instanceof CompanySubscription) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
+  }
+
+  async update(repository: ReturnType<typeof useCompanySubscriptionStore>): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.id) || !this.canSubmit()) {
+      let error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    let data = this.getRequestBody()
+    let response = await repository.update(this.id, data)
+
+    if (response instanceof CompanySubscription) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
+  }
+
+  async remove(repository: ReturnType<typeof useCompanySubscriptionStore>): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.id)) {
+      let error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    await repository.remove(this.id)
   }
 }
