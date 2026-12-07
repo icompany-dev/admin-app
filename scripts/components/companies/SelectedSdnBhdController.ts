@@ -319,6 +319,7 @@ export class SelectedSdnBhdController {
     this.isDocuments.value = false
     this.isAnnualReturn.value = true
     this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
     this.isTransactions.value = false
 
     // Fetch service pricing
