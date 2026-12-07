@@ -21,21 +21,25 @@
                   class="subscription-status"
                   :class="controller.subscriptionStatusClass"
                 >
-                  {{ controller.subscriptionStatus }}
+                  {{ controller.subscriptionStatusLabel }}: {{ controller.subscriptionStatus }}
                 </div>
                 <div
                   class="subscription-dates"
                   :class="controller.subscriptionStatusClass"
                 >
                   <div class="subscription-date">
-                    {{ controller.subscriptionStartDateString }}
+                    <b>{{ controller.from }}</b>
+                    <br />
+                    <span class="date">{{ controller.subscriptionStartDateString }}</span>
                   </div>
                   <div class="arrow">
                     <i class="fa-solid fa-arrow-right" />
                   </div>
                   <div class="subscription-date">
+                    <b>{{ controller.ends }}</b>
+                    <br />
                     <template v-if="!controller.isEditing.value">
-                      <span>{{ controller.subscriptionEndDateString }}</span>
+                      <span class="date">{{ controller.subscriptionEndDateString }}</span>
                       <span
                         class="clickable edit"
                         @click="controller.onEditClicked()"
@@ -51,17 +55,17 @@
                       />
                       <span
                         class="clickable cancel"
-                        @click="controller.onCancelClicked()"
+                        @click="controller.onCancelEditClicked()"
                       >
                         <i class="fa-regular fa-xmark" />
                       </span>
                     </template>
                   </div>
                 </div>
-                <div
+                <!-- <div
                   class="action-details"
                   v-html="controller.editAction"
-                />
+                /> -->
               </div>
               <div class="drawer-footer">
                 <div class="cta">

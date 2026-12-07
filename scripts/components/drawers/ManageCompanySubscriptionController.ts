@@ -32,8 +32,9 @@ export class ManageCompanySubscriptionController extends BaseDrawerController {
   }
 
   resetValues(): void {
-    this.company.value = new Company()
-    this.subscription.value = new CompanySubscription()
+    // this.company.value = new Company()
+    // this.subscription.value = new CompanySubscription()
+    this.subscriptionEndDate.value = this.dayjs(this.subscription.value.subscriptionEndDate ?? "").format("YYYY-MM-DD")
     this.isEditing.value = false
     this.isSubmitting.value = false
   }
@@ -44,6 +45,7 @@ export class ManageCompanySubscriptionController extends BaseDrawerController {
 
   onCancelEditClicked(): void {
     this.subscriptionEndDate.value = this.dayjs(this.subscription.value.subscriptionEndDate ?? "").format("YYYY-MM-DD")
+    this.isEditing.value = false
   }
 
   async onProceedClicked(): Promise<void> {
@@ -55,30 +57,13 @@ export class ManageCompanySubscriptionController extends BaseDrawerController {
       this.isSubmitting.value = true
 
       let repository = useCompanySubscriptionStore()
-      if (this.isShorten) {
-        if (!StringUtil.isNullOrEmpty(this.subscription.value.id)) {
-          let data = {
-            subscription_end_date: this.dayjs(this.subscriptionEndDate.value).format("YYYY-MM-DD"),
-          }
-
-          this.subscription.value.subscriptionEndDate = this.dayjs(this.subscriptionEndDate.value).toDate()
-          await repository.update(this.subscription.value.id, data)
-        }
-      } else {
-        let newSubscription = new CompanySubscription()
-        newSubscription.companyId = this.company.value.id
-        newSubscription.status = "active"
-        newSubscription.durationInMonths = this.durationInMonths
-        newSubscription.subscriptionEndDate = this.dayjs(this.subscriptionEndDate.value).toDate()
-
-        await newSubscription.create(repository)
-
-        if (!StringUtil.isNullOrEmpty(this.subscription.value.id)) {
-          this.subscription.value.status = "converted" // remove the old on
-          await this.subscription.value.update(repository)
+      if (!StringUtil.isNullOrEmpty(this.subscription.value.id)) {
+        let data = {
+          subscription_end_date: this.dayjs(this.subscriptionEndDate.value).format("YYYY-MM-DD"),
         }
 
-        this.subscription.value = new CompanySubscription(newSubscription)
+        this.subscription.value.subscriptionEndDate = this.dayjs(this.subscriptionEndDate.value).toDate()
+        await repository.update(this.subscription.value.id, data)
       }
       this.emitEvents("updated", this.subscription.value)
 
@@ -198,5 +183,17 @@ export class ManageCompanySubscriptionController extends BaseDrawerController {
     }
 
     return ""
+  }
+
+  get from(): string {
+    return this.language.isMalay() ? "Bermula dari" : "Starts from"
+  }
+
+  get ends(): string {
+    return this.language.isMalay() ? "Tamat pada" : "Ends on"
+  }
+
+  get subscriptionStatusLabel(): string {
+    return this.language.isMalay() ? "Status Langganan" : "Subscription Status"
   }
 }
