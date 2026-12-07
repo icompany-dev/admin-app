@@ -31,6 +31,14 @@
           v-for="(userAccessRole, i) in controller.nonDirectorsAndShareholders"
         >
           <div class="user-image">
+            <div class="overlay">
+              <button
+                class="btn btn-submit"
+                @click="controller.onUpdateUserAccessRoleClicked(userAccessRole)"
+              >
+                {{ controller.editLabel }}
+              </button>
+            </div>
             <img
               v-if="userAccessRole.hasProfilePicture()"
               :src="userAccessRole.getProfilePicture() ?? ''"
@@ -94,6 +102,12 @@
       @back="controller.onCancelRemove()"
       @proceed="controller.onProceedRemove()"
     />
+    <UpdateUserAccessRole
+      ref="updateUserAccessRoleRef"
+      :company-id="controller.companyId.value"
+      :user-access-role="controller.userAccessRoleToUpdate.value"
+      @updated="controller.onUpdateUserAccessRole($event)"
+    />
   </div>
 </template>
 
@@ -104,6 +118,7 @@
   import CreateNewAccessRole from "../Popups/CreateNewAccessRole.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
+  import UpdateUserAccessRole from "../Popups/UpdateUserAccessRole.vue"
   import { RolesAccessesController } from "~/scripts/components/companies/RolesAccessesController"
 
   const props = defineProps({
@@ -118,6 +133,7 @@
   const createAccessRoleRef = ref(null)
   const assignRoleRef = ref(null)
   const confirmToDeleteRef = ref(null)
+  const updateUserAccessRoleRef = ref(null)
 
   const controller = new RolesAccessesController(props.companyId, emit)
 
@@ -148,6 +164,14 @@
     confirmToDeleteRef,
     (newVal) => {
       controller.setConfirmToDeleteRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    updateUserAccessRoleRef,
+    (newVal) => {
+      controller.setUpdateUserAccessRoleRef(newVal)
     },
     { immediate: true }
   )

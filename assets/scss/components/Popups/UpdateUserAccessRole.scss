@@ -1,0 +1,119 @@
+// #popups-update-user-access-role {
+
+// }
+
+.user-access-roles-contact-details {
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+
+  .form-group {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+
+    label {
+      display: block;
+      width: 140px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: calc(100% - 140px);
+      padding: 5px 15px;
+      border-radius: 5px;
+      background-color: var(--bs-white);
+
+      &::placeholder {
+        color: var(--bs-gray-400);
+      }
+    }
+
+    &:has(.form-check) {
+      align-items: flex-start;
+    }
+
+    .form-check {
+      align-items: flex-start;
+    }
+
+    .item {
+      text-align: left;
+    }
+
+    .error-message {
+      font-weight: 600;
+      color: var(--bs-danger);
+      text-align: left;
+      font-size: 12px;
+      line-height: 16px;
+    }
+
+    .input-subnote {
+      width: calc(100% - 140px);
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+      align-items: flex-start;
+      gap: 4px;
+
+      .form-control {
+        width: 100%;
+      }
+
+      .subnote {
+        font-size: 11px;
+        line-height: 14px;
+        text-align: justify;
+      }
+    }
+
+    .phone-input-group {
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+
+      .country-code {
+        width: 60px !important;
+      }
+
+      .phone-number {
+        width: calc(100% - 90px);
+      }
+    }
+
+    &:has(.input-subnote) {
+      align-items: flex-start;
+    }
+
+    .sign-lists {
+      padding: 0 20px;
+      padding-bottom: 10px;
+      border-radius: 5px;
+      background-color: var(--bs-gray-300);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 5px;
+
+      .sign-option {
+        .sign-option-title {
+          font-weight: 600;
+          padding-top: 10px;
+        }
+      }
+    }
+  }
+}

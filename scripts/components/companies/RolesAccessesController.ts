@@ -33,6 +33,9 @@ export class RolesAccessesController {
   createAccessRoleRef: any | null = null
   assignRoleRef: any | null = null
   confirmToDeleteRef: any | null = null
+  updateUserAccessRoleRef: any | null = null
+
+  userAccessRoleToUpdate: Ref<UserAccessRole> = ref<UserAccessRole>(new UserAccessRole())
 
   userAccessRoleToRemove: Ref<UserAccessRole> = ref<UserAccessRole>(new UserAccessRole())
   isRemovingUserAccessRole: Ref<boolean> = ref<boolean>(false)
@@ -58,6 +61,10 @@ export class RolesAccessesController {
 
   setConfirmToDeleteRef(confirmToDeleteRef: any): void {
     this.confirmToDeleteRef = confirmToDeleteRef
+  }
+
+  setUpdateUserAccessRoleRef(updateUserAccessRoleRef: any): void {
+    this.updateUserAccessRoleRef = updateUserAccessRoleRef
   }
 
   async setCompanyId(companyId: string): Promise<void> {
@@ -269,6 +276,27 @@ export class RolesAccessesController {
     }
   }
 
+  onUpdateUserAccessRoleClicked(userAccessRole: UserAccessRole): void {
+    this.userAccessRoleToUpdate.value = new UserAccessRole(userAccessRole)
+
+    if (this.updateUserAccessRoleRef) {
+      this.updateUserAccessRoleRef.setUserAccessRole(userAccessRole)
+      this.updateUserAccessRoleRef.show()
+    }
+  }
+
+  onUpdateUserAccessRole(updatedUserAccessRole: UserAccessRole): void {
+    this.userAccessRoles.value.forEach((uar: UserAccessRole) => {
+      if (uar.id !== updatedUserAccessRole.id) {
+        return
+      }
+
+      uar = new UserAccessRole(updatedUserAccessRole)
+    })
+
+    this.userAccessRoleToUpdate.value = new UserAccessRole()
+  }
+
   hasImage(imageUrl: string | null): boolean {
     return !StringUtil.isNullOrEmpty(imageUrl)
   }
@@ -362,5 +390,9 @@ export class RolesAccessesController {
       this.isFetchingUserInvitations.value ||
       this.isFetchingUserAccessRoles.value
     )
+  }
+
+  get editLabel(): string {
+    return this.language.isMalay() ? "Kemas Kini" : "Update"
   }
 }
