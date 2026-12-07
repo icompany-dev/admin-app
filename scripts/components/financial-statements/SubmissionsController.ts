@@ -15,6 +15,7 @@ import { File as UploadedFile } from "~/scripts/models/File"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
+import { PropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 import type { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
@@ -32,6 +33,9 @@ export class SubmissionsController {
   endDate: Ref<string | null> = ref<string | null>(null)
   isShowWithStatementOnly: Ref<boolean> = ref<boolean>(false)
   isShowPendingOnly: Ref<boolean> = ref<boolean>(false)
+
+  directorEmails: Ref<string[]> = ref<string[]>([])
+  shareholderEmails: Ref<string[]> = ref<string[]>([])
 
   emitEvents: any | null = null
 
@@ -80,6 +84,10 @@ export class SubmissionsController {
     new CompanyFinancialPeriod()
   )
 
+  isEditingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
+  selectedFinancialPeriodToEdit: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
+  isUpdatingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
+
   constructor(props: PropsFinancialStatementSubmissions, emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -94,6 +102,9 @@ export class SubmissionsController {
     this.endDate.value = props.endDate
     this.isShowWithStatementOnly.value = props.isShowWithStatementOnly
     this.isShowPendingOnly.value = props.isShowPendingOnly
+    this.directorEmails.value = props.directorEmails
+
+    console.log("director emails", this.directorEmails.value)
 
     await this.init()
   }
@@ -239,6 +250,14 @@ export class SubmissionsController {
     await Promise.all(promises)
   }
 
+  getSubmissionProps(financialPeriod: CompanyFinancialPeriod): PropsFinancialStatementSubmission {
+    return new PropsFinancialStatementSubmission(
+      financialPeriod,
+      this.getFinancialStatement(financialPeriod),
+      this.getFinancialStatementSetup(financialPeriod)
+    )
+  }
+
   getStartDate(financialPeriod: CompanyFinancialPeriod): string {
     return this.time.formatDateOnlyFull(financialPeriod.startDate)
   }
@@ -253,6 +272,10 @@ export class SubmissionsController {
     }
 
     return financialPeriod.isSubmittingAudited ? "Audited" : "Unaudited"
+  }
+
+  onEditFinancialPeriodClicked(financialPeriod: CompanyFinancialPeriod): void {
+    this.selectedFinancialPeriodToEdit.value = new CompanyFinancialPeriod(financialPeriod)
   }
 
   getStatusOfSubmission(financialPeriod: CompanyFinancialPeriod): string {
@@ -803,9 +826,23 @@ export class SubmissionsController {
         this.company.value.deliveryInfo()
       )
 
-      props.servicePricingFilter = "financial statement"
+      if (StringUtil.isNullOrEmpty(this.company.value.billingInfo().addressLine1)) {
+        props.billingInfo.addressLine1 = "-"
+        props.billingInfo.addressPostcode = "-"
+        props.billingInfo.addressState = "-"
+        props.billingInfo.addressCountry = "-"
+      }
 
-      console.log(props, "props")
+      if (StringUtil.isNullOrEmpty(this.company.value.deliveryInfo().addressLine1)) {
+        props.deliveryInfo.addressLine1 = "-"
+        props.deliveryInfo.addressPostcode = "-"
+        props.deliveryInfo.addressState = "-"
+        props.deliveryInfo.addressCountry = "-"
+      }
+
+      props.emailRecipients = this.directorEmails.value
+
+      props.servicePricingFilter = "financial statement"
 
       return props
     }
@@ -821,9 +858,22 @@ export class SubmissionsController {
       this.company.value.deliveryInfo()
     )
 
-    props.servicePricingFilter = "financial statement"
+    if (StringUtil.isNullOrEmpty(this.company.value.billingInfo().addressLine1)) {
+      props.billingInfo.addressLine1 = "-"
+      props.billingInfo.addressPostcode = "-"
+      props.billingInfo.addressState = "-"
+      props.billingInfo.addressCountry = "-"
+    }
 
-    console.log(props, "props alt")
+    if (StringUtil.isNullOrEmpty(this.company.value.deliveryInfo().addressLine1)) {
+      props.deliveryInfo.addressLine1 = "-"
+      props.deliveryInfo.addressPostcode = "-"
+      props.deliveryInfo.addressState = "-"
+      props.deliveryInfo.addressCountry = "-"
+    }
+
+    props.servicePricingFilter = "financial statement"
+    props.emailRecipients = this.directorEmails.value
 
     return props
   }

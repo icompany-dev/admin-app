@@ -277,6 +277,10 @@ export class RolesAccessesController {
     return userInvitation.user.detail?.image?.url ?? ""
   }
 
+  onNewRoleCreated(newAccessRole: AccessRole): void {
+    this.accessRoles.value.push(new AccessRole(newAccessRole))
+  }
+
   async onRoleAssigned(): Promise<void> {
     await Promise.all([this.fetchUserAccessRoles(), this.fetchUserInvitations()])
   }

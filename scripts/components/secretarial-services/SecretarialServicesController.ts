@@ -222,6 +222,20 @@ export abstract class SecretarialServicesController<T> {
       this.selectedApplicationForPayment.value?.company?.deliveryInfo() ?? new DeliveryInfo()
     )
 
+    if (StringUtil.isNullOrEmpty(props.billingInfo.addressLine1)) {
+      props.billingInfo.addressLine1 = "-"
+      props.billingInfo.addressPostcode = "-"
+      props.billingInfo.addressState = "-"
+      props.billingInfo.addressCountry = "-"
+    }
+
+    if (StringUtil.isNullOrEmpty(props.deliveryInfo.addressLine1)) {
+      props.deliveryInfo.addressLine1 = "-"
+      props.deliveryInfo.addressPostcode = "-"
+      props.deliveryInfo.addressState = "-"
+      props.deliveryInfo.addressCountry = "-"
+    }
+
     props.selectedServicePricings = [this.servicePricingForPaymentOrder.value]
     props.targetIds = this.selectedApplicationIds.value
     props.emailRecipients = this.directorEmails.value

@@ -2,6 +2,7 @@
   <div id="drawers-attached-notes">
     <Teleport to="body">
       <div
+        v-if="props.isShowEarTab"
         class="attached-note-pin"
         :class="{ hidden: controller.isShowing.value }"
         @click="controller.show()"
@@ -127,7 +128,7 @@
 
   const props = defineProps<IPropsAttachedNotes>()
 
-  const emit = defineEmits([])
+  const emit = defineEmits(["added", "removed"])
 
   const confirmToDeleteRef = ref(null)
   const messagesRef: Ref<HTMLElement | null> = ref(null)
@@ -157,6 +158,10 @@
     },
     { immediate: true }
   )
+
+  defineExpose({
+    show: controller.show.bind(controller),
+  })
 </script>
 
 <style lang="scss">

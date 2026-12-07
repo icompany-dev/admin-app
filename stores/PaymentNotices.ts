@@ -31,6 +31,51 @@ export const usePaymentNoticeStore = defineStore("paymentNotice", () => {
     }
   }
 
+  async function fetchAllForCompany(companyId: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.paymentNotices.fetchAllForCompany(companyId)
+      return response
+    } catch (err: any) {
+      error.value = err.message || "error occurred"
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchAllByTarget(targetType: string, targetId: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.paymentNotices.fetchAllByTarget(targetType, targetId)
+      return response
+    } catch (err: any) {
+      error.value = err.message || "error occurred"
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function markPaid(id: string, paidAt: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.paymentNotices.markPaid(id, paidAt)
+      return response
+    } catch (err: any) {
+      error.value = err.message || "error occurred"
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   const totalPaymentNotices = computed(() => paymentNotices.value.length)
 
   return {
@@ -41,5 +86,8 @@ export const usePaymentNoticeStore = defineStore("paymentNotice", () => {
     totalPaymentNotices,
     ...crudActions,
     notify,
+    fetchAllForCompany,
+    fetchAllByTarget,
+    markPaid,
   }
 })

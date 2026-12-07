@@ -287,7 +287,16 @@
                 </div>
                 <div class="action-buttons">
                   <button
+                    class="btn btn-primary"
+                    :class="{ 'is-loading': controller.isMarkingAsPaid.value }"
+                    :disabled="!controller.canProceed || controller.areButtonsDisabled"
+                    @click="controller.onPaidToAccountClicked()"
+                  >
+                    {{ controller.markPaidLabel }}
+                  </button>
+                  <button
                     class="btn btn-danger"
+                    :disabled="controller.areButtonsDisabled"
                     @click="controller.onCancelClicked()"
                   >
                     {{ controller.cancelLabel }}
@@ -295,7 +304,7 @@
                   <button
                     class="btn btn-submit"
                     :class="{ 'is-loading': controller.isSubmitting.value }"
-                    :disabled="!controller.canProceed"
+                    :disabled="!controller.canProceed || controller.areButtonsDisabled"
                     @click="controller.onProceedClicked()"
                   >
                     {{ controller.proceedLabel }}

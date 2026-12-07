@@ -844,7 +844,8 @@ export class SelectedSdnBhdController {
       this.company.value.incorporatedAt,
       null,
       false,
-      false
+      false,
+      this.directorEmails.value
     )
   }
 
@@ -858,6 +859,20 @@ export class SelectedSdnBhdController {
       this.company.value.billingInfo(),
       this.company.value.deliveryInfo()
     )
+
+    if (StringUtil.isNullOrEmpty(this.company.value.billingInfo().addressLine1)) {
+      props.billingInfo.addressLine1 = "-"
+      props.billingInfo.addressPostcode = "-"
+      props.billingInfo.addressState = "-"
+      props.billingInfo.addressCountry = "-"
+    }
+
+    if (StringUtil.isNullOrEmpty(this.company.value.deliveryInfo().addressLine1)) {
+      props.deliveryInfo.addressLine1 = "-"
+      props.deliveryInfo.addressPostcode = "-"
+      props.deliveryInfo.addressState = "-"
+      props.deliveryInfo.addressCountry = "-"
+    }
 
     props.emailRecipients = this.directorEmails.value
     props.selectedServicePricings = [this.servicePricingForPage.value]

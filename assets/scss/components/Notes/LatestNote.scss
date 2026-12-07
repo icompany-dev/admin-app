@@ -1,0 +1,36 @@
+#notes-latest-note {
+  .notes {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+
+    .note {
+      width: fit-content;
+      max-width: 250px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      text-wrap: nowrap;
+      padding: 5px 10px;
+      background-color: var(--bs-gray-800);
+      color: var(--bs-white);
+      border-radius: 10px;
+      border: solid 1px var(--bs-gray-800);
+
+      &.empty {
+        background-color: transparent;
+        color: var(--bs-gray-800);
+        border-style: dashed;
+        border-width: 2px;
+      }
+
+      .new-icon {
+        display: inline-block;
+        padding-right: 10px;
+        color: var(--bs-icompany-orange);
+      }
+    }
+  }
+}

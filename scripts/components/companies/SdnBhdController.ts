@@ -3,6 +3,7 @@ import { DocumentsAndForms } from "~/scripts/library/DocumentsAndForms"
 import { Company } from "~/scripts/models/Company"
 import { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
 import type { MyDataDocument } from "~/scripts/models/MyDataDocuments"
+import { PropsLatestNote } from "~/scripts/props/PropsLatestNote"
 import { PropsTags } from "~/scripts/props/PropsTags"
 import { AnnualReturnRecord } from "~/scripts/types/AnnualReturnRecord"
 import { StringUtil } from "~/scripts/utils/String"
@@ -15,6 +16,7 @@ export class SdnBhdController {
   emitEvents: any | null = null
 
   isShowAll: Ref<boolean> = ref<boolean>(false)
+  isFetchingCompliance: Ref<boolean> = ref<boolean>(true)
 
   language = useLanguage()
 
@@ -36,24 +38,23 @@ export class SdnBhdController {
 
   async fetchCompliance(): Promise<void> {
     if (StringUtil.isNullOrEmpty(this.company.value.id)) {
+      this.isFetchingCompliance.value = false
       return
     }
 
-    this.compliance.value = new Compliance(this.company.value.id)
+    this.compliance.value.companyId = this.company.value.id //new Compliance(this.company.value.id)
     this.documentsAndForms.value = new DocumentsAndForms(this.company.value.id)
-    await Promise.all([this.compliance.value.setupAnnualReturn(), this.documentsAndForms.value.fetchMyDataDocuments()])
-  }
-
-  onEditClicked(): void {
-    //
-  }
-
-  onStrikeOffClicked(): void {
-    //
-  }
-
-  onSwitchOutClicked(): void {
-    // initiate switchout process
+    try {
+      await Promise.all([
+        this.compliance.value.setupAnnualReturn(),
+        this.compliance.value.fetchCurrentFinancialPeriod(),
+        this.documentsAndForms.value.fetchMyDataDocuments(),
+      ])
+    } catch (e) {
+      //
+    } finally {
+      this.isFetchingCompliance.value = false
+    }
   }
 
   get hasCompanyLogo(): boolean {
@@ -68,46 +69,84 @@ export class SdnBhdController {
     return this.company.value.companyLogo.url
   }
 
-  get edit(): string {
-    return this.language.isMalay() ? "Kemas Kini" : "Edit"
+  get hasFormerName(): boolean {
+    return !StringUtil.isNullOrEmpty(this.company.value.formerName)
   }
 
-  get strikeOff(): string {
-    return this.language.isMalay() ? "Strike Off" : "Strike Off"
+  get currentYearAnnualReturn(): string {
+    let dayjs = useDayjs()
+    let time = useLocalTime()
+
+    let currentYear = dayjs().year()
+    let annualReturn = dayjs(this.incorporationDate).year(currentYear).format("YYYY-MM-DD")
+
+    if (currentYear === dayjs(this.incorporationDate).year()) {
+      annualReturn = dayjs(annualReturn).add(1, "year").format("YYYY-MM-DD")
+    }
+
+    return time.formatDateOnlyFull(annualReturn)
   }
 
-  get switchOut(): string {
-    return this.language.isMalay() ? "Switch Out" : "Switch Out"
+  get hasPaidForAnnualReturn(): boolean {
+    let dayjs = useDayjs()
+    let currentYear = dayjs().year()
+
+    return !this.compliance.value.annualReturnYearsToLodge.some((y: number) => {
+      return y === currentYear
+    })
   }
 
-  get hasAnnualReturnDue(): boolean {
-    return this.compliance.value.annualReturnYearsToLodge.length > 0
+  get hasLodgedAnnualReturnWithSSM(): boolean {
+    let dayjs = useDayjs()
+    let annualReturnYear = dayjs(this.currentYearAnnualReturn).year()
+
+    return this.myDataAnnualReturnDocuments.some((mdd: MyDataDocument) => {
+      let documentDateYear = dayjs(mdd.documentDate).year()
+
+      return annualReturnYear === documentDateYear
+    })
   }
 
-  get annualReturnDueYears(): string {
-    if (!this.hasAnnualReturnDue) {
+  get annualReturnIcon(): string {
+    if (this.isFetchingCompliance.value || this.isAnnualReturnInFuture) {
       return ""
     }
 
-    let sortedYears = this.compliance.value.annualReturnYearsToLodge
-      .sort((a, b) => {
-        return a - b
-      })
-      .map((year) => {
-        return year.toString()
-      })
+    if (this.hasLodgedAnnualReturnWithSSM) {
+      return "fa-circle-check"
+    }
 
-    let years = StringUtil.oxfordJoin("&", sortedYears)
+    if (this.hasPaidForAnnualReturn) {
+      return "fa-circle-malaysian-ringgit"
+    }
 
-    return this.language.isMalay()
-      ? `Penyata Tahunan Perlu Dikemukakan untuk ${years}`
-      : `Annual Return Due for ${years}`
+    return "fa-bell"
   }
 
-  get msicCodes(): string[] {
-    return this.company.value.msicCodeAssigns.map((msicCodeAssign: MsicCodeAssign) => {
-      return `${msicCodeAssign.msicCode.code} - ${msicCodeAssign.msicCode.descriptionEn}`
-    })
+  get annualReturnStatus(): string {
+    if (this.isAnnualReturnInFuture) {
+      return ""
+    }
+
+    if (this.isAnnualReturnOverdue) {
+      return "overdue"
+    }
+
+    return this.hasPaidForAnnualReturn ? "paid" : "pending"
+  }
+
+  get isAnnualReturnInFuture(): boolean {
+    let dayjs = useDayjs()
+    let oneMonthFromToday = dayjs().add(1, "month")
+
+    return dayjs(this.currentYearAnnualReturn).isAfter(oneMonthFromToday)
+  }
+
+  get isAnnualReturnOverdue(): boolean {
+    let dayjs = useDayjs()
+    let oneMonthAgoFromToday = dayjs().subtract(1, "month")
+
+    return dayjs(this.currentYearAnnualReturn).isBefore(dayjs()) && !this.hasPaidForAnnualReturn
   }
 
   get annualReturnLabel(): string {
@@ -176,60 +215,53 @@ export class SdnBhdController {
     })
   }
 
-  get pastAnnualReturnLabel(): string {
-    return this.language.isMalay() ? `${this.annualReturnLabel} Yang Lepas` : `Past ${this.annualReturnLabel}`
-  }
+  get currentFinancialYearEnd(): string {
+    if (this.isFetchingCompliance.value) {
+      return ""
+    }
 
-  get hasPastAnnualReturn(): boolean {
-    return this.pastAnnualReturn.length > 0
-  }
+    if (this.company.value.id === "c39c047d-a6ae-4293-868a-2fabb69ba581") {
+      console.log("fye", this.compliance.value.currentFYEEndDate)
+      console.log("c", this.compliance.value.currentFinancialPeriod)
+    }
 
-  get pastAnnualReturn(): AnnualReturnRecord[] {
     let dayjs = useDayjs()
-    let currentYear = dayjs().year()
+    let time = useLocalTime()
 
-    return this.annualReturns.filter((record: AnnualReturnRecord) => {
-      return record.year < currentYear
-    })
+    let fye = this.compliance.value.currentFYEEndDate
+    if (!fye || StringUtil.isNullOrEmpty(fye)) {
+      if (this.isWithinFirstFinancialYear) {
+        let eighteenMonthsLater = dayjs(this.incorporationDate).add(17, "months").endOf("month").format("YYYY-MM-DD")
+        return time.formatDateOnlyFull(eighteenMonthsLater)
+      }
+
+      return this.language.isMalay() ? "FYE tidak ditetapkan" : "FYE is not set"
+    }
+
+    return time.formatDateOnlyFull(fye)
   }
 
-  get currentAnnualReturnLabel(): string {
+  get isWithinFirstFinancialYear(): boolean {
     let dayjs = useDayjs()
-    let currentYear = dayjs().year()
+    let eighteenMonthsLater = dayjs(this.incorporationDate).add(18, "months")
 
-    return this.language.isMalay()
-      ? `${this.annualReturnLabel} Untuk ${currentYear}`
-      : `${this.annualReturnLabel} For ${currentYear}`
+    return eighteenMonthsLater.isAfter(dayjs())
   }
 
-  get hasCurrentAnnualReturn(): boolean {
-    return this.currentAnnualReturn.length > 0
-  }
+  get taxFilingDate(): string {
+    if (this.isFetchingCompliance.value) {
+      return ""
+    }
 
-  get currentAnnualReturn(): AnnualReturnRecord[] {
+    if (this.currentFinancialYearEnd === "FYE is not set" || this.currentFinancialYearEnd === "FYE tidak ditetapkan") {
+      return this.currentFinancialYearEnd
+    }
+
     let dayjs = useDayjs()
-    let currentYear = dayjs().year()
+    let time = useLocalTime()
+    let eightMonthsAfterFye = dayjs(this.currentFinancialYearEnd).add(8, "months").format("YYYY-MM-DD")
 
-    return this.annualReturns.filter((record: AnnualReturnRecord) => {
-      return record.year === currentYear
-    })
-  }
-
-  get futureAnnualReturnLabel(): string {
-    return this.language.isMalay() ? `${this.annualReturnLabel} Akan Datang` : `Future ${this.annualReturnLabel}`
-  }
-
-  get hasFutureAnnualReturn(): boolean {
-    return this.futureAnnualReturn.length > 0
-  }
-
-  get futureAnnualReturn(): AnnualReturnRecord[] {
-    let dayjs = useDayjs()
-    let currentYear = dayjs().year()
-
-    return this.annualReturns.filter((record: AnnualReturnRecord) => {
-      return record.year > currentYear
-    })
+    return time.formatDateOnlyFull(eightMonthsAfterFye)
   }
 
   get tagsProps(): PropsTags {
@@ -268,5 +300,35 @@ export class SdnBhdController {
 
   get subscriptionStatus(): string {
     return this.company.value.subscriptionStatus()
+  }
+
+  get registrationNumberLabel(): string {
+    return this.language.isMalay() ? "No Pendaftaran" : "Registration No"
+  }
+
+  get subscriptionLabel(): string {
+    return this.language.isMalay() ? "Status Langganan" : "Subscription Status"
+  }
+
+  get complianceLabel(): string {
+    return this.language.isMalay() ? "Pematuhan" : "Compliance"
+  }
+
+  get annualReturnComplianceLabel(): string {
+    return this.language.isMalay() ? "Penyata Tahunan" : "Annual Return"
+  }
+
+  get fyeLabel(): string {
+    return this.language.isMalay() ? "Tarikh Akhir Tahun Kewangan" : "Financial Year End"
+  }
+
+  get taxFilingLabel(): string {
+    return this.language.isMalay() ? "Serah Simpan Cukai" : "Tax Filing"
+  }
+
+  get latestNotesProps(): PropsLatestNote {
+    let props = new PropsLatestNote("company", this.company.value.id)
+
+    return props
   }
 }

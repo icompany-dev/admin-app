@@ -217,9 +217,9 @@ export class AssignRoleController extends BasePopupController {
   }
 
   get canProceed(): boolean {
-    if (!this.isRequireEkyc.value && StringUtil.isNullOrEmpty(this.license.value)) {
-      return false
-    }
+    // if (!this.isRequireEkyc.value && StringUtil.isNullOrEmpty(this.license.value)) {
+    //   return false
+    // }
 
     return (
       !StringUtil.isNullOrEmpty(this.name.value) &&
@@ -230,6 +230,11 @@ export class AssignRoleController extends BasePopupController {
   }
 
   get requestPayload(): object {
+    let licenseValue = this.license.value
+    if (!this.isRequireEkyc.value && StringUtil.isNullOrEmpty(licenseValue)) {
+      licenseValue = "-" // Backend needs this to prevent the need for user to do ekyc
+    }
+
     return {
       email: this.email.value,
       access_role_id: this.selectedAccessRole.value,
@@ -238,7 +243,7 @@ export class AssignRoleController extends BasePopupController {
       name: this.name.value.toUpperCase(),
       phone: this.phone.value,
       is_require_ekyc: this.isRequireEkyc.value,
-      license: this.license.value,
+      license: licenseValue,
       send_out_invitation: false, // this.isSendInvitation.value - we need the frontend to control the emails for now,
       notify_directors: false, //this.isNotifyDirectors.value,
     }
@@ -253,9 +258,15 @@ export class AssignRoleController extends BasePopupController {
   }
 
   get emailContentForPerson(): string {
-    let additionalClause = this.isRequireEkyc
-      ? "Upon login, please complete the eKYC process. For compliance purposes, iCompany Systems require every user to complete the eKYC process on the systems,"
-      : 'Upon login, click "<b>Proceed</b>" on the notification pop-up. You will be redirected to Company Documents, where you may view and download all documents currently available to you.'
+    let additionalClause = this.isRequireEkyc.value
+      ? "<p>Upon login, please complete the eKYC process. For compliance purposes, iCompany Systems require every user to complete the eKYC process on the systems.</p><p>If you require assistance, please contant use via WhatsApp at +6017 778 3266.</p>"
+      : `<p>Upon login, click "<b>Proceed</b>" on the notification pop-up. You will be redirected to Company Documents, where you may view and download all documents currently available to you.</p>
+        <p>Please note that we are not aware of any additional documents other than those already available on the platform.</p><p>If you require assistance, please contant use via WhatsApp at +6017 778 3266.</p>`
+
+    // Possibly not an auditor?
+    if (this.isRequireEkyc.value && StringUtil.isNullOrEmpty(this.license.value)) {
+      additionalClause = ""
+    }
 
     let content = `<p>Dear ${this.name.value.toUpperCase()},</p>
       <p>Please go to this URL: https://cosec.icompany.my</p>
@@ -268,15 +279,7 @@ export class AssignRoleController extends BasePopupController {
         <b>Default Password:</b><br>
         ${this.password.value}
       </p>
-      <p>
-        ${additionalClause}
-      </p>
-      <p>
-        Please note that we are not aware of any additional documents other than those already available on the platform.
-      </p>
-      <p>
-        If you require assistance, please contant use via WhatsApp at +6017 778 3266.
-      </p>
+      ${additionalClause}
       <p>
         Thank You.
       </p>

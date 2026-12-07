@@ -8,6 +8,7 @@ export interface IPropsFinancialStatementSubmissions {
   endDate: string | null
   isShowWithStatementOnly: boolean
   isShowPendingOnly: boolean
+  directorEmails: string[]
 }
 
 export class PropsFinancialStatementSubmissions implements IPropsFinancialStatementSubmissions {
@@ -18,6 +19,7 @@ export class PropsFinancialStatementSubmissions implements IPropsFinancialStatem
   endDate: string | null
   isShowWithStatementOnly: boolean
   isShowPendingOnly: boolean
+  directorEmails: string[]
 
   constructor(
     companyId: string | null,
@@ -26,7 +28,8 @@ export class PropsFinancialStatementSubmissions implements IPropsFinancialStatem
     startDate: string | null,
     endDate: string | null,
     isShowWithStatementOnly: boolean,
-    isShowPendingOnly: boolean
+    isShowPendingOnly: boolean,
+    directorEmails: string[]
   ) {
     this.companyId = companyId
     this.company = company
@@ -35,5 +38,6 @@ export class PropsFinancialStatementSubmissions implements IPropsFinancialStatem
     this.endDate = endDate
     this.isShowWithStatementOnly = isShowWithStatementOnly
     this.isShowPendingOnly = isShowPendingOnly
+    this.directorEmails = directorEmails
   }
 }
