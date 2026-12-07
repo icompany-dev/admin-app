@@ -6,6 +6,7 @@ import { Toast } from "~/scripts/library/Toast"
 import { UploadedDocumentChecker } from "~/scripts/library/UploadedDocumentChecker"
 import { Company } from "~/scripts/models/Company"
 import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
+import { CompanySubscription } from "~/scripts/models/CompanySubscription"
 import { Director } from "~/scripts/models/Director"
 import { ServicePricing } from "~/scripts/models/ServicePricing"
 import { Shareholder } from "~/scripts/models/Shareholder"
@@ -14,6 +15,7 @@ import { PropsApplication } from "~/scripts/props/PropsApplication"
 import { PropsAttachedNotes } from "~/scripts/props/PropsAttachedNotes"
 import { PropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
 import { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
+import { PropsManageCompanySubscription } from "~/scripts/props/PropsManageCompanySubscription"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
 import { PropsServiceWrapper } from "~/scripts/props/PropsServiceWrapper"
@@ -66,6 +68,7 @@ export class SelectedSdnBhdController {
   letterCosecResignRef: any | null = null
   appointCosecRef: any | null = null
   sendEmailRef: any | null = null
+  manageSubscriptionRef: any | null = null
 
   isPrintingSpine: Ref<boolean> = ref<boolean>(false)
 
@@ -138,6 +141,10 @@ export class SelectedSdnBhdController {
 
   setSendEmailRef(sendEmailRef: any): void {
     this.sendEmailRef = sendEmailRef
+  }
+
+  setManageSubscriptionRef(manageSubscriptionRef: any): void {
+    this.manageSubscriptionRef = manageSubscriptionRef
   }
 
   async fetchCompany(): Promise<void> {
@@ -312,6 +319,7 @@ export class SelectedSdnBhdController {
     this.isDocuments.value = false
     this.isAnnualReturn.value = true
     this.isFinancialStatement.value = false
+    this.isRolesAndAccess.value = false
     this.isTransactions.value = false
 
     // Fetch service pricing
@@ -636,6 +644,18 @@ export class SelectedSdnBhdController {
     this.isSendingTaxAgentDetails.value = false
   }
 
+  onManageSubscriptionClicked(): void {
+    if (!this.manageSubscriptionRef) {
+      return
+    }
+
+    this.manageSubscriptionRef.show()
+  }
+
+  onSubscriptionUpdated(subscription: CompanySubscription): void {
+    this.company.value.subscription = new CompanySubscription(subscription)
+  }
+
   get companyName(): string {
     let companyName = this.company.value.getFullName()
     companyName = companyName.replace("SDN BHD", "SDN. BHD.")
@@ -951,5 +971,12 @@ export class SelectedSdnBhdController {
     props.contacts = contactCards
 
     return props
+  }
+
+  get manageSubscriptionProps(): PropsManageCompanySubscription {
+    return new PropsManageCompanySubscription(
+      this.company.value,
+      new CompanySubscription(this.company.value.subscription)
+    )
   }
 }

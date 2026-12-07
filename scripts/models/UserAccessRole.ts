@@ -13,6 +13,10 @@ export class UserAccessRole implements IModel<UserAccessRole> {
   accessRole: AccessRole = new AccessRole()
   companyId: string = ""
   company: Company = new Company()
+  canUseToken: boolean = true
+  canSignOnBehalf: boolean = false
+  selectedDirectorIds: string[] = []
+  selectedShareholderIds: string[] = []
   createdAt: string | null = ""
   updatedAt: string | null = ""
 
@@ -36,6 +40,11 @@ export class UserAccessRole implements IModel<UserAccessRole> {
     this.accessRole = new AccessRole(data.access_role)
     this.companyId = data.company_id
     this.company = new Company(data.company)
+    this.canUseToken = data.can_use_token !== null && data.can_use_token !== undefined ? data.can_use_token === 1 : true
+    this.canSignOnBehalf =
+      data.can_sign_on_behalf !== null && data.can_sign_on_behalf !== undefined ? data.can_sign_on_behalf === 1 : false
+    this.selectedDirectorIds = data.selected_director_ids ?? []
+    this.selectedShareholderIds = data.selected_shareholder_ids ?? []
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
   }
@@ -48,6 +57,10 @@ export class UserAccessRole implements IModel<UserAccessRole> {
     this.accessRole = new AccessRole(data.accessRole)
     this.companyId = data.companyId
     this.company = new Company(data.company)
+    this.canUseToken = data.canUseToken
+    this.canSignOnBehalf = data.canSignOnBehalf
+    this.selectedDirectorIds = data.selectedDirectorIds
+    this.selectedShareholderIds = data.selectedShareholderIds
     this.createdAt = data.createdAt
     this.updatedAt = data.updatedAt
   }
@@ -57,6 +70,10 @@ export class UserAccessRole implements IModel<UserAccessRole> {
       user_id: this.userId,
       access_role_id: this.accessRoleId,
       company_id: this.companyId,
+      can_use_token: this.canUseToken,
+      can_sign_on_behalf: this.canSignOnBehalf,
+      selected_director_ids: this.selectedDirectorIds,
+      selected_shareholder_ids: this.selectedShareholderIds,
     }
   }
 
