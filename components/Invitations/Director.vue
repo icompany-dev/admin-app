@@ -5,6 +5,20 @@
   >
     <div class="name human-detail">
       {{ controller.name }}
+      <span
+        @click="controller.onOpenNricClicked()"
+        class="action-icon"
+        title="Identification"
+      >
+        <i
+          class="fa-solid"
+          :class="
+            controller.invitation.value.user.detail?.identificationType === 'passport'
+              ? 'fa-passport'
+              : 'fa-address-card'
+          "
+        />
+      </span>
       <CopyValue :value="controller.name" />
     </div>
     <div class="human-detail">
@@ -95,12 +109,73 @@
       :remove-item-name="controller.removeItemName"
       @proceeed="controller.onProceedRemove()"
     />
+    <Teleport to="body">
+      <Transition name="nric-drawer">
+        <div
+          v-if="controller.isShowNric.value"
+          class="nric-display-drawer"
+          @click.self="controller.onCloseNricClicked()"
+        >
+          <div class="nric-document-content">
+            <IdentificationDocumentWatermark
+              v-bind="controller.identificationDocumentWatermarkProps"
+              ref="identificationRef"
+            />
+          </div>
+
+          <div class="nric-document-editor">
+            <div class="nric-document-editor-input-wrapper">
+              <div class="label">Document Title:</div>
+              <input
+                type="text"
+                v-model="controller.nricDownloadTitle.value"
+                class="form-control"
+              />
+            </div>
+
+            <div class="nric-document-editor-input-wrapper">
+              <div class="label">Document Subtitle:</div>
+              <input
+                type="text"
+                v-model="controller.nricDownloadSubtitle.value"
+                class="form-control"
+              />
+            </div>
+
+            <div class="nric-document-editor-input-wrapper">
+              <div class="label">Purpose Watermark:</div>
+              <input
+                type="text"
+                v-model="controller.nricDownloadPurpose.value"
+                class="form-control"
+              />
+            </div>
+
+            <div class="action-buttons">
+              <div
+                class="btn btn-sm btn-submit"
+                @click="controller.onDownloadNricClicked()"
+              >
+                Download
+              </div>
+              <div
+                class="btn btn-sm btn-danger"
+                @click="controller.onCloseNricClicked()"
+              >
+                Close
+              </div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script lang="ts" setup>
   import ConfirmToDelete from "../Popups/ConfirmToDelete.vue"
   import CopyValue from "@/components/Buttons/CopyValue.vue"
+  import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
   import { DirectorController } from "~/scripts/components/invitations/DirectorController"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
   import type { IPropsInvitationDetail } from "~/scripts/props/PropsInvitationDetail"
@@ -110,6 +185,7 @@
   const emit = defineEmits([EmitMessages.REMOVED, EmitMessages.SHOW_DOCUMENT])
 
   const removeConfirmationRef = ref(null)
+  const identificationRef = ref(null)
 
   const controller = new DirectorController(props, emit)
 
@@ -125,6 +201,14 @@
     removeConfirmationRef,
     (newVal) => {
       controller.setRemoveConfirmationRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    identificationRef,
+    (newVal) => {
+      controller.setIdentificationRef(newVal)
     },
     { immediate: true }
   )

@@ -1,10 +1,13 @@
 import { EmitMessages } from "~/scripts/constants/EmitMessages"
+import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 import { EmailUser } from "~/scripts/library/EmailUser"
 import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import type { IRepositoryStore } from "~/scripts/models/IRepositoryStore"
 import { Invitation } from "~/scripts/models/Invitation"
+import { PropsIdentificationDocumentWatermark } from "~/scripts/props/PropsIdentificationDocumentWatermark"
 import type { PropsInvitationDetail } from "~/scripts/props/PropsInvitationDetail"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { StringUtil } from "~/scripts/utils/String"
 
 export abstract class InvitationController {
@@ -19,7 +22,14 @@ export abstract class InvitationController {
   isUpdating: Ref<boolean> = ref<boolean>(false)
   isRemoving: Ref<boolean> = ref<boolean>(false)
 
+  isShowNric: Ref<boolean> = ref<boolean>(false)
+
+  nricDownloadPurpose: Ref<string> = ref<string>("")
+  nricDownloadTitle: Ref<string> = ref<string>("")
+  nricDownloadSubtitle: Ref<string> = ref<string>("")
+
   removeConfirmationRef: any | null = null
+  identificationRef: any | null = null
 
   repository: IRepositoryStore
 
@@ -30,6 +40,10 @@ export abstract class InvitationController {
     this.repository = repository
 
     this.setDataFromProps(props)
+  }
+
+  setIdentificationRef(identificationRef: any | null): void {
+    this.identificationRef = identificationRef
   }
 
   abstract setDataFromProps(props: PropsInvitationDetail): Promise<void>
@@ -83,7 +97,6 @@ export abstract class InvitationController {
   }
 
   async onProceedRemove(): Promise<void> {
-    console.log("called???")
     if (this.isRemoving.value) {
       return
     }
@@ -132,6 +145,50 @@ export abstract class InvitationController {
   onEmailClicked(): void {
     let emailUser = new EmailUser(this.email)
     emailUser.connectToGmail()
+  }
+
+  onOpenNricClicked(): void {
+    this.isShowNric.value = true
+
+    this.nricDownloadPurpose.value = `BANK ACCOUNT OPENING ONLY`
+    // this.nricDownloadPurpose.value = `Copy of ${this.userDetail.value.identificationType === "passport" ? "Passport" : "MYKAD"}`
+    this.nricDownloadTitle.value = `${this.name}`
+    this.nricDownloadSubtitle.value = `${this.identificationNumber}`
+  }
+
+  onCloseNricClicked(): void {
+    this.isShowNric.value = false
+  }
+
+  async onDownloadNricClicked(): Promise<void> {
+    if (!this.identificationRef) {
+      return
+    }
+
+    const printWindow = window.open("", "_blank")
+    if (printWindow) {
+      printWindow.document.write("Please wait, generating Spince for printing...")
+    } else {
+      throw "Fail to open new window"
+    }
+
+    let pages = await this.identificationRef.getPdfPages()
+
+    if (pages.length <= 0) {
+      printWindow.close()
+      return
+    }
+
+    const fileName = `${this.invitation.value.user.name} ${this.invitation.value.user?.detail?.identificationType === "passport" ? "Passport" : "MYKAD"}.pdf`
+    const blob = await PdfPaperUtil.getPdfBlob(pages, 19, fileName, PaperSize.A4, PaperOrientation.Portrait)
+    const blobURL = URL.createObjectURL(blob)
+
+    await nextTick()
+    printWindow.location.href = blobURL
+
+    setTimeout(() => {
+      printWindow.print()
+    }, 500)
   }
 
   //getters
@@ -331,5 +388,19 @@ export abstract class InvitationController {
 
   get removeLabel(): string {
     return this.language.isMalay() ? "Padam" : "Remove"
+  }
+
+  get identificationDocumentWatermarkProps(): PropsIdentificationDocumentWatermark {
+    const detail = this.invitation.value.user.detail
+
+    return new PropsIdentificationDocumentWatermark(
+      this.nricDownloadTitle.value,
+      this.nricDownloadSubtitle.value,
+      detail?.verificationFile?.url ?? "",
+      detail?.verificationFileAlt?.url ?? null,
+      this.nricDownloadPurpose.value,
+      PaperOrientation.Portrait,
+      PaperSize.A4
+    )
   }
 }
