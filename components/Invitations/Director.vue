@@ -7,7 +7,7 @@
       {{ controller.name }}
       <span
         @click="controller.onOpenNricClicked()"
-        class="action-icon"
+        class="action-clickable"
         title="Identification"
       >
         <i
