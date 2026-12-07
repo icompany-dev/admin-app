@@ -57,6 +57,9 @@ export class SendPaymentNoticeController extends BasePopupController {
   selectedPackagingTypes: Ref<string[]> = ref<string[]>([])
   totalPackaging: Ref<number> = ref<number>(0)
 
+  hasCompounds: Ref<boolean[]> = ref<boolean[]>([])
+  compoundAmounts: Ref<number[]> = ref<number[]>([])
+
   constructor(props: PropsSendPaymentNotice, emitEvents: any) {
     super(emitEvents)
 
@@ -148,6 +151,8 @@ export class SendPaymentNoticeController extends BasePopupController {
 
   onAddPricing(): void {
     this.selectedPricings.value.push(new ServicePricing())
+    this.hasCompounds.value.push(false)
+    this.compoundAmounts.value.push(0)
   }
 
   onRemovePricing(index: number): void {
@@ -156,6 +161,8 @@ export class SendPaymentNoticeController extends BasePopupController {
     }
 
     this.selectedPricings.value.splice(index, 1)
+    this.hasCompounds.value.splice(index, 1)
+    this.compoundAmounts.value.splice(index, 1)
   }
 
   onSelectedPricingId(selectedId: string, index: number): void {
@@ -420,6 +427,33 @@ export class SendPaymentNoticeController extends BasePopupController {
       this.newServicePricing.value.config.handlingFees = 0
     }
     this.newServicePricing.value.config.isDsfMandatory = this.newServicePricing.value.config.handlingFees > 0
+  }
+
+  hasCompound(index: number): boolean {
+    return this.hasCompounds.value[index]
+  }
+
+  onHasCompoundClicked(index: number): void {
+    if (index >= this.hasCompounds.value.length) {
+      this.hasCompounds.value.push(false)
+    }
+
+    this.hasCompounds.value[index] = !this.hasCompounds.value[index]
+  }
+
+  compoundAmount(index: number): number {
+    return this.compoundAmounts.value[index] ?? 0
+  }
+
+  onCompountAmountChanged(index: number, event: Event): void {
+    if (index >= this.hasCompounds.value.length) {
+      return
+    }
+
+    let target = event.target as HTMLInputElement
+    let value = target.value
+
+    this.compoundAmounts.value[index] = parseFloat(value)
   }
 
   async createPaymentCartAndNotice(): Promise<void> {
@@ -748,17 +782,20 @@ export class SendPaymentNoticeController extends BasePopupController {
         .filter((pci: PaymentCartItem | null) => {
           return pci !== null
         })
-        .map((pci: PaymentCartItem | null) => {
-          return new PaymentCartItem(pci)
+        .map((pci: PaymentCartItem | null, index: number) => {
+          let paymentCartItem = new PaymentCartItem(pci)
+          paymentCartItem.hasCompound = this.hasCompounds.value[index] ?? false
+          return paymentCartItem
         })
     }
 
-    return this.selectedPricings.value.map((sp: ServicePricing) => {
+    return this.selectedPricings.value.map((sp: ServicePricing, index: number) => {
       let item = new PaymentCartItem()
       item.targetType = this.target.value
       item.targetId = this.targetId.value
       item.discountAmount = this.discountAmount.value
 
+      item.hasCompound = this.hasCompounds.value[index] ?? false
       item.servicePricingId = sp.id
       item.servicePricing = sp
 
