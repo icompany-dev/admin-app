@@ -23,19 +23,21 @@
               </div>
             </div>
             <div class="application-details">
-              <b>{{ controller.itemsToPrepareLabel }}</b>
-              <ol>
-                <li
-                  v-for="(item, i) in controller.itemsToPrepare"
-                  :key="i"
-                >
-                  {{ item }}
-                </li>
-              </ol>
-              <b>{{ controller.deliverToLabel }}</b>
-              <br />
-              <span v-html="controller.deliveryAddress" />
-              <CopyValue :value="controller.deliveryAddressToCopy" />
+              <b>{{ controller.ssm4UAccountDetailsLabel }}</b>
+              <div class="ssm-account-details">
+                <span>
+                  <b>{{ controller.ssm4UIdLabel }}:</b>
+                  &nbsp;
+                  <span :class="{ placeholder: !controller.hasSsm4uId }">{{ controller.ssm4UId }}</span>
+                  <CopyValue :value="controller.ssm4UId" />
+                </span>
+                <span>
+                  <b>{{ controller.ssm4UPasswordLabel }}:</b>
+                  &nbsp;
+                  <span :class="{ placeholder: !controller.hasSsm4uPassword }">{{ controller.ssm4uPassword }}</span>
+                  <CopyValue :value="controller.ssm4uPassword" />
+                </span>
+              </div>
             </div>
           </template>
           <template #nodeOptions>

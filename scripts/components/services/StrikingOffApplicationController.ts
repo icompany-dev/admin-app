@@ -438,7 +438,37 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   }
 
   get applicationDetailsSublabel(): string {
-    return this.language.isMalay() ? "Butiran Setiausaha Syarikat Baharu" : "New Company Secretary Details"
+    return this.language.isMalay()
+      ? "Butiran Akaun SSM4U, Akaun Pengurusan dan lain-lain"
+      : "SSM4U Account Details, Management Account etc."
+  }
+
+  get ssm4UAccountDetailsLabel(): string {
+    return this.language.isMalay() ? "Akaun SSM4U" : "SSM4U Account"
+  }
+
+  get ssm4UIdLabel(): string {
+    return "ID"
+  }
+
+  get hasSsm4uId(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.ssmForYouId ?? "")
+  }
+
+  get ssm4UId(): string {
+    return this.application.value?.ssmForYouId ?? (this.language.isMalay() ? "Tidak Diberi" : "Not Provided")
+  }
+
+  get ssm4UPasswordLabel(): string {
+    return this.language.isMalay() ? "Kata Laluan" : "Password"
+  }
+
+  get hasSsm4uPassword(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.ssmForYouPassword ?? "")
+  }
+
+  get ssm4uPassword(): string {
+    return this.application.value?.ssmForYouPassword ?? (this.language.isMalay() ? "Tidak Diberi" : "Not Provided")
   }
 
   get itemsToPrepareLabel(): string {

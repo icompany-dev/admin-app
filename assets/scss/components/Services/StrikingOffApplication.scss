@@ -1,3 +1,11 @@
 #services-striking-off-application {
-  // Styles go here
+  .ssm-account-details {
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+
+  }
 }
