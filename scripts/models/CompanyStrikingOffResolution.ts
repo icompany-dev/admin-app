@@ -11,6 +11,8 @@ import { CompanyStrikingOffWaiver } from "./CompanyStrikingOffWaiver"
 
 export class CompanyStrikingOffResolution extends Application {
   initiator: CompanyStrikingOffUser = new CompanyStrikingOffUser()
+  ssmForYouId: string | null = null
+  ssmForYouPassword: string | null = null
   applicant: CompanyStrikingOffUser = new CompanyStrikingOffUser()
   application: CompanyStrikingOffApplication | null = null
   checklist: CompanyStrikingOffChecklist | null = null
@@ -38,6 +40,8 @@ export class CompanyStrikingOffResolution extends Application {
   convertFromResponseDetails(data: any): void {
     super.convertFromResponse(data)
     this.initiator = new CompanyStrikingOffUser(data.initiator)
+    this.ssmForYouId = data.ssm_for_you_id ?? null
+    this.ssmForYouPassword = data.ssm_for_you_password ?? null
     this.applicant = new CompanyStrikingOffUser(data.applicant)
     this.application = data.application ? new CompanyStrikingOffApplication(data.application) : null
     this.checklist = data.checklist ? new CompanyStrikingOffChecklist(data.checklist) : null
@@ -66,6 +70,8 @@ export class CompanyStrikingOffResolution extends Application {
   cloneDetails(data: CompanyStrikingOffResolution): void {
     super.clone(data)
     this.initiator = new CompanyStrikingOffUser(data.initiator)
+    this.ssmForYouId = data.ssmForYouId
+    this.ssmForYouPassword = data.ssmForYouPassword
     this.applicant = new CompanyStrikingOffUser(data.applicant)
     this.application = data.application ? new CompanyStrikingOffApplication(data.application) : null
     this.checklist = data.checklist ? new CompanyStrikingOffChecklist(data.checklist) : null
@@ -85,6 +91,8 @@ export class CompanyStrikingOffResolution extends Application {
   getRequestBody(): object {
     return {
       company_id: this.companyId,
+      ssm_for_you_id: this.ssmForYouId,
+      ssm_for_you_password: this.ssmForYouPassword,
       applicant_id: this.applicant.id,
       type: this.preparationData,
       // type: this.type.join(","),
@@ -97,7 +105,7 @@ export class CompanyStrikingOffResolution extends Application {
 
   async create(repository: ReturnType<typeof useCompanyStrikingOffResolutionStore>): Promise<void> {
     if (!this.canSubmit()) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
@@ -105,7 +113,7 @@ export class CompanyStrikingOffResolution extends Application {
     let data = this.getRequestBody()
     const response = await repository.create(data)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
@@ -115,7 +123,7 @@ export class CompanyStrikingOffResolution extends Application {
 
   async update(repository: ReturnType<typeof useCompanyStrikingOffResolutionStore>): Promise<void> {
     if (!this.canSubmit() || StringUtil.isNullOrEmpty(this.id)) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
@@ -123,7 +131,7 @@ export class CompanyStrikingOffResolution extends Application {
     let data = this.getRequestBody()
     const response = await repository.update(this.id, data)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
@@ -133,14 +141,14 @@ export class CompanyStrikingOffResolution extends Application {
 
   async remove(repository: ReturnType<typeof useCompanyStrikingOffResolutionStore>): Promise<void> {
     if (StringUtil.isNullOrEmpty(this.id)) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
 
     const response = await repository.remove(this.id)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
