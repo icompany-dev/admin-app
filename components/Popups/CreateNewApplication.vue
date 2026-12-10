@@ -91,7 +91,6 @@
   watch(
     () => props,
     (newVal) => {
-      console.log("calledd??")
       controller.setDataFromProps(newVal)
     },
     { deep: true }

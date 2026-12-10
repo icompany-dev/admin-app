@@ -77,6 +77,15 @@
                 font-weight: 600;
                 color: var(--bs-danger);
               }
+
+              .clickable {
+                font-size: 15px;
+                cursor: pointer;
+
+                &.edit {
+                  color: var(--bs-icompany-blue);
+                }
+              }
             }
           }
         }

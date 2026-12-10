@@ -133,7 +133,7 @@
   const confirmToDeleteRef = ref(null)
   const sendPaymentNoticeRef = ref(null)
 
-  let controller: SecretarialServicesController<Application> = new ApplicationsController(props, emit)
+  let controller: SecretarialServicesController<Application> // = new ApplicationsController(props, emit)
 
   switch (props.target) {
     case CompanyConstants.TARGET_AMENDMENT_ADDRESS:
@@ -190,6 +190,8 @@
     case CompanyConstants.TARGET_DIRECTOR_RESIGNATION:
       controller = new ResignationOfDirectorsController(props, emit)
       break
+    default:
+      controller = new ApplicationsController(props, emit)
   }
 
   watch(

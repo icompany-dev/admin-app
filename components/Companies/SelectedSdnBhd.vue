@@ -46,6 +46,12 @@
                   :class="controller.subscriptionStatus"
                 >
                   {{ controller.subscriptionExpiryDate }}
+                  <span
+                    class="clickable edit"
+                    @click="controller.onManageSubscriptionClicked()"
+                  >
+                    <i class="fa-regular fa-edit" />
+                  </span>
                 </span>
               </div>
             </div>
@@ -316,6 +322,11 @@
       />
     </template>
     <AttachedNotes v-bind="controller.attachedNotesProps" />
+    <ManageCompanySubscription
+      ref="manageSubscriptionRef"
+      v-bind="controller.manageSubscriptionProps"
+      @updated="controller.onSubscriptionUpdated($event)"
+    />
   </div>
 </template>
 
@@ -331,6 +342,7 @@
   import Documents from "./Documents.vue"
   import LetterCosecResign from "../QuickGenerate/LetterCosecResign.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
+  import ManageCompanySubscription from "../Drawers/ManageCompanySubscription.vue"
   import Overview from "@/components/Companies/Overview.vue"
   import PracticeDirective2Service from "@/components/CompanyServices/PracticeDirective2Service.vue"
   import ReceiptInvoiceService from "@/components/CompanyServices/ReceiptInvoiceService.vue"
@@ -364,6 +376,7 @@
   const letterCosecResignRef = ref(null)
   const appointCosecRef = ref(null)
   const sendEmailRef = ref(null)
+  const manageSubscriptionRef = ref(null)
 
   const controller = new SelectedSdnBhdController(props.companyId, emit)
 
@@ -466,6 +479,14 @@
     () => controller.eventManager.isSendingEmail,
     (newVal) => {
       controller.onEmailTriggered()
+    },
+    { immediate: true }
+  )
+
+  watch(
+    manageSubscriptionRef,
+    (newVal) => {
+      controller.setManageSubscriptionRef(newVal)
     },
     { immediate: true }
   )

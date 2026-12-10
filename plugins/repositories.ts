@@ -143,6 +143,7 @@ import { CompanyStrikingOffRegistrarLetterRepository } from "~/scripts/repositor
 import { CompanyStrikingOffRequirementRepository } from "~/scripts/repositories/CompanyStrikingOffRequirementRepository"
 import { CompanyStrikingOffResolutionRepository } from "~/scripts/repositories/CompanyStrikingOffResolutionRepository"
 import { CompanyStrikingOffWaiverRepository } from "~/scripts/repositories/CompanyStrikingOffWaiverRepository"
+import { CompanySubscriptionRepository } from "~/scripts/repositories/CompanySubscriptionRepository"
 import { CompanySwitchOutRepository } from "~/scripts/repositories/CompanySwitchOutRepository"
 import { CompanyTermOfReferenceRepository } from "~/scripts/repositories/CompanyTermOfReferenceRepository"
 import { CountryRepository } from "~/scripts/repositories/CountryRepository"
@@ -343,6 +344,7 @@ interface Repositories {
   companyStrikingOffRequirements: CompanyStrikingOffRequirementRepository
   companyStrikingOffResolutions: CompanyStrikingOffResolutionRepository
   companyStrikingOffWaivers: CompanyStrikingOffWaiverRepository
+  companySubscriptions: CompanySubscriptionRepository
   companySwitchOuts: CompanySwitchOutRepository
   companyTermOfReferences: CompanyTermOfReferenceRepository
   countries: CountryRepository
@@ -435,12 +437,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "admin/payment-received",
       config.public.apiBaseUrl,
       getAuthToken),
-    adminReminders: new AdminReminderRepository(
-      "admin/reminders",
+    adminReminders: new AdminReminderRepository("admin/reminders",
       "admin/reminder",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     adminSettings: new AdminSettingRepository("admin/settings",
       "admin/setting",
       config.public.apiBaseUrl,
@@ -988,6 +988,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/striking-off/waiver",
       config.public.apiBaseUrl,
       getAuthToken),
+    companySubscriptions: new CompanySubscriptionRepository(
+      "company/subscriptions",
+      "company/subscription",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     companySwitchOuts: new CompanySwitchOutRepository("company/switch-outs",
       "company/switch-out",
       config.public.apiBaseUrl,
@@ -1351,6 +1357,7 @@ declare module "#app" {
       companyStrikingOffRequirements: import("~/scripts/repositories/CompanyStrikingOffRequirementRepository").CompanyStrikingOffRequirementRepository
       companyStrikingOffResolutions: import("~/scripts/repositories/CompanyStrikingOffResolutionRepository").CompanyStrikingOffResolutionRepository
       companyStrikingOffWaivers: import("~/scripts/repositories/CompanyStrikingOffWaiverRepository").CompanyStrikingOffWaiverRepository
+      companySubscriptions: import("~/scripts/repositories/CompanySubscriptionRepository").CompanySubscriptionRepository
       companySwitchOuts: import("~/scripts/repositories/CompanySwitchOutRepository").CompanySwitchOutRepository
       companyTermOfReferences: import("~/scripts/repositories/CompanyTermOfReferenceRepository").CompanyTermOfReferenceRepository
       countries: import("~/scripts/repositories/CountryRepository").CountryRepository
@@ -1555,6 +1562,7 @@ declare module "pinia" {
       companyStrikingOffRequirements: import("~/scripts/repositories/CompanyStrikingOffRequirementRepository").CompanyStrikingOffRequirementRepository
       companyStrikingOffResolutions: import("~/scripts/repositories/CompanyStrikingOffResolutionRepository").CompanyStrikingOffResolutionRepository
       companyStrikingOffWaivers: import("~/scripts/repositories/CompanyStrikingOffWaiverRepository").CompanyStrikingOffWaiverRepository
+      companySubscriptions: import("~/scripts/repositories/CompanySubscriptionRepository").CompanySubscriptionRepository
       companySwitchOuts: import("~/scripts/repositories/CompanySwitchOutRepository").CompanySwitchOutRepository
       companyTermOfReferences: import("~/scripts/repositories/CompanyTermOfReferenceRepository").CompanyTermOfReferenceRepository
       countries: import("~/scripts/repositories/CountryRepository").CountryRepository
