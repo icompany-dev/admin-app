@@ -14,10 +14,12 @@ import { Filter } from "~/scripts/library/Filter"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import type { PaymentOrderItemMandatory } from "~/scripts/models/PaymentOrderItemMandatory"
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
-import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { CompanyDocument } from "~/scripts/types/CompanyDocument"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { FileZipper } from "~/scripts/utils/FileZipper"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
+import type { File as UploadedFile } from "~/scripts/models/File"
+import type { CompanyStrikingOffDocument } from "~/scripts/models/CompanyStrikingOffDocument"
 
 export class StrikingOffApplicationController extends ApplicationController<CompanyStrikingOffResolution> {
   resolutionsRef: any | null = null
@@ -26,6 +28,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   isShowDocuments: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
 
+  isDownloadingUploadedDocuments: Ref<boolean> = ref<boolean>(false)
   isDownloadingAllDocuments: Ref<boolean> = ref<boolean>(false)
   isDownloadingResolutions: Ref<boolean> = ref<boolean>(false)
   isDownloadingStatutory: Ref<boolean> = ref<boolean>(false)
@@ -68,6 +71,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
     this.isShowCompleted.value = false
 
     this.emitEvents("documentSelected", DocumentTargets.TARGET_RECEIPT)
+    this.emitEvents("showPdf", "")
   }
 
   onApplicationDetailsClicked(): void {
@@ -76,7 +80,13 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
     this.isShowDocuments.value = false
     this.isShowCompleted.value = false
 
-    this.emitEvents("documentSelected", DocumentTargets.TARGET_SWITCH_OUT_LETTER)
+    if (this.hasUploadedDocuments) {
+      this.emitEvents("documentSelected", "")
+      this.emitEvents("showPdf", this.uploadedDocuments[0].url)
+    } else {
+      this.emitEvents("documentSelected", DocumentTargets.TARGET_RECEIPT)
+      this.emitEvents("showPdf", "")
+    }
   }
 
   onHandoverDetailsClicked(): void {
@@ -86,13 +96,43 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
     this.isShowCompleted.value = false
 
     this.emitEvents("documentSelected", DocumentTargets.TARGET_SWITCH_OUT_DOCUMENT)
+    this.emitEvents("showPdf", "")
+  }
+
+  onUploadedDocumentClicked(file: UploadedFile): void {
+    if (!StringUtil.isNullOrEmpty(file.url)) {
+      this.emitEvents("documentSelected", "")
+      this.emitEvents("showPdf", file.url)
+    } else {
+      this.emitEvents("documentSelected", DocumentTargets.TARGET_RECEIPT)
+      this.emitEvents("showPdf", "")
+    }
   }
 
   async onDownloadClicked(): Promise<void> {
-    await nextTick()
-    this.emitEvents("download")
+    if (this.isDownloadingUploadedDocuments.value) {
+      return
+    }
 
-    // we need to also download other documents
+    this.isDownloadingUploadedDocuments.value = true
+
+    try {
+      let companyDocuments = this.uploadedDocuments.map((f: UploadedFile) => {
+        return new CompanyDocument(f.id, false, f.name, f.url, false, new Date(f.createdAt ?? ""))
+      })
+
+      await this.downloadAndZipDocuments(companyDocuments, "Documents for Striking Off.zip")
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingUploadedDocuments.value = false
+    }
   }
 
   async onPrintClicked(): Promise<void> {
@@ -469,6 +509,28 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
 
   get ssm4uPassword(): string {
     return this.application.value?.ssmForYouPassword ?? (this.language.isMalay() ? "Tidak Diberi" : "Not Provided")
+  }
+
+  get uploadedDocumentsLabel(): string {
+    return this.language.isMalay() ? "Dokumen yang Dimuat Naik" : "Uploaded Documents"
+  }
+
+  get hasUploadedDocuments(): boolean {
+    return this.uploadedDocuments.length > 0
+  }
+
+  get noUploadedDocument(): string {
+    return this.language.isMalay() ? "Tiada Dokumen yang Dimuat Naik" : "No Documents Uploaded"
+  }
+
+  get uploadedDocuments(): UploadedFile[] {
+    if (!this.application.value) {
+      return []
+    }
+
+    return this.application.value.uploadedDocuments.map((up: CompanyStrikingOffDocument) => {
+      return up.file
+    })
   }
 
   get itemsToPrepareLabel(): string {

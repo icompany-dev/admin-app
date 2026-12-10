@@ -10,23 +10,54 @@
         @paymentOrderId="controller.onPaymentOrderIdUpdated($event)"
         @documentSelected="controller.onDocumentTargetSelected($event)"
         @download="controller.onDownloadClicked()"
+        @showPdf="controller.onShowPdf($event)"
       />
     </div>
     <div class="document-container">
-      <component
-        ref="documentRef"
-        :is="activeDocumentComponent"
-        :company-id="controller.companyId.value"
-        :view-type="'existing'"
-        :application-id="controller.applicationId.value"
-        :target-id="controller.paymentOrderId.value"
-        :target-type="controller.target"
-      />
+      <TransitionGroup name="slide-left">
+        <component
+          v-if="!controller.showPdfViewer"
+          ref="documentRef"
+          :is="activeDocumentComponent"
+          :company-id="controller.companyId.value"
+          :view-type="'existing'"
+          :application-id="controller.applicationId.value"
+          :target-id="controller.paymentOrderId.value"
+          :target-type="controller.target"
+        />
+        <PdfViewer
+          v-if="controller.showPdfViewer"
+          :company-id="controller.application.value.companyId"
+          :pdf-url="controller.pdfUrl.value"
+          :filename="'filename.pdf'"
+          :can-zoom="false"
+          @zoom="controller.onZoomPdf($event)"
+        />
+      </TransitionGroup>
+      <Teleport to="body">
+        <Transition name="fade">
+          <div
+            class="document-view show"
+            v-if="controller.zoomLevel.value > 0"
+            @click.self="controller.onMinimizePdf()"
+          >
+            <PdfViewer
+              :company-id="controller.application.value.companyId"
+              :pdf-url="controller.pdfUrl.value"
+              :filename="'filename.pdf'"
+              :can-zoom="false"
+              :zoom-level="1"
+              @zoom="controller.onMinimizePdf()"
+            />
+          </div>
+        </Transition>
+      </Teleport>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
+  import PdfViewer from "@/components/DocumentViewers/PdfViewer.vue"
   import ReceiptInvoiceService from "../CompanyServices/ReceiptInvoiceService.vue"
   import StrikingOffApplication from "../Services/StrikingOffApplication.vue"
   import { StrikingOffController } from "~/scripts/components/secretarial-services/StrikingOffController"

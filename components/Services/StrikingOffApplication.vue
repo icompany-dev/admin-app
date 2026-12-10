@@ -38,11 +38,29 @@
                   <CopyValue :value="controller.ssm4uPassword" />
                 </span>
               </div>
+              <br />
+              <b>{{ controller.uploadedDocumentsLabel }}</b>
+              <template v-if="!controller.hasUploadedDocuments">
+                <br />
+                <span class="placeholder">{{ controller.noUploadedDocument }}</span>
+              </template>
+              <ol v-if="controller.hasUploadedDocuments">
+                <li v-for="(file, i) in controller.uploadedDocuments">
+                  <span
+                    class="clickable"
+                    @click="controller.onUploadedDocumentClicked(file)"
+                  >
+                    {{ file.name }}
+                  </span>
+                </li>
+              </ol>
             </div>
           </template>
           <template #nodeOptions>
             <button
               class="btn btn-pill btn-primary"
+              :class="{ 'is-loading': controller.isDownloadingUploadedDocuments.value }"
+              :disabled="controller.isDownloadingUploadedDocuments.value || !controller.hasUploadedDocuments"
               @click="controller.onDownloadClicked()"
             >
               {{ controller.downloadLabel }}

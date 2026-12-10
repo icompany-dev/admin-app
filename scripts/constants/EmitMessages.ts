@@ -58,6 +58,7 @@ export class EmitMessages {
     "hide",
     "convertToForms",
     "dataUpdated",
+    "showPdf",
   ]
   static POPUPS: string[] = [this.BACK, this.PROCEED, this.UPLOADED, this.SUCCESS]
 }
