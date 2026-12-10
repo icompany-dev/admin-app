@@ -37,7 +37,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
 
   isCompleting: Ref<boolean> = ref<boolean>(false)
 
-  isSendingZipEmail: Ref<boolean> = ref<boolean>(false)
+  isSendingEmail: Ref<boolean> = ref<boolean>(false)
   zipFilesForEmail: Ref<File[]> = ref<File[]>([])
 
   sendEmailRef: any | null = null
@@ -155,7 +155,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
 
       let targetId = this.application.value?.id ?? ""
       let repository = useCompanyStore()
-      await repository.postService(CompanyConstants.TARGET_SWITCH_OUT, targetId, true)
+      await repository.postService(CompanyConstants.TARGET_STRIKING_OFF_RESOLUTION, targetId, true)
 
       if (repository.error !== null) {
         throw repository.error
@@ -328,53 +328,16 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   }
 
   async onSendEmailClicked(): Promise<void> {
-    if (!this.application.value || this.isSendingZipEmail.value) {
+    if (!this.application.value || this.isSendingEmail.value) {
       return
     }
 
-    this.isSendingZipEmail.value = true
+    this.isSendingEmail.value = true
     try {
-      let toastTitle = this.language.isMalay()
-        ? "Kami sedang memuat turun semua dokumen untuk email. Sila tunggu sebentar."
-        : "We are downloading all the documents and preparing the email. Please wait."
-      let toastMessage = this.language.isMalay()
-        ? "Proses ini akan mengambil sedikit masa."
-        : "This process might take some time."
-      let toast = new Toast(toastTitle, toastMessage)
-      toast.warning()
-
-      let files: File[] = []
-      let promises = [
-        this.zipResolutions().then((file: File | null) => {
-          if (file) {
-            files.push(file)
-          }
-        }),
-        this.zipStatutories().then((file: File | null) => {
-          if (file) {
-            files.push(file)
-          }
-        }),
-        this.zipOthers().then((file: File | null) => {
-          if (file) {
-            files.push(file)
-          }
-        }),
-        this.zipVouchers().then((file: File | null) => {
-          if (file) {
-            files.push(file)
-          }
-        }),
-      ]
-
-      await Promise.all(promises)
-
-      this.zipFilesForEmail.value = files
-
       if (this.sendEmailRef) {
         this.sendEmailRef.show()
       } else {
-        this.isSendingZipEmail.value = false
+        this.isSendingEmail.value = false
       }
     } catch (e) {
       if (e instanceof Error) {
@@ -457,12 +420,12 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   }
 
   onSendEmailCompleted(): void {
-    this.isSendingZipEmail.value = false
+    this.isSendingEmail.value = false
   }
 
   //getters
   get serviceName(): string {
-    return this.language.isMalay() ? "Tukar ke Setiausaha Baharu" : "Switch Out"
+    return this.language.isMalay() ? "Striking Off" : "Striking Off"
   }
 
   get paymentApplicationNodeProps(): PropsServiceApplicationNode {
@@ -664,7 +627,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   }
 
   get sendEmailLabel(): string {
-    return this.language.isMalay() ? "Hantar melalui Emel" : "Send via Email"
+    return this.language.isMalay() ? "Hantar Emel" : "Send Email"
   }
 
   get isShipped(): boolean {
@@ -707,30 +670,15 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
       return false
     }
 
-    return (
-      this.application.value.status === StatusConstants.CONVERTED ||
-      this.application.value.status === StatusConstants.COMPLETED
-    )
+    return this.application.value.status === StatusConstants.CONVERTED
   }
 
   get applicationCompletedLabel(): string {
-    return this.language.isMalay() ? "Dokumen Dihantar" : "Documents Delivered"
+    return this.language.isMalay() ? "Striking Off Selesai" : "Striking Off Completed"
   }
 
   get completedSublabel(): string {
-    return this.language.isMalay() ? "(Status Penghantaran Dokumen)" : "(Document Delivery Status)"
-  }
-
-  get completedStatus(): string {
-    if (!this.isCompleted) {
-      return this.language.isMalay() ? "Menunggu pengesahan dari klien" : "Pending confirmation from client"
-    }
-
-    let time = useLocalTime()
-
-    let completedAt = time.formatDateOnlyFull(this.application.value?.completedAt ?? "")
-
-    return this.language.isMalay() ? `Disahkan pada ${completedAt}` : `Confirmed on ${completedAt}`
+    return this.language.isMalay() ? "Muat Naik Notis Berkanun" : "Upload Statutory Notice"
   }
 
   get markCompletedLabel(): string {
@@ -740,7 +688,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   get sendEmailProps(): PropsSendEmail {
     let props = new PropsSendEmail()
 
-    if (this.isSendingZipEmail.value) {
+    if (this.isSendingEmail.value) {
       props.files = this.zipFilesForEmail.value
     }
 

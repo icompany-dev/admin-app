@@ -107,10 +107,19 @@
               </div>
             </div>
             <div class="application-details">
-              {{ controller.completedStatus }}
+              <!-- {{ controller.completedStatus }} -->
             </div>
           </template>
-          <template #nodeOptions></template>
+          <template #nodeOptions>
+            <button
+              class="btn btn-pill btn-primary"
+              :class="{ 'is-loading': controller.isSendingEmail.value }"
+              :disabled="controller.isCompleting.value || controller.isSendingEmail.value"
+              @click="controller.onSendEmailClicked()"
+            >
+              {{ controller.sendEmailLabel }}
+            </button>
+          </template>
           <template #nodeActions>
             <button
               class="btn btn-pill btn-submit"
@@ -152,7 +161,17 @@
 
   const emit = defineEmits(EmitMessages.APPLICATION_SERVICES)
 
+  const sendEmailRef = ref(null)
+
   const controller = new StrikingOffApplicationController(props, emit)
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
+    },
+    { immediate: true }
+  )
 </script>
 
 <style lang="scss">
