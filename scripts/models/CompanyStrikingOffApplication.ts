@@ -152,4 +152,35 @@ export class CompanyStrikingOffApplication extends Application {
 
     this.convertFromResponseDetails(response)
   }
+
+  // Utilities
+  get isPageOneInformationComplete(): boolean {
+    if (this.isOperating && StringUtil.isNullOrEmpty(this.operatingSinceDate)) {
+      return false
+    }
+
+    if (this.hasOutstandingPenalty) {
+      return (
+        !StringUtil.isNullOrEmpty(this.applyOrAppealCompound) && !StringUtil.isNullOrEmpty(this.waivedOrReducedCompound)
+      )
+    }
+
+    return true
+  }
+
+  get isPageTwoInformationComplete(): boolean {
+    if (this.isAHoldingCompany) {
+      return !StringUtil.isNullOrEmpty(this.holdingCompanyName?.trim() ?? "")
+    }
+
+    return true
+  }
+
+  get isDeclarationInformationComplete(): boolean {
+    if (StringUtil.isNullOrEmpty(this.strikingOffId)) {
+      return false
+    }
+
+    return this.isPageOneInformationComplete && this.isPageTwoInformationComplete
+  }
 }

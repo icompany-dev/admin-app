@@ -5,3 +5,8 @@ export enum StrikingOffType {
   UserTakeFullResponsibilities = "user-take-full-responsibilities",
   NoneOfTheAbove = "none-of-the-above",
 }
+
+export enum StrikingOffDocument {
+  Section550 = "striking-off-section-550",
+  CoverLetter = "striking-off-covering-letter",
+}

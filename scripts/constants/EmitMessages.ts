@@ -30,6 +30,15 @@ export class EmitMessages {
   static REMOVED: string = "removed"
   static SUCCESS: string = "success"
   static SHOW_DOCUMENT: string = "showDocument"
+  static ZOOM_OUT: string = "zoomOut"
+  static ZOOM_IN: string = "zoomIn"
+  static UPDATING_DOCUMENT: string = "updatingDocument"
+  static DOCUMENT_UPDATED: string = "documentUpdated"
+  static DOCUMENT_READY: string = "documentReady"
+  static MAKE_PAYMENT: string = "makePayment"
+  static UPDATE_PASCA: string = "updatePasca"
+  static ACKNOWLEDGE_SERVICE: string = "acknowledgeService"
+  static APPLICATION_UPDATED: string = "applicationUpdated"
 
   static COMPANY_SERVICES: string[] = [
     this.BACK,
@@ -61,4 +70,16 @@ export class EmitMessages {
     "showPdf",
   ]
   static POPUPS: string[] = [this.BACK, this.PROCEED, this.UPLOADED, this.SUCCESS]
+
+  static APPLICATION_DOCUMENT_SERVICE: string[] = [
+    this.BACK,
+    this.ZOOM_OUT,
+    this.ZOOM_IN,
+    this.APPLICATION_UPDATED,
+    this.SIGNED,
+    this.UPDATING_DOCUMENT,
+    this.DOCUMENT_UPDATED,
+    this.DOCUMENT_READY,
+    this.MAKE_PAYMENT,
+  ]
 }

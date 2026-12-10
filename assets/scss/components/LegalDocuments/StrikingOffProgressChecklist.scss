@@ -1,0 +1,110 @@
+#legal-documents-striking-off-progress-checklist {
+
+  .company-name,
+  .checklist-title,
+  .checklist-section-title,
+  .checklist-status {
+    text-transform: uppercase;
+  }
+
+  .checklist-title {
+    margin-top: 2em;
+    font-size: 16px;
+  }
+
+  .checklist-content {
+    margin-bottom: 16px;
+  }
+
+  .checklist-section-title {
+    margin: 16px 0 24px;
+    font-size: 14px;
+  }
+
+  .checklists-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .checklist {
+    display: flex;
+    gap: 12px;
+    padding: 4px;
+    cursor: pointer;
+    transition: padding 0.3s ease-out;
+
+    &:hover {
+      box-shadow: var(--box-shadow);
+      padding: 4px 8px;
+    }
+  }
+
+  .checklist-box {
+    display: flex;
+    flex: 0 0 50px;
+    align-items: center;
+    justify-content: center;
+    height: 50px;
+    border: 1px solid var(--bs-gray-500);
+    border-radius: 3px;
+
+    i {
+      font-size: 30px;
+    }
+
+    &.is-complete {
+      background-color: var(--bs-icompany-purple-lightest);
+      color: var(--bs-primary);
+    }
+  }
+
+  .checklist-details {
+    padding: 5px;
+  }
+
+  .checklist-item-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .checklist-item-title {
+    color: var(--bs-icompany-purple);
+    font-size: 14px;
+  }
+
+  .checklist-status {
+    padding: 1px 8px;
+    border-radius: 5px;
+    background-color: var(--bs-icompany-orange);
+    color: var(--bs-white);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .checklist-notes {
+    margin-top: 16px;
+    padding: 10px 15px;
+    border-radius: 4px;
+    background-color: var(--bs-gray-200);
+  }
+
+  .checklist-note-list {
+    margin-top: 3px;
+    font-size: 12px;
+  }
+
+  .ssm4u-registration-link {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 10px;
+
+    img {
+      display: block;
+      border-radius: 4px;
+    }
+  }
+}

@@ -8,6 +8,7 @@ import { CompanyStrikingOffDocument } from "./CompanyStrikingOffDocument"
 import { CompanyStrikingOffRegistrarLetter } from "./CompanyStrikingOffRegistrarLetter"
 import { CompanyStrikingOffUser } from "./CompanyStrikingOffUser"
 import { CompanyStrikingOffWaiver } from "./CompanyStrikingOffWaiver"
+import { StatusConstants } from "../constants/Status"
 
 export class CompanyStrikingOffResolution extends Application {
   initiator: CompanyStrikingOffUser = new CompanyStrikingOffUser()
@@ -20,7 +21,7 @@ export class CompanyStrikingOffResolution extends Application {
   waiverLetters: CompanyStrikingOffWaiver[] = []
   clearanceDisclaimerLetter: CompanyStrikingOffClearance[] = []
   uploadedDocuments: CompanyStrikingOffDocument[] = []
-  type: string[] = []
+  type: string = ""
 
   preparationData: string = ""
 
@@ -156,5 +157,136 @@ export class CompanyStrikingOffResolution extends Application {
     }
 
     return response
+  }
+
+  async retry(repository: ReturnType<typeof useCompanyStrikingOffResolutionStore>): Promise<void> {
+    if (!this.id || this.status !== StatusConstants.CANCELLED) {
+      let error: Error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    const application = new CompanyStrikingOffResolution(this)
+    application.preparationData = this.preparationData || this.type
+    application.status = StatusConstants.PAID
+
+    await application.update(repository)
+
+    if (application.status !== StatusConstants.PAID) {
+      let error: Error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    this.cloneDetails(application)
+    this.preparationData = application.type
+  }
+
+  // Utilities
+  get isDeclarationInformationComplete(): boolean {
+    return this.application?.isDeclarationInformationComplete ?? false
+  }
+
+  get uploadedManagementAccounts(): CompanyStrikingOffDocument[] {
+    return this.uploadedDocuments.filter((document) => {
+      return document.type === "management-account"
+    })
+  }
+
+  get hasUploadedManagementAccount(): boolean {
+    return this.uploadedManagementAccounts.length > 0
+  }
+
+  getResolutionSignatureProgress(
+    role: "director" | "shareholder",
+    requiredSigners: ReadonlyArray<{ email: string }>,
+    currentUserEmail: string
+  ) {
+    const normalizeEmail = (email: string) => (email ?? "").trim().toLowerCase()
+
+    const signedEmails = new Set(
+      this.signatureGroups
+        .filter((signature) => signature.group?.target === role)
+        .map((signature) => normalizeEmail(signature.email))
+        .filter(Boolean)
+    )
+
+    const pendingSigners = requiredSigners.filter((signer) => {
+      return !signedEmails.has(normalizeEmail(signer.email))
+    })
+
+    const userEmail = normalizeEmail(currentUserEmail)
+    const isComplete = requiredSigners.length > 0 && pendingSigners.length === 0
+
+    const showSignatureProgress =
+      this.status === StatusConstants.CONFIRMED ||
+      this.status === StatusConstants.READY ||
+      this.status === StatusConstants.COMPLETED
+
+    const isWaitingForOthers =
+      showSignatureProgress &&
+      !!userEmail &&
+      pendingSigners.length > 0 &&
+      pendingSigners.every((signer) => {
+        const email = normalizeEmail(signer.email)
+        return !!email && email !== userEmail
+      })
+
+    return { isComplete, isWaitingForOthers }
+  }
+
+  hasCompletedMySignatures(
+    userId: string,
+    userEmail: string,
+    directors: ReadonlyArray<{ email: string; isResignationInProgress: boolean }>,
+    shareholders: ReadonlyArray<{ email: string }>
+  ): boolean {
+    const email = (userEmail ?? "").trim().toLowerCase()
+
+    if (!userId || !email) {
+      return false
+    }
+
+    const matchesEmail = (value?: string | null): boolean => {
+      return (value ?? "").trim().toLowerCase() === email
+    }
+
+    const hasSignedRole = (role: "director" | "shareholder"): boolean => {
+      return this.signatureGroups.some((signature) => {
+        return signature.group?.target === role && matchesEmail(signature.email)
+      })
+    }
+
+    const myRequiredSignatures: boolean[] = []
+
+    if (directors.some((director) => !director.isResignationInProgress && matchesEmail(director.email))) {
+      myRequiredSignatures.push(hasSignedRole("director"))
+    }
+
+    if (shareholders.some((shareholder) => matchesEmail(shareholder.email))) {
+      myRequiredSignatures.push(hasSignedRole("shareholder"))
+    }
+
+    const declaration = this.application
+    const declarationApplicantId = declaration?.applicantId || this.applicant.id
+    const declarationApplicantEmail = declaration?.applicant?.email || this.applicant.email
+
+    if (declarationApplicantId === userId || matchesEmail(declarationApplicantEmail)) {
+      myRequiredSignatures.push(!!(declaration?.signatureId || declaration?.signature))
+    }
+
+    for (const letter of this.clearanceDisclaimerLetter) {
+      if (letter.applicantId === userId || matchesEmail(letter.applicant?.email)) {
+        myRequiredSignatures.push(!!(letter.signatureId || letter.signature))
+      }
+    }
+
+    return myRequiredSignatures.length > 0 && myRequiredSignatures.every(Boolean)
+  }
+
+  get canUploadManagementAccount(): boolean {
+    return (
+      !!this.id && !!this.status && this.status !== StatusConstants.DRAFT && this.status !== StatusConstants.PENDING
+    )
   }
 }
