@@ -1,5 +1,8 @@
 import { PDFDocument, PDFPage } from "pdf-lib"
-import ThirdSchedule from "~/components/LegalDocuments/ThirdSchedule.vue"
+import * as pdfjsLib from "pdfjs-dist"
+import pdfWorkerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url"
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl
+
 import { DocumentsAndForms } from "~/scripts/library/DocumentsAndForms"
 import { Error } from "~/scripts/library/Error"
 import { Filter } from "~/scripts/library/Filter"
@@ -245,7 +248,7 @@ export class DocumentsController {
     }
   }
 
-  async onPrintClicked(): Promise<void> {
+  async onPrintColouredClicked(): Promise<void> {
     if (this.isPrinting.value) {
       return
     }
@@ -322,6 +325,135 @@ export class DocumentsController {
       }
     } finally {
       this.isPrinting.value = false
+    }
+  }
+
+  async onPrintClicked(): Promise<void> {
+    if (this.isPrinting.value) {
+      return
+    }
+
+    this.isPrinting.value = true
+
+    try {
+      let promises = this.selectedDocuments.value
+        .filter((cd: CompanyDocument) => {
+          return !StringUtil.isNullOrEmpty(cd.fileUrl)
+        })
+        .map(async (cd: CompanyDocument) => {
+          try {
+            let response = await fetch(cd.fileUrl ?? "")
+            if (!response.ok) {
+              return null
+            }
+
+            return {
+              name: cd.documentName || "Document",
+              buffer: await response.arrayBuffer(),
+            }
+          } catch (e) {
+            return null
+          }
+        })
+
+      const fetchedDocs = (await Promise.all(promises)).filter(Boolean)
+
+      const mergedPdf = await PDFDocument.create()
+      const encryptedBuffers: ArrayBuffer[] = []
+      let hasMergeablePages = false
+
+      for (const doc of fetchedDocs) {
+        if (!doc?.buffer) {
+          continue
+        }
+
+        try {
+          await this.appendGrayscalePages(mergedPdf, doc.buffer)
+          hasMergeablePages = true
+        } catch (e) {
+          encryptedBuffers.push(doc.buffer)
+        }
+      }
+
+      if (hasMergeablePages) {
+        const mergedBytes = await mergedPdf.save()
+        this.openAndPrintBlob(new Blob([mergedBytes], { type: "application/pdf" }))
+      }
+
+      for (const encBuffer of encryptedBuffers) {
+        this.openAndPrintBlob(new Blob([encBuffer], { type: "application/pdf" }))
+      }
+    } catch (e) {
+      console.error(e)
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isPrinting.value = false
+    }
+  }
+
+  private async appendGrayscalePages(targetPdf: PDFDocument, buffer: ArrayBuffer): Promise<void> {
+    const loadingTask = pdfjsLib.getDocument({ data: buffer.slice(0) })
+    const pdf = await loadingTask.promise
+
+    for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+      const page = await pdf.getPage(pageNum)
+      const originalViewport = page.getViewport({ scale: 1.0 })
+      const renderViewport = page.getViewport({ scale: 2.0 })
+
+      const canvas = document.createElement("canvas")
+      const context = canvas.getContext("2d", { willReadFrequently: true })
+      if (!context) {
+        let error = new Error()
+        error.type = Error.ERROR_TYPE_DATA
+        error.title = "Canvas not found"
+        throw error
+      }
+
+      canvas.width = renderViewport.width
+      canvas.height = renderViewport.height
+
+      // 1. Render original page onto canvas
+      await page.render({
+        canvas: canvas,
+        canvasContext: context,
+        viewport: renderViewport,
+      }).promise
+
+      // 2. Manually strip all RGB color data pixel-by-pixel (works in every browser)
+      const imageData = context.getImageData(0, 0, canvas.width, canvas.height)
+      const data = imageData.data
+      for (let i = 0; i < data.length; i += 4) {
+        // Standard Rec. 709 luminance formula
+        const gray = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]
+        data[i] = gray // Red
+        data[i + 1] = gray // Green
+        data[i + 2] = gray // Blue
+        // data[i + 3] is Alpha — leave untouched
+      }
+      context.putImageData(imageData, 0, 0)
+
+      // 3. Embed the pure grayscale image into the merged PDF
+      const imgDataUrl = canvas.toDataURL("image/jpeg", 0.92)
+      const embeddedImg = await targetPdf.embedJpg(imgDataUrl)
+
+      const newPage = targetPdf.addPage([originalViewport.width, originalViewport.height])
+      newPage.drawImage(embeddedImg, {
+        x: 0,
+        y: 0,
+        width: originalViewport.width,
+        height: originalViewport.height,
+      })
+
+      // Free memory
+      canvas.width = 0
+      canvas.height = 0
     }
   }
 
@@ -568,18 +700,35 @@ export class DocumentsController {
         iconClass: this.isDownloading.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isDownloading.value,
       }),
-      new ActionTrayElement("print", this.onPrintClicked.bind(this), {
-        label: new ActionTrayLabel("Print", "Cetak"),
-        isDisabled: !this.canCarryOutActions,
-        iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
-        isIconStart: this.isPrinting.value,
-      }),
       new ActionTrayElement("email", this.onEmailClicked.bind(this), {
         label: new ActionTrayLabel("Email", "Emel"),
         isDisabled: !this.canCarryOutActions,
         iconClass: this.isEmailing.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isEmailing.value,
       }),
+      new ActionTrayDropdown(
+        "print",
+        {
+          label: new ActionTrayLabel("Print", "Cetak"),
+          isDisabled: !this.canCarryOutActions,
+          iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
+          isIconStart: this.isPrinting.value,
+        },
+        [
+          new ActionTrayElement("print-bw", this.onPrintClicked.bind(this), {
+            label: new ActionTrayLabel("Black & White", "Hitam & Putih"),
+            isDisabled: !this.canCarryOutActions,
+            iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
+            isIconStart: this.isPrinting.value,
+          }),
+          new ActionTrayElement("print-color", this.onPrintColouredClicked.bind(this), {
+            label: new ActionTrayLabel("With Colours", "Berwarna"),
+            isDisabled: !this.canCarryOutActions,
+            iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
+            isIconStart: this.isPrinting.value,
+          }),
+        ]
+      ),
       new ActionTrayDropdown(
         "more",
         {
