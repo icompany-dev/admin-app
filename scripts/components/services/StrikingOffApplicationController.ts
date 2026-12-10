@@ -678,7 +678,7 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
   }
 
   get completedSublabel(): string {
-    return this.language.isMalay() ? "Muat Naik Notis Berkanun" : "Upload Statutory Notice"
+    return this.language.isMalay() ? "Maklum kepada Pengarah" : "Notify Directors"
   }
 
   get markCompletedLabel(): string {
