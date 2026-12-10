@@ -84,12 +84,12 @@
             <div class="application-details"></div>
           </template>
           <template #nodeOptions>
-            <button
+            <!-- <button
               class="btn btn-pill btn-primary"
               @click="controller.onDownloadClicked()"
             >
               {{ controller.downloadLabel }}
-            </button>
+            </button> -->
           </template>
           <template #nodeActions></template>
         </ApplicationNode>

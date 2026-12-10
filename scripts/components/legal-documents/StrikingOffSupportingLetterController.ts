@@ -10,6 +10,7 @@ import { CompanyStrikingOffRequirement } from "~/scripts/models/CompanyStrikingO
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { StatusConstants } from "~/scripts/constants/Status"
 import type { RefSymbol } from "@vue/reactivity"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 
 export class StrikingOffSupportingLetterController {
   companyId: Ref<string> = ref<string>("")
@@ -34,6 +35,8 @@ export class StrikingOffSupportingLetterController {
   ssmName: string = "SURUHANJAYA SYARIKAT MALAYSIA"
   ssmAddress: any = SsmInformation.ADDRESS_LIST[0]
 
+  documentRef: any | null = null
+
   constructor(companyId: string, emitEvents: any = null) {
     this.emitEvents = emitEvents
 
@@ -42,6 +45,10 @@ export class StrikingOffSupportingLetterController {
 
   async init(companyId: string): Promise<void> {
     await Promise.all([this.setUser(), this.setCompanyId(companyId)])
+  }
+
+  setDocumentRef(documentRef: any): void {
+    this.documentRef = documentRef
   }
 
   async setUser(): Promise<void> {
@@ -195,6 +202,16 @@ export class StrikingOffSupportingLetterController {
     }
 
     return time.formatDateOnlyFull(this.requirement.value.lastDateOfOperation)
+  }
+
+  async getPdfPages(): Promise<HTMLElement[]> {
+    if (!this.documentRef) {
+      return []
+    }
+
+    let pages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    return pages
   }
 
   registrationNumberNew(): string {

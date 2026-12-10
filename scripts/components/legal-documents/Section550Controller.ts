@@ -13,6 +13,7 @@ import { CurrentUser } from "~/scripts/utils/CurrentUser"
 import { PaperOrientation } from "~/scripts/constants/Paper"
 import { File } from "~/scripts/models/File"
 import { StatusConstants } from "~/scripts/constants/Status"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 
 export class Section550Controller {
   companyId: Ref<string> = ref<string>("")
@@ -34,6 +35,8 @@ export class Section550Controller {
 
   paperOrientation: string = PaperOrientation.Portrait
 
+  documentRef: any | null = null
+
   constructor(companyId: string, emitEvents: any = null) {
     this.emitEvents = emitEvents
 
@@ -42,6 +45,10 @@ export class Section550Controller {
 
   async init(companyId: string): Promise<void> {
     await Promise.all([this.setUser(), this.setCompanyId(companyId)])
+  }
+
+  setDocumentRef(documentRef: any): void {
+    this.documentRef = documentRef
   }
 
   async setUser(): Promise<void> {
@@ -198,6 +205,16 @@ export class Section550Controller {
   async refreshData(): Promise<void> {
     await this.fetchApplication()
     this.setSignatureItem()
+  }
+
+  async getPdfPages(): Promise<HTMLElement[]> {
+    if (!this.documentRef) {
+      return []
+    }
+
+    let pages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    return pages
   }
 
   getApplicationData(): CompanyStrikingOffApplication {

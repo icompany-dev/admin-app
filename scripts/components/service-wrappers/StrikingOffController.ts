@@ -18,6 +18,8 @@ import { CompanyStrikingOffRegistrarLetter } from "~/scripts/models/CompanyStrik
 import { Toast } from "~/scripts/library/Toast"
 import { StatusConstants } from "~/scripts/constants/Status"
 import { CompanyStrikingOffClearance } from "~/scripts/models/CompanyStrikingOffClearance"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
+import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 
 export class StrikingOffController
   extends ServiceController
@@ -820,6 +822,46 @@ export class StrikingOffController
     }
 
     return this.isInPreviewMode.value ? "PREVIEW" : "DRAFT"
+  }
+
+  async downloadSupportingLetter(): Promise<void> {
+    if (!this.supportingLetterRef) {
+      return
+    }
+
+    try {
+      let pages = await this.supportingLetterRef.getPdfPages()
+
+      await PdfPaperUtil.generatePdfFile(pages, 19, "Supporting Letter.pdf", PaperSize.A4, PaperOrientation.Portrait)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    }
+  }
+
+  async downloadSection550(): Promise<void> {
+    if (!this.section550Ref) {
+      return
+    }
+
+    try {
+      let pages = await this.section550Ref.getPdfPages()
+
+      await PdfPaperUtil.generatePdfFile(pages, 19, "Section 550.pdf", PaperSize.A4, PaperOrientation.Portrait)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    }
   }
 
   get resolutionDocumentProps() {

@@ -2,6 +2,7 @@
   <div
     id="striking-off-application-printables"
     class="legal-document-section-550"
+    ref="documentRef"
   >
     <div
       v-if="controller.isLoading.value"
@@ -486,6 +487,8 @@
 
   const emit = defineEmits(["signed"])
 
+  const documentRef = ref(null)
+
   const controller = new Section550Controller(props.companyId, emit)
 
   watch(
@@ -495,9 +498,18 @@
     }
   )
 
+  watch(
+    documentRef,
+    (newVal) => {
+      controller.setDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
   defineExpose({
     getApplicationData: controller.getApplicationData.bind(controller),
     refreshData: controller.refreshData.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller),
   })
 </script>
 

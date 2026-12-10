@@ -157,6 +157,10 @@
     },
     { immediate: true }
   )
+
+  defineExpose({
+    downloadSupportingLetter: controller.downloadSupportingLetter.bind(controller),
+  })
 </script>
 
 <style lang="scss">

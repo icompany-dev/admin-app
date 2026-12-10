@@ -161,6 +161,7 @@
   defineExpose({
     getDeclarationData: controller.getDeclarationData.bind(controller),
     saveDeclarationBeforeProceed: controller.saveDeclarationBeforeProceed.bind(controller),
+    downloadSection550: controller.downloadSection550.bind(controller),
   })
 </script>
 
