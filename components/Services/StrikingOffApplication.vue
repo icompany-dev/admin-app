@@ -69,64 +69,19 @@
           <template #nodeActions></template>
         </ApplicationNode>
         <ApplicationNode
-          v-bind="controller.handoverDocumentsNodeProps"
-          @click="controller.onHandoverDetailsClicked()"
+          v-bind="controller.applicationDocumentsNodeProps"
+          @click="controller.onApplicationDocumentsDetailsClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
               <div class="node-title">
-                {{ controller.handoverDocumentsLabel }}
+                {{ controller.applicationDocumentsLabel }}
               </div>
               <div class="node-subtitle">
-                {{ controller.handoverDocumentsSublabel }}
+                {{ controller.applicationDocumentsSublabel }}
               </div>
             </div>
-            <div class="application-details">
-              <template v-if="controller.hasResolutions">
-                <b>{{ controller.resolutionsLabel }}</b>
-                <ol>
-                  <li
-                    v-for="(item, i) in controller.resolutions"
-                    :key="i"
-                  >
-                    {{ item.documentName }}
-                  </li>
-                </ol>
-              </template>
-              <template v-if="controller.hasStatutories">
-                <b>{{ controller.statutoriesLabel }}</b>
-                <ol>
-                  <li
-                    v-for="(item, i) in controller.statutories"
-                    :key="i"
-                  >
-                    {{ item.documentName }}
-                  </li>
-                </ol>
-              </template>
-              <template v-if="controller.hasOthers">
-                <b>{{ controller.othersLabel }}</b>
-                <ol>
-                  <li
-                    v-for="(item, i) in controller.others"
-                    :key="i"
-                  >
-                    {{ item.documentName }}
-                  </li>
-                </ol>
-              </template>
-              <template v-if="controller.hasVouchers">
-                <b>{{ controller.vouchersLabel }}</b>
-                <ol>
-                  <li
-                    v-for="(item, i) in controller.vouchers"
-                    :key="i"
-                  >
-                    {{ item.documentName }}
-                  </li>
-                </ol>
-              </template>
-            </div>
+            <div class="application-details"></div>
           </template>
           <template #nodeOptions>
             <button
@@ -136,25 +91,7 @@
               {{ controller.downloadLabel }}
             </button>
           </template>
-          <template #nodeActions>
-            <button
-              class="btn btn-pill btn-submit"
-              @click="controller.onShippedClicked()"
-            >
-              {{ controller.shipLabel }}
-            </button>
-            &nbsp;
-            <button
-              class="btn btn-pill btn-submit invert"
-              :class="{ 'is-loading': controller.isSendingZipEmail.value }"
-              :disabled="controller.isSendingZipEmail.value"
-              @click="controller.onSendEmailClicked()"
-            >
-              <i class="fa-regular fa-envelope" />
-              &nbsp;
-              {{ controller.sendEmailLabel }}
-            </button>
-          </template>
+          <template #nodeActions></template>
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.completedNodeProps"

@@ -89,13 +89,13 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
     }
   }
 
-  onHandoverDetailsClicked(): void {
+  onApplicationDocumentsDetailsClicked(): void {
     this.isShowReceipt.value = false
     this.isShowResolutions.value = false
     this.isShowDocuments.value = true
     this.isShowCompleted.value = false
 
-    this.emitEvents("documentSelected", DocumentTargets.TARGET_SWITCH_OUT_DOCUMENT)
+    this.emitEvents("documentSelected", DocumentTargets.TARGET_STRIKING_OFF_RESOLUTION)
     this.emitEvents("showPdf", "")
   }
 
@@ -680,16 +680,18 @@ export class StrikingOffApplicationController extends ApplicationController<Comp
     )
   }
 
-  get handoverDocumentsNodeProps(): PropsServiceApplicationNode {
+  get applicationDocumentsNodeProps(): PropsServiceApplicationNode {
     return new PropsServiceApplicationNode(this.hasPaid, this.isShipped, this.isShowDocuments.value)
   }
 
-  get handoverDocumentsLabel(): string {
-    return this.language.isMalay() ? "Dokumen untuk Diseras" : "Documents to Handover"
+  get applicationDocumentsLabel(): string {
+    return this.language.isMalay() ? "Lain-Lain Dokumen untuk Striking Off" : "Other Documents for Striking Off"
   }
 
-  get handoverDocumentsSublabel(): string {
-    return this.language.isMalay() ? "Senarai Dokumen dalam Rekod" : "List of Documents in Record"
+  get applicationDocumentsSublabel(): string {
+    return this.language.isMalay()
+      ? "Resolusi, Seksyen 550, Surat-surat dan lain-lain"
+      : "Resolution, Section 550, Clearance Letter etc."
   }
 
   get completedNodeProps(): PropsServiceApplicationNode {
