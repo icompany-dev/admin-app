@@ -48,16 +48,7 @@
               {{ controller.downloadLabel }}
             </button>
           </template>
-          <template #nodeActions>
-            <button
-              class="btn btn-pill btn-submit"
-              :class="{ 'is-loading': controller.isDownloadingAllDocuments.value }"
-              :disabled="controller.isDownloadingAllDocuments.value"
-              @click="controller.onDownloadAllCompanyDocumentsClicked()"
-            >
-              {{ controller.downloadAllDocumentsLabel }}
-            </button>
-          </template>
+          <template #nodeActions></template>
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.handoverDocumentsNodeProps"
