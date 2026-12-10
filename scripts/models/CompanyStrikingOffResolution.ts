@@ -65,6 +65,8 @@ export class CompanyStrikingOffResolution extends Application {
           })
         : []
     this.type = !StringUtil.isNullOrEmpty(data.type) ? data.type.split(",") : []
+
+    this.paidAt = data.created_at ?? "" // There is no paid_at on the backend.
   }
 
   cloneDetails(data: CompanyStrikingOffResolution): void {

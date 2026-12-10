@@ -13,7 +13,7 @@ export class StrikingOffsController extends SecretarialServicesController<Compan
 
   onApplicationClicked(data: any): void {
     let application = new CompanyStrikingOffResolution(data)
-    this.router.push({ path: `/services/switch-outs/${application.id}` })
+    this.router.push({ path: `/services/striking-off/${application.id}` })
   }
 
   companyName(data: any): string {
