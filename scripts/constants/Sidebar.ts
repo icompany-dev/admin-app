@@ -198,6 +198,7 @@ export class PageSidebar {
     "services/payment-to-directors",
     false
   )
+  static strikingOff: Sidebar = new Sidebar("Striking Offs", "Striking Offs", "services/striking-off", false)
 
   static documentRequests: Sidebar = new Sidebar(
     "Document Requests",
@@ -236,6 +237,7 @@ export class PageSidebar {
     this.auditorAppointment,
     this.taxAgentAppointment,
     this.switchOut,
+    this.strikingOff,
     this.documentRequests,
     this.tekunApplications,
     this.newManagementAccount,
