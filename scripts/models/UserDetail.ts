@@ -15,6 +15,8 @@ export class UserDetail {
   verificationFileAlt: File | null = null
   identificationVerified: boolean = false
   licenseNumber: string = ""
+  birthdate: string = ""
+  passportExpiryDate: string = ""
   emailAlt: string | null = null
   phoneAlt: string | null = null
   salutation: string | null = null

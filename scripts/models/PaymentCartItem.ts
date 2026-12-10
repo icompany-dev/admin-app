@@ -43,6 +43,8 @@ export class PaymentCartItem implements IModel<PaymentCartItem> {
   deliveryType: string | null = DeliveryConstants.DELIVERY_NONE
   packagingType: string | null = null
   totalPackaging: number | null = null
+  hasCompound: boolean = false
+  compoundAmount: number | null = null
   deletedBy: User | null = null
   createdAt: string = ""
   updatedAt: string = ""
@@ -107,6 +109,8 @@ export class PaymentCartItem implements IModel<PaymentCartItem> {
     this.packagingType = data.packaging_type ?? null
     this.totalPackaging = data.total_packaging ?? null
     this.numberOfPages = data.number_of_pages ?? 1
+    this.hasCompound = data.has_compound ?? false
+    this.compoundAmount = data.compound_amount ?? null
     this.deletedBy = data.deleted_by !== null ? new User(data.deleted_by) : null
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
@@ -155,6 +159,8 @@ export class PaymentCartItem implements IModel<PaymentCartItem> {
     this.deliveryType = data.deliveryType
     this.packagingType = data.packagingType
     this.totalPackaging = data.totalPackaging
+    this.hasCompound = data.hasCompound
+    this.compoundAmount = data.compoundAmount
     this.numberOfPages = data.numberOfPages ?? 1
     this.deletedBy = data.deletedBy !== null ? new User(data.deletedBy) : null
     this.createdAt = data.createdAt
@@ -203,6 +209,8 @@ export class PaymentCartItem implements IModel<PaymentCartItem> {
       packaging_type: this.packagingType,
       total_packaging: this.totalPackaging,
       additional_service_pricing_ids: this.additionalServicePricingIds,
+      has_compound: this.hasCompound,
+      compound_amount: this.compoundAmount,
     }
   }
 

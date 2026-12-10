@@ -233,6 +233,30 @@
                             </div>
                           </div>
                         </template>
+                        <div class="service-pricing-detail config-row compound-detail">
+                          <div class="label">
+                            <div class="form-check">
+                              <input
+                                type="checkbox"
+                                class="form-check-input"
+                                :checked="controller.hasCompound(i)"
+                                @click="controller.onHasCompoundClicked(i)"
+                              />
+                              <div
+                                class="compound-label"
+                                :class="{ faded: !controller.hasCompound(i) }"
+                              >
+                                SSM Compound Payment upon Appeal {{ controller.hasCompound(i) }}
+                              </div>
+                            </div>
+                          </div>
+                          <div
+                            class="price"
+                            :class="{ faded: !controller.hasCompound(i) }"
+                          >
+                            Paid Separately
+                          </div>
+                        </div>
                         <div class="service-pricing-detail total-row">
                           <div class="label">Subtotal</div>
                           <div class="price">

@@ -8,6 +8,7 @@ import { Toast } from "~/scripts/library/Toast"
 import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { StringUtil } from "~/scripts/utils/String"
 
 export class ChangeOfDescriptionApplicationController extends ApplicationController<CompanyAmendmentDescription> {
   isShowApprovalAction: Ref<boolean> = ref<boolean>(false)
@@ -35,6 +36,8 @@ export class ChangeOfDescriptionApplicationController extends ApplicationControl
   isShowPD2: Ref<boolean> = ref<boolean>(false)
   isShowCON: Ref<boolean> = ref<boolean>(false)
   isShowComplete: Ref<boolean> = ref<boolean>(false)
+
+  isDownloadingPD2: Ref<boolean> = ref<boolean>(false)
 
   resolutionsRef: any | null = null
   fileInputRef: any | null = null
@@ -139,10 +142,6 @@ export class ChangeOfDescriptionApplicationController extends ApplicationControl
     await this.uploadedDocumentChecker.value.fetchDocuments()
   }
 
-  async onDownloadSection28Clicked(): Promise<void> {
-    ///
-  }
-
   onApprovalStepClicked(): void {
     this.isShowReceipt.value = false
     this.isShowResolutions.value = true
@@ -175,6 +174,44 @@ export class ChangeOfDescriptionApplicationController extends ApplicationControl
 
   onShowRegistrationActions(): void {
     this.isShowPd2Actions.value = !this.isShowPd2Actions.value
+  }
+
+  async onDownloadPD2Clicked(): Promise<void> {
+    if (!this.isPD2Uploaded || this.isDownloadingPD2.value) {
+      return
+    }
+
+    try {
+      let companyDocument = this.uplaodedPD2
+
+      if (!companyDocument || !companyDocument.fileUrl || StringUtil.isNullOrEmpty(companyDocument.fileUrl)) {
+        throw "new file"
+      }
+
+      this.isDownloadingPD2.value = true
+      let url = companyDocument.fileUrl
+
+      const response = await fetch(url)
+      if (!response.ok) {
+        throw "Unable to fetch PDF document from source."
+      }
+
+      const blob = await response.blob()
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = blobUrl
+      link.setAttribute("download", companyDocument.documentName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (e) {
+      let error = new Error()
+      error.setForFetch()
+      error.handle()
+    } finally {
+      this.isDownloadingPD2.value = false
+    }
   }
 
   async onSubmitToSSMClicked(): Promise<void> {
