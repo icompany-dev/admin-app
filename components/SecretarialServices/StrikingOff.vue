@@ -60,6 +60,7 @@
   import PdfViewer from "@/components/DocumentViewers/PdfViewer.vue"
   import ReceiptInvoiceService from "../CompanyServices/ReceiptInvoiceService.vue"
   import StrikingOffApplication from "../Services/StrikingOffApplication.vue"
+  import StrikingOffService from "../CompanyServices/StrikingOffService.vue"
   import { StrikingOffController } from "~/scripts/components/secretarial-services/StrikingOffController"
   import type { IPropsSecretarialService } from "~/scripts/props/PropsSecretarialService"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
@@ -74,6 +75,7 @@
 
   const componentMap: Record<string, any> = {
     [DocumentTargets.TARGET_RECEIPT]: ReceiptInvoiceService,
+    [DocumentTargets.TARGET_STRIKING_OFF_RESOLUTION]: StrikingOffService,
   }
 
   const activeDocumentComponent = computed(() => {
