@@ -109,6 +109,7 @@
   import { BankAccountOpeningsController } from "~/scripts/components/secretarial-services/BankAccountOpeningsController"
   import { ChangeBankSignatoriesController } from "~/scripts/components/secretarial-services/ChangeBankSignatoriesController"
   import { ChangeOfAddressesController } from "~/scripts/components/secretarial-services/ChangeOfAddressesController"
+  import { ChangeOfBranchesController } from "~/scripts/components/secretarial-services/ChangeOfBranchesController"
   import { ChangeOfDescriptionsController } from "~/scripts/components/secretarial-services/ChangeOfDescriptionsController"
   import { ChangeOfRegisteredAddressesController } from "~/scripts/components/secretarial-services/ChangeOfRegisteredAddressesController"
   import { ChangeOfNamesController } from "~/scripts/components/secretarial-services/ChangeOfNamesController"
@@ -139,6 +140,9 @@
   switch (props.target) {
     case CompanyConstants.TARGET_AMENDMENT_ADDRESS:
       controller = new ChangeOfAddressesController(props, emit)
+      break
+    case CompanyConstants.TARGET_AMENDMENT_BRANCH:
+      controller = new ChangeOfBranchesController(props, emit)
       break
     case CompanyConstants.TARGET_AMENDMENT_REGISTERED_ADDRESS:
       controller = new ChangeOfRegisteredAddressesController(props, emit)

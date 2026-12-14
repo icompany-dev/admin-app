@@ -25,6 +25,77 @@
                 <b>{{ controller.latestSignatureLabel }} :</b>
                 {{ controller.lastSignatureDate }}
               </div>
+              <div class="application-details">
+                <br />
+                <b>{{ controller.type }}</b>
+                <br />
+                <template v-if="controller.isChange || controller.isRemove">
+                  <div v-if="!controller.isAddressCompletedNew">Address Not Completed</div>
+                  <div v-if="controller.isAddressCompletedNew">
+                    {{ controller.addressLine1 }}
+                    <CopyValue :value="controller.addressLine1" />
+                    <br />
+                    <span :class="{ placeholder: !controller.hasAddressLine2 }">{{ controller.addressLine2 }}</span>
+                    <CopyValue
+                      :value="controller.addressLine2"
+                      v-if="controller.hasAddressLine2"
+                    />
+                    <br />
+                    <span :class="{ placeholder: !controller.hasAddressLine3 }">{{ controller.addressLine3 }}</span>
+                    <CopyValue
+                      :value="controller.addressLine3"
+                      v-if="controller.hasAddressLine3"
+                    />
+                    <br />
+                    {{ controller.postcode }}
+                    <CopyValue :value="controller.postcode" />
+                    <br />
+                    {{ controller.cityName }}
+                    <CopyValue :value="controller.cityName" />
+                    <br />
+                    {{ controller.stateName }}
+                    <CopyValue :value="controller.stateName" />
+                    <br />
+                    {{ controller.countryName }}
+                    <CopyValue :value="controller.countryName" />
+                  </div>
+                </template>
+                <template v-if="controller.isChange || controller.isAddingNew">
+                  <div v-if="!controller.isAddressCompletedNew">Address Not Completed</div>
+                  <div v-if="controller.isAddressCompletedNew">
+                    {{ controller.addressLine1New }}
+                    <CopyValue :value="controller.addressLine1New" />
+                    <br />
+                    <span :class="{ placeholder: !controller.hasAddressLine2New }">
+                      {{ controller.addressLine2New }}
+                    </span>
+                    <CopyValue
+                      :value="controller.addressLine2New"
+                      v-if="controller.hasAddressLine2New"
+                    />
+                    <br />
+                    <span :class="{ placeholder: !controller.hasAddressLine3New }">
+                      {{ controller.addressLine3New }}
+                    </span>
+                    <CopyValue
+                      :value="controller.addressLine3New"
+                      v-if="controller.hasAddressLine3New"
+                    />
+                    <br />
+                    {{ controller.postcodeNew }}
+                    <CopyValue :value="controller.postcodeNew" />
+                    <br />
+                    {{ controller.cityNameNew }}
+                    <CopyValue :value="controller.cityNameNew" />
+                    <br />
+                    {{ controller.stateNameNew }}
+                    <CopyValue :value="controller.stateNameNew" />
+                    <br />
+                    {{ controller.countryNameNew }}
+                    <CopyValue :value="controller.countryNameNew" />
+                  </div>
+                </template>
+              </div>
             </div>
           </template>
           <template #nodeOptions>
@@ -141,6 +212,7 @@
     <PopupUploadDocument
       v-bind="controller.uploadDocumentProps"
       ref="uploadDocumentPopup"
+      @proceed="controller.onUploadedDocument()"
     />
     <PopupShipApplication
       v-bind="controller.shipApplicationProps"
@@ -152,6 +224,7 @@
 
 <script lang="ts" setup>
   import ApplicationNode from "./ApplicationNode.vue"
+  import CopyValue from "../Buttons/CopyValue.vue"
   import PopupShipApplication from "@/components/Popups/ShipApplication.vue"
   import PopupUploadDocument from "@/components/Popups/UploadDocument.vue"
   import ServiceApplication from "./ServiceApplication.vue"

@@ -1,6 +1,7 @@
 import { CompanyConstants } from "~/scripts/constants/Company"
 import { DocumentTypes } from "~/scripts/constants/DocumentTypes"
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
+import { DocumentsAndForms } from "~/scripts/library/DocumentsAndForms"
 import { Error } from "~/scripts/library/Error"
 import { Filter } from "~/scripts/library/Filter"
 import { Ocr } from "~/scripts/library/Ocr"
@@ -13,6 +14,7 @@ import { CompanySetting, CompanySettingTaxDetails } from "~/scripts/models/Compa
 import { Director } from "~/scripts/models/Director"
 import { File as UploadedFile } from "~/scripts/models/File"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
+import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
 import { PropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
@@ -22,6 +24,7 @@ import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
 import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
+import { ObjectUtil } from "~/scripts/utils/Object"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { StringUtil } from "~/scripts/utils/String"
 
@@ -88,6 +91,8 @@ export class SubmissionsController {
   selectedFinancialPeriodToEdit: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
   isUpdatingFinancialPeriod: Ref<boolean> = ref<boolean>(false)
 
+  documentsAndForms = ref<DocumentsAndForms>(new DocumentsAndForms(""))
+
   constructor(props: PropsFinancialStatementSubmissions, emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -103,8 +108,6 @@ export class SubmissionsController {
     this.isShowWithStatementOnly.value = props.isShowWithStatementOnly
     this.isShowPendingOnly.value = props.isShowPendingOnly
     this.directorEmails.value = props.directorEmails
-
-    console.log("director emails", this.directorEmails.value)
 
     await this.init()
   }
@@ -147,8 +150,46 @@ export class SubmissionsController {
       promise.push(this.fetchShareholders())
 
       promise.push(this.fetchAllFinancialStatementSetups())
+      promise.push(this.fetchAllLodgedFinancialStatements())
 
       await Promise.all(promise)
+
+      let incorpDate = this.dayjs(this.company.value.incorporatedAt).startOf("day")
+      let eighteenMonthsLater = this.dayjs(this.company.value.incorporatedAt).add(18, "months").startOf("day")
+      this.lodgedFinancialStatements.forEach((fs: MyDataDocument, index: number) => {
+        let endDate = this.dayjs(fs.documentDate).startOf("day")
+        let startDate = this.dayjs(fs.documentDate).subtract(1, "year").add(1, "day").startOf("day")
+
+        if (
+          (startDate.isBefore(eighteenMonthsLater) || startDate.isBefore(incorpDate)) &&
+          index === this.lodgedFinancialStatements.length - 1
+        ) {
+          startDate = incorpDate
+        }
+
+        let hasExisting = this.companyFinancialPeriods.value.find((fp: CompanyFinancialPeriod) => {
+          return (
+            this.dayjs(fp.startDate).startOf("day").isSame(startDate) &&
+            this.dayjs(fp.endDate).startOf("day").isSame(endDate)
+          )
+        })
+
+        if (!hasExisting) {
+          let newFinancialPeriod = new CompanyFinancialPeriod()
+          newFinancialPeriod.companyId = this.companyId.value ?? ""
+          newFinancialPeriod.startDate = startDate.format("YYYY-MM-DD")
+          newFinancialPeriod.endDate = endDate.format("YYYY-MM-DD")
+          newFinancialPeriod.status = "past"
+
+          this.companyFinancialPeriods.value.push(newFinancialPeriod)
+        }
+      })
+
+      this.companyFinancialPeriods.value = ObjectUtil.sort<CompanyFinancialPeriod>(
+        this.companyFinancialPeriods.value,
+        "startDate",
+        "desc"
+      )
     } catch (e) {
       if (e instanceof Error) {
         e.isMalay = this.language.isMalay()
@@ -161,6 +202,29 @@ export class SubmissionsController {
       }
     } finally {
       this.isLoading.value = false
+    }
+  }
+
+  async fetchAllLodgedFinancialStatements(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.companyId.value) || !this.companyId.value) {
+      return
+    }
+
+    try {
+      this.documentsAndForms.value.companyId = this.companyId.value
+      await this.documentsAndForms.value.fetchMyDataDocuments()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.isMalay = this.language.isMalay()
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForFetchAll()
+        error.handle()
+      }
+    } finally {
+      //
     }
   }
 
@@ -950,5 +1014,17 @@ export class SubmissionsController {
     }
 
     return `C ${this.taxInformation.incomeTaxNo}`
+  }
+
+  get lodgedFinancialStatements(): MyDataDocument[] {
+    let documents = this.documentsAndForms.value.myDataDocuments.documents.filter((mdd: MyDataDocument) => {
+      return (
+        StringUtil.contains(mdd.formDescription, "financial statement") ||
+        StringUtil.contains(mdd.formType, "557") ||
+        StringUtil.contains(mdd.formDescription, "annual report")
+      )
+    })
+
+    return ObjectUtil.sort<MyDataDocument>(documents, "documentDate", "desc")
   }
 }
