@@ -45,7 +45,8 @@ export class ChangeOfBranchApplicationController extends ApplicationController<C
       useCompanyAmendmentBranchStore(),
       CompanyAmendmentBranch,
       CompanyConstants.TARGET_AMENDMENT_BRANCH,
-      emitEvents
+      emitEvents,
+      props.applicationId
     )
     this.target.value = CompanyConstants.TARGET_AMENDMENT_BRANCH
     this.minimumMajorityRequired.value = 0.5
@@ -121,6 +122,10 @@ export class ChangeOfBranchApplicationController extends ApplicationController<C
     }
 
     this.uploadDocumentPopup.show()
+  }
+
+  async onUploadedDocument(): Promise<void> {
+    await this.uploadedDocumentChecker.value.fetchDocuments()
   }
 
   async onDownloadSection28Clicked(): Promise<void> {

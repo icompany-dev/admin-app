@@ -125,6 +125,12 @@ export class PageSidebar {
     "services/change-business-description",
     false
   )
+  static changeBusinessBranch: Sidebar = new Sidebar(
+    "Change of Branch",
+    "Penukaran Cawangan",
+    "services/change-business-branch",
+    false
+  )
   static openBankAccount: Sidebar = new Sidebar(
     "Open Bank Account",
     "Buka Akaun Bank",
@@ -223,6 +229,7 @@ export class PageSidebar {
   static servicesGroup: SidebarGroup = new SidebarGroup("Secretarial Services", "Servis Setiausaha", [
     this.changeBusinessName,
     this.changeBusinessDescription,
+    this.changeBusinessBranch,
     this.changeAddress,
     this.changeRegisteredAddress,
     this.openBankAccount,

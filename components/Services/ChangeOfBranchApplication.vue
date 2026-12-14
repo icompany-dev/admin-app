@@ -141,6 +141,7 @@
     <PopupUploadDocument
       v-bind="controller.uploadDocumentProps"
       ref="uploadDocumentPopup"
+      @proceed="controller.onUploadedDocument()"
     />
     <PopupShipApplication
       v-bind="controller.shipApplicationProps"

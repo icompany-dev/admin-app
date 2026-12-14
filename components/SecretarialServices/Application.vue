@@ -44,6 +44,7 @@
   import BankAccountOpening from "./BankAccountOpening.vue"
   import ChangeBankSignatory from "./ChangeBankSignatory.vue"
   import ChangeOfAddress from "./ChangeOfAddress.vue"
+  import ChangeOfBranch from "./ChangeOfBranch.vue"
   import ChangeOfDescription from "./ChangeOfDescription.vue"
   import ChangeOfRegisteredAddress from "./ChangeOfRegisteredAddress.vue"
   import ChangeOfName from "./ChangeOfName.vue"
@@ -69,6 +70,7 @@
 
   const componentMap: Record<string, any> = {
     [CompanyConstants.TARGET_AMENDMENT_ADDRESS]: ChangeOfAddress,
+    [CompanyConstants.TARGET_AMENDMENT_BRANCH]: ChangeOfBranch,
     [CompanyConstants.TARGET_AMENDMENT_DESCRIPTION]: ChangeOfDescription,
     [CompanyConstants.TARGET_AMENDMENT_REGISTERED_ADDRESS]: ChangeOfRegisteredAddress,
     [CompanyConstants.TARGET_AMENDMENT_NAME]: ChangeOfName,
