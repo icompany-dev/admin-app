@@ -18,10 +18,7 @@
         :title="controller.noRecordLabel"
         :subtitle="controller.noRecordSublabel"
       />
-      <template
-        v-for="(financialPeriod, index) in controller.companyFinancialPeriods.value"
-        class="submission"
-      >
+      <template v-for="(financialPeriod, index) in controller.companyFinancialPeriods.value">
         <Submission
           v-bind="controller.getSubmissionProps(financialPeriod)"
           @paymentOrder="controller.onPaymentOrderClicked(financialPeriod)"
