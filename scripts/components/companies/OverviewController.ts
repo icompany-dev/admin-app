@@ -1217,7 +1217,11 @@ ${detailsOfBO.join("\n")}
   }
 
   get isShowProposedFYE(): boolean {
-    return this.firstFYE !== this.previousFYE
+    if (this.companyFinancialPeriods.value.length <= 0) {
+      return false
+    }
+
+    return StringUtil.isEqual(this.firstFYE, this.previousFYE)
   }
 
   get previousFYE(): string {
