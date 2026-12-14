@@ -59,7 +59,6 @@ export class SendEmailController extends BaseDrawerController {
     if (this.files.value.length > 0) {
       this.postFileSelection()
     }
-    console.log("check-files", this.files.value, this.uploadedFiles.value)
 
     this.directorEmails.value = props.directorEmails
     this.shareholderEmails.value = props.shareholderEmails
