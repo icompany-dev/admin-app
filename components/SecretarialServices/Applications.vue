@@ -118,6 +118,7 @@
   import { PurchaseAssetsController } from "~/scripts/components/secretarial-services/PurchaseAssetsController"
   import { ResignationOfDirectorsController } from "~/scripts/components/secretarial-services/ResignationOfDirectorsController"
   import { SecretarialServicesController } from "~/scripts/components/secretarial-services/SecretarialServicesController"
+  import { StrikingOffsController } from "~/scripts/components/secretarial-services/StrikingOffsController"
   import { SwitchOutsController } from "~/scripts/components/secretarial-services/SwitchOutsController"
   import { TransferOfSharesController } from "~/scripts/components/secretarial-services/TransferOfSharesController"
   import { CompanyConstants } from "~/scripts/constants/Company"
@@ -189,6 +190,9 @@
       break
     case CompanyConstants.TARGET_DIRECTOR_RESIGNATION:
       controller = new ResignationOfDirectorsController(props, emit)
+      break
+    case CompanyConstants.TARGET_STRIKING_OFF_RESOLUTION:
+      controller = new StrikingOffsController(props, emit)
       break
     default:
       controller = new ApplicationsController(props, emit)

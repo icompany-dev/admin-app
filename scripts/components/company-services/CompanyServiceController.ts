@@ -21,6 +21,7 @@ import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { FileZipper } from "~/scripts/utils/FileZipper"
+import { PropsServiceDocument } from "~/scripts/props/PropsServiceDocument"
 
 export abstract class CompanyServiceController<T> {
   companyId: string = ""
@@ -739,5 +740,22 @@ export abstract class CompanyServiceController<T> {
     }
 
     return this.application.value.signatureGroups.length <= 0 && this.hasPaid()
+  }
+
+  createServiceDocumentProps(applicationId: string | null, application?: T | null): PropsServiceDocument<T> {
+    const props = new PropsServiceDocument<T>({
+      companyId: this.companyId,
+      applicationId,
+      isInPreviewMode: this.isInPreviewMode.value,
+      isAcknowledgeService: true,
+      isPhysicalSignature: false,
+      isElectronicSignature: true,
+    })
+
+    if (application !== undefined) {
+      props.application = application
+    }
+
+    return props
   }
 }

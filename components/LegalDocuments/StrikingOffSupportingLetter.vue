@@ -2,6 +2,7 @@
   <div
     id="striking-off-supporting-letter-printables"
     class="legal-document-striking-off-supporting-letter"
+    ref="documentRef"
   >
   <div
       v-if="controller.isLoading.value"
@@ -162,6 +163,8 @@ import LoaderPrepare from '@/components/Loaders/Prepare.vue'
 
   const emit = defineEmits(["signed"])
 
+  const documentRef = ref(null)
+
   const controller = new StrikingOffSupportingLetterController(props.companyId, emit)
 
   watch(
@@ -171,9 +174,14 @@ import LoaderPrepare from '@/components/Loaders/Prepare.vue'
     }
   )
 
+  watch(documentRef, (newVal) => {
+    controller.setDocumentRef(newVal)
+  }, {immediate: true})
+
   defineExpose({
     getApplicationData: controller.getApplicationData.bind(controller),
-    refreshData: controller.refreshData.bind(controller)
+    refreshData: controller.refreshData.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller)
   })
 </script>
 
