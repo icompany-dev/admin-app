@@ -392,6 +392,126 @@ export class ChangeOfBranchApplicationController extends ApplicationController<C
     return this.language.isMalay() ? "Selesai" : "Complete"
   }
 
+  get type(): string {
+    if (this.isAddingNew) {
+      return this.language.isMalay() ? "Cawangan Baharu" : "New Branch"
+    }
+
+    if (this.isChange) {
+      return this.language.isMalay() ? "Kemaskini Alamat Cawangan" : "Update Branch Address"
+    }
+
+    return this.language.isMalay() ? "Padam Alamat Cawangan" : "Remove Branch Address"
+  }
+
+  get isAddingNew(): boolean {
+    return this.application.value?.type === CompanyConstants.AMENDMENT_BRANCH_TYPE_ADD
+  }
+
+  get isChange(): boolean {
+    return this.application.value?.type === CompanyConstants.AMENDMENT_BRANCH_TYPE_CHANGE
+  }
+
+  get isRemove(): boolean {
+    return this.application.value?.type === CompanyConstants.AMENDMENT_BRANCH_TYPE_REMOVE
+  }
+
+  get isAddressCompletedNew(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.location?.addressLine1 ?? "")
+  }
+
+  get isAddressCompleted(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine1 ?? "")
+  }
+
+  get addressLine1New(): string {
+    return this.application.value?.companyBranchToChange?.location?.addressLine1.toUpperCase() ?? "(Address Incomplete)"
+  }
+
+  get hasAddressLine2New(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine2 ?? "")
+  }
+
+  get addressLine2New(): string {
+    if (StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine2 ?? "")) {
+      return "(No Address Line 2)"
+    }
+
+    return this.application.value?.companyBranchToChange?.location?.addressLine2?.toUpperCase() ?? "(No Address Line 2)"
+  }
+
+  get hasAddressLine3New(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine3 ?? "")
+  }
+
+  get addressLine3New(): string {
+    if (StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine3 ?? "")) {
+      return "(No Address Line 3)"
+    }
+
+    return this.application.value?.companyBranchToChange?.location?.addressLine3?.toUpperCase() ?? "(No Address Line 3)"
+  }
+
+  get postcodeNew(): string {
+    return this.application.value?.companyBranchToChange?.location?.postcode ?? ""
+  }
+
+  get cityNameNew(): string {
+    return this.application.value?.companyBranchToChange?.location?.city?.name?.toUpperCase() ?? ""
+  }
+
+  get stateNameNew(): string {
+    return this.application.value?.companyBranchToChange?.location?.state?.name?.toUpperCase() ?? ""
+  }
+
+  get countryNameNew(): string {
+    return this.application.value?.companyBranchToChange?.location?.country?.name?.toUpperCase() ?? ""
+  }
+
+  get addressLine1(): string {
+    return this.application.value?.companyBranchToChange?.location?.addressLine1.toUpperCase() ?? "(Address Incomplete)"
+  }
+
+  get hasAddressLine2(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine2 ?? "")
+  }
+
+  get addressLine2(): string {
+    if (StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine2 ?? "")) {
+      return "(No Address Line 2)"
+    }
+
+    return this.application.value?.companyBranchToChange?.location?.addressLine2?.toUpperCase() ?? "(No Address Line 2)"
+  }
+
+  get hasAddressLine3(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine3 ?? "")
+  }
+
+  get addressLine3(): string {
+    if (StringUtil.isNullOrEmpty(this.application.value?.companyBranchToChange?.location?.addressLine3 ?? "")) {
+      return "(No Address Line 3)"
+    }
+
+    return this.application.value?.companyBranchToChange?.location?.addressLine3?.toUpperCase() ?? "(No Address Line 3)"
+  }
+
+  get postcode(): string {
+    return this.application.value?.companyBranchToChange?.location?.postcode ?? ""
+  }
+
+  get cityName(): string {
+    return this.application.value?.companyBranchToChange?.location?.city?.name?.toUpperCase() ?? ""
+  }
+
+  get stateName(): string {
+    return this.application.value?.companyBranchToChange?.location?.state?.name?.toUpperCase() ?? ""
+  }
+
+  get countryName(): string {
+    return this.application.value?.companyBranchToChange?.location?.country?.name?.toUpperCase() ?? ""
+  }
+
   // document checkers
   get isPD2Uploaded(): boolean {
     return this.uploadedDocumentChecker.value.isDocumentUploaded(
