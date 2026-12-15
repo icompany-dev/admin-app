@@ -68,14 +68,16 @@ export class SubmissionController {
 
   async onSubmissionTypeChanged(value: boolean): Promise<void> {
     try {
-      this.companyFinancialPeriod.value.isSubmittingAudited = value
+      if (!StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        this.companyFinancialPeriod.value.isSubmittingAudited = value
 
-      let repository = useCompanyFinancialPeriodStore()
-      let data = {
-        is_submitting_audited: value,
+        let repository = useCompanyFinancialPeriodStore()
+        let data = {
+          is_submitting_audited: value,
+        }
+
+        await repository.update(this.companyFinancialPeriod.value.id, data)
       }
-
-      await repository.update(this.companyFinancialPeriod.value.id, data)
 
       let toastTitle = this.language.isMalay()
         ? "Jenis serahan telah dikemaskini."
@@ -502,5 +504,16 @@ export class SubmissionController {
     let endDate = dayjs(this.companyFinancialPeriod.value.endDate).startOf("day")
 
     return endDate.isBefore(today) && this.mydataDocument.value === null // not lodged
+  }
+
+  get isArchivedData(): boolean {
+    return StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id) && this.mydataDocument.value !== null
+  }
+
+  get circulationDeadline(): string {
+    let dayjs = useDayjs()
+    let lastDateToCirculate = dayjs(this.companyFinancialPeriod.value.endDate).add(6, "months").startOf("day")
+
+    return this.time.formatDateOnlyFull(lastDateToCirculate.format("YYYY-MM-DD"))
   }
 }

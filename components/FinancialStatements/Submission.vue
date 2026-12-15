@@ -2,7 +2,11 @@
   <div
     id="financial-statements-submission"
     class="submission"
-    :class="{ past: controller.isPastFinancialPeriod, 'to-lodge': controller.isToBeLodged }"
+    :class="{
+      past: controller.isPastFinancialPeriod,
+      'to-lodge': controller.isToBeLodged,
+      'archived-data': controller.isArchivedData,
+    }"
   >
     <div class="details">
       <span class="detail">
@@ -13,28 +17,38 @@
         <span class="detail-label"><b>End Date:</b></span>
         <span class="detail-content">{{ controller.endDate }}</span>
       </span>
+
+      <span class="detail">
+        <span class="detail-label"><b>Last Permissible Circulation Date:</b></span>
+        <span class="detail-content">{{ controller.circulationDeadline }}</span>
+      </span>
       <span class="detail">
         <span class="detail-label"><b>Type of Submission:</b></span>
-        <span class="form-check">
-          <input
-            type="checkbox"
-            class="form-check-input"
-            :disabled="controller.isLodgedWithSSM"
-            :checked="controller.companyFinancialPeriod.value.isSubmittingAudited ?? false"
-            @click="controller.onSubmissionTypeChanged(true)"
-          />
-          <span>Audited</span>
-        </span>
-        <span class="form-check">
-          <input
-            type="checkbox"
-            class="form-check-input"
-            :disabled="controller.isLodgedWithSSM"
-            :checked="!controller.companyFinancialPeriod.value.isSubmittingAudited"
-            @click="controller.onSubmissionTypeChanged(false)"
-          />
-          <span>Unaudited</span>
-        </span>
+        <template v-if="!controller.isArchivedData">
+          <span class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              :disabled="controller.isLodgedWithSSM"
+              :checked="controller.companyFinancialPeriod.value.isSubmittingAudited ?? false"
+              @click="controller.onSubmissionTypeChanged(true)"
+            />
+            <span>Audited</span>
+          </span>
+          <span class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              :disabled="controller.isLodgedWithSSM"
+              :checked="!controller.companyFinancialPeriod.value.isSubmittingAudited"
+              @click="controller.onSubmissionTypeChanged(false)"
+            />
+            <span>Unaudited</span>
+          </span>
+        </template>
+        <template v-if="controller.isArchivedData">
+          This record is retrieved from MyData-SSM. The type of submission is unclear.
+        </template>
       </span>
       <span class="detail">
         <span class="detail-label"><b>Status:</b></span>

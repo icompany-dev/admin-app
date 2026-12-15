@@ -1071,4 +1071,27 @@ export class SubmissionsController {
       return 0
     })
   }
+
+  get currentOngoingFinancialPeriods(): CompanyFinancialPeriod[] {
+    let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
+
+    return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
+      return (
+        this.dayjs(fp.endDate).startOf("day").isAfter(oneYearAgo) ||
+        this.dayjs(fp.endDate).startOf("day").isSame(oneYearAgo)
+      )
+    })
+  }
+
+  get pastFinancialPeriods(): CompanyFinancialPeriod[] {
+    let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
+
+    return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
+      return this.dayjs(fp.endDate).startOf("day").isBefore(oneYearAgo)
+    })
+  }
+
+  get hasPastFinancialPeriods(): boolean {
+    return this.pastFinancialPeriods.length > 0
+  }
 }
