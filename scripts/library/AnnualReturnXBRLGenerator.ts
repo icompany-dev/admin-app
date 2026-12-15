@@ -89,126 +89,6 @@ export class AnnualReturnXBRLGenerator {
       .replace(/'/g, "&apos;")
   }
 
-  // buildARXBRLXml(arData: AnnualReturnData): string {
-  //   const regAddress = `${arData.registeredOfficeAddress.addressLine1}, ${arData.registeredOfficeAddress.addressLine2}, ${arData.registeredOfficeAddress.postcode} ${arData.registeredOfficeAddress.city}, ${arData.registeredOfficeAddress.state}`
-  //   const bizAddress = `${arData.businessAddress.addressLine1}, ${arData.businessAddress.addressLine2}, ${arData.businessAddress.postcode} ${arData.businessAddress.city}, ${arData.businessAddress.state}`
-
-  //   let xml = `<?xml version="1.0" encoding="UTF-8"?>
-  // <xbrli:xbrl
-  //   xmlns:xbrli="http://www.xbrl.org/2003/instance"
-  //   xmlns:link="http://www.xbrl.org/2003/linkbase"
-  //   xmlns:xlink="http://www.w3.org/1999/xlink"
-  //   xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
-  //   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  //   xmlns:ssm-ar="http://www.ssm.com.my/mbrs/ar/taxonomy/2023">
-
-  //   <link:schemaRef
-  //     xlink:type="simple"
-  //     xlink:href="http://www.ssm.com.my/mbrs/ar/taxonomy/2023/ssm-mbrs-ar.xsd" />
-
-  //   <xbrli:unit id="MYR">
-  //     <xbrli:measure>iso4217:MYR</xbrli:measure>
-  //   </xbrli:unit>
-  //   <xbrli:unit id="shares">
-  //     <xbrli:measure>xbrli:shares</xbrli:measure>
-  //   </xbrli:unit>
-  //   <xbrli:unit id="pure">
-  //     <xbrli:measure>xbrli:pure</xbrli:measure>
-  //   </xbrli:unit>
-
-  //   <xbrli:context id="AR_Instant">
-  //     <xbrli:entity>
-  //       <xbrli:identifier scheme="http://www.ssm.com.my">${this.escapeXml(arData.companyNumber)}</xbrli:identifier>
-  //     </xbrli:entity>
-  //     <xbrli:period>
-  //       <xbrli:instant>${arData.annualReturnDate}</xbrli:instant>
-  //     </xbrli:period>
-  //   </xbrli:context>
-
-  //   <!-- Section 68 Companies Act 2016 - Annual Return Facts -->
-  //   <ssm-ar:CompanyName contextRef="AR_Instant">${this.escapeXml(arData.companyName)}</ssm-ar:CompanyName>
-  //   <ssm-ar:CompanyRegistrationNumber contextRef="AR_Instant">${this.escapeXml(arData.companyNumber)}</ssm-ar:CompanyRegistrationNumber>
-  //   ${arData.oldCompanyNumber ? `<ssm-ar:OldCompanyRegistrationNumber contextRef="AR_Instant">${this.escapeXml(arData.oldCompanyNumber)}</ssm-ar:OldCompanyRegistrationNumber>` : ""}
-  //   <ssm-ar:CompanyType contextRef="AR_Instant">${this.escapeXml(arData.companyType)}</ssm-ar:CompanyType>
-  //   <ssm-ar:AnnualReturnDate contextRef="AR_Instant">${arData.annualReturnDate}</ssm-ar:AnnualReturnDate>
-  //   <ssm-ar:FinancialYearEndDate contextRef="AR_Instant">${arData.financialYearEndDate}</ssm-ar:FinancialYearEndDate>
-  //   ${arData.agmDate ? `<ssm-ar:DateOfAnnualGeneralMeeting contextRef="AR_Instant">${arData.agmDate}</ssm-ar:DateOfAnnualGeneralMeeting>` : ""}
-  //   <ssm-ar:IsExemptPrivateCompany contextRef="AR_Instant">${arData.isExemptPrivateCompany ? "true" : "false"}</ssm-ar:IsExemptPrivateCompany>
-  //   <ssm-ar:RegisteredOfficeAddress contextRef="AR_Instant">${this.escapeXml(regAddress)}</ssm-ar:RegisteredOfficeAddress>
-  //   <ssm-ar:PrincipalPlaceOfBusiness contextRef="AR_Instant">${this.escapeXml(bizAddress)}</ssm-ar:PrincipalPlaceOfBusiness>
-  //   <ssm-ar:PrincipalActivities contextRef="AR_Instant">${this.escapeXml(arData.principalActivities)}</ssm-ar:PrincipalActivities>
-  //   <ssm-ar:MSICCode contextRef="AR_Instant">${this.escapeXml(arData.msicCode || (arData.msicCodes && arData.msicCodes[0]?.code) || "")}</ssm-ar:MSICCode>
-  //   ${(arData.msicCodes && arData.msicCodes.length > 0
-  //     ? arData.msicCodes
-  //     : [{ id: "1", code: arData.msicCode, description: arData.principalActivities, isPrimary: true }]
-  //   )
-  //     .map(
-  //       (m, idx) => `  <ssm-ar:BusinessActivityClassification item="${idx + 1}" contextRef="AR_Instant">
-  //     <ssm-ar:MSICCodeNumber>${this.escapeXml(m.code)}</ssm-ar:MSICCodeNumber>
-  //     <ssm-ar:MSICDescription>${this.escapeXml(m.description)}</ssm-ar:MSICDescription>
-  //     <ssm-ar:IsPrimaryActivity>${idx === 0 ? "true" : "false"}</ssm-ar:IsPrimaryActivity>
-  //   </ssm-ar:BusinessActivityClassification>`
-  //     )
-  //     .join("\n")}
-
-  //   <!-- Share Capital -->
-  // `
-
-  //   for (let i = 0; i < arData.shareCapital.length; i++) {
-  //     const sc = arData.shareCapital[i]
-  //     xml += `  <ssm-ar:ShareCapitalClass contextRef="AR_Instant">${this.escapeXml(sc.shareClass)}</ssm-ar:ShareCapitalClass>\n`
-  //     xml += `  <ssm-ar:NumberOfIssuedShares contextRef="AR_Instant" unitRef="shares" decimals="0">${sc.numberOfShares}</ssm-ar:NumberOfIssuedShares>\n`
-  //     xml += `  <ssm-ar:AmountPaidUp contextRef="AR_Instant" unitRef="MYR" decimals="0">${sc.amountPaidUp}</ssm-ar:AmountPaidUp>\n`
-  //   }
-
-  //   xml += `\n  <!-- Register of Indebtedness & Charges -->\n`
-  //   xml += `  <ssm-ar:HasRegisteredCharges contextRef="AR_Instant">${arData.indebtedness.hasCharges ? "true" : "false"}</ssm-ar:HasRegisteredCharges>\n`
-  //   xml += `  <ssm-ar:TotalAmountSecuredIndebtedness contextRef="AR_Instant" unitRef="MYR" decimals="0">${arData.indebtedness.totalAmountSecured}</ssm-ar:TotalAmountSecuredIndebtedness>\n`
-
-  //   xml += `\n  <!-- Directors -->\n`
-  //   for (const dir of arData.directors) {
-  //     xml += `  <ssm-ar:DirectorParticulars contextRef="AR_Instant">\n`
-  //     xml += `    <ssm-ar:DirectorName>${this.escapeXml(dir.name)}</ssm-ar:DirectorName>\n`
-  //     xml += `    <ssm-ar:DirectorIdNumber>${this.escapeXml(dir.idNumber)}</ssm-ar:DirectorIdNumber>\n`
-  //     xml += `    <ssm-ar:DirectorDesignation>${this.escapeXml(dir.designation)}</ssm-ar:DirectorDesignation>\n`
-  //     xml += `    <ssm-ar:DirectorNationality>${this.escapeXml(dir.nationality)}</ssm-ar:DirectorNationality>\n`
-  //     xml += `    <ssm-ar:DirectorAppointmentDate>${dir.appointmentDate}</ssm-ar:DirectorAppointmentDate>\n`
-  //     xml += `    <ssm-ar:DirectorAddress>${this.escapeXml(dir.residentialAddress)}</ssm-ar:DirectorAddress>\n`
-  //     xml += `  </ssm-ar:DirectorParticulars>\n`
-  //   }
-
-  //   xml += `\n  <!-- Secretaries -->\n`
-  //   for (const sec of arData.secretaries) {
-  //     xml += `  <ssm-ar:SecretaryParticulars contextRef="AR_Instant">\n`
-  //     xml += `    <ssm-ar:SecretaryName>${this.escapeXml(sec.name)}</ssm-ar:SecretaryName>\n`
-  //     xml += `    <ssm-ar:SecretaryIdNumber>${this.escapeXml(sec.idNumber)}</ssm-ar:SecretaryIdNumber>\n`
-  //     xml += `    <ssm-ar:SecretaryLicenseNumber>${this.escapeXml(sec.licenseNumber)}</ssm-ar:SecretaryLicenseNumber>\n`
-  //     xml += `    <ssm-ar:SecretaryAppointmentDate>${sec.appointmentDate}</ssm-ar:SecretaryAppointmentDate>\n`
-  //     xml += `  </ssm-ar:SecretaryParticulars>\n`
-  //   }
-
-  //   xml += `\n  <!-- Auditor -->\n`
-  //   xml += `  <ssm-ar:AuditorParticulars contextRef="AR_Instant">\n`
-  //   xml += `    <ssm-ar:AuditorFirmName>${this.escapeXml(arData.auditor.firmName)}</ssm-ar:AuditorFirmName>\n`
-  //   xml += `    <ssm-ar:AuditorFirmNumber>${this.escapeXml(arData.auditor.firmNumber)}</ssm-ar:AuditorFirmNumber>\n`
-  //   xml += `    <ssm-ar:AuditorAddress>${this.escapeXml(arData.auditor.firmAddress)}</ssm-ar:AuditorAddress>\n`
-  //   xml += `  </ssm-ar:AuditorParticulars>\n`
-
-  //   xml += `\n  <!-- Shareholders / Members -->\n`
-  //   for (const sh of arData.shareholders) {
-  //     xml += `  <ssm-ar:ShareholderParticulars contextRef="AR_Instant">\n`
-  //     xml += `    <ssm-ar:ShareholderName>${this.escapeXml(sh.name)}</ssm-ar:ShareholderName>\n`
-  //     xml += `    <ssm-ar:ShareholderIdOrReg>${this.escapeXml(sh.idOrRegNumber)}</ssm-ar:ShareholderIdOrReg>\n`
-  //     xml += `    <ssm-ar:ShareholderClass>${this.escapeXml(sh.shareClass)}</ssm-ar:ShareholderClass>\n`
-  //     xml += `    <ssm-ar:ShareholderNumberOfShares unitRef="shares" decimals="0">${sh.numberOfShares}</ssm-ar:ShareholderNumberOfShares>\n`
-  //     xml += `    <ssm-ar:ShareholderPercentage unitRef="pure" decimals="2">${sh.percentage}</ssm-ar:ShareholderPercentage>\n`
-  //     xml += `  </ssm-ar:ShareholderParticulars>\n`
-  //   }
-
-  //   xml += `</xbrli:xbrl>`
-  //   return xml
-  // }
-
   buildARManifestXml(arData: AnnualReturnData, instanceFilename: string): string {
     return `<?xml version="1.0" encoding="UTF-8"?>
   <mbrs:manifest
@@ -389,27 +269,6 @@ export class AnnualReturnXBRLGenerator {
     zip.file(pmCsvFileName, pmCsv)
     zip.file(scmCsvFileName, scmCsv)
 
-    // zip.file(
-    //   "filing_metadata.json",
-    //   JSON.stringify(
-    //     {
-    //       system: "Malaysian Business Reporting System (MBRS)",
-    //       authority: "Suruhanjaya Syarikat Malaysia (SSM)",
-    //       filingType: "Annual Return",
-    //       statutorySection: "Section 68 Companies Act 2016",
-    //       companyName: this.annualReturnData?.companyName,
-    //       companyNumber: `${this.annualReturnData?.companyNumber} (${this.annualReturnData?.oldCompanyNumber})`,
-    //       annualReturnDate: this.annualReturnData?.annualReturnDate,
-    //       generatedAt: new Date().toISOString(),
-    //       directorsCount: this.annualReturnData?.directors.length ?? 1,
-    //       shareholdersCount: this.annualReturnData?.shareholders.length ?? 1,
-    //       issuedCapital: this.annualReturnData?.shareCapital,
-    //     },
-    //     null,
-    //     2
-    //   )
-    // )
-
     for (const [name, content] of Object.entries(extraFiles)) {
       zip.file(name, content)
     }
@@ -469,29 +328,44 @@ export class AnnualReturnXBRLGenerator {
     ].join("\r\n")
   }
 
+  private normalizeCountryCode(country?: string | null): string {
+    const clean = (country ?? "").trim().toUpperCase()
+    if (!clean || clean === "MALAYSIA" || clean === "MY" || clean === "MYS") {
+      return "MYS"
+    }
+    return clean
+  }
+
+  private normalizeAddressText(value?: string | null): string {
+    return (value ?? "").replace(/\s+/g, " ").trim().toUpperCase()
+  }
+
   emitAddressFacts(addr: StructuredAddress, durationContextId: string, instantContextId: string): string[] {
     const facts: string[] = []
-    if (addr.addressLine1) {
-      facts.push(
-        `<ssmt:AddressOne contextRef="${durationContextId}">${this.escapeXml(addr.addressLine1.toUpperCase())}</ssmt:AddressOne>`
-      )
+
+    const line1 = this.normalizeAddressText(addr.addressLine1)
+    const line2 = this.normalizeAddressText(addr.addressLine2)
+    const line3 = this.normalizeAddressText(addr.addressLine3)
+    const postcode = (addr.postcode ?? "").trim()
+    const town = this.normalizeAddressText(addr.city)
+    const state = this.normalizeAddressText(addr.state)
+    const country = this.normalizeCountryCode(addr.country)
+
+    if (line1) {
+      facts.push(`<ssmt:AddressOne contextRef="${durationContextId}">${this.escapeXml(line1)}</ssmt:AddressOne>`)
     }
-    if (addr.addressLine2) {
-      facts.push(
-        `<ssmt:AddressTwo contextRef="${durationContextId}">${this.escapeXml(addr.addressLine2.toUpperCase())}</ssmt:AddressTwo>`
-      )
+    if (line2) {
+      facts.push(`<ssmt:AddressTwo contextRef="${durationContextId}">${this.escapeXml(line2)}</ssmt:AddressTwo>`)
     }
-    if (addr.addressLine3) {
-      facts.push(
-        `<ssmt:AddressThree contextRef="${durationContextId}">${this.escapeXml(addr.addressLine3.toUpperCase())}</ssmt:AddressThree>`
-      )
+    if (line3) {
+      facts.push(`<ssmt:AddressThree contextRef="${durationContextId}">${this.escapeXml(line3)}</ssmt:AddressThree>`)
     }
-    facts.push(`<ssmt:Postcode contextRef="${instantContextId}">${this.escapeXml(addr.postcode)}</ssmt:Postcode>`)
-    facts.push(`<ssmt:Town contextRef="${instantContextId}">${this.escapeXml(addr.city.toUpperCase())}</ssmt:Town>`)
-    facts.push(`<ssmt:State contextRef="${instantContextId}">${this.escapeXml(addr.state.toUpperCase())}</ssmt:State>`)
-    facts.push(
-      `<ssmt:Country contextRef="${instantContextId}">${this.escapeXml((addr.country || "MYS").toUpperCase())}</ssmt:Country>`
-    )
+
+    facts.push(`<ssmt:Postcode contextRef="${instantContextId}">${this.escapeXml(postcode)}</ssmt:Postcode>`)
+    facts.push(`<ssmt:Town contextRef="${instantContextId}">${this.escapeXml(town)}</ssmt:Town>`)
+    facts.push(`<ssmt:State contextRef="${instantContextId}">${this.escapeXml(state)}</ssmt:State>`)
+    facts.push(`<ssmt:Country contextRef="${instantContextId}">${this.escapeXml(country)}</ssmt:Country>`)
+
     return facts
   }
 

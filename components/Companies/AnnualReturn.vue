@@ -286,9 +286,14 @@
                   <td>
                     <div
                       class="director"
-                      v-for="director in controller.directorsForAnnualReturn"
+                      v-for="(director, i) in controller.directorsForAnnualReturn"
                     >
-                      <UserDetail v-bind="controller.getUserDetailProps(director)" />
+                      <UserDetail
+                        v-bind="controller.getUserDetailProps(director)"
+                        @updateDateOfBirth="controller.onInputDirectorBirthdate($event, i)"
+                        @updatePassportExpiry="controller.onInputDirectorPassportExpiryDate($event, i)"
+                        @updateCitizenship="controller.onInputDirectorNationality($event, i)"
+                      />
                       <br />
                       <b>{{ controller.dateAppointed }}</b>
                       : {{ controller.getDateOfAppointment(director) }}
@@ -315,7 +320,7 @@
                         @updateAddressState="controller.onUpdateShareholderAddressState($event, index)"
                         @updateAddressCountry="controller.onUpdateShareholderAddressCountry($event, index)"
                         @updateBirthdate="controller.onInputShareholderBirthdate($event, index)"
-                        @updatePassportExpiry="controller.onInputPassportExpiryDate($event, index)"
+                        @updatePassportExpiry="controller.onInputShareholderPassportExpiryDate($event, index)"
                         @updateCitizenship="controller.onInputShareholderNationality($event, index)"
                         @updateShareholdingCategory="controller.onSelectedShareholdingCategory($event, index)"
                       />

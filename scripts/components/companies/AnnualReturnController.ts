@@ -64,12 +64,12 @@ export class AnnualReturnController {
   isMarkingAsSubmitted: Ref<boolean> = ref<boolean>(false)
   submissionDate: Ref<string> = ref<string>("")
 
-  malayAndNativesCount: Ref<number> = ref<number>(0)
-  nonMalayAndNonNativesCount: Ref<number> = ref<number>(0)
-  nonCitizensCount: Ref<number> = ref<number>(0)
-  corpMalayAndNativesCount: Ref<number> = ref<number>(0)
-  corpNonMalayAndNonNativesCount: Ref<number> = ref<number>(0)
-  corpNonCitizensCount: Ref<number> = ref<number>(0)
+  // malayAndNativesCount: Ref<number> = ref<number>(0)
+  // nonMalayAndNonNativesCount: Ref<number> = ref<number>(0)
+  // nonCitizensCount: Ref<number> = ref<number>(0)
+  // corpMalayAndNativesCount: Ref<number> = ref<number>(0)
+  // corpNonMalayAndNonNativesCount: Ref<number> = ref<number>(0)
+  // corpNonCitizensCount: Ref<number> = ref<number>(0)
 
   constructor(company: Company, emitEvents: any) {
     this.setCompany(company)
@@ -242,7 +242,11 @@ export class AnnualReturnController {
   }
 
   getUserDetailProps(human: Director | Shareholder): PropsUserDetail {
-    return new PropsUserDetail(human.user ?? new User(), human.user?.detail ?? new UserDetail())
+    let props = new PropsUserDetail(human.user ?? new User(), human.user?.detail ?? new UserDetail())
+
+    props.isEditable = true
+
+    return props
   }
 
   getShareholderProps(shareholder: Shareholder): PropsShareholderDetail {
@@ -304,6 +308,33 @@ export class AnnualReturnController {
     return companyBranch.location?.country?.name.toUpperCase() ?? ""
   }
 
+  onInputDirectorBirthdate(date: string, index: number): void {
+    let director = this.directors.value[index] ?? null
+    if (!director) {
+      return
+    }
+
+    director.birthdate = date
+  }
+
+  onInputDirectorPassportExpiryDate(date: string, index: number): void {
+    let director = this.directors.value[index] ?? null
+    if (!director) {
+      return
+    }
+
+    director.passportExpiryDate = date
+  }
+
+  onInputDirectorNationality(nationality: string, index: number): void {
+    let director = this.directors.value[index] ?? null
+    if (!director) {
+      return
+    }
+
+    director.citizenship = nationality
+  }
+
   onInputShareholderBirthdate(date: string, index: number): void {
     let shareholder = this.shareholders.value[index] ?? null
     if (!shareholder) {
@@ -313,7 +344,7 @@ export class AnnualReturnController {
     shareholder.birthdate = date
   }
 
-  onInputPassportExpiryDate(date: string, index: number): void {
+  onInputShareholderPassportExpiryDate(date: string, index: number): void {
     let shareholder = this.shareholders.value[index] ?? null
     if (!shareholder) {
       return
@@ -674,11 +705,8 @@ ${detailsOfBO.join("\n")}
 
   get annualReturnDate(): string {
     let dayjs = useDayjs()
-    let incorporatedAtMonth = dayjs(this.incorporationDate).month() + 1
-    let incorporatedAtDate = dayjs(this.incorporationDate).date()
-    let annualReturnDateString = `${this.yearToLodge}-${incorporatedAtMonth}-${incorporatedAtDate}`
 
-    return annualReturnDateString
+    return dayjs(this.incorporationDate).year(Number(this.yearToLodge)).format("YYYY-MM-DD")
   }
 
   get lodgementDeadline(): string {
@@ -915,7 +943,7 @@ ${detailsOfBO.join("\n")}
         postcode: this.businessAddressPostcode,
         city: this.businessAddressCity,
         state: this.businessAddressState,
-        country: this.businessAddressCountry,
+        country: StringUtil.isEqual(this.businessAddressCountry, "malaysia") ? "MYS" : this.businessAddressCountry,
       },
     ]
 
@@ -925,7 +953,7 @@ ${detailsOfBO.join("\n")}
         addressLine2: this.getBranchAddressLine2(cb),
         addressLine3: this.getBranchAddressLine3(cb),
         postcode: this.getBranchAddressPostcode(cb),
-        city: this.getBranchAddressPostcode(cb),
+        city: this.getBranchAddressCity(cb),
         state: this.getBranchAddressState(cb),
         country: this.getBranchAddressCountry(cb),
       })
@@ -936,8 +964,8 @@ ${detailsOfBO.join("\n")}
       companyNumber: this.company.value.registrationNumberNew,
       oldCompanyNumber: this.company.value.registrationNumberOld,
       originOfCompany: "Incorporated in Malaysia",
-      statusOfCompany: "Pricate Company",
-      applicationOfSubmission: "Ordinary Filing",
+      statusOfCompany: "Private company",
+      applicationOfSubmission: "Ordinary filing",
       isFirstAnnualReturn: isFirstAnnualReturn,
       publicCompanyMemberDisclosure: "Company with equal to or less than five hundred members",
       companyType: "Company limited by shares",
@@ -977,7 +1005,7 @@ ${detailsOfBO.join("\n")}
         return {
           id: d.id,
           name: d.user?.name ?? d.name,
-          idType: d.user?.detail?.identificationType ?? "MyKad",
+          idType: d.user?.detail?.identificationType === "ic" ? "MyKad" : "Passport",
           idNumber: d.user?.detail?.identification ?? "",
           // residentialAddress: d.user?.detail?.location?.getOnelineAddress() ?? "",
           residentialAddress: {
@@ -1004,11 +1032,11 @@ ${detailsOfBO.join("\n")}
                   : (d.user?.detail?.location?.otherCountry ?? "")
                 : "",
           },
-          nationality: d.user?.detail?.citizenship ?? "MALAYSIAN",
+          nationality: d.user?.detail?.citizenship ?? "MALAYSIA",
           race: d.user?.detail?.race ?? "Others",
-          gender: d.user?.detail?.gender ?? "Male",
+          gender: StringUtil.isEqual(d.user?.detail?.gender ?? "", "male") ? "Male" : "Female",
           email: d.user?.email ?? "",
-          birthdate: d.birthdate,
+          birthdate: dayjs(d.birthdate).format("YYYY-MM-DD"),
           designation: "Director",
           appointmentDate: dayjs(d.dateAppointed).format("YYYY-MM-DD"),
         }
@@ -1060,7 +1088,7 @@ ${detailsOfBO.join("\n")}
           country: s.location?.country?.name ?? "",
           nationalityOrCountry: s.isCorporateRepresentative() ? "" : (s.user?.detail?.citizenship ?? ""),
           shareClass: s.ordinaryShares > 0 ? "Ordinary" : "Preference",
-          numberOfShares: s.ordinaryShares,
+          numberOfShares: (Number(s.ordinaryShares) || 0) + (Number(s.preferenceShares) || 0),
           percentage: s.percentageShares,
           isCorporate: s.isCorporateRepresentative(),
           isMalaysian: s.user?.detail?.identificationType === "ic",
@@ -1076,17 +1104,17 @@ ${detailsOfBO.join("\n")}
         totalAmountSecured: 0,
       },
       shareholdingClassification: {
-        malayAndNativesCount: this.malayAndNativesCount.value,
-        nonMalayAndNonNativesCount: this.nonMalayAndNonNativesCount.value,
-        nonCitizensCount: this.nonCitizensCount.value,
-        corpMalayAndNativesCount: this.corpMalayAndNativesCount.value,
-        corpNonMalayAndNonNativesCount: this.corpNonMalayAndNonNativesCount.value,
-        corpNonCitizensCount: this.corpNonCitizensCount.value,
+        malayAndNativesCount: this.malayAndNativesCount,
+        nonMalayAndNonNativesCount: this.nonMalayAndNonNativesCount,
+        nonCitizensCount: this.nonCitizensCount,
+        corpMalayAndNativesCount: this.corpMalayAndNativesCount,
+        corpNonMalayAndNonNativesCount: this.corpNonMalayAndNonNativesCount,
+        corpNonCitizensCount: this.corpNonCitizensCount,
       },
       certifications: {
-        unclaimedMoneysComplied: false,
+        unclaimedMoneysComplied: true,
         shareRegisterInspectionAndTransfers: false,
-        noPublicInvitation: false,
+        noPublicInvitation: true,
         excessMembersAboveFiftyEmployees: false,
         publicCompanyMoreThan500MembersInspection: false,
         beneficialOwnerStatus: "Company has beneficial owner(s)",
@@ -1179,5 +1207,64 @@ ${detailsOfBO.join("\n")}
     })
 
     return props
+  }
+
+  private sumShareholderShares(predicate: (s: Shareholder) => boolean): number {
+    return this.shareholders.value.filter(predicate).reduce((sum: number, s: Shareholder) => {
+      return sum + (Number(s.ordinaryShares) || 0) + (Number(s.preferenceShares) || 0)
+    }, 0)
+  }
+
+  get malayAndNativesCount(): number {
+    return this.sumShareholderShares((s) => {
+      const race = (s.user?.detail?.race ?? s.race ?? "").toLowerCase()
+      return (
+        s.type === "individual" &&
+        s.user?.detail?.identificationType === "ic" &&
+        race !== "chinese" &&
+        race !== "indian"
+      )
+    })
+  }
+
+  get nonMalayAndNonNativesCount(): number {
+    return this.sumShareholderShares((s) => {
+      const race = (s.user?.detail?.race ?? s.race ?? "").toLowerCase()
+      return (
+        s.type === "individual" &&
+        s.user?.detail?.identificationType === "ic" &&
+        (race === "chinese" || race === "indian")
+      )
+    })
+  }
+
+  get nonCitizensCount(): number {
+    return this.sumShareholderShares((s) => {
+      return s.type === "individual" && s.user?.detail?.identificationType === "passport"
+    })
+  }
+
+  get corpMalayAndNativesCount(): number {
+    return this.sumShareholderShares((s) => {
+      return (
+        s.type === "representative" &&
+        s.shareholdingCategory === "Bodies corporate controlled by citizens who are Malays and Natives"
+      )
+    })
+  }
+
+  get corpNonMalayAndNonNativesCount(): number {
+    return this.sumShareholderShares((s) => {
+      return (
+        s.type === "representative" &&
+        s.shareholdingCategory === "Bodies corporate controlled by citizens who are Non-Malays and Non-Natives"
+      )
+    })
+  }
+
+  get corpNonCitizensCount(): number {
+    return this.sumShareholderShares((s) => {
+      return s.type === "representative" && s.shareholdingCategory === "Bodies corporate controlled by Non-Citizens"
+    })
   }
 }
