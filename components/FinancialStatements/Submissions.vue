@@ -18,13 +18,29 @@
         :title="controller.noRecordLabel"
         :subtitle="controller.noRecordSublabel"
       />
-      <template v-for="(financialPeriod, index) in controller.companyFinancialPeriods.value">
-        <Submission
-          v-bind="controller.getSubmissionProps(financialPeriod)"
-          @paymentOrder="controller.onPaymentOrderClicked(financialPeriod)"
-          @sendReminder="controller.onSendReminderClicked()"
-          @notifyLodged="controller.onSendEmailClicked(financialPeriod)"
-        />
+      <template v-if="controller.companyFinancialPeriods.value.length > 0">
+        <template v-for="(financialPeriod, index) in controller.currentOngoingFinancialPeriods">
+          <Submission
+            v-bind="controller.getSubmissionProps(financialPeriod)"
+            @paymentOrder="controller.onPaymentOrderClicked(financialPeriod)"
+            @sendReminder="controller.onSendReminderClicked()"
+            @notifyLodged="controller.onSendEmailClicked(financialPeriod)"
+          />
+        </template>
+        <div
+          class="past-financial-period-title"
+          v-if="controller.hasPastFinancialPeriods"
+        >
+          Past Financial Years
+        </div>
+        <template v-for="(financialPeriod, index) in controller.pastFinancialPeriods">
+          <Submission
+            v-bind="controller.getSubmissionProps(financialPeriod)"
+            @paymentOrder="controller.onPaymentOrderClicked(financialPeriod)"
+            @sendReminder="controller.onSendReminderClicked()"
+            @notifyLodged="controller.onSendEmailClicked(financialPeriod)"
+          />
+        </template>
       </template>
     </div>
     <SendPaymentNotice

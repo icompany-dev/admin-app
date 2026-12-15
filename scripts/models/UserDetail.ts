@@ -1,3 +1,4 @@
+import { StringUtil } from "../utils/String"
 import { File } from "./File"
 import { Location } from "./Location"
 
@@ -39,7 +40,7 @@ export class UserDetail {
     this.identificationType = data.identification_type
     this.race = data.race
     this.customRace = data.custom_race
-    this.citizenship = data.citizenship
+    this.citizenship = StringUtil.capitalize(data.citizenship)
     this.gender = data.gender
     this.image = new File(data.image ?? null)
     this.location = new Location(data.location ?? null)
@@ -53,6 +54,8 @@ export class UserDetail {
     this.salutation = data.salutation ?? null
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
+
+    this.setBirthdate()
   }
 
   clone(data: UserDetail) {
@@ -69,6 +72,7 @@ export class UserDetail {
     this.verificationFileAlt = new File(data.verificationFileAlt ?? null)
     this.identificationVerified = data.identificationVerified
     this.licenseNumber = data.licenseNumber
+    this.birthdate = data.birthdate
     this.emailAlt = data.emailAlt
     this.phoneAlt = data.phoneAlt
     this.salutation = data.salutation
@@ -116,5 +120,25 @@ export class UserDetail {
     }
 
     return "MyKad"
+  }
+
+  setBirthdate(): void {
+    if (this.identificationType !== "ic") {
+      return
+    }
+
+    let firstSixDigits = this.identification.substring(0, 6)
+    let year = firstSixDigits.substring(0, 2)
+    let month = firstSixDigits.substring(2, 4)
+    let day = firstSixDigits.substring(4)
+
+    let dayjs = useDayjs()
+    let birthYear = 2000 + parseInt(year)
+    if (birthYear > dayjs().year()) {
+      birthYear = birthYear - 100
+    }
+
+    let birthDate = `${birthYear}-${month}-${day}`
+    this.birthdate = dayjs(birthDate).format("YYYY-MM-DD")
   }
 }

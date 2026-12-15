@@ -156,15 +156,18 @@ export class SubmissionsController {
 
       let incorpDate = this.dayjs(this.company.value.incorporatedAt).startOf("day")
       let eighteenMonthsLater = this.dayjs(this.company.value.incorporatedAt).add(18, "months").startOf("day")
+
       this.lodgedFinancialStatements.forEach((fs: MyDataDocument, index: number) => {
         let endDate = this.dayjs(fs.documentDate).startOf("day")
         let startDate = this.dayjs(fs.documentDate).subtract(1, "year").add(1, "day").startOf("day")
 
-        if (
-          (startDate.isBefore(eighteenMonthsLater) || startDate.isBefore(incorpDate)) &&
-          index === this.lodgedFinancialStatements.length - 1
-        ) {
-          startDate = incorpDate
+        if (index < this.lodgedFinancialStatements.length - 1) {
+          let nextDocumentDate = this.lodgedFinancialStatements[index + 1].documentDate
+          startDate = this.dayjs(nextDocumentDate).add(1, "day").startOf("day")
+        } else {
+          if (startDate.isBefore(eighteenMonthsLater) || startDate.isBefore(incorpDate)) {
+            startDate = incorpDate
+          }
         }
 
         let hasExisting = this.companyFinancialPeriods.value.find((fp: CompanyFinancialPeriod) => {
@@ -318,7 +321,8 @@ export class SubmissionsController {
     return new PropsFinancialStatementSubmission(
       financialPeriod,
       this.getFinancialStatement(financialPeriod),
-      this.getFinancialStatementSetup(financialPeriod)
+      this.getFinancialStatementSetup(financialPeriod),
+      this.getMydataDocument(financialPeriod)
     )
   }
 
@@ -377,6 +381,32 @@ export class SubmissionsController {
     })
 
     return matched ? new CompanyFinancialStatementSetup(matched) : null
+  }
+
+  getMydataDocument(financialPeriod: CompanyFinancialPeriod): MyDataDocument | null {
+    let incorpDate = this.dayjs(this.company.value.incorporatedAt).startOf("day")
+    let eighteenMonthsLater = this.dayjs(this.company.value.incorporatedAt).add(18, "months").startOf("day")
+
+    return (
+      this.lodgedFinancialStatements.find((mdd: MyDataDocument, index: number) => {
+        let endDate = this.dayjs(mdd.documentDate).startOf("day")
+        let startDate = this.dayjs(mdd.documentDate).subtract(1, "year").add(1, "day").startOf("day")
+
+        if (index < this.lodgedFinancialStatements.length - 1) {
+          let nextDocumentDate = this.lodgedFinancialStatements[index + 1].documentDate
+          startDate = this.dayjs(nextDocumentDate).add(1, "day").startOf("day")
+        } else {
+          if (startDate.isBefore(eighteenMonthsLater) || startDate.isBefore(incorpDate)) {
+            startDate = incorpDate
+          }
+        }
+
+        return (
+          this.dayjs(financialPeriod.startDate).startOf("day").isSame(startDate) &&
+          this.dayjs(financialPeriod.endDate).startOf("day").isSame(endDate)
+        )
+      }) ?? null
+    )
   }
 
   getLodgementPaymentStatus(financialPeriod: CompanyFinancialPeriod): string {
@@ -1021,10 +1051,47 @@ export class SubmissionsController {
       return (
         StringUtil.contains(mdd.formDescription, "financial statement") ||
         StringUtil.contains(mdd.formType, "557") ||
-        StringUtil.contains(mdd.formDescription, "annual report")
+        StringUtil.contains(mdd.formDescription, "annual report") ||
+        StringUtil.contains(mdd.formType, "fs-mpers")
       )
     })
 
-    return ObjectUtil.sort<MyDataDocument>(documents, "documentDate", "desc")
+    return documents.sort((a: MyDataDocument, b: MyDataDocument) => {
+      const valueA = this.dayjs(a.documentDate)
+      const valueB = this.dayjs(b.documentDate)
+
+      if (valueA.isBefore(valueB)) {
+        return 1
+      }
+
+      if (valueB.isBefore(valueA)) {
+        return -1
+      }
+
+      return 0
+    })
+  }
+
+  get currentOngoingFinancialPeriods(): CompanyFinancialPeriod[] {
+    let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
+
+    return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
+      return (
+        this.dayjs(fp.endDate).startOf("day").isAfter(oneYearAgo) ||
+        this.dayjs(fp.endDate).startOf("day").isSame(oneYearAgo)
+      )
+    })
+  }
+
+  get pastFinancialPeriods(): CompanyFinancialPeriod[] {
+    let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
+
+    return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
+      return this.dayjs(fp.endDate).startOf("day").isBefore(oneYearAgo)
+    })
+  }
+
+  get hasPastFinancialPeriods(): boolean {
+    return this.pastFinancialPeriods.length > 0
   }
 }

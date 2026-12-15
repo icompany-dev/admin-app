@@ -13,11 +13,13 @@ import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusRes
 import { DocumentTypes } from "~/scripts/constants/DocumentTypes"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { Toast } from "~/scripts/library/Toast"
+import { MyDataDocument } from "~/scripts/models/MyDataDocuments"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
   companyFinancialStatement = ref<CompanyFinancialStatement>(new CompanyFinancialStatement())
   companyFinancialStatementSetup = ref<CompanyFinancialStatementSetup | null>(null)
+  mydataDocument: Ref<MyDataDocument | null> = ref<MyDataDocument | null>(null)
 
   isShowingDetails: Ref<boolean> = ref<boolean>(false)
   isGeneratingUFS: Ref<boolean> = ref<boolean>(false)
@@ -53,6 +55,7 @@ export class SubmissionController {
     this.companyFinancialStatementSetup.value = props.companyFinancialStatementSetup
       ? new CompanyFinancialStatementSetup(props.companyFinancialStatementSetup)
       : null
+    this.mydataDocument.value = props.mydataDocument
   }
 
   setUfsRef(ufsRef: any): void {
@@ -65,14 +68,16 @@ export class SubmissionController {
 
   async onSubmissionTypeChanged(value: boolean): Promise<void> {
     try {
-      this.companyFinancialPeriod.value.isSubmittingAudited = value
+      if (!StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        this.companyFinancialPeriod.value.isSubmittingAudited = value
 
-      let repository = useCompanyFinancialPeriodStore()
-      let data = {
-        is_submitting_audited: value,
+        let repository = useCompanyFinancialPeriodStore()
+        let data = {
+          is_submitting_audited: value,
+        }
+
+        await repository.update(this.companyFinancialPeriod.value.id, data)
       }
-
-      await repository.update(this.companyFinancialPeriod.value.id, data)
 
       let toastTitle = this.language.isMalay()
         ? "Jenis serahan telah dikemaskini."
@@ -315,19 +320,37 @@ export class SubmissionController {
     return this.companyFinancialPeriod.value.isSubmittingAudited ? "Audited" : "Unaudited"
   }
 
+  get isLodgedWithSSM(): boolean {
+    return this.mydataDocument.value !== null
+  }
+
   get statusOfSubmission(): string {
+    if (this.mydataDocument.value !== null) {
+      return `Lodged with SSM`
+    }
+
     if (StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.id)) {
-      return this.companyFinancialPeriod.value.financialStatementStatus ?? "Pending"
+      return !StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementStatus)
+        ? StringUtil.capitalize(this.companyFinancialPeriod.value.financialStatementStatus ?? "")
+        : "Pending"
     }
 
     if (this.companyFinancialPeriod.value.financialStatementStatus === "pending") {
       return StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.statementId) ? "Pending" : "Uploaded"
     }
 
-    return this.companyFinancialPeriod.value.financialStatementStatus ?? "Pending"
+    return !StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementStatus)
+      ? StringUtil.capitalize(this.companyFinancialPeriod.value.financialStatementStatus ?? "")
+      : "Pending"
   }
 
   get lodgementPaymentStatus(): string {
+    if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+      if (this.mydataDocument.value !== null) {
+        return `Payment status is unclear`
+      }
+    }
+
     let setup = this.companyFinancialStatementSetup.value
     if (setup) {
       if (setup.status === "draft" || setup.status === "pending") {
@@ -460,5 +483,37 @@ export class SubmissionController {
     return this.language.isMalay()
       ? "Ia akan dipaparkan di sini jika ada."
       : "It will be displayed here when it is available."
+  }
+
+  get isPastFinancialPeriod(): boolean {
+    let dayjs = useDayjs()
+    let oneYearAgo = dayjs().subtract(1, "year").startOf("day")
+    // let startDate = dayjs(this.companyFinancialPeriod.value.startDate).startOf("day")
+    let endDate = dayjs(this.companyFinancialPeriod.value.endDate).startOf("day")
+
+    return endDate.isBefore(oneYearAgo)
+  }
+
+  get isToBeLodged(): boolean {
+    if (this.isPastFinancialPeriod) {
+      return false
+    }
+
+    let dayjs = useDayjs()
+    let today = dayjs().startOf("day")
+    let endDate = dayjs(this.companyFinancialPeriod.value.endDate).startOf("day")
+
+    return endDate.isBefore(today) && this.mydataDocument.value === null // not lodged
+  }
+
+  get isArchivedData(): boolean {
+    return StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id) && this.mydataDocument.value !== null
+  }
+
+  get circulationDeadline(): string {
+    let dayjs = useDayjs()
+    let lastDateToCirculate = dayjs(this.companyFinancialPeriod.value.endDate).add(6, "months").startOf("day")
+
+    return this.time.formatDateOnlyFull(lastDateToCirculate.format("YYYY-MM-DD"))
   }
 }

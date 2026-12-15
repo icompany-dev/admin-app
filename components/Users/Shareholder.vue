@@ -96,6 +96,7 @@
             </span>
           </div>
           <template v-if="controller.isEditable.value">
+            Shareholding Category
             <br />
             <select
               class="form-control"
@@ -265,6 +266,7 @@
               </span>
             </div>
             <template v-if="controller.isEditable.value">
+              Shareholding Category
               <br />
               <select
                 class="form-control"
@@ -288,29 +290,6 @@
               </select>
             </template>
           </span>
-          <template v-if="controller.isEditable.value">
-            <br />
-            <select
-              class="form-control"
-              v-model="controller.shareholder.value.shareholdingCategory"
-              @change="emit('updateShareholdingCategory', controller.shareholder.value.shareholdingCategory)"
-            >
-              <option value="Citizens who are Malays and Natives">Citizens who are Malays and Natives</option>
-              <option value="Citizens who are Non-Malays and Non-Natives">
-                Citizens who are Non-Malays and Non-Natives
-              </option>
-              <option value="Non-Citizens">Non-Citizens</option>
-              <option value="Bodies corporate controlled by citizens who are Malays and Natives">
-                Bodies corporate controlled by citizens who are Malays and Natives
-              </option>
-              <option value="Bodies corporate controlled by citizens who are Non-Malays and Non-Natives">
-                Bodies corporate controlled by citizens who are Non-Malays and Non-Natives
-              </option>
-              <option value="Bodies corporate controlled by Non-Citizens">
-                Bodies corporate controlled by Non-Citizens
-              </option>
-            </select>
-          </template>
         </span>
       </div>
       <div class="corporate-representative">

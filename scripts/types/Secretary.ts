@@ -2,7 +2,9 @@ import { Location } from "../models/Location"
 
 export class Secretary {
   name: string = ""
+  idType: string = "MyKad"
   nric: string = ""
+  professionalType: string = ""
   license: string = ""
   certificate: string = ""
   phone: string = ""
@@ -12,10 +14,17 @@ export class Secretary {
   firmFax: string = ""
   address: Location = new Location()
   signatureUrl: string = ""
+  nationality: string = ""
+  race: string = ""
+  gender: string = ""
+  birthdate: string = ""
+  appointmentDate: string = ""
 
   constructor(
     name: string,
+    idType: string,
     nric: string,
+    professionalType: string,
     license: string,
     certificate: string,
     phone: string,
@@ -24,10 +33,17 @@ export class Secretary {
     firmPhone: string,
     firmFax: string,
     address: Location,
-    signatureUrl: string
+    signatureUrl: string,
+    nationality: string,
+    race: string,
+    gender: string,
+    birthdate: string,
+    appointmentDate: string
   ) {
     this.name = name
+    this.idType = idType
     this.nric = nric
+    this.professionalType = professionalType
     this.license = license
     this.certificate = certificate
     this.phone = phone
@@ -37,5 +53,10 @@ export class Secretary {
     this.firmFax = firmFax
     this.address = address
     this.signatureUrl = signatureUrl
+    this.nationality = nationality
+    this.race = race
+    this.gender = gender
+    this.birthdate = birthdate
+    this.appointmentDate = appointmentDate
   }
 }

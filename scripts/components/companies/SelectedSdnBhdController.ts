@@ -784,6 +784,35 @@ export class SelectedSdnBhdController {
     return new PropsCompanyDocument(this.companyId.value, new Filter())
   }
 
+  get isSwitchedCompany(): boolean {
+    let dayjs = useDayjs()
+    let incorpDate = dayjs(this.company.value.incorporatedAt).startOf("day")
+    let createdAt = dayjs(this.company.value.createdAt).startOf("day")
+    let diff = createdAt.diff(incorpDate, "month")
+    // We let one month to create the company
+    // But this would be problematic for the companies who are already with us before the system
+    if (diff > 1) {
+      return true
+    }
+
+    return !StringUtil.isNullOrEmpty(this.company.value.applicationSwitchId)
+  }
+
+  get switchedLabel(): string {
+    return this.language.isMalay() ? "Tukar ke iCompany" : "Switched to iCompany"
+  }
+
+  get switchToolTip(): string {
+    if (!this.isSwitchedCompany) {
+      return ""
+    }
+
+    let time = useLocalTime()
+    let dateOfSwitch = time.formatDateOnlyShort(this.company.value.createdAt ?? "")
+
+    return this.language.isMalay() ? `Tukar pada ${dateOfSwitch}` : `Switched on ${dateOfSwitch}`
+  }
+
   get incorporationDateLabel(): string {
     return this.language.isMalay() ? "Tarikh Diperbadankan" : "Date of Incorporation"
   }

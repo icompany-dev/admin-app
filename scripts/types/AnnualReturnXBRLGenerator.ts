@@ -60,9 +60,14 @@ export interface FSExtractionResult {
 export interface ARDirector {
   id: string
   name: string
+  idType: string
   idNumber: string // NRIC or Passport
-  residentialAddress: string
+  residentialAddress: StructuredAddress
   nationality: string
+  race: string
+  gender: string
+  birthdate: string
+  email: string
   designation: "Director" | "Managing Director" | "Executive Director" | "Alternate Director"
   appointmentDate: string
 }
@@ -70,10 +75,26 @@ export interface ARDirector {
 export interface ARSecretary {
   id: string
   name: string
+  idType: string
   idNumber: string
+  professionalType: string // e.g., 'Licensed Secretary (LS)' | 'Malaysian Bar Council (BC)'
   licenseNumber: string // e.g. MAICSA 7012345 / LS 0009876
-  registeredAddress: string
+  practicingCertificateNumber: string
+  residentialAddress: StructuredAddress
   appointmentDate: string
+  nationality: string
+  race: string
+  gender: string
+  birthdate: string
+}
+
+export interface ShareholdingClassificationInput {
+  malayAndNativesCount: number
+  nonMalayAndNonNativesCount: number
+  nonCitizensCount: number
+  corpMalayAndNativesCount: number
+  corpNonMalayAndNonNativesCount: number
+  corpNonCitizensCount: number
 }
 
 export interface ARAuditor {
@@ -84,10 +105,17 @@ export interface ARAuditor {
 }
 
 export interface ARShareCapital {
-  shareClass: "Ordinary" | "Preference" | "Redeemable Preference"
-  numberOfShares: number
-  amountPaidUp: number
-  currency: string
+  ordinarySharesCount: number
+  ordinarySharesPaidAmount: number
+  preferenceSharesCount?: number
+  preferenceSharesPaidAmount?: number
+  otherSharesCount?: number
+  otherSharesPaidAmount?: number
+  sharesPaidInCash?: number
+  sharesPaidOtherwiseThanCash?: number
+  sharesPartlyUnpaidAmount?: number
+  sharesForfeitedCount?: number
+  treasurySharesCount?: number
 }
 
 export interface ARShareholder {
@@ -97,6 +125,7 @@ export interface ARShareholder {
   address: string
   address1: string
   address2: string
+  address3: string
   postcode: string
   city: string
   state: string
@@ -131,17 +160,25 @@ export interface AnnualReturnData {
   companyName: string
   companyNumber: string
   oldCompanyNumber?: string
-  companyType: "Private Limited (Sdn. Bhd.)" | "Public Limited (Berhad)" | "Exempt Private Company"
+  originOfCompany?: string
+  statusOfCompany?: string
+  applicationOfSubmission?: string
+  isFirstAnnualReturn: boolean
+  publicCompanyMemberDisclosure: string
+  companyType: string
   registeredOfficeAddress: {
     addressLine1: string
     addressLine2: string
+    addressLine3: string
     postcode: string
     city: string
     state: string
   }
+  businessAddresses: StructuredAddress[]
   businessAddress: {
     addressLine1: string
     addressLine2: string
+    addressLine3: string
     postcode: string
     city: string
     state: string
@@ -150,15 +187,27 @@ export interface AnnualReturnData {
   msicCode: string
   msicCodes?: ARMsicItem[]
   annualReturnDate: string
+  periodStartDate: string
   financialYearEndDate: string
   agmDate?: string
   isExemptPrivateCompany: boolean
-  shareCapital: ARShareCapital[]
+  shareCapital: ARShareCapital
   directors: ARDirector[]
   secretaries: ARSecretary[]
   auditor: ARAuditor
   shareholders: ARShareholder[]
   indebtedness: ARIndebtedness
+  shareholdingClassification: ShareholdingClassificationInput
+  certifications?: {
+    unclaimedMoneysComplied?: boolean
+    shareRegisterInspectionAndTransfers?: boolean
+    noPublicInvitation?: boolean
+    excessMembersAboveFiftyEmployees?: boolean
+    publicCompanyMoreThan500MembersInspection?: boolean
+    beneficialOwnerStatus?: string // Defaults to 'Company has beneficial owner(s)'
+    beneficialOwnerExemptionCategory?: string // Defaults to 'Not Applicable'
+    nomineeDirectorStatus?: string // Defaults to 'None of the director(s) of the company is a nominee director'
+  }
 }
 
 export interface GeneratedXBRLPackage {
@@ -179,4 +228,14 @@ export interface GeneratedXBRLPackage {
     warnings: string[]
     factCount: number
   }
+}
+
+export interface StructuredAddress {
+  addressLine1: string
+  addressLine2?: string
+  addressLine3?: string
+  postcode: string
+  city: string
+  state: string
+  country?: string // Defaults to 'MYS'
 }
