@@ -65,6 +65,7 @@ interface NormalizedCalendarCompany {
   annualReturnDate: string // YYYY-MM-DD
   lastLodgementDate: string // YYYY-MM-DD
   lodgedOn: string | null
+  paidAt: string | null
 }
 
 export interface AnnualReturnDetail {
@@ -73,6 +74,7 @@ export interface AnnualReturnDetail {
   annualReturnDate: string
   lastDateToLodge: string
   lodgedOn: string | null
+  paidAt: string | null
   paymentStatus: CalendarRecordStatus
   paymentLabel: string
   lodgementStatus: string
@@ -154,11 +156,9 @@ export class CalendarController {
       filter.statuses = ["paid"]
       const response = await repository.fetchAll(filter)
 
-      const year = this.dayjs().year()
-
       const filtered = response.data
         .map((d: any) => new CompanyAnnualReturnRequest(d))
-        .filter((d: CompanyAnnualReturnRequest) => d.year === year.toString() && d.status === "paid")
+        .filter((d: CompanyAnnualReturnRequest) => d.status === "paid")
 
       this.paidAnnualReturnRequests.value = ObjectUtil.sort<CompanyAnnualReturnRequest>(
         filtered as CompanyAnnualReturnRequest[],
@@ -294,6 +294,29 @@ export class CalendarController {
     })
   }
 
+  private findPaidAnnualReturnRequest(
+    companyId: string,
+    annualReturnDate: string
+  ): CompanyAnnualReturnRequest | undefined {
+    const targetYear = this.dayjs(annualReturnDate).year().toString()
+
+    let item =
+      this.paidAnnualReturnRequests.value.find((req: any) => {
+        const reqCompanyId = (req as any).companyId ?? req.company?.id
+        return reqCompanyId === companyId && req.year === targetYear
+      }) ??
+      this.paidAnnualReturnRequests.value.find((req: any) => {
+        const reqCompanyId = (req as any).companyId ?? req.company?.id
+        return reqCompanyId === companyId
+      })
+
+    if (!item) {
+      return item
+    }
+
+    return new CompanyAnnualReturnRequest(item)
+  }
+
   private resolveCompanyStatus(
     company: AnnualReturnCalendarItemCompany,
     bucket: "paid" | "unpaid",
@@ -322,15 +345,19 @@ export class CalendarController {
     }
   }
 
-  private formatPaymentStatusLabel(bucket: "paid" | "unpaid"): string {
+  private formatPaymentStatusLabel(bucket: "paid" | "unpaid", paidAt: string | null): string {
     const isMalay = this.language.isMalay()
-    return bucket === "paid"
-      ? isMalay
-        ? "Bayaran Diterima"
-        : "Payment Received"
-      : isMalay
-        ? "Menunggu Bayaran"
-        : "Pending Payment"
+
+    if (bucket !== "paid") {
+      return isMalay ? "Menunggu Bayaran" : "Pending Payment"
+    }
+
+    if (paidAt && this.dayjs(paidAt).isValid()) {
+      const formattedPaidAt = this.dayjs(paidAt).format("DD MMM YYYY")
+      return isMalay ? `Bayaran Diterima pada ${formattedPaidAt}` : `Payment Received at ${formattedPaidAt}`
+    }
+
+    return isMalay ? "Bayaran Diterima" : "Payment Received"
   }
 
   private get normalizedRecords(): NormalizedCalendarCompany[] {
@@ -351,6 +378,9 @@ export class CalendarController {
         const parsedLodgedDate = matchedMyDataDoc ? this.parseDocumentDate(matchedMyDataDoc.documentDate) : null
         const lodgedOn = c.lodgedOn || (parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null)
 
+        const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
+        const paidAt = (paidRequest as any)?.paidAt ?? null
+
         records.push({
           company: c,
           bucket,
@@ -358,6 +388,7 @@ export class CalendarController {
           annualReturnDate,
           lastLodgementDate,
           lodgedOn,
+          paidAt,
         })
       }
 
@@ -418,7 +449,7 @@ export class CalendarController {
   }
 
   private buildDetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): AnnualReturnDetail {
-    const popoverWidth = 280
+    const popoverWidth = 300
     const popoverHeight = 210
     const offset = 12
 
@@ -429,13 +460,15 @@ export class CalendarController {
     const top = showAbove ? Math.max(16, jsEvent.clientY - popoverHeight - offset) : jsEvent.clientY + offset
 
     const rawLodgedOn = event.extendedProps.lodgedOn
+    const rawPaidAt = event.extendedProps.paidAt
 
     return {
       id: event.extendedProps.companyId,
       companyName: event.extendedProps.companyName,
-      annualReturnDate: this.dayjs(event.extendedProps.annualReturnDate).format("DD MMM YYYY"),
-      lastDateToLodge: this.dayjs(event.extendedProps.lastLodgementDate).format("DD MMM YYYY"),
-      lodgedOn: rawLodgedOn ? this.dayjs(rawLodgedOn).format("DD MMM YYYY") : null,
+      annualReturnDate: this.dayjs(event.extendedProps.annualReturnDate).format("D MMM YYYY"),
+      lastDateToLodge: this.dayjs(event.extendedProps.lastLodgementDate).format("D MMM YYYY"),
+      lodgedOn: rawLodgedOn ? this.time.formatDateOnlyShort(rawLodgedOn) : null,
+      paidAt: rawPaidAt ? this.time.formatDateTimeShort(rawPaidAt) : null,
       paymentStatus: event.extendedProps.paymentStatus,
       paymentLabel: event.extendedProps.paymentLabel,
       lodgementStatus: event.extendedProps.lodgementStatus,
@@ -591,58 +624,61 @@ export class CalendarController {
     const activeFilter = this.selectedPaymentFilter.value
     const focusedKey = this.focusedEventKey.value
 
-    this.normalizedRecords.forEach(({ company: c, bucket, status, annualReturnDate, lastLodgementDate, lodgedOn }) => {
-      if (activeFilter !== "all" && activeFilter !== status) return
-      if (!this.matchesSearch(c.name)) return
+    this.normalizedRecords.forEach(
+      ({ company: c, bucket, status, annualReturnDate, lastLodgementDate, lodgedOn, paidAt }) => {
+        if (activeFilter !== "all" && activeFilter !== status) return
+        if (!this.matchesSearch(c.name)) return
 
-      const cfg = STATUS_CONFIG[status]
-      const key = `${status}-${c.id}-${annualReturnDate}`
-      const isFocused = focusedKey === key
+        const cfg = STATUS_CONFIG[status]
+        const key = `${status}-${c.id}-${annualReturnDate}`
+        const isFocused = focusedKey === key
 
-      const endDate = isFocused
-        ? this.dayjs(lastLodgementDate).add(1, "day").format("YYYY-MM-DD")
-        : this.dayjs(annualReturnDate).add(1, "day").format("YYYY-MM-DD")
+        const endDate = isFocused
+          ? this.dayjs(lastLodgementDate).add(1, "day").format("YYYY-MM-DD")
+          : this.dayjs(annualReturnDate).add(1, "day").format("YYYY-MM-DD")
 
-      const sharedExtendedProps = {
-        companyId: c.id,
-        companyName: c.name,
-        annualReturnDate,
-        lastLodgementDate,
-        lodgedOn,
-        paymentStatus: status,
-        paymentLabel: this.formatPaymentStatusLabel(bucket),
-        lodgementStatus: this.formatLodgementStatusLabel(status),
-      }
+        const sharedExtendedProps = {
+          companyId: c.id,
+          companyName: c.name,
+          annualReturnDate,
+          lastLodgementDate,
+          lodgedOn,
+          paidAt,
+          paymentStatus: status,
+          paymentLabel: this.formatPaymentStatusLabel(bucket, paidAt),
+          lodgementStatus: this.formatLodgementStatusLabel(status),
+        }
 
-      events.push({
-        id: key,
-        groupId: cfg.groupId,
-        title: isFocused
-          ? `${c.name} SDN BHD (${this.dayjs(annualReturnDate).format("DD MMM")} – ${this.dayjs(lastLodgementDate).format("DD MMM YYYY")})`
-          : `${c.name} SDN BHD`,
-        start: annualReturnDate,
-        end: endDate,
-        allDay: true,
-        color: cfg.color,
-        contrastColor: cfg.contrastColor,
-        className: isFocused ? `ar-event ${cfg.className} is-focused-span` : `ar-event ${cfg.className}`,
-        extendedProps: sharedExtendedProps,
-      })
-
-      if (cfg.showDeadlineMarker && !isFocused) {
         events.push({
-          id: `${status}-lodgement-due-${c.id}-${lastLodgementDate}`,
+          id: key,
           groupId: cfg.groupId,
-          title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
-          start: lastLodgementDate,
+          title: isFocused
+            ? `${c.name} SDN BHD (${this.dayjs(annualReturnDate).format("DD MMM")} – ${this.dayjs(lastLodgementDate).format("DD MMM YYYY")})`
+            : `${c.name} SDN BHD`,
+          start: annualReturnDate,
+          end: endDate,
           allDay: true,
           color: cfg.color,
           contrastColor: cfg.contrastColor,
-          className: `ar-event ${cfg.className} ar-deadline`,
+          className: isFocused ? `ar-event ${cfg.className} is-focused-span` : `ar-event ${cfg.className}`,
           extendedProps: sharedExtendedProps,
         })
+
+        if (cfg.showDeadlineMarker && !isFocused) {
+          events.push({
+            id: `${status}-lodgement-due-${c.id}-${lastLodgementDate}`,
+            groupId: cfg.groupId,
+            title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
+            start: lastLodgementDate,
+            allDay: true,
+            color: cfg.color,
+            contrastColor: cfg.contrastColor,
+            className: `ar-event ${cfg.className} ar-deadline`,
+            extendedProps: sharedExtendedProps,
+          })
+        }
       }
-    })
+    )
 
     return events
   }
@@ -739,11 +775,15 @@ export class CalendarController {
       ]
     }
 
-    return this.paidAnnualReturnRequests.value.map((d: any) => {
-      const application = new CompanyAnnualReturnRequest(d)
-      const companyName = application.company?.getFullName() ?? "Company Name"
-      return new SelectOption(application.id, application.id, companyName)
-    })
+    const currentYear = this.dayjs().year().toString()
+
+    return this.paidAnnualReturnRequests.value
+      .filter((d: any) => d.year === currentYear)
+      .map((d: any) => {
+        const application = new CompanyAnnualReturnRequest(d)
+        const companyName = application.company?.getFullName() ?? "Company Name"
+        return new SelectOption(application.id, application.id, companyName)
+      })
   }
 
   get companyIdsInMonth(): string[] {

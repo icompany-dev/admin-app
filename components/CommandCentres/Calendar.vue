@@ -129,6 +129,10 @@
                       ? controller.detailLabels.paid
                       : controller.detailLabels.unpaid
                   }}
+                  <template v-if="controller.activeDetail.value.paymentStatus === 'paid'">
+                    {{ controller.language.isMalay() ? "pada" : "at" }}
+                    {{ controller.activeDetail.value.paidAt }}
+                  </template>
                 </span>
               </dd>
             </div>
