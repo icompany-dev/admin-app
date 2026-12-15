@@ -19,13 +19,20 @@ export class ChangeBankSignatoriesServiceController extends CompanyServiceContro
 
   isUpdatingStatus: Ref<boolean> = ref<boolean>(false)
   isUpdatingDocument: Ref<boolean> = ref<boolean>(false)
+  selectedApplicationId: string = ""
 
-  constructor(companyId: string, companyBankId: string, viewType: string, emitEvents: any | null) {
+  constructor(
+    companyId: string,
+    companyBankId: string,
+    viewType: string,
+    emitEvents: any | null,
+    applicationId: string = ""
+  ) {
     super(companyId, true, false, CompanyChangeBankSignatory, useCompanyChangeBankSignatoryStore(), emitEvents)
     this.target = CompanyConstants.TARGET_CHANGE_BANK_SIGNATORY
     this.companyBankId.value = companyBankId
+    this.selectedApplicationId = applicationId
     this.setViewType(viewType)
-    this.initializeData()
   }
 
   async setCompanyBankId(companyBankId: string): Promise<void> {
@@ -67,11 +74,25 @@ export class ChangeBankSignatoriesServiceController extends CompanyServiceContro
   }
 
   async fetchOngoingApplication(): Promise<void> {
-    if (StringUtil.isNullOrEmpty(this.companyBankId.value)) {
-      return
-    }
-
     try {
+      if (!StringUtil.isNullOrEmpty(this.selectedApplicationId)) {
+        let repository = useCompanyChangeBankSignatoryStore()
+        let response = await repository.fetch(this.selectedApplicationId)
+
+        if (!response) {
+          return
+        }
+
+        this.companyChangeBankSignatory.value = new CompanyChangeBankSignatory(response)
+        this.companyBankId.value = this.companyChangeBankSignatory.value.companyBankId
+        this.hasOngoingApplication.value = true
+        return
+      }
+
+      if (StringUtil.isNullOrEmpty(this.companyBankId.value)) {
+        return
+      }
+
       let response = await this.repository.ongoing(this.companyBankId.value)
       if (!response) {
         this.companyChangeBankSignatory.value = new CompanyChangeBankSignatory()
