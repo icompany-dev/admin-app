@@ -576,6 +576,8 @@ ${detailsOfBO.join("\n")}
     try {
       this.isUploadingDocument.value = true
 
+      await this.uploadedDocumentChecker.value.fetchDocuments()
+
       let repository = useCompanyStore()
 
       if (!StringUtil.isNullOrEmpty(this.companyAnnualReturnRequest.value.id)) {
