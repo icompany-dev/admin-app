@@ -32,6 +32,13 @@ export class Director {
 
   company: Company | null = null
 
+  // NOTE: data for annual return lodgement
+  passportExpiryDate: string = ""
+  citizenship: string = ""
+  race: string = ""
+  gender: string = ""
+  birthdate: string = ""
+
   constructor(data: any = null) {
     if (data !== null) {
       if (data instanceof Director) {

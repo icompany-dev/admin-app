@@ -25,7 +25,9 @@ export class SecretaryInformation {
   static SECRETARY_NAME_LIST: Secretary[] = [
     {
       name: "AHMAD ASYRAQ BIN ABDUL RASID",
+      idType: "MyKad",
       nric: "870523-04-5275",
+      professionalType: "Malaysian Bar Council (BC)",
       license: "BC/A/2271",
       certificate: "202608000324",
       phone: "019 729 3260",
@@ -42,10 +44,17 @@ export class SecretaryInformation {
         country: { name: "Malaysia" },
       }),
       signatureUrl: "https://icompany-public.s3.ap-southeast-1.amazonaws.com/public/signatures/asy-signature.png",
+      nationality: "Malaysian",
+      race: "Malay",
+      gender: "Male",
+      birthdate: "23/05/1987",
+      appointmentDate: "",
     },
     {
       name: "NUR ASHIKIN BINTI SHAHARUDIN",
+      idType: "MyKad",
       nric: "941024-04-5428",
+      professionalType: "Licensed Secretary (LS)",
       license: "LS0010853",
       certificate: "202408000763",
       phone: "019 729 3260",
@@ -62,6 +71,11 @@ export class SecretaryInformation {
         country: { name: "Malaysia" },
       }),
       signatureUrl: "https://icompany-public.s3.ap-southeast-1.amazonaws.com/public/signatures/cosec-signature.png",
+      nationality: "Malaysian",
+      race: "Malay",
+      gender: "Female",
+      birthdate: "24/10/1994",
+      appointmentDate: "",
     },
   ]
 
