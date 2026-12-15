@@ -52,8 +52,31 @@ export class PreemptiveRightNoticesController {
   isInPreviewMode: Ref<boolean> = ref<boolean>(false)
   isSubmitting: Ref<boolean> = ref<boolean>(false)
 
-  constructor(companyId: string, applicationId: string, isInPreviewMode: boolean, emitEvents: any | null) {
+  isAllotmentPreview = false
+
+  constructor(
+    companyId: string,
+    applicationId: string,
+    isInPreviewMode: boolean,
+    emitEvents: any | null,
+    allotShares: any = null
+  ) {
     this.emitEvents = emitEvents
+
+    if (allotShares) {
+      this.isAllotmentPreview = true
+      this.companyId.value = companyId
+      this.applicationId.value = applicationId
+      this.isInPreviewMode.value = true
+      this.application.value = allotShares.existingIssuance
+      this.directors.value = allotShares.directors
+      this.shareholders.value = allotShares.shareholders
+      this.setInitiatorValues()
+      this.setResponseSignatureItems()
+      this.isLoading.value = false
+      return
+    }
+
     this.setIsInPreviewMode(isInPreviewMode)
     this.init(companyId, applicationId)
   }
@@ -233,7 +256,7 @@ export class PreemptiveRightNoticesController {
             }) ?? null)
           : null
 
-      if (!initiatorSignature && this.application.value.allotment) {
+      if (!this.isAllotmentPreview && !initiatorSignature && this.application.value.allotment) {
         initiatorSignature =
           this.application.value.allotment.signatureGroups.length > 0
             ? (this.application.value.allotment.signatureGroups.find((sg: SignatureGroup) => {
@@ -278,6 +301,13 @@ export class PreemptiveRightNoticesController {
 
     this.signatureItems.value = []
     this.noticeResponses.value = []
+    if (this.isAllotmentPreview) {
+      this.noticeResponses.value = this.application.value.responses.filter((response) => {
+        return !response.issuanceId || response.issuanceId === this.applicationId.value
+      })
+      return
+    }
+
     console.log("we have emptied this", this.noticeResponses.value)
     if (this.application.value.responses.length <= 0) {
       console.log("populating")
@@ -360,6 +390,10 @@ export class PreemptiveRightNoticesController {
   }
 
   totalPages(): number {
+    if (this.isAllotmentPreview) {
+      return this.responses.length
+    }
+
     return this.noticeResponses.value.length
   }
 
@@ -378,10 +412,18 @@ export class PreemptiveRightNoticesController {
   }
 
   notificationDate(): string {
+    if (this.isAllotmentPreview && this.application.value.startDate) {
+      return this.application.value.startDate
+    }
+
     return this.application.value.createdAt
   }
 
   expiryDate(): string {
+    if (this.isAllotmentPreview && this.application.value.expiryDate) {
+      return this.application.value.expiryDate
+    }
+
     let dayjs = useDayjs()
 
     return dayjs(this.application.value.createdAt).add(this.application.value.noticePeriod, "day").format("YYYY-MM-DD")
@@ -444,7 +486,25 @@ export class PreemptiveRightNoticesController {
     }
 
     await nextTick()
+
+    if (this.isAllotmentPreview) {
+      const root = this.documentRef as HTMLElement
+      const papers = Array.from(root.querySelectorAll<HTMLElement>(".paper-wrapper"))
+      const deadline = Date.now() + 15000
+
+      while (papers.some((paper) => !paper.querySelector(".letter-head .company-name")?.textContent?.trim())) {
+        if (Date.now() >= deadline) {
+          throw new globalThis.Error("Notice company header did not load")
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100))
+      }
+    }
+
     let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    if (this.isAllotmentPreview && pdfPages.length !== this.totalPages()) {
+      throw new globalThis.Error("Incomplete notice PDF")
+    }
 
     return pdfPages
   }
@@ -470,10 +530,25 @@ export class PreemptiveRightNoticesController {
 
     this.noticeResponses.value.forEach((csir: CompanyShareIssuanceResponse) => {
       let inExisting = existings.find((s: CompanyShareIssuanceResponse) => {
+        if (this.isAllotmentPreview && !csir.shareholder.id) {
+          return s.id === csir.id
+        }
+
         return s.shareholder.id === csir.shareholder.id
       })
 
       if (inExisting) {
+        if (this.isAllotmentPreview) {
+          const hasNewDate = !inExisting.responseDate && csir.responseDate
+          const sameDateStatus = Boolean(inExisting.responseDate) === Boolean(csir.responseDate)
+          const hasNewSignature = !inExisting.responseFile?.url && csir.responseFile?.url
+
+          if (hasNewDate || (sameDateStatus && hasNewSignature)) {
+            existings[existings.indexOf(inExisting)] = csir
+          }
+          return
+        }
+
         if (inExisting.responseDate === null) {
           existings = existings.filter((s: CompanyShareIssuanceResponse) => {
             return s.shareholder.id !== inExisting?.shareholder.id

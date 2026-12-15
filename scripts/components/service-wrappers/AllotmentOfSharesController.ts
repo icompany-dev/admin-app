@@ -1,3 +1,4 @@
+import { CompanyShareIssuance } from "~/scripts/models/CompanyShareIssuance"
 import { CompanyShareholderAllotment } from "~/scripts/models/CompanyShareholderAllotment"
 import type { IServiceController } from "./IServiceController"
 import { ServiceController } from "./ServiceController"
@@ -13,6 +14,7 @@ import { AllotShares } from "~/scripts/library/AllotShares"
 import { CompanyShareAuthorization } from "~/scripts/models/CompanyShareAuthorization"
 import { SignatureGroup, SignatureGroupGroup, SignatureGroupTarget } from "~/scripts/models/SignatureGroup"
 import { ActivityLogger } from "~/scripts/library/ActivityLogger"
+import { MwrAllotmentPdf } from "~/scripts/utils/MwrAllotmentPdf"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 
@@ -31,33 +33,117 @@ export class AllotmentOfSharesController
 
   isLoading: Ref<boolean> = ref<boolean>(false)
 
+  mwrRef: any | null = null
   noticeRef: any | null = null
   allotRef: any | null = null
+
+  selectedId: string | null = null
+  loadRequest: number = 0
 
   constructor(companyId: string, emitEvents: any | null, applicationId: string | null = null) {
     super(CompanyConstants.TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES, companyId, emitEvents)
 
     this.allotShares.value.companyId = this.companyId
 
+    this.setApplicationId(applicationId)
+  }
+
+  setMwrRef(mwrRef: any): void {
+    this.mwrRef = mwrRef
+  }
+
+  setApplicationId(applicationId: string | null): void {
+    this.selectedId = applicationId
     this.init()
   }
 
-  async init(): Promise<void> {
-    this.isLoading.value = true
-    await this.allotShares.value.init()
+  get canDisplayDocuments(): boolean {
+    return !this.isLoading.value && (!this.selectedId || this.application.value.id === this.selectedId)
+  }
 
-    if (!StringUtil.isNullOrEmpty(this.allotShares.value.existingApplication.id)) {
-      this.isInPreviewMode.value = false
-      this.application.value = new CompanyShareholderAllotment(this.allotShares.value.existingApplication)
-      this.applicationId = this.allotShares.value.existingApplication.id
-      this.targetId = this.allotShares.value.existingApplication.id
-    } else {
-      this.isInPreviewMode.value = true
+  get showMwr(): boolean {
+    return Boolean(this.application.value.id)
+  }
+
+  get showNotices(): boolean {
+    const issuance = this.allotShares.value.existingIssuance
+    const application = this.application.value
+    if (!application.id || !issuance.id || !issuance.responses.length) {
+      return false
+    }
+
+    if (issuance.allotmentId) {
+      return issuance.allotmentId === application.id
+    }
+
+    return application.issuances.some((item) => {
+      return item.id === issuance.id
+    })
+  }
+
+  get selectedPurpose(): string {
+    return this.allotShares.value.existingShareAuthorization.purposeOfProposedAllotment?.[0] ?? ""
+  }
+
+  async init(): Promise<void> {
+    const request = ++this.loadRequest
+    const id = this.selectedId
+    this.isLoading.value = true
+
+    try {
+      const service = new AllotShares(this.companyId, "")
+      await service.init()
+
+      if (request !== this.loadRequest) {
+        return
+      }
+
+      if (id) {
+        let response = await this.repository.fetch(id)
+        if (request !== this.loadRequest) {
+          return
+        }
+
+        let application = new CompanyShareholderAllotment(response)
+        if (this.repository.error || application.id !== id || application.companyId !== this.companyId) {
+          throw new Error()
+        }
+
+        service.existingApplication = application
+        service.shareType = application.details.typeOfShares
+        const linked = application.issuances.filter((item) => {
+          return item.id && (!item.allotmentId || item.allotmentId === application.id)
+        })
+        if (linked.length === 1) {
+          service.existingIssuance = new CompanyShareIssuance(linked[0])
+        } else if (linked.length > 1 || service.existingIssuance.allotmentId !== application.id) {
+          service.existingIssuance = new CompanyShareIssuance()
+        }
+      }
+
+      this.allotShares.value = service
+      this.application.value = new CompanyShareholderAllotment(service.existingApplication)
+      this.applicationId = this.application.value.id || ""
+      this.targetId = this.applicationId
+      this.isInPreviewMode.value = StringUtil.isNullOrEmpty(this.applicationId)
+    } catch (e) {
+      if (request !== this.loadRequest) {
+        return
+      }
+
       this.application.value = new CompanyShareholderAllotment()
       this.applicationId = ""
       this.targetId = ""
+      this.isInPreviewMode.value = true
+
+      let error = new Error()
+      error.setForFetch()
+      error.handle()
+    } finally {
+      if (request === this.loadRequest) {
+        this.isLoading.value = false
+      }
     }
-    this.isLoading.value = false
   }
 
   setNoticeRef(noticeRef: any): void {
@@ -297,16 +383,21 @@ export class AllotmentOfSharesController
   }
 
   override async onDownloadClicked(): Promise<void> {
-    if (this.isDownloading.value) {
+    if (
+      this.isDownloading.value ||
+      !this.canDisplayDocuments ||
+      !this.mwrRef ||
+      (this.showNotices && !this.noticeRef)
+    ) {
       return
     }
 
     this.isDownloading.value = true
     this.setActionTrayElements()
     try {
-      let promises = []
+      let promises: Promise<void>[] = []
 
-      if (this.dcrRef) {
+      /* if (this.dcrRef) {
         let dcrPages = await this.dcrRef.getPdfPages()
         promises.push(
           PdfPaperUtil.generatePdfFile(
@@ -330,10 +421,28 @@ export class AllotmentOfSharesController
             PaperOrientation.Portrait
           )
         )
+      } */
+
+      const mwr = this.mwrRef
+      const notices = this.noticeRef
+      const mwrPages = await mwr.getPdfPages()
+      if (mwrPages.length !== mwr.totalPages() + 1) {
+        throw new globalThis.Error("Incomplete MWR document")
       }
 
-      if (this.noticeRef) {
-        let noticePages = await this.noticeRef.getPdfPages()
+      const filename = "MWR - Approval for Allotment of Shares.pdf"
+      const pdf = await MwrAllotmentPdf.create(mwrPages, filename)
+      if (mwr !== this.mwrRef || notices !== this.noticeRef || this.isLoading.value) {
+        return
+      }
+
+      pdf.save(filename)
+
+      if (notices) {
+        let noticePages = await notices.getPdfPages()
+        if (notices !== this.noticeRef || this.isLoading.value) {
+          return
+        }
         noticePages.forEach((page: HTMLElement, index: number) => {
           promises.push(
             PdfPaperUtil.generatePdfFile(
@@ -347,18 +456,18 @@ export class AllotmentOfSharesController
         })
       }
 
-      if (this.allotRef) {
-        let allotPages = await this.allotRef.getPdfPages()
-        promises.push(
-          PdfPaperUtil.generatePdfFile(
-            allotPages,
-            20,
-            "DCR - Issue and Allotment of Shares.pdf",
-            PaperSize.A4,
-            PaperOrientation.Portrait
-          )
-        )
-      }
+      // if (this.allotRef) {
+      //   let allotPages = await this.allotRef.getPdfPages()
+      //   promises.push(
+      //     PdfPaperUtil.generatePdfFile(
+      //       allotPages,
+      //       20,
+      //       "DCR - Issue and Allotment of Shares.pdf",
+      //       PaperSize.A4,
+      //       PaperOrientation.Portrait
+      //     )
+      //   )
+      // }
 
       if (promises.length <= 0) {
         return
@@ -428,6 +537,10 @@ export class AllotmentOfSharesController
   }
 
   get isShowMcrFirst(): boolean {
+    if (this.showMwr) {
+      return false
+    }
+
     let route = useRoute()
     if (route.fullPath.includes("shareholders")) {
       return true

@@ -13,7 +13,7 @@
       />
     </div>
     <CompanyServiceWrapper
-      v-if="!controller.isLoading.value"
+      v-if="controller.canRender"
       ref="wrapperRef"
       v-bind="controller.serviceWrapperProps"
       @go-to-page="controller.goToPage($event)"
@@ -34,7 +34,7 @@
           tag="div"
           class="documents"
         >
-          <McrAuthorityToAllotShares
+          <!-- <McrAuthorityToAllotShares
             ref="mcrRef"
             v-bind="controller.mcrResolutionDocumentProps"
             @doneLoading="controller.handleDisplayedPage()"
@@ -43,27 +43,33 @@
             ref="dcrRef"
             v-bind="controller.resolutionDocumentProps"
             @doneLoading="controller.handleDisplayedPage()"
-          />
+          /> -->
           <!-- <DcrAllotmentOfShares
             ref="allotRef"
             v-bind="controller.resolutionDocumentProps"
             @doneLoading="controller.handleDisplayedPage()"
           /> -->
-          <!-- <PreemptiveRightNotices
+          <MwrAllotmentOfShares
+            v-if="controller.companyShareholderAllotment.value.id"
+            :key="controller.companyShareholderAllotment.value.id"
+            ref="mwrRef"
+            :application="controller.companyShareholderAllotment.value"
+            :company="controller.company.value"
+            :shareholders="controller.shareholders.value"
+            :director-count="controller.directors.value.length"
+            :purpose="controller.selectedPurpose"
+            @doneLoading="controller.handleDoneLoading()"
+          />
+          <PreemptiveRightNotices
+            v-if="controller.showNotices"
+            :key="controller.issuanceId"
             ref="noticeRef"
             :company-id="controller.companyId"
             :application-id="controller.issuanceId"
-            :application="null"
-            :is-in-preview-mode="controller.isInPreviewMode.value"
-            :is-by-shareholder="false"
-            :financial-period-id="null"
-            :bank-id="null"
-            :name-reservations="[]"
-            :year-to-lodge="null"
-            :type="null"
-            :show-watermark="controller.showWatermark()"
-            :watermark-text="controller.watermarkText()"
-          /> -->
+            :allot-shares="controller.allotShares.value"
+            :is-in-preview-mode="true"
+            @doneLoading="controller.handleDoneLoading()"
+          />
         </TransitionGroup>
       </template>
     </CompanyServiceWrapper>
@@ -76,6 +82,7 @@
   import DcrProposeAllotmentOfShares from "../Resolutions/DcrProposeAllotmentOfShares.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import McrAuthorityToAllotShares from "@/components/Resolutions/McrAuthorityToAllotShares.vue"
+  import MwrAllotmentOfShares from "../Resolutions/MwrAllotmentOfShares.vue"
   import PreemptiveRightNotices from "../Shareholders/AllotmentOfShares/PreemptiveRightNotices.vue"
   import { IssueAndAllotSharesServiceController } from "~/scripts/components/company-services/IssueAndAllotShareServiceController"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
@@ -90,12 +97,17 @@
       type: String,
       required: true,
     },
+    applicationId: {
+      type: String,
+      default: "",
+    },
   })
 
   const emit = defineEmits(EmitMessages.COMPANY_SERVICES)
 
   const dcrRef = ref(null)
   const mcrRef = ref(null)
+  const mwrRef = ref(null)
   const wrapperRef = ref(null)
   const doNotLieAlertRef = ref(null)
   const fileUploaderLinkRef = ref(null)
@@ -105,7 +117,12 @@
 
   const prepaymentRef = ref(null)
 
-  const controller = new IssueAndAllotSharesServiceController(props.companyId, props.viewType, emit)
+  const controller = new IssueAndAllotSharesServiceController(
+    props.companyId,
+    props.viewType,
+    emit,
+    props.applicationId
+  )
 
   onMounted(async () => {
     await nextTick()
@@ -137,6 +154,14 @@
     mcrRef,
     (newVal) => {
       controller.setMcrRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    mwrRef,
+    (newVal) => {
+      controller.setMwrRef(newVal)
     },
     { immediate: true }
   )
