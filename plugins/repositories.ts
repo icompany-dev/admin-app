@@ -194,6 +194,7 @@ import { UserAccessRoleRepository } from "~/scripts/repositories/UserAccessRoleR
 import { UserAccessRuleRepository } from "~/scripts/repositories/UserAccessRuleRepository"
 import { UserArchiveAccessRepository } from "~/scripts/repositories/UserArchiveAccessRepository"
 import { UserInvitationRepository } from "~/scripts/repositories/UserInvitationRepository"
+import { UserPaymentTokenRepository } from "~/scripts/repositories/UserPaymentTokenRepository"
 import { UserRepository } from "~/scripts/repositories/UserRepository"
 import { WiseAiRepository } from "~/scripts/repositories/WiseAiRepository"
 import { useCookie } from "#app"
@@ -395,6 +396,7 @@ interface Repositories {
   userAccessRules: UserAccessRuleRepository
   userArchiveAccesses: UserArchiveAccessRepository
   userInvitations: UserInvitationRepository
+  userPaymentTokens: UserPaymentTokenRepository
   users: UserRepository
   wiseAi: WiseAiRepository
 }
@@ -988,12 +990,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/striking-off/waiver",
       config.public.apiBaseUrl,
       getAuthToken),
-    companySubscriptions: new CompanySubscriptionRepository(
-      "company/subscriptions",
+    companySubscriptions: new CompanySubscriptionRepository("company/subscriptions",
       "company/subscription",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     companySwitchOuts: new CompanySwitchOutRepository("company/switch-outs",
       "company/switch-out",
       config.public.apiBaseUrl,
@@ -1196,6 +1196,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       "access/user-invite",
       config.public.apiBaseUrl,
       getAuthToken),
+    userPaymentTokens: new UserPaymentTokenRepository(
+      "user/tokens",
+      "user/token",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     users: new UserRepository("users",
       "user",
       config.public.apiBaseUrl,
@@ -1408,6 +1414,7 @@ declare module "#app" {
       userAccessRules: import("~/scripts/repositories/UserAccessRuleRepository").UserAccessRuleRepository
       userArchiveAccesses: import("~/scripts/repositories/UserArchiveAccessRepository").UserArchiveAccessRepository
       userInvitations: import("~/scripts/repositories/UserInvitationRepository").UserInvitationRepository
+      userPaymentTokens: import("~/scripts/repositories/UserPaymentTokenRepository").UserPaymentTokenRepository
       users: import("~/scripts/repositories/UserRepository").UserRepository
       wiseAi: import("~/scripts/repositories/WiseAiRepository").WiseAiRepository
     }
@@ -1613,6 +1620,7 @@ declare module "pinia" {
       userAccessRules: import("~/scripts/repositories/UserAccessRuleRepository").UserAccessRuleRepository
       userArchiveAccesses: import("~/scripts/repositories/UserArchiveAccessRepository").UserArchiveAccessRepository
       userInvitations: import("~/scripts/repositories/UserInvitationRepository").UserInvitationRepository
+      userPaymentTokens: import("~/scripts/repositories/UserPaymentTokenRepository").UserPaymentTokenRepository
       users: import("~/scripts/repositories/UserRepository").UserRepository
       wiseAi: import("~/scripts/repositories/WiseAiRepository").WiseAiRepository
     }
