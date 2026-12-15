@@ -352,6 +352,14 @@
                         <br />
                         {{ secretary.license }}
                         <CopyValue :value="secretary.license" />
+                        <br />
+                        <b>Date of Appointment:</b>
+                        <br />
+                        <input
+                          type="date"
+                          class="form-control"
+                          v-model="secretary.appointmentDate"
+                        />
                       </div>
                     </div>
                   </td>
