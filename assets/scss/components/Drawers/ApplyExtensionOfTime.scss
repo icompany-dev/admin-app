@@ -1,3 +1,99 @@
-#drawers-apply-extension-of-time {
-  // Styles go here
+// #drawers-apply-extension-of-time {
+//   // Styles go here
+// }
+
+.drawer-apply-eot {
+  .eot-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 25px;
+
+    .financial-period-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 10px;
+      padding: 0 15px;
+
+      .financial-period-detail {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+
+        .label {
+          width: 350px;
+          font-weight: 600;
+          font-size: 1.1rem;
+          line-height: 1.1rem;
+        }
+
+        .detail {
+          font-size: 1.1rem;
+          line-height: 1.1rem;
+        }
+      }
+    }
+
+    .extension-application-details {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 10px;
+      padding: 15px;
+      border: dashed 2px var(--bs-gray-500);
+      border-radius: 10px;
+      background-color: var(--bs-gray-100);
+
+      .extension-application-detail {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+
+        .label {
+          width: 350px;
+          font-weight: 600;
+          font-size: 1.1rem;
+          line-height: 1.1rem;
+        }
+
+        .detail {
+          font-size: 1.1rem;
+          line-height: 1.1rem;
+
+          .form-control {
+            background-color: var(--bs-white);
+            padding: 3px 15px;
+            padding-right: calc(15px + 2.5rem);
+            border-radius: 5px;
+            width: 400px !important;
+            text-align: left !important;
+          }
+        }
+      }
+    }
+
+    .additional-configuration {
+      padding: 0 15px;
+
+      .form-check {
+        .check-label {
+          font-size: 1.1rem;
+          line-height: 1.1rem;
+          transition: all 0.7s ease;
+
+          &.selected {
+            font-weight: 600;
+          }
+        }
+      }
+    }
+  }
 }

@@ -78,29 +78,29 @@ export class ApplyExtensionOfTimeController extends BaseDrawerController {
 
     this.isSubmitting.value = true
     try {
-      let eotXbrlGenerator = new ExtensionOfTimeXBRLGenerator()
-      eotXbrlGenerator.startDate = this.eotStartDate
-      eotXbrlGenerator.endDate = this.eotEndDate
-      eotXbrlGenerator.companyName = this.companyName
-      eotXbrlGenerator.registrationNumberNew = this.company.value.registrationNumberNew
-      eotXbrlGenerator.registrationNumberOld = this.company.value.registrationNumberOld
-      eotXbrlGenerator.applicationDate = this.applicationDate
-      eotXbrlGenerator.fyeStartDate = this.dayjs(this.fyeStartDate.value).format("YYYY-MM-DD")
-      eotXbrlGenerator.fyeEndDate = this.dayjs(this.fyeEndDate.value).format("YYYY-MM-DD")
-      eotXbrlGenerator.circulationDate = this.circulationDate
-      eotXbrlGenerator.lastDateToLodge = this.lastDateToLodge
-      eotXbrlGenerator.proposedDateForExtension = this.proposedDateForExtension
-      eotXbrlGenerator.reasons = this.selectedReason.value
+      let eotXbrlGenerator = new ExtensionOfTimeXBRLGenerator({
+        typeOfExtension: "EA5B",
+        companyName: this.companyName,
+        registrationNumberNew: this.company.value.registrationNumberNew,
+        registrationNumberOld: this.company.value.registrationNumberOld,
+        applicationDate: this.applicationDate,
+        fyeStartDate: this.fyeStartDate.value,
+        fyeEndDate: this.fyeEndDate.value,
+        circulationDate: this.circulationDate,
+        lastDateToLodge: this.lastDateToLodge,
+        proposedDateForExtension: this.proposedDateForExtension,
+        reasons: this.selectedReason.value,
+      })
 
       this.companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(this.application)
       await this.companyAuditExtensionOfTime.value.create(useCompanyAuditExtensionOfTimeStore())
 
-      let blob = await eotXbrlGenerator.generateXBRLPackageBlob()
-      const zipFilename = `EA5B_${this.company.value.registrationNumberNew}_${this.dayjs(this.applicationDate).format("YYYYMMDD")}.zip`
-      const blobUrl = window.URL.createObjectURL(blob)
+      let blobContent = await eotXbrlGenerator.generateXBRLPackageBlob()
+      // const zipFilename = `EA5B_${this.company.value.registrationNumberNew}_${this.dayjs(this.applicationDate).format("YYYYMMDD")}.zip`
+      const blobUrl = window.URL.createObjectURL(blobContent.blob)
       const link = document.createElement("a")
       link.href = blobUrl
-      link.setAttribute("download", zipFilename)
+      link.setAttribute("download", blobContent.filename)
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
