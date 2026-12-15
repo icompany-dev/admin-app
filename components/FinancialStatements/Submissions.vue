@@ -24,6 +24,7 @@
             v-bind="controller.getSubmissionProps(financialPeriod)"
             @paymentOrder="controller.onPaymentOrderClicked(financialPeriod)"
             @sendReminder="controller.onSendReminderClicked()"
+            @applyEot="controller.onApplyEotClicked(financialPeriod)"
             @notifyLodged="controller.onSendEmailClicked(financialPeriod)"
           />
         </template>
@@ -55,11 +56,16 @@
       ref="sendEmailRef"
       v-bind="controller.sendEmailProps"
     />
+    <ApplyExtensionOfTime
+      ref="applyEotRef"
+      v-bind="controller.applyExtensionOfTimeProps"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import ActionTray from "../ActionTrays/ActionTray.vue"
+  import ApplyExtensionOfTime from "../Drawers/ApplyExtensionOfTime.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
@@ -78,6 +84,7 @@
   const sendPaymentNoticeRef = ref(null)
   const sendReminderRef = ref(null)
   const sendEmailRef = ref(null)
+  const applyEotRef = ref(null)
 
   const controller = new SubmissionsController(props, emit)
 
@@ -109,6 +116,14 @@
     sendEmailRef,
     (newVal) => {
       controller.setSendEmailRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    applyEotRef,
+    (newVal) => {
+      controller.setApplyEotRef(newVal)
     },
     { immediate: true }
   )

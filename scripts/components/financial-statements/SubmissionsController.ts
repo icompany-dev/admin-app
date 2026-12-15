@@ -17,6 +17,7 @@ import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusRes
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
+import { PropsApplyExtensionOfTime } from "~/scripts/props/PropsApplyExtensionOfTime"
 import { PropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 import type { PropsFinancialStatementSubmissions } from "~/scripts/props/PropsFinancialStatementSubmissions"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
@@ -43,6 +44,7 @@ export class SubmissionsController {
   emitEvents: any | null = null
 
   ufsRef: any | null = null
+  applyEotRef: any | null = null
 
   language = useLanguage()
   dayjs = useDayjs()
@@ -93,6 +95,8 @@ export class SubmissionsController {
 
   documentsAndForms = ref<DocumentsAndForms>(new DocumentsAndForms(""))
 
+  selectedFinancialPeriodForEot: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
+
   constructor(props: PropsFinancialStatementSubmissions, emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -126,6 +130,10 @@ export class SubmissionsController {
 
   setSendEmailRef(sendEmailRef: any): void {
     this.sendEmailRef = sendEmailRef
+  }
+
+  setApplyEotRef(applyEotRef: any): void {
+    this.applyEotRef = applyEotRef
   }
 
   async init(): Promise<void> {
@@ -813,6 +821,16 @@ export class SubmissionsController {
     this.sendEmailRef.show()
   }
 
+  onApplyEotClicked(financialPeriod: CompanyFinancialPeriod): void {
+    this.selectedFinancialPeriodForEot.value = new CompanyFinancialPeriod(financialPeriod)
+
+    if (!this.applyEotRef) {
+      return
+    }
+
+    this.applyEotRef.show()
+  }
+
   get selectedFinancialPeriod(): CompanyFinancialPeriod {
     return new CompanyFinancialPeriod(
       this.companyFinancialPeriods.value.find((fp: CompanyFinancialPeriod) => {
@@ -1093,5 +1111,14 @@ export class SubmissionsController {
 
   get hasPastFinancialPeriods(): boolean {
     return this.pastFinancialPeriods.length > 0
+  }
+
+  get applyExtensionOfTimeProps(): PropsApplyExtensionOfTime {
+    return new PropsApplyExtensionOfTime(
+      this.selectedFinancialPeriodForEot.value.id,
+      this.selectedFinancialPeriodForEot.value.startDate,
+      this.selectedFinancialPeriodForEot.value.endDate,
+      this.company.value
+    )
   }
 }

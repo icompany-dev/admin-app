@@ -59,7 +59,7 @@ export class SubmissionController {
   }
 
   setUfsRef(ufsRef: any): void {
-    this.ufsRef = ref
+    this.ufsRef = ufsRef
   }
 
   hideDetails(): void {
@@ -98,7 +98,6 @@ export class SubmissionController {
 
   onFinancialPeriodClicked(): void {
     if (this.isGeneratingUFS.value) {
-      console.log("ini?")
       return
     }
 
