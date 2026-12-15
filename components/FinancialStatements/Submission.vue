@@ -2,6 +2,7 @@
   <div
     id="financial-statements-submission"
     class="submission"
+    :class="{ past: controller.isPastFinancialPeriod, 'to-lodge': controller.isToBeLodged }"
   >
     <div class="details">
       <span class="detail">
@@ -18,6 +19,7 @@
           <input
             type="checkbox"
             class="form-check-input"
+            :disabled="controller.isLodgedWithSSM"
             :checked="controller.companyFinancialPeriod.value.isSubmittingAudited ?? false"
             @click="controller.onSubmissionTypeChanged(true)"
           />
@@ -27,6 +29,7 @@
           <input
             type="checkbox"
             class="form-check-input"
+            :disabled="controller.isLodgedWithSSM"
             :checked="!controller.companyFinancialPeriod.value.isSubmittingAudited"
             @click="controller.onSubmissionTypeChanged(false)"
           />

@@ -89,6 +89,16 @@
           }
         }
       }
+
+      &.past {
+        opacity: 0.6;
+      }
+
+      &.to-lodge {
+        border: solid 2px var(--bs-icompany-purple);
+        width: calc(100% - 44px);
+        padding-left: 18px;
+      }
     }
   }
 }
