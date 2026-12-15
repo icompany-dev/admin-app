@@ -665,6 +665,16 @@ select {
   &:disabled {
     background-color: var(--form-control-disabled-bg-color);
   }
+
+  /*THIS OVERRIDES BROWSER NATIVE TO HAVE caret AS THE SELECT INDICATOR*/
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='%23666666'><path d='M12 16L6 10H18L12 16Z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1.5rem;
+  padding-right: 2.5rem;
 }
 
 input[type=text],

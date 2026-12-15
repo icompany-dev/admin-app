@@ -13,9 +13,9 @@ import { generateStores } from "./stores/generate-stores.js"
 // Add or remove classes here. This is the only source of truth.
 const classes = [
   {
-    name: "CompanySubscription",
-    url: "company/subscriptions",
-    singleUrl: "company/subscription",
+    name: "UserPaymentToken",
+    url: "user/tokens",
+    singleUrl: "user/token",
   },
 ]
 

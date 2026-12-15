@@ -292,15 +292,59 @@
                         {{ controller.grandTotal }}
                       </div>
                     </div>
-                    <div class="form-check">
-                      <input
-                        type="checkbox"
-                        class="form-check-input"
-                        v-model="controller.isNotify.value"
-                        :disabled="!controller.canNotify"
-                        :title="controller.canNotify ? 'Tiada Penerima ' : 'No Recipient to send Email to'"
-                      />
-                      <span>Notify via Email</span>
+                    <div class="payment-order-configuration">
+                      <div class="form-check">
+                        <input
+                          type="checkbox"
+                          class="form-check-input"
+                          v-model="controller.isNotify.value"
+                          :disabled="!controller.canNotify"
+                          :title="controller.canNotify ? 'Tiada Penerima ' : 'No Recipient to send Email to'"
+                        />
+                        <span
+                          class="check-label"
+                          :class="{
+                            selected: controller.isNotify.value,
+                            disabled: !controller.canNotify,
+                          }"
+                        >
+                          Notify via Email
+                        </span>
+                      </div>
+                      <div class="form-check">
+                        <input
+                          type="checkbox"
+                          class="form-check-input"
+                          v-model="controller.isPayToAccount.value"
+                          @change="controller.onIsPayToAccountChanged()"
+                        />
+                        <span
+                          class="check-label"
+                          :class="{
+                            selected: controller.isPayToAccount.value,
+                          }"
+                        >
+                          Paid to Account
+                        </span>
+                      </div>
+                      <div class="form-check">
+                        <input
+                          type="checkbox"
+                          class="form-check-input"
+                          :disabled="!controller.canMakePaymentUsingTokens"
+                          v-model="controller.isDeductFromToken.value"
+                          @change="controller.onIsDeductFromTokenChanged()"
+                        />
+                        <span
+                          class="check-label"
+                          :class="{
+                            selected: controller.isDeductFromToken.value,
+                            disabled: !controller.canMakePaymentUsingTokens,
+                          }"
+                        >
+                          Deduct from Available Tokens (Available amount: {{ controller.availableTokenAmount }})
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -310,7 +354,7 @@
                   {{ controller.cta }}
                 </div>
                 <div class="action-buttons">
-                  <button
+                  <!-- <button
                     class="btn btn-primary"
                     :class="{ 'is-loading': controller.isMarkingAsPaid.value }"
                     :disabled="!controller.canProceed || controller.areButtonsDisabled"
@@ -318,6 +362,14 @@
                   >
                     {{ controller.markPaidLabel }}
                   </button>
+                  <button
+                    class="btn btn-primary"
+                    :class="{ 'is-loading': controller.isUsingToken.value }"
+                    :disabled="!controller.canProceed || controller.areButtonsDisabled"
+                    @click="controller.onUseTokenClickd()"
+                  >
+                    {{ controller.useTokenLabel }}
+                  </button> -->
                   <button
                     class="btn btn-danger"
                     :disabled="controller.areButtonsDisabled"
@@ -327,7 +379,7 @@
                   </button>
                   <button
                     class="btn btn-submit"
-                    :class="{ 'is-loading': controller.isSubmitting.value }"
+                    :class="{ 'is-loading': controller.areButtonsDisabled }"
                     :disabled="!controller.canProceed || controller.areButtonsDisabled"
                     @click="controller.onProceedClicked()"
                   >
