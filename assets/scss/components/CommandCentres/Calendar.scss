@@ -52,6 +52,18 @@
     color: #182137 !important;
   }
 
+  .ar-event.ar-lodged {
+    background-color: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    border-left: 3px solid #2563eb !important;
+    color: #1e3a8a !important;
+  }
+
+  .ar-event.ar-lodged .fc-event-title,
+  .ar-event.ar-lodged .fc-event-main {
+    color: #1e3a8a !important;
+  }
+
   .calendar-filter-bar {
     display: flex;
     flex-wrap: wrap;
