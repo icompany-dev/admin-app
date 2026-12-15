@@ -387,6 +387,30 @@
             font-size: 16px;
           }
         }
+
+        .payment-order-configuration {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          align-items: flex-start;
+          gap: 10px;
+
+          .form-check {
+            .check-label {
+              font-size: 1.1rem;
+              line-height: 1.1rem;
+              transition: all 0.7s ease;
+
+              &.selected {
+                font-weight: 600;
+              }
+
+              &.disabled {
+                color: var(--bs-gray-500);
+              }
+            }
+          }
+        }
       }
 
       .drawer-footer {

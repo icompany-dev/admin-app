@@ -17,6 +17,8 @@ import { ServicePricingBreakdown } from "~/scripts/models/ServicePricingBreakdow
 import { ServicePricingMandatory } from "~/scripts/models/ServicePricingMandatory"
 import { NumberUtil } from "~/scripts/utils/Number"
 import { AdminEmail } from "~/scripts/models/AdminEmail"
+import { UserPaymentToken } from "~/scripts/models/UserPaymentToken"
+import { PaymentOrder } from "~/scripts/models/PaymentOrder"
 
 export class SendPaymentNoticeController extends BasePopupController {
   entityType: Ref<string> = ref<string>("")
@@ -37,6 +39,10 @@ export class SendPaymentNoticeController extends BasePopupController {
   isCustomPricing: Ref<boolean> = ref<boolean>(false)
   isSubmitting: Ref<boolean> = ref<boolean>(false)
   isMarkingAsPaid: Ref<boolean> = ref<boolean>(false)
+  isUsingToken: Ref<boolean> = ref<boolean>(false)
+
+  isPayToAccount: Ref<boolean> = ref<boolean>(false)
+  isDeductFromToken: Ref<boolean> = ref<boolean>(false)
 
   searchText: Ref<string> = ref<string>("")
   searchTexts: Ref<string[]> = ref<string[]>([])
@@ -59,6 +65,8 @@ export class SendPaymentNoticeController extends BasePopupController {
 
   hasCompounds: Ref<boolean[]> = ref<boolean[]>([])
   compoundAmounts: Ref<number[]> = ref<number[]>([])
+
+  userPaymentTokens: Ref<UserPaymentToken[]> = ref<UserPaymentToken[]>([])
 
   constructor(props: PropsSendPaymentNotice, emitEvents: any) {
     super(emitEvents)
@@ -91,6 +99,8 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   setDataFromProps(props: PropsSendPaymentNotice): void {
+    let isEntityTypeAndIdChanged = this.entityType.value !== props.entityType && this.entityId.value !== props.entityId
+
     this.entityType.value = props.entityType || ""
     this.entityId.value = props.entityId || ""
     this.entityName.value = props.entityName || ""
@@ -123,6 +133,10 @@ export class SendPaymentNoticeController extends BasePopupController {
     this.selectedPricings.value.forEach((sp: ServicePricing) => {
       this.searchTexts.value.push("")
     })
+
+    if (isEntityTypeAndIdChanged) {
+      this.fetchUserPaymentTokens()
+    }
   }
 
   async fetchServicePricings(): Promise<void> {
@@ -146,6 +160,45 @@ export class SendPaymentNoticeController extends BasePopupController {
       //
     } finally {
       this.isFetchingServicePricings.value = false
+    }
+  }
+
+  async fetchUserPaymentTokens(): Promise<void> {
+    this.userPaymentTokens.value = []
+    if (StringUtil.isNullOrEmpty(this.entityType.value)) {
+      return
+    }
+
+    try {
+      let repository = useUserPaymentTokenStore()
+      if (this.entityType.value === "User") {
+        let response = await repository.available(this.entityId.value)
+        if (response) {
+          this.userPaymentTokens.value.push(new UserPaymentToken(response))
+        }
+      }
+
+      if (this.entityType.value === "Company") {
+        let response = await repository.availableForCompany(this.entityId.value)
+
+        this.userPaymentTokens.value = response.map((d: any) => {
+          return new UserPaymentToken(d)
+        })
+      }
+    } catch (e) {
+      //
+    }
+  }
+
+  onIsPayToAccountChanged(): void {
+    if (this.isPayToAccount.value) {
+      this.isDeductFromToken.value = false
+    }
+  }
+
+  onIsDeductFromTokenChanged(): void {
+    if (this.isDeductFromToken.value) {
+      this.isPayToAccount.value = false
     }
   }
 
@@ -500,7 +553,7 @@ export class SendPaymentNoticeController extends BasePopupController {
 
     await cart.create(usePaymentCartStore())
 
-    if (this.isMarkingAsPaid.value) {
+    if (this.isMarkingAsPaid.value || this.isUsingToken.value) {
       let dayjs = useDayjs()
       let paidAt = dayjs().format("YYYY-MM-DD")
       let promisesToMarkPaid = notices.map((pn: PaymentNotice) => {
@@ -513,6 +566,16 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   async onProceedClicked(): Promise<void> {
+    if (this.isPayToAccount.value) {
+      this.onPaidToAccountClicked()
+      return
+    }
+
+    if (this.isDeductFromToken.value) {
+      this.onUseTokenClickd()
+      return
+    }
+
     if (this.isSubmitting.value) {
       return
     }
@@ -602,8 +665,53 @@ export class SendPaymentNoticeController extends BasePopupController {
     }
   }
 
+  async onUseTokenClickd(): Promise<void> {
+    if (this.isUsingToken.value || !this.userPaymentTokenAvailableToPay) {
+      return
+    }
+
+    this.isUsingToken.value = true
+    try {
+      await this.createPaymentCartAndNotice()
+
+      let repository = useUserPaymentTokenStore()
+      await repository.deduct(this.userPaymentTokenAvailableToPay.userId, Number(this.finalPrice), "Make Payment")
+
+      if (this.isNotify.value) {
+        // Create custom notice using admin Email
+        let adminEmail = new AdminEmail()
+        adminEmail.subject = this.emailTitle
+        adminEmail.content = this.emailContent
+        adminEmail.recipients = this.emailRecipients.value
+
+        await adminEmail.sendEmail(useAdminEmailStore())
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Arahan Bayaran telah dibuat dan ditanda sebagai berbayar."
+        : "Payment Order is created and marked as paid."
+      let toastMessage = this.language.isMalay()
+        ? "Token telah ditolak buat bayaran ini."
+        : "The tokens is deducted for this payment."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+
+      this.hide()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error: Error = new Error()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUsingToken.value = false
+    }
+  }
+
   get areButtonsDisabled(): boolean {
-    return this.isSubmitting.value || this.isMarkingAsPaid.value
+    return this.isSubmitting.value || this.isMarkingAsPaid.value || this.isUsingToken.value
   }
 
   get title(): string {
@@ -912,6 +1020,14 @@ export class SendPaymentNoticeController extends BasePopupController {
     return NumberUtil.currency(this.cartTotal)
   }
 
+  get finalPrice(): number {
+    let totalPricings = this.selectedPricings.value.reduce((a: number, b: ServicePricing) => {
+      return a + (Number(b.baseGrandTotal) + Number(b.config.handlingFees))
+    }, 0)
+
+    return totalPricings - this.discountAmount.value
+  }
+
   get grandTotal(): string {
     let totalPricings = this.selectedPricings.value.reduce((a: number, b: ServicePricing) => {
       return a + (Number(b.baseGrandTotal) + Number(b.config.handlingFees))
@@ -979,10 +1095,54 @@ export class SendPaymentNoticeController extends BasePopupController {
   }
 
   override get proceedLabel(): string {
+    if (this.isPayToAccount.value) {
+      return this.language.isMalay() ? "Paid to Account" : "Paid to Account"
+    }
+
+    if (this.isDeductFromToken.value) {
+      return this.language.isMalay() ? "Tolak dari Token" : "Deduct from Tokens"
+    }
+
     return this.language.isMalay() ? "Hantar Arahan Bayaran" : "Send Payment Order"
   }
 
   get markPaidLabel(): string {
     return this.language.isMalay() ? "Paid to Account" : "Paid to Account"
+  }
+
+  get useTokenLabel(): string {
+    return this.language.isMalay() ? "Deduct from Tokens" : "Deduct from Tokens"
+  }
+
+  get canMakePaymentUsingTokens(): boolean {
+    if (this.userPaymentTokens.value.length <= 0) {
+      return false
+    }
+
+    return this.userPaymentTokens.value.some((upt: UserPaymentToken) => {
+      return upt.amount >= this.finalPrice
+    })
+  }
+
+  get userPaymentTokenAvailableToPay(): UserPaymentToken | undefined {
+    if (this.userPaymentTokens.value.length <= 0) {
+      return undefined
+    }
+
+    let orderedTokens = ObjectUtil.sort<UserPaymentToken>(this.userPaymentTokens.value, "amount", "desc")
+
+    return orderedTokens.find((upt: UserPaymentToken) => {
+      return upt.amount >= this.finalPrice
+    })
+  }
+
+  get availableTokenAmount(): number {
+    if (this.userPaymentTokens.value.length <= 0) {
+      return 0
+    }
+
+    let orderedTokens = ObjectUtil.sort<UserPaymentToken>(this.userPaymentTokens.value, "amount", "desc")
+
+    return orderedTokens[0].amount
   }
 }
