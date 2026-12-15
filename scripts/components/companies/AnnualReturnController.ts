@@ -64,13 +64,6 @@ export class AnnualReturnController {
   isMarkingAsSubmitted: Ref<boolean> = ref<boolean>(false)
   submissionDate: Ref<string> = ref<string>("")
 
-  // malayAndNativesCount: Ref<number> = ref<number>(0)
-  // nonMalayAndNonNativesCount: Ref<number> = ref<number>(0)
-  // nonCitizensCount: Ref<number> = ref<number>(0)
-  // corpMalayAndNativesCount: Ref<number> = ref<number>(0)
-  // corpNonMalayAndNonNativesCount: Ref<number> = ref<number>(0)
-  // corpNonCitizensCount: Ref<number> = ref<number>(0)
-
   constructor(company: Company, emitEvents: any) {
     this.setCompany(company)
     this.emitEvents = emitEvents

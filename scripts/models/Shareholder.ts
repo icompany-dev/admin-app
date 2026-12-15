@@ -81,6 +81,8 @@ export class Shareholder implements IModel<Shareholder> {
       this.company.registrationNumberNew = data.company_registration_number_new ?? ""
       this.company.registrationNumberOld = data.company_registration_number_old ?? ""
     }
+
+    this.setShareholdingCategory()
   }
 
   clone(data: Shareholder): void {
@@ -104,6 +106,8 @@ export class Shareholder implements IModel<Shareholder> {
     this.companyId = data.companyId
     this.createdAt = data.createdAt
     this.updatedAt = data.updatedAt
+
+    this.shareholdingCategory = data.shareholdingCategory
   }
 
   getRequestBody(): object {
@@ -173,6 +177,23 @@ export class Shareholder implements IModel<Shareholder> {
     let user = await this.getRegisteredUser(repository)
 
     this.user = new User(user)
+  }
+
+  setShareholdingCategory(): void {
+    if (this.type !== "individual" || !this.user || !this.user.detail) {
+      return
+    }
+
+    if (this.user.detail.identificationType !== "ic") {
+      this.shareholdingCategory = "Non-Citizens"
+    } else if (
+      !StringUtil.isEqual(this.user.detail.race, "chinese") &&
+      !StringUtil.isEqual(this.user.detail.race, "indian")
+    ) {
+      this.shareholdingCategory = "Citizens who are Malays and Natives"
+    } else {
+      this.shareholdingCategory = "Citizens who are Non-Malays and Non-Natives"
+    }
   }
 
   get identification(): string {
