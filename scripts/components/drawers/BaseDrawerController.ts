@@ -20,6 +20,7 @@ export abstract class BaseDrawerController {
   }
 
   hide(): void {
+    this.emitEvents("close")
     this.isShowing.value = false
   }
 
