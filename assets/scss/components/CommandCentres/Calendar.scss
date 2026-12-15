@@ -16,7 +16,7 @@
   }
 
   .ar-event {
-    font-size: 0.72rem;
+    font-size: 0.9rem;
     font-weight: 600;
     padding: 2px 6px;
     border-radius: 3px;
@@ -50,6 +50,18 @@
     border: 1px solid #a7bef3 !important;
     border-left: 3px solid #0c50ef !important;
     color: #182137 !important;
+  }
+
+  .ar-event.ar-lodged {
+    background-color: #eff6ff !important;
+    border-color: #bfdbfe !important;
+    border-left: 3px solid #2563eb !important;
+    color: #1e3a8a !important;
+  }
+
+  .ar-event.ar-lodged .fc-event-title,
+  .ar-event.ar-lodged .fc-event-main {
+    color: #1e3a8a !important;
   }
 
   .calendar-filter-bar {
@@ -216,7 +228,7 @@
 .ar-detail-popover {
   position: fixed;
   z-index: 50;
-  width: 280px;
+  width: 330px;
   padding: 0.85rem 1rem;
   background-color: #ffffff;
   border: 1px solid #e5e7eb;
@@ -270,7 +282,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
-      font-size: 0.76rem;
+      font-size: 0.9rem;
 
       dt {
         margin: 0;
@@ -294,7 +306,7 @@
   .status-badge {
     display: inline-block;
     padding: 0.12rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     font-weight: 600;
     border-radius: 9999px;
 

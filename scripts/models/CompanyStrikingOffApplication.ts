@@ -119,7 +119,7 @@ export class CompanyStrikingOffApplication extends Application {
 
   async create(repository: ReturnType<typeof useCompanyStrikingOffApplicationStore>): Promise<void> {
     if (!this.canSubmit()) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
@@ -127,7 +127,7 @@ export class CompanyStrikingOffApplication extends Application {
     let data = this.getRequestBody()
     const response = await repository.customCreate(this.strikingOffId, data)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
@@ -137,7 +137,7 @@ export class CompanyStrikingOffApplication extends Application {
 
   async update(repository: ReturnType<typeof useCompanyStrikingOffApplicationStore>): Promise<void> {
     if (!this.canSubmit() || StringUtil.isNullOrEmpty(this.id)) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
@@ -145,11 +145,42 @@ export class CompanyStrikingOffApplication extends Application {
     let data = this.getRequestBody()
     const response = await repository.update(this.strikingOffId, data)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
 
     this.convertFromResponseDetails(response)
+  }
+
+  // Utilities
+  get isPageOneInformationComplete(): boolean {
+    if (this.isOperating && StringUtil.isNullOrEmpty(this.operatingSinceDate)) {
+      return false
+    }
+
+    if (this.hasOutstandingPenalty) {
+      return (
+        !StringUtil.isNullOrEmpty(this.applyOrAppealCompound) && !StringUtil.isNullOrEmpty(this.waivedOrReducedCompound)
+      )
+    }
+
+    return true
+  }
+
+  get isPageTwoInformationComplete(): boolean {
+    if (this.isAHoldingCompany) {
+      return !StringUtil.isNullOrEmpty(this.holdingCompanyName?.trim() ?? "")
+    }
+
+    return true
+  }
+
+  get isDeclarationInformationComplete(): boolean {
+    if (StringUtil.isNullOrEmpty(this.strikingOffId)) {
+      return false
+    }
+
+    return this.isPageOneInformationComplete && this.isPageTwoInformationComplete
   }
 }

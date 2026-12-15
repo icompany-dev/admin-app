@@ -67,6 +67,17 @@
               padding-left: 0px;
             }
 
+            .switch-badge {
+              display: inline-block;
+              margin-left: 20px;
+              margin-bottom: 5px;
+              padding: 3px 10px;
+              border-radius: 5px;
+              color: var(--bs-white);
+              font-size: 11px;
+              background-color: var(--bs-icompany-green-darker);
+            }
+
             .subscription-status {
               &.expiring {
                 font-weight: 600;

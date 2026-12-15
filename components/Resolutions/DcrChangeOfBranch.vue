@@ -77,6 +77,7 @@
             <AddressInput
               :is-disabled="props.isInPreviewMode"
               :location="controller.location"
+              :is-show-labels="false"
               @update-address-line1="controller.handleAddressLine1Change($event)"
               @update-address-line2="controller.handleAddressLine2Change($event)"
               @update-postcode="controller.handlePostcodeChange($event)"

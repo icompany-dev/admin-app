@@ -109,7 +109,7 @@ export class CompanyStrikingOffChecklist extends Application {
 
   async create(repository: ReturnType<typeof useCompanyStrikingOffChecklistStore>): Promise<void> {
     if (!this.canSubmit()) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
@@ -117,7 +117,7 @@ export class CompanyStrikingOffChecklist extends Application {
     let data = this.getRequestBody()
     const response = await repository.customCreate(this.strikingOffId, data)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
@@ -127,7 +127,7 @@ export class CompanyStrikingOffChecklist extends Application {
 
   async update(repository: ReturnType<typeof useCompanyStrikingOffChecklistStore>): Promise<void> {
     if (!this.canSubmit() || StringUtil.isNullOrEmpty(this.id)) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }
@@ -135,7 +135,7 @@ export class CompanyStrikingOffChecklist extends Application {
     let data = this.getRequestBody()
     const response = await repository.update(this.strikingOffId, data)
     if (repository.error) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }

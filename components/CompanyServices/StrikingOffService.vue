@@ -1,7 +1,10 @@
 <template>
   <div
     id="company-services-striking-off-service"
-    :class="{ 'service-unpaid': !controller.hasPaid() }"
+    :class="{
+      'service-unpaid': !controller.hasPaid(),
+      'is-document-active': controller.eventManager.isDocumentActive || controller.eventManager.isDocumentPreview,
+    }"
   >
     <div
       v-if="controller.isLoading.value"
@@ -16,189 +19,50 @@
       <div
         id="striking-off-documents"
         class="company-services"
-        :class="{
-          'move-left': controller.isShowHiddenDocuments,
-          'mask-document': controller.isShowingHiddenDocuments,
-        }"
+        @click.capture="controller.onDocumentBodyClicked()"
       >
         <CompanyServiceWrapper
           ref="wrapperRef"
           v-bind="controller.serviceWrapperProps"
-          @go-to-page="controller.goToPage($event)"
-          @back="controller.onBackButtonClicked()"
+          @accept="controller.onSetApplicationToReady()"
           @proceed="controller.onProceedClicked()"
-          @pay="emit('pay')"
-          @refresh="controller.initializeData()"
-          @preview="controller.onPreview()"
-          @shrouded="controller.onShrouded()"
-          @goToExisting="emit(EmitMessages.GO_TO_EXISTING)"
           @minimized="controller.setApplicationData($event)"
           @view-mode-changed="controller.onViewModeChanged($event)"
           @application-updated="controller.onApplicationUpdated($event)"
         >
           <template #resolutions>
-            <TransitionGroup
-              name="flip"
-              tag="div"
-              class="documents"
-            >
-              <StrikingOffChecklist :company-id="controller.companyId" />
-            </TransitionGroup>
-          </template>
-          <template #pasca-custom-affirmation>
-            <b>{{ controller.directorLabel }}:</b>
-            <div class="signature-markers">
-              <div
-                class="signature-marker"
-                v-for="(director, index) in controller.directorRanges"
-                :key="index"
-                :class="{ signed: index < controller.totalDirectorsSignature }"
-              >
-                <i class="fa-solid fa-user" />
-              </div>
-            </div>
-            <b>{{ controller.shareholderLabel }}:</b>
-            <div class="signature-markers">
-              <div
-                class="signature-marker"
-                v-for="(shareholder, index) in controller.shareholderRanges"
-                :key="index"
-                :class="{ signed: index < controller.totalShareholdersSignature }"
-              >
-                <i class="fa-solid fa-user" />
-              </div>
-            </div>
-            <br />
-            <b>{{ controller.applicantLabel }}</b>
-            <br />
-            {{ controller.applicantName }}
-          </template>
-          <template #step-status>
-            {{ controller.status }}
-            <br />
-            <br />
-            <div v-if="controller.isPendingBankAccountClosures">
-              <b>{{ controller.bankAccountClosureLabel }}</b>
-              <br />
-              <button
-                class="btn btn-submit"
-                @click="controller.onShowBankAccountClosureClicked()"
-              >
-                {{ controller.initiateBankAccountClosureLabel }}
-              </button>
-            </div>
-            <br />
-            <div v-if="controller.isManagementAccountRequired">
-              <b>{{ controller.managementAccountLabel }}</b>
-              <br />
-              <button
-                class="btn btn-submit"
-                @click="controller.onShowManagementAccountClicked()"
-              >
-                {{ controller.managementAccountButtonLabel }}
-              </button>
-            </div>
-          </template>
-          <template #learnMoreButton>
-            <div
-              class="learn-more"
-              @click="controller.onMoreInfoClicked()"
-            >
-              {{ controller.learnMoreLabel() }}
-            </div>
-          </template>
-          <template #cornerButton>
-            <div class="action-buttons">
-              <button
-                class="btn btn-standard btn-primary"
-                @click="controller.onMoreInfoClicked()"
-              >
-                {{ controller.learnMoreLabel() }}
-              </button>
-              <button
-                v-if="controller.showCornerButton()"
-                class="btn btn-standard btn-pay"
-                @click="controller.onProceedClicked()"
-              >
-                {{ controller.payLabel() }}
-              </button>
-            </div>
+            <StrikingOffDocuments
+              :key="controller.companyStrikingOffResolution.value.status"
+              v-bind="controller.serviceDocumentProps"
+              @information-complete-changed="handleInformationCompleteChanged"
+              @application-updated="controller.onSignedDocumentUpdated($event)"
+              @section550-document-ref-changed="controller.setSection550DocumentRef($event)"
+              @bank-closure-updated="controller.onBankClosureUpdated($event)"
+            />
           </template>
         </CompanyServiceWrapper>
-        <ActionTray
-          v-if="controller.showActionTray() && !controller.isShowBankAccountClosure.value"
-          ref="actionTrayRef"
-          :actions="controller.actionTrayElements.value"
-        />
-      </div>
-      <TransitionGroup name="slide-left">
-        <div
-          class="hidden-documents"
-          :class="{ show: controller.isShowHiddenDocuments }"
+
+        <!-- TODO: TEMP: Emergency Delete Application Button -->
+        <!-- <button
+          v-if="controller.showDeleteApplicationButton"
+          type="button"
+          class="btn btn-danger"
+          :disabled="controller.isDeletingApplication.value"
+          @click.stop="controller.onDeleteApplicationClicked()"
         >
-          <CloseBankAccountForStrikingOffService
-            v-if="controller.isShowBankAccountClosureDocument"
-            :company-id="controller.companyId"
-            :company-bank-id="''"
-            :view-type="'new'"
-            @back="controller.onCloseBankAccountClosureClicked()"
-          />
-          <ManagementAccountForStrikingOffService
-            v-if="controller.isShowManagementAccountDocument"
-            :company-id="controller.companyId"
-            :view-type="'new'"
-            :financial-year-start-date="controller.financialYearStartDate"
-            :financial-year-end-date="controller.financialYearEndDate"
-            @back="controller.onCloseManagementAccountClicked()"
-          />
-        </div>
-      </TransitionGroup>
-    </template>
-    <Teleport to="body">
-      <div
-        class="alert-tray"
-        :class="{ show: controller.isShowInfo.value }"
-        @click.self="controller.onMoreInfoClicked()"
-      >
-        <Transition name="alert-appear">
-          <Alert
-            :is-dismissible="true"
-            :type="'default'"
-            :is-show="controller.isShowInfo.value"
-            @hide="controller.onMoreInfoClicked()"
-          >
-            <template #alertContent>
-              <div class="title">
-                {{ controller.alertTitle() }}
-              </div>
-              <div
-                class="content"
-                v-html="controller.alertContent()"
-                @click="controller.onGlossaryLinkClicked($event)"
-              />
-            </template>
-          </Alert>
-        </Transition>
+          Delete striking off application
+        </button> -->
       </div>
-      <PreparationStrikingOff
-        ref="preparationStrikingOffRef"
-        @proceed="controller.handleMakePayment($event)"
-      />
-    </Teleport>
+    </template>
   </div>
 </template>
 
 <script lang="ts" setup>
-  import ActionTray from "../ActionTrays/ActionTray.vue"
-  import Alert from "../Alerts/Alert.vue"
-  import CloseBankAccountForStrikingOffService from "./CloseBankAccountForStrikingOffService.vue"
+  import StrikingOffDocuments from "../ServiceWrappers/StrikingOffDocuments.vue"
   import CompanyServiceWrapper from "@/components/CompanyServices/CompanyServiceWrapper.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
-  import ManagementAccountForStrikingOffService from "./ManagementAccountForStrikingOffService.vue"
-  import StrikingOffChecklist from "@/components/LegalDocuments/StrikingOffChecklist.vue"
-  import PreparationStrikingOff from "@/components/Popups/PreparationStrikingOff.vue"
-  import { StrikingOffServiceController } from "~/scripts/components/company-services/StrikingOffServiceController"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
+  import { StrikingOffServiceController } from "~/scripts/components/company-services/StrikingOffServiceController"
 
   const props = defineProps({
     companyId: {
@@ -216,18 +80,25 @@
   const dcrRef = ref(null)
   const wrapperRef = ref(null)
   const preparationStrikingOffRef = ref(null)
+  const strikingOffSubmissionRef = ref(null)
+  const section550DocumentRef = ref(null)
 
   const controller = new StrikingOffServiceController(props.companyId, props.viewType, emit)
+
+  const handleInformationCompleteChanged = controller.onInformationCompleteChanged.bind(controller)
+
+  // Event listener section
+  const handleScroll = controller.handleScroll.bind(controller)
 
   onMounted(async () => {
     await nextTick()
     controller.setTotalPages()
     controller.handleDisplayedPage()
-    window.addEventListener("scroll", controller.handleScroll.bind(controller))
+    window.addEventListener("scroll", handleScroll)
   })
 
   onBeforeUnmount(() => {
-    window.removeEventListener("scroll", controller.handleScroll.bind(controller))
+    window.removeEventListener("scroll", handleScroll)
   })
 
   watch(
@@ -245,10 +116,18 @@
     { immediate: true }
   )
 
+  // watch(
+  //   wrapperRef,
+  //   (newVal) => {
+  //     controller.setWrapperRef(newVal)
+  //   },
+  //   { immediate: true }
+  // )
+
   watch(
-    wrapperRef,
+    section550DocumentRef,
     (newVal) => {
-      controller.setWrapperRef(newVal)
+      controller.setSection550DocumentRef(newVal)
     },
     { immediate: true }
   )
@@ -257,6 +136,14 @@
     preparationStrikingOffRef,
     (newVal) => {
       controller.setPreparationStrikingOffRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    strikingOffSubmissionRef,
+    (newVal) => {
+      controller.setStrikingOffSubmissionRef(newVal)
     },
     { immediate: true }
   )

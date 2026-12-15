@@ -125,6 +125,12 @@ export class PageSidebar {
     "services/change-business-description",
     false
   )
+  static changeBusinessBranch: Sidebar = new Sidebar(
+    "Change of Branch",
+    "Penukaran Cawangan",
+    "services/change-business-branch",
+    false
+  )
   static openBankAccount: Sidebar = new Sidebar(
     "Open Bank Account",
     "Buka Akaun Bank",
@@ -198,6 +204,7 @@ export class PageSidebar {
     "services/payment-to-directors",
     false
   )
+  static strikingOff: Sidebar = new Sidebar("Striking Offs", "Striking Offs", "services/striking-off", false)
 
   static documentRequests: Sidebar = new Sidebar(
     "Document Requests",
@@ -222,6 +229,7 @@ export class PageSidebar {
   static servicesGroup: SidebarGroup = new SidebarGroup("Secretarial Services", "Servis Setiausaha", [
     this.changeBusinessName,
     this.changeBusinessDescription,
+    this.changeBusinessBranch,
     this.changeAddress,
     this.changeRegisteredAddress,
     this.openBankAccount,
@@ -236,6 +244,7 @@ export class PageSidebar {
     this.auditorAppointment,
     this.taxAgentAppointment,
     this.switchOut,
+    this.strikingOff,
     this.documentRequests,
     this.tekunApplications,
     this.newManagementAccount,

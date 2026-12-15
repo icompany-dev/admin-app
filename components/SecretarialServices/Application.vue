@@ -44,6 +44,7 @@
   import BankAccountOpening from "./BankAccountOpening.vue"
   import ChangeBankSignatory from "./ChangeBankSignatory.vue"
   import ChangeOfAddress from "./ChangeOfAddress.vue"
+  import ChangeOfBranch from "./ChangeOfBranch.vue"
   import ChangeOfDescription from "./ChangeOfDescription.vue"
   import ChangeOfRegisteredAddress from "./ChangeOfRegisteredAddress.vue"
   import ChangeOfName from "./ChangeOfName.vue"
@@ -53,6 +54,7 @@
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import PaymentToDirector from "./PaymentToDirector.vue"
   import ResignationOfDirector from "./ResignationOfDirector.vue"
+  import StrikingOff from "./StrikingOff.vue"
   import SwitchOut from "./SwitchOut.vue"
   import TekunApplication from "./TekunApplication.vue"
   import TransferOfShare from "./TransferOfShare.vue"
@@ -68,6 +70,7 @@
 
   const componentMap: Record<string, any> = {
     [CompanyConstants.TARGET_AMENDMENT_ADDRESS]: ChangeOfAddress,
+    [CompanyConstants.TARGET_AMENDMENT_BRANCH]: ChangeOfBranch,
     [CompanyConstants.TARGET_AMENDMENT_DESCRIPTION]: ChangeOfDescription,
     [CompanyConstants.TARGET_AMENDMENT_REGISTERED_ADDRESS]: ChangeOfRegisteredAddress,
     [CompanyConstants.TARGET_AMENDMENT_NAME]: ChangeOfName,
@@ -84,6 +87,7 @@
     [CompanyConstants.TARGET_DIRECTOR_RESIGNATION]: ResignationOfDirector,
     [CompanyConstants.TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES]: AllotNewShare,
     [CompanyConstants.TARGET_SHAREHOLDER_TRANSFER_OF_SHARES]: TransferOfShare,
+    [CompanyConstants.TARGET_STRIKING_OFF_RESOLUTION]: StrikingOff,
     [CompanyConstants.TARGET_SWITCH_OUT]: SwitchOut,
   }
 

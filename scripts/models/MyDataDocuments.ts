@@ -61,6 +61,8 @@ export class MyDataDocument implements IModel<MyDataDocument> {
   totalPages: number = 1
   myDataFileId: number = 0
 
+  documentDateDate: Date = new Date()
+
   constructor(data: any | null = null) {
     if (!data) {
       return

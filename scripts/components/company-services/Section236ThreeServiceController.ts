@@ -54,7 +54,7 @@ export class Section236ThreeServiceController {
 
     await PdfPaperUtil.generatePdfFile(
       pages,
-      20,
+      19,
       `Section 236(3).pdf - Consent to Act as Company Secretary`,
       PaperSize.A4,
       PaperOrientation.Portrait
@@ -73,7 +73,7 @@ export class Section236ThreeServiceController {
     }
 
     let filename = `Section 236(3) - Consent to Act as Company Secretary.pdf`
-    let pdfBlob = await PdfPaperUtil.getPdfBlob(pages, 20, filename, PaperSize.A4, PaperOrientation.Portrait)
+    let pdfBlob = await PdfPaperUtil.getPdfBlob(pages, 19, filename, PaperSize.A4, PaperOrientation.Portrait)
     let pdfFile = new File([pdfBlob], filename, {
       type: "application/pdf",
     })

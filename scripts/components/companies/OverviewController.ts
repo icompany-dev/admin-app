@@ -1208,6 +1208,22 @@ ${detailsOfBO.join("\n")}
   }
 
   // This will always be financial year end
+  get firstFYE(): string {
+    let eighteenMonthsLater = this.dayjs(this.company.value.incorporatedAt ?? "")
+      .add(17, "months")
+      .endOf("month")
+
+    return `${this.time.formatDateOnlyShort(this.incorporatedAtDate)} - ${this.time.formatDateOnlyShort(eighteenMonthsLater.format("YYYY-MM-DD"))}`
+  }
+
+  get isShowProposedFYE(): boolean {
+    if (this.companyFinancialPeriods.value.length <= 0) {
+      return false
+    }
+
+    return StringUtil.isEqual(this.firstFYE, this.previousFYE)
+  }
+
   get previousFYE(): string {
     // get first
     let ascendingOrdered = ObjectUtil.sort<CompanyFinancialPeriod>(this.companyFinancialPeriods.value, "endDate", "asc")

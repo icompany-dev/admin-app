@@ -213,6 +213,9 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
       case CompanyConstants.TARGET_DOCUMENT_REQUEST:
         this.pageAlias = "Document Request"
         break
+      case CompanyConstants.TARGET_STRIKING_OFF_RESOLUTION:
+        this.pageAlias = "Striking Off"
+        break
     }
   }
 

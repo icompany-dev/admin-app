@@ -26,6 +26,7 @@ export class StatusConstants {
   static READY_FOR_PICKUP: string = "ready-for-pickup"
   static REJECTED: string = "rejected"
   static RESPONDED: string = "responded"
+  static RETRY: string = "retry"
   static SHIPPED: string = "shipped"
   static STAMPING: string = "stamping"
   static SUBMITTED: string = "submitted"

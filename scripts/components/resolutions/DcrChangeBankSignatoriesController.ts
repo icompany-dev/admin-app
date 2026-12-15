@@ -144,6 +144,11 @@ export class DcrChangeBankSignatoriesController extends ResolutionController<Com
     this.directors.value = response.map((d: Director) => {
       return new Director(d)
     })
+
+    let companyResponse = await this.companyRepository.fetch(this.companyId.value)
+    if (!this.companyRepository.error) {
+      this.company.value = new Company(companyResponse)
+    }
   }
 
   setContent(): void {
@@ -166,9 +171,11 @@ export class DcrChangeBankSignatoriesController extends ResolutionController<Com
   override async getPersonsToSign(): Promise<void> {
     let directors: Director[] = []
     let response = await this.directorRepository.fetchAllForCompany(this.companyId.value)
+
     directors = response.map((d: any) => {
       return new Director(d)
     })
+
     this.signatureItems.value = directors
       .filter((d: Director) => {
         if (!this.excludeResigningDirectors) {
@@ -179,7 +186,7 @@ export class DcrChangeBankSignatoriesController extends ResolutionController<Com
       })
       .map((d: Director) => {
         return new SignatureItem(
-          null,
+          this.signatureFile(d.email, "director"),
           this.hasSigned(d.email, "director"),
           false,
           d.email !== this.currentUser.email,
@@ -332,5 +339,27 @@ export class DcrChangeBankSignatoriesController extends ResolutionController<Com
     // props.signatureTintLabel = "Your Signature is required in Wet Ink"
 
     return props
+  }
+
+  get selectedCompanyAddress(): string {
+    let locationId = this.application.value?.locationId
+
+    if (StringUtil.isNullOrEmpty(locationId ?? "")) {
+      locationId = this.application.value?.company?.businessAddressLocation?.id
+    }
+
+    if (StringUtil.isNullOrEmpty(locationId ?? "")) {
+      locationId = this.company.value.businessAddressLocation?.id
+    }
+
+    if (StringUtil.isNullOrEmpty(locationId ?? "")) {
+      return ""
+    }
+
+    let location = this.companyAddressOptions.find((location) => {
+      return location?.id === locationId
+    })
+
+    return location?.getMultilineAddress() ?? "(No Address Required)"
   }
 }

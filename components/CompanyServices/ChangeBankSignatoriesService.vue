@@ -190,6 +190,10 @@
       type: String,
       required: true,
     },
+    applicationId: {
+      type: String,
+      default: "",
+    },
     companyBankId: {
       type: String,
       required: true,
@@ -209,7 +213,8 @@
     props.companyId,
     props.companyBankId,
     props.viewType,
-    emit
+    emit,
+    props.applicationId
   )
 
   onMounted(async () => {

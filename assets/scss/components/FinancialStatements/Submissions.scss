@@ -33,7 +33,7 @@
           gap: 5px;
 
           .detail-label {
-            width: 150px;
+            width: 210px;
           }
         }
 
@@ -89,6 +89,30 @@
           }
         }
       }
+
+      &.past {
+        opacity: 0.6;
+      }
+
+      &.archived-data {
+        .action-buttons {
+          display: none;
+        }
+      }
+
+      &.to-lodge {
+        border: solid 2px var(--bs-icompany-purple);
+        width: calc(100% - 44px);
+        padding-left: 18px;
+      }
+    }
+
+    .past-financial-period-title {
+      font-size: 1.2rem;
+      line-height: 1.2rem;
+      font-weight: 600;
+      padding-top: 20px;
+      padding-left: 2px;
     }
   }
 }
