@@ -226,7 +226,7 @@ export class ApplyExtensionOfTimeController extends BaseDrawerController {
 
   get sendPaymentNoticeProps(): PropsSendPaymentNotice {
     let props = new PropsSendPaymentNotice(
-      "company",
+      "Company",
       this.company.value.id,
       this.companyName,
       CompanyConstants.TARGET_AUDIT_EXTENSION_OF_TIME,
