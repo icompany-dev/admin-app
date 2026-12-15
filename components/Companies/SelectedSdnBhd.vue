@@ -38,6 +38,13 @@
                 <br />
                 <b>{{ controller.incorporationDateLabel }}</b>
                 : {{ controller.incorporationDate }}
+                <span
+                  class="switch-badge"
+                  v-if="controller.isSwitchedCompany"
+                  :title="controller.switchToolTip"
+                >
+                  {{ controller.switchedLabel }}
+                </span>
                 <br />
                 <b>Subscription Status</b>
                 :
