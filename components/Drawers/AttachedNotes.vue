@@ -4,7 +4,7 @@
       <div
         v-if="props.isShowEarTab"
         class="attached-note-pin"
-        :class="{ hidden: controller.isShowing.value }"
+        :class="{ hidden: controller.isShowing.value, 'has-notes': controller.hasNotes }"
         @click="controller.show()"
       >
         <i class="fa-regular fa-note" />
