@@ -15,7 +15,7 @@ import { Bank } from "~/scripts/models/Bank"
 import { Filter } from "~/scripts/library/Filter"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import { CtcConstants, DeliveryConstants } from "~/scripts/constants/Payment"
-import type { CompanyDocumentRequestItem } from "~/scripts/models/CompanyDocumentRequestItem"
+import { CompanyDocumentRequestItem } from "~/scripts/models/CompanyDocumentRequestItem"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { FileZipper } from "~/scripts/utils/FileZipper"
 import { PDFDocument, PDFPage } from "pdf-lib"
@@ -29,6 +29,10 @@ export class DocumentRequestApplicationController extends ApplicationController<
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
   isCompleting: Ref<boolean> = ref<boolean>(false)
+
+  documentRequestItemInFocus: Ref<CompanyDocumentRequestItem> = ref<CompanyDocumentRequestItem>(
+    new CompanyDocumentRequestItem()
+  )
 
   constructor(props: IPropsApplication, emitEvents: any | null) {
     super(
@@ -280,6 +284,83 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
   canShowDocument(item: CompanyDocumentRequestItem): boolean {
     return !StringUtil.isNullOrEmpty(item.iCompanyFile?.url ?? "")
+  }
+
+  async onDownloadDocument(item: CompanyDocumentRequestItem): Promise<void> {
+    if (this.isDownloading.value) {
+      return
+    }
+
+    this.isDownloading.value = true
+
+    try {
+      this.documentRequestItemInFocus.value = new CompanyDocumentRequestItem(item)
+
+      let url = this.documentRequestItemInFocus.value.iCompanyFile?.url ?? null
+
+      if (!url || StringUtil.isNullOrEmpty(url)) {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        throw error
+      }
+
+      let response = await fetch(url)
+      if (!response.ok) {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        throw error
+      }
+
+      let filename = this.documentRequestItemInFocus.value.documentName
+      if (!StringUtil.contains(filename, "pdf")) {
+        filename = `${filename}.pdf`
+      }
+
+      let blob = await response.blob()
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = blobUrl
+      link.setAttribute("download", filename)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.documentRequestItemInFocus.value = new CompanyDocumentRequestItem()
+      this.isDownloading.value = false
+    }
+  }
+
+  isDownloadingDocument(item: CompanyDocumentRequestItem): boolean {
+    return this.documentRequestItemInFocus.value.id === item.id && this.isDownloading.value
+  }
+
+  canDownloadDocument(item: CompanyDocumentRequestItem): boolean {
+    if (!this.application.value) {
+      return false
+    }
+
+    if (!this.application.value.isCtcRequired) {
+      if (
+        StringUtil.contains(item.documentName, "superform") ||
+        StringUtil.contains(item.documentName, "certificte of incorporation")
+      ) {
+        return false
+      }
+    }
+
+    return item.iCompanyFile !== null && !StringUtil.isNullOrEmpty(item.iCompanyFile?.url ?? "")
   }
 
   //getters
