@@ -12,13 +12,7 @@
           >
             <i class="fa-solid fa-circle-arrow-left" />
           </div>
-          <div
-            class="clickable"
-            @click="pageController.onBackClicked()"
-            title="Back to List"
-          >
-            <i class="fa-solid fa-list" />
-          </div>
+          <CompanySearchableDropdown />
           <div
             class="clickable"
             v-if="pageController.canNext"
@@ -38,6 +32,7 @@
 
 <script lang="ts" setup>
   import BreadCrumb from "@/components/BreadCrumbs/Default.vue"
+  import CompanySearchableDropdown from "~/components/Companies/CompanySearchableDropdown.vue"
   import SelectedSdnBhd from "~/components/Companies/SelectedSdnBhd.vue"
   import TableFilters from "~/components/TableData/TableFilters.vue"
   import { PageSdnBhdController } from "~/scripts/pages/PageSdnBhdController"

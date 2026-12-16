@@ -1,0 +1,90 @@
+#companies-company-searchable-dropdown {
+  position: relative;
+
+  .clickable {
+    width: 28px;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: all 0.7s ease;
+    color: var(--bs-icompany-purple);
+    transition: all 0.7s ease;
+
+    &:hover {
+      opacity: 1;
+      font-size: 22px;
+    }
+
+    &.list-showing {
+      opacity: 1;
+      font-size: 22px;
+    }
+  }
+
+  .company-container {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0%;
+    background-color: var(--bs-white);
+    width: 300px;
+    border-radius: 5px;
+    box-shadow: var(--box-shadow);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 10px;
+
+    .search-box {
+      width: 100%;
+
+      .form-control {
+        width: calc(100% - 22px);
+        padding: 5px 10px;
+        text-align: left;
+      }
+    }
+
+    .company-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 0px;
+      max-height: 50dvh;
+      overflow-y: auto;
+
+      .company-group {
+        margin-bottom: 5px;
+
+        .company-header {
+          background-color: var(--bs-gray-200);
+          padding: 5px;
+          font-size: 14px;
+          line-height: 14px;
+          margin-bottom: 5px;
+          font-weight: 600;
+        }
+      }
+
+      .company {
+        cursor: pointer;
+        text-transform: uppercase;
+        padding: 5px 0;
+
+        span {
+          display: inline-block;
+          max-width: calc(100% - 0px);
+          text-overflow: ellipsis;
+          text-wrap: nowrap;
+          overflow: hidden;
+        }
+
+        &:hover {
+          background-color: rgba(0, 0, 0, 0.1);
+        }
+      }
+    }
+  }
+}
