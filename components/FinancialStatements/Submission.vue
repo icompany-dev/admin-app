@@ -215,14 +215,28 @@
               <div class="action-buttons">
                 <button
                   class="btn btn-primary"
+                  :disabled="controller.isUploadManagementAccount.value"
                   @click="controller.onPrepareManagementAccountClicked()"
                 >
                   Prepare Management Account
                 </button>
-                <button class="btn btn-submit">Upload Management Account</button>
+                <button
+                  class="btn btn-submit"
+                  :class="{ 'is-loading': controller.isUploadManagementAccount.value }"
+                  :disabled="controller.isUploadManagementAccount.value"
+                  @click="controller.onUploadManagementAccountClicked()"
+                >
+                  Upload Management Account
+                </button>
               </div>
             </template>
           </NoRecord>
+          <input
+            type="file"
+            ref="fileInputRef"
+            class="hidden"
+            @change="controller.onUploadManagementAccount($event)"
+          />
         </template>
       </div>
     </Transition>
@@ -260,6 +274,7 @@
   const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide"])
 
   const managementAccountRef = ref(null)
+  const fileInputRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
 
@@ -275,6 +290,14 @@
     managementAccountRef,
     (newVal) => {
       controller.setManagementAccountRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    fileInputRef,
+    (newVal) => {
+      controller.setFileInputRef(newVal)
     },
     { immediate: true }
   )

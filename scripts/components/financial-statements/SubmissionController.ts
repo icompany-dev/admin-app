@@ -32,6 +32,9 @@ export class SubmissionController {
   isFinancialStatementEnlarged: Ref<boolean> = ref<boolean>(false)
   isDownloadingFs: Ref<boolean> = ref<boolean>(false)
 
+  isUploadManagementAccount: Ref<boolean> = ref<boolean>(false)
+  selectedFileToUpload: Ref<File | null> = ref<File | null>(null)
+
   isPrepareManagementAccount: Ref<boolean> = ref<boolean>(false)
   isGeneratingManagmentAccount: Ref<boolean> = ref<boolean>(false)
   isUploadingManagementAccount: Ref<boolean> = ref<boolean>(false)
@@ -44,6 +47,7 @@ export class SubmissionController {
 
   ufsRef: any | null = null
   managementAccountRef: any | null = null
+  fileInputRef: any | null = null
 
   emitEvents: any | null = null
 
@@ -67,6 +71,10 @@ export class SubmissionController {
 
   setUfsRef(ufsRef: any): void {
     this.ufsRef = ufsRef
+  }
+
+  setFileInputRef(fileInputRef: any): void {
+    this.fileInputRef = fileInputRef
   }
 
   setManagementAccountRef(managementAccountRef: any): void {
@@ -389,6 +397,62 @@ export class SubmissionController {
       }
     } finally {
       this.isDownloadingManagementAccount.value = false
+    }
+  }
+
+  onUploadManagementAccountClicked(): void {
+    if (!this.fileInputRef) {
+      return
+    }
+
+    this.fileInputRef.click()
+  }
+
+  async onUploadManagementAccount(event: Event): Promise<void> {
+    const eventFileInput = event.target as HTMLInputElement
+    if (!eventFileInput.files || eventFileInput.files.length <= 0) {
+      this.isUploadManagementAccount.value = false
+      return
+    }
+
+    this.isUploadManagementAccount.value = true
+
+    try {
+      let files = Array.from(eventFileInput.files)
+      if (files.length <= 0) {
+        this.isUploadManagementAccount.value = false
+        return
+      }
+
+      let file = files[0]
+
+      let uploadedFile = new UploadedFile()
+      uploadedFile.name = file.name
+
+      let promises = [uploadedFile.uploadFile(file, useFileStore())]
+
+      if (StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.id)) {
+        this.companyFinancialStatement.value.companyId = this.companyId
+        this.companyFinancialStatement.value.financialPeriodId = this.companyFinancialPeriod.value.id
+        promises.push(this.companyFinancialStatement.value.create(useCompanyFinancialStatementStore()))
+      }
+
+      await Promise.all(promises)
+
+      this.companyFinancialStatement.value.statementId = uploadedFile.id
+      await this.companyFinancialStatement.value.update(useCompanyFinancialStatementStore())
+      this.companyFinancialStatement.value.statementFile = new UploadedFile(uploadedFile)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUploadManagementAccount.value = false
     }
   }
 
