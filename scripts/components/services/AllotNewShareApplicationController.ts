@@ -224,7 +224,7 @@ export class AllotNewShareApplicationController extends ApplicationController<Co
   }
 
   async onDownloadProofOfPaymentClicked(): Promise<void> {
-    if (this.proofOfPaymentUrl !== "" || this.isDownloadingProof.value) {
+    if (StringUtil.isNullOrEmpty(this.proofOfPaymentUrl) || this.isDownloadingProof.value) {
       return
     }
 
