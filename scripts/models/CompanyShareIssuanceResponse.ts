@@ -62,7 +62,7 @@ export class CompanyShareIssuanceResponse implements IModel<CompanyShareIssuance
 
   async respond(repository: ReturnType<typeof useCompanyShareIssuanceStore>): Promise<void> {
     if (!this.canRespond()) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForIncompleteData()
       throw error
     }

@@ -43,6 +43,7 @@ export class CompanyShareholderAllotmentDetail {
     this.considerationPerSharetype = data.consideration_per_sharetype ?? ConsiderationPerShareType.Cash
     this.considerationType = data.consideration_type ?? ConsiderationType.FullyPaid
     this.maxShareholderAfterAllotment = data.max_shareholder_after_allotment ?? 1
+    this.purposeOfAllotment = data.purpose_of_allotment ?? PurposeOfAllotment.WorkingCapital
     this.amountPaid = data.amount_paid ?? 0
     this.isPayableUponCall = data.is_payable_upon_call ?? false
     this.paymentDueDate = data.payment_due_date ?? null
@@ -63,6 +64,7 @@ export class CompanyShareholderAllotmentDetail {
     this.considerationPerSharetype = data.considerationPerSharetype
     this.considerationType = data.considerationType
     this.maxShareholderAfterAllotment = data.maxShareholderAfterAllotment
+    this.purposeOfAllotment = data.purposeOfAllotment
     this.amountPaid = data.amountPaid
     this.isPayableUponCall = data.isPayableUponCall
     this.paymentDueDate = data.paymentDueDate
