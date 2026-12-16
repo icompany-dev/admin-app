@@ -85,7 +85,7 @@ export class PageSdnBhdController extends PageController {
   get breadCrumbProps(): PropsBreadCrumb {
     return new PropsBreadCrumb([
       new PropsBreadCrumbItem("Companies", ""),
-      new PropsBreadCrumbItem("All Sdn Bhd", "/sdnbhds"),
+      new PropsBreadCrumbItem("All Sdn Bhd", "/sdnbhds/all"),
       new PropsBreadCrumbItem(this.companyName, ""),
     ])
   }
