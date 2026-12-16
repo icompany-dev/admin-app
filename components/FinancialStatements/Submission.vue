@@ -210,14 +210,45 @@
           <NoRecord
             :title="controller.noRecordFinancialStatementLabel"
             :subtitle="controller.noRecordFinancialStatementSublabel"
-          />
+          >
+            <template #cta>
+              <div class="action-buttons">
+                <button
+                  class="btn btn-primary"
+                  @click="controller.onPrepareManagementAccountClicked()"
+                >
+                  Prepare Management Account
+                </button>
+                <button class="btn btn-submit">Upload Management Account</button>
+              </div>
+            </template>
+          </NoRecord>
         </template>
       </div>
     </Transition>
+    <Teleport to="body">
+      <TransitionGroup name="fade">
+        <div
+          class="document-view show"
+          v-if="controller.isPrepareManagementAccount.value"
+          @click.self="controller.onHidePrepareManagementAccountClicked()"
+        >
+          <div class="cosec-service-documents">
+            <ManagementAccount
+              ref="managementAccountRef"
+              v-bind="controller.managementAccountDocumentProps"
+            />
+          </div>
+          <ActionTray :actions="controller.prepareManagementAccountTray" />
+        </div>
+      </TransitionGroup>
+    </Teleport>
   </div>
 </template>
 
 <script lang="ts" setup>
+  import ActionTray from "../ActionTrays/ActionTray.vue"
+  import ManagementAccount from "@/components/ManagementAccounts/Document.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import { SubmissionController } from "~/scripts/components/financial-statements/SubmissionController"
   import type { IPropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
@@ -225,6 +256,8 @@
   const props = defineProps<IPropsFinancialStatementSubmission>()
 
   const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide"])
+
+  const managementAccountRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
 
@@ -234,6 +267,14 @@
       controller.setDataFromProps(newVal)
     },
     { deep: true }
+  )
+
+  watch(
+    managementAccountRef,
+    (newVal) => {
+      controller.setManagementAccountRef(newVal)
+    },
+    { immediate: true }
   )
 
   defineExpose({

@@ -461,8 +461,11 @@ export class DocumentController {
     registrationNumberColumn.hasOptions = true
     this.addToTableRow([registrationNumberColumn], true)
 
+    let fyeDate = this.isDocumentEditable.value
+      ? this.financialYearEndDate.value
+      : this.time.formatDateOnlyFull(this.financialYearEndDate.value)
     let balanceSheetTitleColumn = new ManagementAccountTableColumn(
-      this.financialYearEndDate.value,
+      fyeDate,
       "header",
       "document-title",
       2,
@@ -472,7 +475,7 @@ export class DocumentController {
       this.onFYEEndChanged.bind(this)
     )
     balanceSheetTitleColumn.hasLabel = true
-    balanceSheetTitleColumn.labelString = "Statement of Financial Position for the financial period as at"
+    balanceSheetTitleColumn.labelString = "Statement of Financial Position for the financial period as at "
     balanceSheetTitleColumn.isEditable = this.isDocumentEditable.value
     balanceSheetTitleColumn.hasOptions = true
     balanceSheetTitleColumn.inputType = "date"
@@ -1247,8 +1250,11 @@ export class DocumentController {
     registrationNumberColumn.hasOptions = true
     this.addToTableRow([registrationNumberColumn], true)
 
+    let fyeStartDate = this.isDocumentEditable.value
+      ? this.financialYearStartDate.value
+      : this.time.formatDateOnlyFull(this.financialYearStartDate.value)
     let startBalanceSheetTitleColumn = new ManagementAccountTableColumn(
-      this.financialYearStartDate.value,
+      fyeStartDate,
       "header",
       "document-title",
       2,
@@ -1258,14 +1264,17 @@ export class DocumentController {
       this.onFYEStartChanged.bind(this)
     )
     startBalanceSheetTitleColumn.hasLabel = true
-    startBalanceSheetTitleColumn.labelString = "Detailed Income Statement for the financial period for"
+    startBalanceSheetTitleColumn.labelString = "Detailed Income Statement for the financial period for "
     startBalanceSheetTitleColumn.isEditable = this.isDocumentEditable.value
     startBalanceSheetTitleColumn.hasOptions = true
     startBalanceSheetTitleColumn.inputType = "date"
     this.addToTableRow([startBalanceSheetTitleColumn], false)
 
+    let fyeEndDate = this.isDocumentEditable.value
+      ? this.financialYearEndDate.value
+      : this.time.formatDateOnlyFull(this.financialYearEndDate.value)
     let endBalanceSheetTitleColumn = new ManagementAccountTableColumn(
-      this.financialYearEndDate.value,
+      fyeEndDate,
       "header",
       "document-title",
       2,
@@ -1275,7 +1284,7 @@ export class DocumentController {
       this.onFYEEndChanged.bind(this)
     )
     endBalanceSheetTitleColumn.hasLabel = true
-    endBalanceSheetTitleColumn.labelString = "to"
+    endBalanceSheetTitleColumn.labelString = "to "
     endBalanceSheetTitleColumn.isEditable = this.isDocumentEditable.value
     endBalanceSheetTitleColumn.hasOptions = true
     endBalanceSheetTitleColumn.inputType = "date"
@@ -2506,6 +2515,25 @@ export class DocumentController {
       this.isDocumentEditable.value = originalEditable
       await this.setupDocument()
     }
+  }
+
+  async getPdfPages(): Promise<HTMLElement[]> {
+    if (!this.documentRef) {
+      return []
+    }
+
+    this.isDownloading.value = true
+    let originalEditable = this.isDocumentEditable.value
+    this.isDocumentEditable.value = false
+    await this.setupDocument()
+
+    let pages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    this.isDownloading.value = false
+    this.isDocumentEditable.value = originalEditable
+    await this.setupDocument()
+
+    return pages
   }
 
   get isInPreviewMode(): boolean {

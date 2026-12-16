@@ -194,7 +194,7 @@
     </DocumentWrapper>
 
     <ActionTray
-      v-if="!controller.isInPreviewMode"
+      v-if="!controller.isInPreviewMode && props.isShowActionTray"
       :is-lock-position="true"
       :actions="controller.actionTrayElements.value"
     />
@@ -352,6 +352,8 @@
 
   defineExpose({
     onPageClick: controller.onPageClick.bind(controller),
+    onDownloadClicked: controller.onDownloadClicked.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller),
   })
 </script>
 
