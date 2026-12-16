@@ -160,6 +160,7 @@ export class IdentificationController {
       }
 
       // 5. Fetch company directors and match identification number
+      console.log(companyId, identificationNumber)
       if (companyId && identificationNumber) {
         await this.fetchIdentificationByCompanyId(companyId, identificationNumber, key)
       }
