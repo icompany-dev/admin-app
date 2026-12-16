@@ -53,7 +53,7 @@
 
   const props = defineProps({})
 
-  const emit = defineEmits([])
+  const emit = defineEmits(["selected"])
 
   const dropdownRef = ref(null)
 

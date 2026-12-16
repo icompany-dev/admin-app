@@ -75,8 +75,7 @@ export class CompanySearchableDropdownController {
   }
 
   onOptionClicked(id: string): void {
-    let router = useRouter()
-    router.push({ path: `/sdnbhds/${id}` })
+    this.emitEvents("selected", id)
   }
 
   handleClickOutside(event: MouseEvent | TouchEvent): void {

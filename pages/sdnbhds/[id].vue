@@ -12,7 +12,7 @@
           >
             <i class="fa-solid fa-circle-arrow-left" />
           </div>
-          <CompanySearchableDropdown />
+          <CompanySearchableDropdown @selected="pageController.goToCompany($event)" />
           <div
             class="clickable"
             v-if="pageController.canNext"

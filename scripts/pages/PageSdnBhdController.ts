@@ -78,6 +78,10 @@ export class PageSdnBhdController extends PageController {
     this.router.push(`/sdnbhds/${this.nextCompanyId.value}`)
   }
 
+  goToCompany(id: string): void {
+    this.router.push(`/sdnbhds/${id}`)
+  }
+
   get companyName(): string {
     return StringUtil.capitalize(this.company.value.getFullName())
   }
