@@ -14,6 +14,7 @@ export class CompanySearchableDropdownController {
   searchText: Ref<string> = ref<string>("")
 
   isShowDropdown: Ref<boolean> = ref<boolean>(false)
+  isShowSearchBar: Ref<boolean> = ref<boolean>(false)
 
   language = useLanguage()
 
@@ -67,15 +68,25 @@ export class CompanySearchableDropdownController {
   }
 
   onIconClicked(): void {
+    this.searchText.value = ""
+    this.isShowSearchBar.value = false
     this.isShowDropdown.value = !this.isShowDropdown.value
   }
 
   hide(): void {
+    this.searchText.value = ""
     this.isShowDropdown.value = false
+    this.isShowSearchBar.value = false
   }
 
   onOptionClicked(id: string): void {
     this.emitEvents("selected", id)
+  }
+
+  onSearchIconClicked(): void {
+    this.searchText.value = ""
+    this.isShowDropdown.value = false
+    this.isShowSearchBar.value = !this.isShowSearchBar.value
   }
 
   handleClickOutside(event: MouseEvent | TouchEvent): void {
@@ -106,7 +117,7 @@ export class CompanySearchableDropdownController {
     })
 
     if (filteredCompanies.length <= 0) {
-      return [new SelectOption("", "", "...", true)]
+      return []
     }
 
     return filteredCompanies
@@ -140,5 +151,15 @@ export class CompanySearchableDropdownController {
     let alphabets = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i))
 
     return ["#", ...alphabets]
+  }
+
+  get isShowCompanyList(): boolean {
+    if (this.isShowDropdown.value) {
+      return true
+    }
+
+    return (
+      this.isShowSearchBar.value && !StringUtil.isNullOrEmpty(this.searchText.value) && this.companyOptions.length > 0
+    )
   }
 }

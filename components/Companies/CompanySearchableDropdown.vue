@@ -3,20 +3,44 @@
     id="companies-company-searchable-dropdown"
     ref="dropdownRef"
   >
-    <div
-      class="clickable"
-      :class="{ 'list-showing': controller.isShowDropdown.value }"
-      @click="controller.onIconClicked()"
-      title="Back to List"
-    >
-      <i class="fa-solid fa-list" />
+    <div class="icons">
+      <div class="clickable">
+        <Transition name="slide-left-leave-right">
+          <div
+            class="search-bar-container"
+            v-if="controller.isShowSearchBar.value"
+          >
+            <input
+              type="text"
+              class="form-control"
+              v-model="controller.searchText.value"
+            />
+          </div>
+        </Transition>
+        <i
+          class="fa-solid"
+          :class="controller.isShowSearchBar.value ? 'fa-xmark' : 'fa-search'"
+          @click="controller.onSearchIconClicked()"
+        />
+      </div>
+      <div
+        class="clickable"
+        :class="{ 'list-showing': controller.isShowDropdown.value }"
+        @click="controller.onIconClicked()"
+      >
+        <i class="fa-solid fa-list" />
+      </div>
     </div>
     <Transition name="fade">
       <div
         class="company-container"
-        v-if="controller.isShowDropdown.value"
+        :class="{ 'search-recommendation': controller.isShowSearchBar.value }"
+        v-if="controller.isShowCompanyList"
       >
-        <div class="search-box">
+        <div
+          class="search-box"
+          v-if="!controller.isShowSearchBar.value"
+        >
           <input
             type="text"
             class="form-control"
@@ -24,24 +48,26 @@
           />
         </div>
         <div class="company-list">
-          <div
-            class="company-group"
-            v-for="alphabet in controller.alphabetsList"
-          >
+          <template v-for="alphabet in controller.alphabetsList">
             <div
-              class="company-header"
-              v-if="!controller.isFetchingCompanies.value"
+              class="company-group"
+              v-if="controller.getOptionsForAlphabet(alphabet).length > 0"
             >
-              {{ alphabet }}
+              <div
+                class="company-header"
+                v-if="!controller.isFetchingCompanies.value"
+              >
+                {{ alphabet }}
+              </div>
+              <div
+                class="company"
+                v-for="(opt, i) in controller.getOptionsForAlphabet(alphabet)"
+                @click="controller.onOptionClicked(opt.value as string)"
+              >
+                <span v-html="opt.label" />
+              </div>
             </div>
-            <div
-              class="company"
-              v-for="(opt, i) in controller.getOptionsForAlphabet(alphabet)"
-              @click="controller.onOptionClicked(opt.value as string)"
-            >
-              <span v-html="opt.label" />
-            </div>
-          </div>
+          </template>
         </div>
       </div>
     </Transition>
