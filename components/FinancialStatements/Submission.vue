@@ -130,7 +130,7 @@
                     @click="controller.onManagementAccountClicked()"
                   />
                   <ActionTray
-                    v-if="controller.isManagementAccountEnlarged"
+                    v-if="controller.isManagementAccountEnlarged.value"
                     :actions="controller.actionTrayElementForFS"
                   />
                 </div>
@@ -250,6 +250,8 @@
   import ActionTray from "../ActionTrays/ActionTray.vue"
   import ManagementAccount from "@/components/ManagementAccounts/Document.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
+  import PdfViewer from "../DocumentViewers/PdfViewer.vue"
+  import UnauditedFinancialStatement from "../LegalDocuments/UnauditedFinancialStatement.vue"
   import { SubmissionController } from "~/scripts/components/financial-statements/SubmissionController"
   import type { IPropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 
