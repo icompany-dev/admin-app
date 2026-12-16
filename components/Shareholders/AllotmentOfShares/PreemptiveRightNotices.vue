@@ -53,6 +53,10 @@
       type: String,
       default: "",
     },
+    allotShares: {
+      type: Object,
+      default: null,
+    },
     showWatermark: {
       type: Boolean,
       default: false,
@@ -67,7 +71,7 @@
     },
   })
 
-  const emit = defineEmits(["responded", "signed"])
+  const emit = defineEmits(["responded", "signed", "doneLoading"])
 
   const documentRef = ref(null)
 
@@ -75,7 +79,8 @@
     props.companyId,
     props.applicationId,
     props.isInPreviewMode,
-    emit
+    emit,
+    props.allotShares
   )
 
   watch(
@@ -106,6 +111,12 @@
     },
     { immediate: true }
   )
+
+  onMounted(() => {
+    if (controller.isAllotmentPreview) {
+      emit("doneLoading")
+    }
+  })
 
   defineExpose({
     totalPages: controller.totalPages.bind(controller),

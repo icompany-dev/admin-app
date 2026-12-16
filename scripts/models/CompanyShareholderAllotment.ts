@@ -58,7 +58,7 @@ export class CompanyShareholderAllotment
         : []
     this.sharesAllotted = data.shares_allotted
     this.pricePerShare = data.price_per_share
-    this.shareType = data.share_type
+    this.shareType = data.shares_type ?? data.share_type
     this.allotmentCashType = data.allotment_cash_type
     this.preferenceAgreementId = data.preference_agreement ? data.preference_agreement.id : null
     this.preferenceAgreement = data.preference_agreement ? new File(data.preference_agreement) : null
@@ -71,9 +71,10 @@ export class CompanyShareholderAllotment
           })
         : []
     this.isInitiatedByDirector = data.is_initiated_by_director
+    const issuances = Array.isArray(data.issuance) ? data.issuance : data.issuances
     this.issuances =
-      data.issuances && Array.isArray(data.issuances)
-        ? data.issuances.map((d: any) => {
+      issuances && Array.isArray(issuances)
+        ? issuances.map((d: any) => {
             return new CompanyShareIssuance(d)
           })
         : []
