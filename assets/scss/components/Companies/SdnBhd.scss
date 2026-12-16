@@ -44,16 +44,24 @@
       justify-content: flex-start;
       align-items: flex-start;
 
-      .name {
-        cursor: pointer;
-        font-size: 1.5rem;
-        font-weight: 600;
-        line-height: 1.8rem;
-        color: var(----color-text-primary);
+      .name-wrapper {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
 
-        a {
-          text-decoration: none;
+        .name {
+          cursor: pointer;
+          font-size: 1.5rem;
+          font-weight: 600;
+          line-height: 1.8rem;
           color: var(----color-text-primary);
+
+          a {
+            text-decoration: none;
+            color: var(----color-text-primary);
+          }
         }
       }
 

@@ -8,8 +8,11 @@
     </div>
     <div class="company-details">
       <div class="company-name">
-        <div class="name">
-          <NuxtLink :to="controller.link">{{ controller.company.value.getFullName() }}</NuxtLink>
+        <div class="name-wrapper">
+          <div class="name">
+            <NuxtLink :to="controller.link">{{ controller.company.value.getFullName() }}</NuxtLink>
+          </div>
+          <Tags v-bind="controller.tagsProps" />
         </div>
         <Transition name="fade">
           <div
@@ -108,7 +111,6 @@
           </tbody>
         </table>
       </div>
-      <Tags v-bind="controller.tagsProps" />
       <LatestNote v-bind="controller.latestNotesProps" />
     </div>
   </div>
