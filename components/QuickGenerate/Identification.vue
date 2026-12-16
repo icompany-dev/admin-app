@@ -3,9 +3,10 @@
     @click.stop="controller.onOpenNricClicked()"
     class="action-clickable"
     title="Identification"
+    id="quick-generate-identification"
   >
     <i
-      class="fa-solid"
+      class="icon-link fa-solid"
       :class="controller.identificationIcon"
     />
   </span>

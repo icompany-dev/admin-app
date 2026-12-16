@@ -1,5 +1,10 @@
 #quick-generate-identification {
   // Styles go here
+  .icon-link {
+    cursor: pointer;
+    color: var(--bs-icompany-blue);
+    margin: 0px 5px;
+  }
 }
 
 .nric-display-drawer {
