@@ -155,6 +155,31 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     return this.application.value?.bankBranch.address ?? "-"
   }
 
+  get signatoryList(): any {
+    let signatoryList: any = []
+    if (this.application.value?.signatories) {
+      signatoryList = this.application.value?.signatories ?? []
+    }
+    return signatoryList
+  }
+
+  get onlineBankingList(): any {
+    let onlineBanking: any = []
+    if (this.application.value?.metaData?.online_banking) {
+      onlineBanking = this.application.value?.metaData?.online_banking ?? []
+    }
+    console.log(this.application.value?.metaData)
+    return onlineBanking
+  }
+
+  get bankSignatoriesLabel(): string {
+    return this.language.isMalay() ? "Signatories" : "Signatories"
+  }
+
+  get autorisedOnlineBankingLabel(): string {
+    return this.language.isMalay() ? "Authorised Online Banking" : "Authorised Online Banking"
+  }
+
   get itemsToPrepareLabel(): string {
     return this.language.isMalay() ? "Perkara perlu disediakan" : "Items to Prepare"
   }
@@ -187,6 +212,36 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     })
 
     return items
+  }
+
+  get companyFullName(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    if (!this.application.value.company?.getFullName()) {
+      return ""
+    }
+
+    return this.application.value.company?.getFullName().toUpperCase()
+  }
+
+  get companyFullRegistrationNumber(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    let registrationNo = ""
+
+    if (!StringUtil.isNullOrEmpty(this.application.value.company?.registrationNumberNew ?? "")) {
+      registrationNo = `${this.application.value.company?.registrationNumberNew}`
+    }
+
+    if (!StringUtil.isNullOrEmpty(this.application.value.company?.registrationNumberOld ?? "")) {
+      registrationNo += ` (${this.application.value.company?.registrationNumberOld})`
+    }
+
+    return registrationNo
   }
 
   get companyAddress(): string {

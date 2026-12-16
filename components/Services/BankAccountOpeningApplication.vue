@@ -33,6 +33,59 @@
               {{ controller.branchAddress }}
               <br />
               <br />
+
+              <b>{{ controller.bankSignatoriesLabel }}</b>
+              <ol>
+                <li v-for="person in controller.signatoryList">
+                  <b>
+                    {{ person.name }}
+                  </b>
+                  <CopyValue :value="person.name" />
+
+                  <Identification
+                    :name="controller.companyFullName"
+                    :identification-number="controller.companyFullRegistrationNumber"
+                    :purpose="'BANK ACCOUNT OPENING PURPOSE ONLY'"
+                    :front="person.frontUrl ?? ''"
+                    :back="person.backUrl ?? ''"
+                  />
+                  <pre>
+                    {{ person }}
+                  </pre>
+                  <br />
+                  {{ !StringUtil.isNullOrEmpty(person.identification) ? `${person.identification.toUpperCase()}` : "" }}
+                  <CopyValue :value="person.identification" />
+                  <br />
+                  {{ !StringUtil.isNullOrEmpty(person.role) ? `(${person.role.toUpperCase()})` : "" }}
+                </li>
+              </ol>
+
+              <b>{{ controller.autorisedOnlineBankingLabel }}</b>
+              <ol>
+                <li v-for="person in controller.onlineBankingList">
+                  <b>
+                    {{ person.name }}
+                  </b>
+                  <CopyValue :value="person.name" />
+                  <Identification
+                    :name="controller.companyFullName"
+                    :identification-number="controller.companyFullRegistrationNumber"
+                    :purpose="'BANK ACCOUNT OPENING PURPOSE ONLY'"
+                    :file-id="person.identificationFileId ?? null"
+                    :user-id="person.personKey.includes('external') ? '' : person.personKey"
+                    :front="person.frontUrl ?? ''"
+                    :back="person.backUrl ?? ''"
+                  />
+                  <br />
+                  {{ !StringUtil.isNullOrEmpty(person.identification) ? `${person.identification.toUpperCase()}` : "" }}
+                  <CopyValue :value="person.identification" />
+                  <br />
+                  {{ !StringUtil.isNullOrEmpty(person.role) ? `(${person.role.toUpperCase()})` : "" }}
+                </li>
+              </ol>
+
+              <br />
+
               <b>{{ controller.itemsToPrepareLabel }}</b>
               <ol>
                 <li
@@ -42,6 +95,7 @@
                   {{ item }}
                 </li>
               </ol>
+
               <b>{{ controller.deliverToLabel }}</b>
               <br />
               <div v-if="!controller.isDeliveryRequired">
@@ -160,12 +214,14 @@
   import ApplicationNode from "./ApplicationNode.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
   import PopupShipApplication from "@/components/Popups/ShipApplication.vue"
+  import Identification from "~/components/QuickGenerate/Identification.vue"
   import PopupUploadDocument from "@/components/Popups/UploadDocument.vue"
   import AddBankAccount from "../Popups/AddBankAccount.vue"
   import ServiceApplication from "./ServiceApplication.vue"
   import { BankAccountOpeningApplicationController } from "~/scripts/components/services/BankAccountOpeningApplicationController"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
   import type { IPropsApplication } from "~/scripts/props/PropsApplication"
+  import { StringUtil } from "~/scripts/utils/String.js"
 
   const props = defineProps<IPropsApplication>()
 
