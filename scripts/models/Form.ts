@@ -17,6 +17,7 @@ export class Form extends CompanyItem implements IModel<Form> {
   documentDate: string | null = null
   applicationTargetType: string | null = null
   applicationTargetId: string | null = null
+  formTypeId: string | null = null
 
   constructor(data: any | null = null) {
     super()
@@ -45,6 +46,7 @@ export class Form extends CompanyItem implements IModel<Form> {
     this.documentDate = data.document_date ?? null
     this.applicationTargetType = data.application_target_type ?? null
     this.applicationTargetId = data.application_target_id ?? null
+    this.formTypeId = data.form_type_id ?? null
   }
 
   cloneWithDetails(data: Form): void {
@@ -60,6 +62,7 @@ export class Form extends CompanyItem implements IModel<Form> {
     this.documentDate = data.documentDate
     this.applicationTargetType = data.applicationTargetType
     this.applicationTargetId = data.applicationTargetId
+    this.formTypeId = data.formTypeId
   }
 
   getRequestBody(): object {
@@ -67,6 +70,7 @@ export class Form extends CompanyItem implements IModel<Form> {
       company_id: this.companyId,
       type: this.type,
       file_id: this.fileId,
+      form_type_id: this.formTypeId,
       document_date: this.documentDate,
       status: this.status,
       application_target_type: this.applicationTargetType,

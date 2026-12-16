@@ -78,6 +78,10 @@ export class PageSdnBhdController extends PageController {
     this.router.push(`/sdnbhds/${this.nextCompanyId.value}`)
   }
 
+  goToCompany(id: string): void {
+    this.router.push(`/sdnbhds/${id}`)
+  }
+
   get companyName(): string {
     return StringUtil.capitalize(this.company.value.getFullName())
   }
@@ -85,7 +89,7 @@ export class PageSdnBhdController extends PageController {
   get breadCrumbProps(): PropsBreadCrumb {
     return new PropsBreadCrumb([
       new PropsBreadCrumbItem("Companies", ""),
-      new PropsBreadCrumbItem("All Sdn Bhd", "/sdnbhds"),
+      new PropsBreadCrumbItem("All Sdn Bhd", "/sdnbhds/all"),
       new PropsBreadCrumbItem(this.companyName, ""),
     ])
   }
