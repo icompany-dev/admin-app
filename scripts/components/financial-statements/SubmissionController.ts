@@ -14,6 +14,7 @@ import { DocumentTypes } from "~/scripts/constants/DocumentTypes"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { Toast } from "~/scripts/library/Toast"
 import { MyDataDocument } from "~/scripts/models/MyDataDocuments"
+import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementAccountDocument"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
@@ -31,12 +32,22 @@ export class SubmissionController {
   isFinancialStatementEnlarged: Ref<boolean> = ref<boolean>(false)
   isDownloadingFs: Ref<boolean> = ref<boolean>(false)
 
+  isUploadManagementAccount: Ref<boolean> = ref<boolean>(false)
+  selectedFileToUpload: Ref<File | null> = ref<File | null>(null)
+
+  isPrepareManagementAccount: Ref<boolean> = ref<boolean>(false)
+  isGeneratingManagmentAccount: Ref<boolean> = ref<boolean>(false)
+  isUploadingManagementAccount: Ref<boolean> = ref<boolean>(false)
+  isDownloadingPreparedManagementAccount: Ref<boolean> = ref<boolean>(false)
+
   ocr = ref<Ocr>(new Ocr())
   isOcrRunning: Ref<boolean> = ref<boolean>(false)
   isOcrCompleted: Ref<boolean> = ref<boolean>(false)
   jobStatusResponses: Ref<GeminiAiJobStatusResponse[]> = ref<GeminiAiJobStatusResponse[]>([])
 
   ufsRef: any | null = null
+  managementAccountRef: any | null = null
+  fileInputRef: any | null = null
 
   emitEvents: any | null = null
 
@@ -60,6 +71,14 @@ export class SubmissionController {
 
   setUfsRef(ufsRef: any): void {
     this.ufsRef = ufsRef
+  }
+
+  setFileInputRef(fileInputRef: any): void {
+    this.fileInputRef = fileInputRef
+  }
+
+  setManagementAccountRef(managementAccountRef: any): void {
+    this.managementAccountRef = managementAccountRef
   }
 
   hideDetails(): void {
@@ -303,6 +322,140 @@ export class SubmissionController {
     this.isGeneratingUFS.value = false
   }
 
+  onPrepareManagementAccountClicked(): void {
+    this.isPrepareManagementAccount.value = true
+  }
+
+  onHidePrepareManagementAccountClicked(): void {
+    this.isPrepareManagementAccount.value = false
+  }
+
+  async onGenerateManagementAccountClicked(): Promise<void> {
+    if (!this.managementAccountRef || this.isGeneratingManagmentAccount.value) {
+      return
+    }
+
+    this.isGeneratingManagmentAccount.value = true
+    try {
+      if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        await this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore())
+      }
+
+      let pages = await this.managementAccountRef.getPdfPages()
+      let filename = `Management Account FYE ${this.companyFinancialPeriod.value.endDate}.pdf`
+      let blob = await PdfPaperUtil.getPdfBlob(pages, 20, filename, PaperSize.A4, PaperOrientation.Portrait)
+
+      let file = new File([blob], filename, { type: "application/pdf" })
+      let uploadedFile = new UploadedFile()
+      uploadedFile.name = filename
+
+      let promises = [uploadedFile.uploadFile(file, useFileStore())]
+
+      if (StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.id)) {
+        this.companyFinancialStatement.value.companyId = this.companyId
+        this.companyFinancialStatement.value.financialPeriodId = this.companyFinancialPeriod.value.id
+        promises.push(this.companyFinancialStatement.value.create(useCompanyFinancialStatementStore()))
+      }
+
+      await Promise.all(promises)
+
+      this.companyFinancialStatement.value.statementId = uploadedFile.id
+      await this.companyFinancialStatement.value.update(useCompanyFinancialStatementStore())
+      this.companyFinancialStatement.value.statementFile = new UploadedFile(uploadedFile)
+
+      this.isPrepareManagementAccount.value = false
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isGeneratingManagmentAccount.value = false
+    }
+  }
+
+  async onDownloadPreparedManagementAccountClicked(): Promise<void> {
+    if (this.isDownloadingManagementAccount.value || !this.managementAccountRef) {
+      return
+    }
+
+    this.isDownloadingManagementAccount.value = true
+    try {
+      await this.managementAccountRef.onDownloadClicked()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingManagementAccount.value = false
+    }
+  }
+
+  onUploadManagementAccountClicked(): void {
+    if (!this.fileInputRef) {
+      return
+    }
+
+    this.fileInputRef.click()
+  }
+
+  async onUploadManagementAccount(event: Event): Promise<void> {
+    const eventFileInput = event.target as HTMLInputElement
+    if (!eventFileInput.files || eventFileInput.files.length <= 0) {
+      this.isUploadManagementAccount.value = false
+      return
+    }
+
+    this.isUploadManagementAccount.value = true
+
+    try {
+      let files = Array.from(eventFileInput.files)
+      if (files.length <= 0) {
+        this.isUploadManagementAccount.value = false
+        return
+      }
+
+      let file = files[0]
+
+      let uploadedFile = new UploadedFile()
+      uploadedFile.name = file.name
+
+      let promises = [uploadedFile.uploadFile(file, useFileStore())]
+
+      if (StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.id)) {
+        this.companyFinancialStatement.value.companyId = this.companyId
+        this.companyFinancialStatement.value.financialPeriodId = this.companyFinancialPeriod.value.id
+        promises.push(this.companyFinancialStatement.value.create(useCompanyFinancialStatementStore()))
+      }
+
+      await Promise.all(promises)
+
+      this.companyFinancialStatement.value.statementId = uploadedFile.id
+      await this.companyFinancialStatement.value.update(useCompanyFinancialStatementStore())
+      this.companyFinancialStatement.value.statementFile = new UploadedFile(uploadedFile)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUploadManagementAccount.value = false
+    }
+  }
+
   get startDate(): string {
     return this.time.formatDateOnlyFull(this.companyFinancialPeriod.value.startDate)
   }
@@ -514,5 +667,42 @@ export class SubmissionController {
     let lastDateToCirculate = dayjs(this.companyFinancialPeriod.value.endDate).add(6, "months").startOf("day")
 
     return this.time.formatDateOnlyFull(lastDateToCirculate.format("YYYY-MM-DD"))
+  }
+
+  get managementAccountDocumentProps(): PropsManagementAccountDocument {
+    let dayjs = useDayjs()
+    let props = new PropsManagementAccountDocument(
+      this.companyId,
+      dayjs(this.companyFinancialPeriod.value.startDate).format("YYYY-MM-DD"),
+      dayjs(this.companyFinancialPeriod.value.endDate).format("YYYY-MM-DD"),
+      null,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    )
+
+    props.isShowActionTray = false
+
+    return props
+  }
+
+  get prepareManagementAccountTray(): ActionTrayElement[] {
+    return [
+      new ActionTrayElement("generate", this.onGenerateManagementAccountClicked.bind(this), {
+        label: new ActionTrayLabel("Generate & Upload", "Jana & Muat Naik"),
+        iconClass: this.isGeneratingManagmentAccount.value ? "fa-solid fa-spin fa-spinner" : "",
+        isIconStart: this.isGeneratingManagmentAccount.value,
+        isDisabled: this.isGeneratingManagmentAccount.value,
+      }),
+      new ActionTrayElement("download", this.onDownloadPreparedManagementAccountClicked.bind(this), {
+        label: new ActionTrayLabel("Download", "Muat Turu"),
+        iconClass: this.isDownloadingPreparedManagementAccount.value ? "fa-solid fa-spin fa-spinner" : "",
+        isIconStart: this.isDownloadingPreparedManagementAccount.value,
+        isDisabled: this.isDownloadingPreparedManagementAccount.value,
+      }),
+    ]
   }
 }
