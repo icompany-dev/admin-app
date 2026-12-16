@@ -1,0 +1,25 @@
+#mwr-allotment-of-shares {
+  .mwr-allotment-details {
+    width: 100%;
+
+    td,
+    th {
+      text-align: left;
+      vertical-align: top !important;
+    }
+  }
+
+  .mwr-recitals {
+    list-style-type: upper-alpha;
+    li::marker {
+      content: "(" counter(list-item, upper-alpha) ") ";
+    }
+    li + li {
+      margin-top: 1em;
+    }
+  }
+
+  .mwr-clauses > li::marker {
+    font-weight: bold;
+  }
+}

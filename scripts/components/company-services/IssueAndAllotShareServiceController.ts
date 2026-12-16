@@ -17,6 +17,7 @@ import type { SignatureGroup } from "~/scripts/models/SignatureGroup"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import type { CompanyShareIssuanceResponse } from "~/scripts/models/CompanyShareIssuanceResponse"
 import { Toast } from "~/scripts/library/Toast"
+import { MwrAllotmentPdf } from "~/scripts/utils/MwrAllotmentPdf"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
@@ -45,9 +46,13 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
 
   wrapperRef: any | null = null
 
-  constructor(companyId: string, viewType: string, emitEvents: any) {
+  selectedId = ""
+  mwrRef: any | null = null
+
+  constructor(companyId: string, viewType: string, emitEvents: any, selectedId: string = "") {
     super(companyId, true, true, CompanyShareholderAllotment, useCompanyShareholderAllotmentStore(), emitEvents)
 
+    this.selectedId = selectedId
     this.target = CompanyConstants.TARGET_SHAREHOLDER_PROPOSE_ALLOTMENT
     this.allotShares.value.companyId = this.companyId
 
@@ -79,6 +84,77 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
     this.allotRef = allotRef
   }
 
+  setMwrRef(value: any): void {
+    this.mwrRef = value
+  }
+
+  override async setTotalPages(): Promise<void> {
+    await nextTick()
+
+    let pages = 0
+    if (this.mwrRef) {
+      pages = this.mwrRef.totalPages() + 1
+    }
+
+    if (this.noticeRef) {
+      pages += this.noticeRef.totalPages()
+    }
+
+    this.totalPages.value = pages
+  }
+
+  get showNotices(): boolean {
+    const issuance = this.allotShares.value.existingIssuance
+    const application = this.companyShareholderAllotment.value
+    if (!application.id || !issuance.id || !issuance.responses.length) {
+      return false
+    }
+
+    if (issuance.allotmentId) {
+      return issuance.allotmentId === application.id
+    }
+
+    return application.issuances.some((item) => {
+      return item.id === issuance.id
+    })
+  }
+
+  get canRender(): boolean {
+    return !this.isLoading.value && (!this.selectedId || this.companyShareholderAllotment.value.id === this.selectedId)
+  }
+
+  get selectedPurpose(): string {
+    return this.allotShares.value.existingShareAuthorization.purposeOfProposedAllotment?.[0] ?? ""
+  }
+
+  private async loadAllotmentData(): Promise<void> {
+    const service = this.allotShares.value
+    await service.init()
+    if (!this.selectedId) {
+      return
+    }
+
+    const repository = useCompanyShareholderAllotmentStore()
+    const result = await repository.fetch(this.selectedId)
+    const selected = new CompanyShareholderAllotment(result)
+    if (repository.error || selected.id !== this.selectedId || selected.companyId !== this.companyId) {
+      const error = new Error()
+      error.setForFetch()
+      throw error
+    }
+
+    service.existingApplication = selected
+    service.shareType = selected.details.typeOfShares
+    const linked = selected.issuances.filter((item) => {
+      return item.id && (!item.allotmentId || item.allotmentId === selected.id)
+    })
+    if (linked.length === 1) {
+      service.existingIssuance = new CompanyShareIssuance(linked[0])
+    } else if (linked.length > 1 || service.existingIssuance.allotmentId !== selected.id) {
+      service.existingIssuance = new CompanyShareIssuance()
+    }
+  }
+
   async initializeData(): Promise<void> {
     try {
       this.isLoading.value = true
@@ -86,7 +162,7 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
       this.companyShareholderAllotment.value = new CompanyShareholderAllotment()
 
       if (this.viewType.value !== ViewMode.Past) {
-        await this.allotShares.value.init()
+        await this.loadAllotmentData()
         this.price.value = this.allotShares.value.price
 
         if (!StringUtil.isNullOrEmpty(this.allotShares.value.existingApplication.id)) {
@@ -138,6 +214,14 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
 
   async fetchOngoingApplication(): Promise<void> {
     try {
+      if (this.selectedId) {
+        await this.loadAllotmentData()
+        this.companyShareholderAllotment.value = new CompanyShareholderAllotment(
+          this.allotShares.value.existingApplication
+        )
+        return
+      }
+
       let apiRecord = await this.repository.fetchAll(this.ongoingFilter)
       if (this.repository.error !== null) {
         throw this.repository.error
@@ -164,7 +248,17 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
       return
     }
 
-    await this.allotShares.value.init()
+    if (this.selectedId && data.id && data.id !== this.selectedId) {
+      return
+    }
+
+    await this.loadAllotmentData()
+    if (this.selectedId) {
+      this.companyShareholderAllotment.value = new CompanyShareholderAllotment(
+        this.allotShares.value.existingApplication
+      )
+      this.setApplication(this.companyShareholderAllotment.value as CompanyShareholderAllotment)
+    }
 
     if (this.dcrRef) {
       this.dcrRef.updateApplicationContent(this.allotShares.value.existingApplication)
@@ -359,60 +453,59 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
   }
 
   override async onDownloadClicked(): Promise<void> {
-    let pages: HTMLElement[] = []
-    let dcrPages: HTMLElement[] = []
-    let mcrPages: HTMLElement[] = []
-    let prnPages: HTMLElement[] = []
-    let allotPages: HTMLElement[] = []
-
-    if (this.dcrRef) {
-      dcrPages = await this.dcrRef.getPdfPages()
-      pages = pages.concat(dcrPages)
-    }
-
-    if (this.mcrRef) {
-      mcrPages = await this.mcrRef.getPdfPages()
-      pages = pages.concat(mcrPages)
-    }
-
-    if (this.noticeRef) {
-      prnPages = await this.noticeRef.getPdfPages()
-      pages = pages.concat(prnPages)
-    }
-
-    if (this.allotRef) {
-      allotPages = await this.allotRef.getPdfPages()
-      pages = pages.concat(allotPages)
-    }
-
-    if (pages.length <= 0) {
+    await nextTick()
+    if (!this.canRender || !this.mwrRef || (this.showNotices && !this.noticeRef)) {
       return
     }
 
-    let dcrFilename = `Directors' Resolution - Propose Allotment of Shares.pdf`
-    let mcrFilename = `Members' Resolution - Authority to Allot Shares.pdf`
-    let prnFilename = `Section 85 - Preemptive Rights Notices.pdf`
-    let allotFilename = `Directors' Resolution - Allotment of Shares.pdf`
-
-    let dcrBlob = await PdfPaperUtil.getPdfBlob(dcrPages, 20, dcrFilename, PaperSize.A4, PaperOrientation.Portrait)
-    let mcrBlob = await PdfPaperUtil.getPdfBlob(mcrPages, 20, dcrFilename, PaperSize.A4, PaperOrientation.Portrait)
-    let prnBlob = await PdfPaperUtil.getPdfBlob(prnPages, 20, prnFilename, PaperSize.A4, PaperOrientation.Portrait)
-    let allotBlob = await PdfPaperUtil.getPdfBlob(
-      allotPages,
-      20,
-      allotFilename,
-      PaperSize.A4,
-      PaperOrientation.Portrait
-    )
-
-    let files = [
-      new DownloadFileData(URL.createObjectURL(dcrBlob), dcrFilename),
-      new DownloadFileData(URL.createObjectURL(mcrBlob), mcrFilename),
-      new DownloadFileData(URL.createObjectURL(prnBlob), prnFilename),
-      new DownloadFileData(URL.createObjectURL(allotBlob), allotFilename),
+    const documents = [
+      // { component: this.dcrRef, filename: "Directors' Resolution - Propose Allotment of Shares.pdf" },
+      // { component: this.mcrRef, filename: "Members' Resolution - Authority to Allot Shares.pdf" },
+      // { component: this.allotRef, filename: "Directors' Resolution - Allotment of Shares.pdf" },
+      { component: this.mwrRef, filename: "MWR - Approval for Allotment of Shares.pdf" },
+      { component: this.noticeRef, filename: "Section 85 - Preemptive Rights Notices.pdf" },
     ]
 
-    await FileZipper.zipAndDownload(files, `Resolutions and Documents for Allotment of Shares.zip`)
+    const files: DownloadFileData[] = []
+    const urls: string[] = []
+    const mwr = this.mwrRef
+    try {
+      for (const { component, filename } of documents) {
+        if (!component) {
+          continue
+        }
+        if (component === mwr) {
+          mwr.setPrinting(true)
+        }
+        const pages: HTMLElement[] = await component.getPdfPages()
+        if (!pages.length || (component === mwr && pages.length !== mwr.totalPages() + 1)) {
+          throw new globalThis.Error("Incomplete document: " + filename)
+        }
+        let blob: Blob
+        if (component === mwr) {
+          const pdf = await MwrAllotmentPdf.create(pages, filename)
+          blob = pdf.output("blob")
+        } else {
+          blob = await PdfPaperUtil.getPdfBlob(pages, 20, filename, PaperSize.A4, PaperOrientation.Portrait)
+        }
+        if (!blob?.size) {
+          throw new globalThis.Error("Empty document: " + filename)
+        }
+        const url = URL.createObjectURL(blob)
+        urls.push(url)
+        files.push(new DownloadFileData(url, filename))
+      }
+
+      if (files.length && mwr === this.mwrRef) {
+        await FileZipper.zipAndDownload(files, "Resolutions and Documents for Allotment of Shares.zip")
+      }
+    } finally {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      if (mwr) {
+        mwr.setPrinting(false)
+        this.handleDisplayedPage()
+      }
+    }
   }
 
   // getters
@@ -421,7 +514,7 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
   }
 
   get earMarkText(): string {
-    return "DCR" // Need to check which one comes first
+    return "MWR"
   }
 
   get serviceWrapperProps(): PropsCompanyServiceWrapper {
@@ -458,6 +551,7 @@ export class IssueAndAllotSharesServiceController extends CompanyServiceControll
       useCompanyShareholderAllotmentStore()
     )
 
+    props.serviceWrapperProps.targetId = this.companyShareholderAllotment.value.id
     props.serviceStepProps.hasCustomAffirmation = true
 
     return props

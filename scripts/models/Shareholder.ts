@@ -187,6 +187,7 @@ export class Shareholder implements IModel<Shareholder> {
     if (this.user.detail.identificationType !== "ic") {
       this.shareholdingCategory = "Non-Citizens"
     } else if (
+      !StringUtil.isNullOrEmpty(this.user.detail.race) &&
       !StringUtil.isEqual(this.user.detail.race, "chinese") &&
       !StringUtil.isEqual(this.user.detail.race, "indian")
     ) {

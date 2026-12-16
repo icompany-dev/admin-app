@@ -28,8 +28,8 @@
             />
           </template>
         </Paper>
-        <template v-if="!controller.isLoading.value">
-          <DcrProposeAllotmentOfShares
+        <template v-if="controller.canDisplayDocuments">
+          <!-- <DcrProposeAllotmentOfShares
             ref="dcrRef"
             v-bind="controller.resolutionDocumentProps"
             @signed="controller.onSigned($event)"
@@ -39,6 +39,25 @@
             v-bind="controller.mcrResolutionDocumentProps"
             @signed="controller.onSignedMcr($event)"
             @dataUpdated="controller.onMcrUpdated()"
+          /> -->
+          <MwrAllotmentOfShares
+            v-if="controller.showMwr"
+            :key="controller.application.value.id"
+            ref="mwrRef"
+            :application="controller.application.value"
+            :company="controller.allotShares.value.company"
+            :shareholders="controller.allotShares.value.shareholders"
+            :director-count="controller.allotShares.value.directors.length"
+            :purpose="controller.selectedPurpose"
+          />
+          <PreemptiveRightNotices
+            v-if="controller.showNotices"
+            :key="controller.issuanceId"
+            ref="noticeRef"
+            :company-id="controller.companyId"
+            :application-id="controller.issuanceId"
+            :allot-shares="controller.allotShares.value"
+            :is-in-preview-mode="true"
           />
           <!-- <DcrAllotmentOfShares
             ref="allotRef"
@@ -89,6 +108,7 @@
   import DcrProposeAllotmentOfShares from "@/components/Resolutions/DcrProposeAllotmentOfShares.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import McrAuthorityToAllotShares from "@/components/Resolutions/McrAuthorityToAllotShares.vue"
+  import MwrAllotmentOfShares from "@/components/Resolutions/MwrAllotmentOfShares.vue"
   import Paper from "@/components/Papers/Paper.vue"
   import PreemptiveRightNotices from "../Shareholders/AllotmentOfShares/PreemptiveRightNotices.vue"
   import { AllotmentOfSharesController } from "~/scripts/components/service-wrappers/AllotmentOfSharesController"
@@ -114,12 +134,20 @@
 
   const dcrRef = ref(null)
   const mcrRef = ref(null)
+  const mwrRef = ref(null)
   const noticeRef = ref(null)
   const allotRef = ref(null)
 
   const emit = defineEmits(["zoomOut", "zoomIn", "back", "applicationUpdated"])
 
   const controller = new AllotmentOfSharesController(props.companyId, emit, props.applicationId)
+
+  watch(
+    () => props.applicationId,
+    (newVal) => {
+      controller.setApplicationId(newVal)
+    }
+  )
 
   watch(
     dcrRef,
@@ -133,6 +161,14 @@
     mcrRef,
     (newVal) => {
       controller.setMcrRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    mwrRef,
+    (newVal) => {
+      controller.setMwrRef(newVal)
     },
     { immediate: true }
   )

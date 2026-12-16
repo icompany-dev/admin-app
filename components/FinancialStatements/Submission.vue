@@ -78,6 +78,14 @@
           Send Reminder
         </button>
         <button
+          v-if="!controller.isArchivedData"
+          class="btn btn-pill btn-primary"
+          @click="emit('applyEot')"
+        >
+          <i class="fa-regular fa-clock" />
+          Apply EOT
+        </button>
+        <button
           class="btn btn-pill btn-primary"
           @click="emit('notifyLodged')"
         >
@@ -216,7 +224,7 @@
 
   const props = defineProps<IPropsFinancialStatementSubmission>()
 
-  const emit = defineEmits(["paymentOrder", "sendReminder", "notifyLodged", "show", "hide"])
+  const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide"])
 
   const controller = new SubmissionController(props, emit)
 

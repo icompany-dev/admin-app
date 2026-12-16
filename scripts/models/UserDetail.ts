@@ -123,7 +123,7 @@ export class UserDetail {
   }
 
   setBirthdate(): void {
-    if (this.identificationType !== "ic") {
+    if (this.identificationType !== "ic" || StringUtil.isNullOrEmpty(this.identification)) {
       return
     }
 

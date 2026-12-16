@@ -80,6 +80,17 @@ export class AllotNewShareApplicationController extends ApplicationController<Co
     await this.allotShares.value.fetchExistingAuthorization()
   }
 
+  override async fetchApplication(): Promise<void> {
+    await super.fetchApplication()
+
+    if (!this.application.value?.companyId || this.companyId.value === this.application.value.companyId) {
+      return
+    }
+
+    this.companyId.value = this.application.value.companyId
+    await Promise.all([this.fetchDirectors(), this.fetchShareholders()])
+  }
+
   onPaymentStepClicked(): void {
     this.isShowReceipt.value = true
     this.isShowResolutions.value = false
@@ -213,7 +224,7 @@ export class AllotNewShareApplicationController extends ApplicationController<Co
   }
 
   async onDownloadProofOfPaymentClicked(): Promise<void> {
-    if (this.proofOfPaymentUrl !== "" || this.isDownloadingProof.value) {
+    if (StringUtil.isNullOrEmpty(this.proofOfPaymentUrl) || this.isDownloadingProof.value) {
       return
     }
 
@@ -495,21 +506,23 @@ export class AllotNewShareApplicationController extends ApplicationController<Co
   }
 
   get section75Details(): string {
-    let signaturesCompleted =
-      this.allotShares.value.existingShareAuthorization.signatureGroups.length >= this.shareholders.value.length
-    let pendingSignaturesFrom = this.shareholders.value
-      .filter((s: Shareholder) => {
-        return !this.allotShares.value.existingShareAuthorization.signatureGroups.some((s: SignatureGroup) => {
-          return s.group?.target === "shareholder" && s.group?.id === s.id
-        })
-      })
-      .map((s: Shareholder) => {
-        return s.fullName().toUpperCase()
-      })
+    if (this.shareholders.value.length === 0) {
+      return ""
+    }
 
-    if (signaturesCompleted) {
+    if (this.isAuthorisedToAllot) {
       return this.language.isMalay() ? "Kebenaran Diterima" : "Authorised"
     }
+
+    const signedIds = this.signedShareholderIds
+
+    const pendingSignaturesFrom = this.shareholders.value
+      .filter((shareholder: Shareholder) => {
+        return !signedIds.has(shareholder.id)
+      })
+      .map((shareholder: Shareholder) => {
+        return shareholder.fullName().toUpperCase()
+      })
 
     if (this.language.isMalay()) {
       return `
@@ -631,10 +644,23 @@ export class AllotNewShareApplicationController extends ApplicationController<Co
   }
 
   get isAuthorisedToAllot(): boolean {
-    let signaturesCompleted =
-      this.allotShares.value.existingShareAuthorization.signatureGroups.length >= this.shareholders.value.length
+    const members = new Set(
+      this.shareholders.value.map((shareholder: Shareholder) => {
+        return shareholder.id
+      })
+    )
 
-    return signaturesCompleted
+    const signedIds = this.signedShareholderIds
+
+    let signed = 0
+
+    for (const id of members) {
+      if (signedIds.has(id)) {
+        signed += 1
+      }
+    }
+
+    return members.size > 0 && signed >= members.size / 2
   }
 
   get section76NodeProps(): PropsServiceApplicationNode {
@@ -755,5 +781,18 @@ export class AllotNewShareApplicationController extends ApplicationController<Co
       DocumentTargets.TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES_ROA,
       this.application.value?.createdAt ?? ""
     )
+  }
+
+  get signedShareholderIds(): Set<string> {
+    const ids = new Set<string>()
+    const signatures = this.application.value?.signatureGroups ?? []
+
+    for (const signature of signatures) {
+      if (signature.group?.target === "shareholder" && signature.group.id && signature.signature?.id) {
+        ids.add(signature.group.id)
+      }
+    }
+
+    return ids
   }
 }
