@@ -57,7 +57,7 @@
               type="button"
               class="btn btn-sm btn-submit"
               :disabled="controller.isDownloadDisabled"
-              :class="{ 'is-loading': controller.isDownloading.value }"
+              :class="{ 'is-loading': controller.isLoading }"
               @click="controller.onDownloadNricClicked()"
             >
               Download
@@ -89,6 +89,18 @@
   import { IdentificationController } from "~/scripts/components/quick-generate/IdentificationController"
 
   const props = defineProps({
+    title: {
+      type: String,
+      default: "",
+    },
+    subtitle: {
+      type: String,
+      default: "",
+    },
+    purpose: {
+      type: String,
+      default: "BANK ACCOUNT OPENING PURPOSE ONLY",
+    },
     name: {
       type: String,
       default: "",
@@ -117,9 +129,9 @@
       type: String,
       default: "",
     },
-    purpose: {
+    companyId: {
       type: String,
-      default: "BANK ACCOUNT OPENING ONLY",
+      default: "BANK ACCOUNT OPENING PURPOSE ONLY",
     },
   })
 

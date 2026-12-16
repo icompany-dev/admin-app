@@ -43,15 +43,17 @@
                   <CopyValue :value="person.name" />
 
                   <Identification
-                    :name="controller.companyFullName"
-                    :identification-number="controller.companyFullRegistrationNumber"
+                    :title="controller.companyFullName"
+                    :subtitle="controller.companyFullRegistrationNumber"
                     :purpose="'BANK ACCOUNT OPENING PURPOSE ONLY'"
-                    :front="person.frontUrl ?? ''"
-                    :back="person.backUrl ?? ''"
+                    :name="person.name"
+                    :identification-number="person.identification"
+                    :company-id="controller.companyId.value"
+                    :front="person.identificationFileUrl ?? ''"
+                    :back="person.identificationFileAltUrl ?? ''"
+                    :file-id="person.identificationFileId ?? null"
                   />
-                  <pre>
-                    {{ person }}
-                  </pre>
+
                   <br />
                   {{ !StringUtil.isNullOrEmpty(person.identification) ? `${person.identification.toUpperCase()}` : "" }}
                   <CopyValue :value="person.identification" />
@@ -68,14 +70,18 @@
                   </b>
                   <CopyValue :value="person.name" />
                   <Identification
-                    :name="controller.companyFullName"
-                    :identification-number="controller.companyFullRegistrationNumber"
+                    :title="controller.companyFullName"
+                    :subtitle="controller.companyFullRegistrationNumber"
                     :purpose="'BANK ACCOUNT OPENING PURPOSE ONLY'"
+                    :name="person.name"
+                    :identification-number="person.identification"
+                    :company-id="controller.companyId.value"
+                    :front="person.identificationFileUrl ?? ''"
+                    :back="person.identificationFileAltUrl ?? ''"
                     :file-id="person.identificationFileId ?? null"
                     :user-id="person.personKey.includes('external') ? '' : person.personKey"
-                    :front="person.frontUrl ?? ''"
-                    :back="person.backUrl ?? ''"
                   />
+
                   <br />
                   {{ !StringUtil.isNullOrEmpty(person.identification) ? `${person.identification.toUpperCase()}` : "" }}
                   <CopyValue :value="person.identification" />

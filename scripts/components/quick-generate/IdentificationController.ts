@@ -1,4 +1,5 @@
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
+import { Director } from "~/scripts/models/Director"
 import { User } from "~/scripts/models/User"
 import { PropsIdentificationDocumentWatermark } from "~/scripts/props/PropsIdentificationDocumentWatermark"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
@@ -25,6 +26,8 @@ export class IdentificationController {
   private fetchedKey: string = ""
   private fetchedFront: any = null
   private fetchedBack: any = null
+
+  private readonly blankImage: string = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
   constructor(props: any) {
     this.props = props
@@ -72,6 +75,12 @@ export class IdentificationController {
     this.objectUrls = []
   }
 
+  private normalizeIdentificationNumber(value: string | null | undefined): string {
+    return String(value ?? "")
+      .replace(/[\s-]/g, "")
+      .toUpperCase()
+  }
+
   private setIdentificationUrls(front: any, back: any = null): void {
     const frontUrl = this.resolveFileUrl(front)
     const backUrl = this.resolveFileUrl(back)
@@ -93,20 +102,20 @@ export class IdentificationController {
   }
 
   async onOpenNricClicked(): Promise<void> {
-    if (this.isDownloading.value || this.isFetching.value) {
+    if (this.isLoading) {
       return
     }
 
     this.clearObjectUrls()
 
-    this.nricDownloadTitle.value = this.props.name ?? ""
-    this.nricDownloadSubtitle.value = this.props.identificationNumber ?? ""
+    this.nricDownloadTitle.value = this.props.title || this.props.name || ""
+    this.nricDownloadSubtitle.value = this.props.subtitle || this.props.identificationNumber || ""
     this.nricDownloadPurpose.value = this.props.purpose ?? ""
 
     this.downloadError.value = ""
     this.isShowNric.value = true
 
-    // Check provided front and back
+    // 1. Provided identification files
     this.setIdentificationUrls(this.props.front, this.props.back)
 
     if (this.hasIdentification) {
@@ -115,9 +124,12 @@ export class IdentificationController {
 
     const fileId = this.props.fileId ?? ""
     const userId = this.props.userId ?? ""
-    const key = JSON.stringify([fileId, userId])
+    const companyId = this.props.companyId ?? ""
+    const identificationNumber = this.normalizeIdentificationNumber(this.props.identificationNumber)
 
-    // Check previously fetched identification
+    const key = JSON.stringify([fileId, userId, companyId, identificationNumber])
+
+    // 2. Previously fetched identification
     if (this.fetchedKey === key) {
       this.setIdentificationUrls(this.fetchedFront, this.fetchedBack)
 
@@ -129,7 +141,7 @@ export class IdentificationController {
     this.isFetching.value = true
 
     try {
-      // Fetch by file ID
+      // 3. Fetch by file ID
       if (fileId) {
         await this.fetchIdentificationByFileId(fileId, key)
       }
@@ -138,14 +150,21 @@ export class IdentificationController {
         return
       }
 
-      // Fetch by user ID
+      // 4. Fetch by user ID
       if (userId) {
         await this.fetchIdentificationByUserId(userId, key)
       }
 
-      if (!this.hasIdentification && !this.downloadError.value) {
-        this.downloadError.value = "Identification document unavailable."
+      if (this.hasIdentification) {
+        return
       }
+
+      // 5. Fetch company directors and match identification number
+      if (companyId && identificationNumber) {
+        await this.fetchIdentificationByCompanyId(companyId, identificationNumber, key)
+      }
+
+      // Allow an empty document when no identification is found
     } finally {
       this.isFetching.value = false
     }
@@ -181,7 +200,8 @@ export class IdentificationController {
         return
       }
 
-      const fileName = `${this.props.name || "Identification"} ${this.documentType}.pdf`
+      const name = this.props.name || this.nricDownloadTitle.value || "Identification"
+      const fileName = `${name} ${this.documentType}.pdf`
 
       await PdfPaperUtil.generatePdfFile(pages, 19, fileName, PaperSize.A4, PaperOrientation.Portrait)
     } catch (e) {
@@ -208,13 +228,65 @@ export class IdentificationController {
       const userRepository = useUserStore()
       const response = await userRepository.fetch(id)
 
-      console.log(response, "user response")
-
       const user = new User(response)
 
-      this.cacheIdentification(key, user?.detail?.verificationFile, user?.detail?.verificationFileAlt)
+      this.cacheIdentification(key, user.detail?.verificationFile, user.detail?.verificationFileAlt)
     } catch (e) {
-      this.downloadError.value = "Unable to fetch identification."
+      // Continue to company director fallback
+    }
+  }
+
+  async fetchIdentificationByCompanyId(companyId: string, identificationNumber: string, key: string): Promise<void> {
+    try {
+      const directorRepository = useDirectorStore()
+      const userRepository = useUserStore()
+
+      const response = await directorRepository.fetchAllForCompany(companyId)
+
+      for (const item of response) {
+        const director = new Director(item)
+
+        const directorIdentification = this.normalizeIdentificationNumber(
+          item.identification || item.user?.detail?.identification
+        )
+
+        if (directorIdentification && directorIdentification !== identificationNumber) {
+          continue
+        }
+
+        // Check existing registered user details
+        const existingDetail = item.user?.detail
+
+        if (this.normalizeIdentificationNumber(existingDetail?.identification) === identificationNumber) {
+          this.cacheIdentification(key, existingDetail?.verificationFile, existingDetail?.verificationFileAlt)
+
+          if (this.hasIdentification) {
+            return
+          }
+        }
+
+        // Fetch registered user if required
+        try {
+          const userResponse = await director.getRegisteredUser(userRepository)
+          const user = new User(userResponse)
+
+          const userIdentification = this.normalizeIdentificationNumber(user.detail?.identification)
+
+          if (userIdentification !== identificationNumber) {
+            continue
+          }
+
+          this.cacheIdentification(key, user.detail?.verificationFile, user.detail?.verificationFileAlt)
+
+          if (this.hasIdentification) {
+            return
+          }
+        } catch (e) {
+          // Continue checking remaining directors
+        }
+      }
+    } catch (e) {
+      // Allow document generation without identification
     }
   }
 
@@ -234,15 +306,19 @@ export class IdentificationController {
     return this.frontUrl.value.length > 0
   }
 
-  get isDownloadDisabled(): boolean {
+  get isLoading(): boolean {
     return this.isDownloading.value || this.isFetching.value
+  }
+
+  get isDownloadDisabled(): boolean {
+    return this.isLoading
   }
 
   get identificationDocumentWatermarkProps(): PropsIdentificationDocumentWatermark {
     return new PropsIdentificationDocumentWatermark(
       this.nricDownloadTitle.value,
       this.nricDownloadSubtitle.value,
-      this.frontUrl.value,
+      this.frontUrl.value || this.blankImage,
       this.backUrl.value,
       this.nricDownloadPurpose.value,
       PaperOrientation.Portrait,
