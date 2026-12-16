@@ -28,7 +28,53 @@
               <br />
               <br />
               <b>{{ controller.documentsRequestLabel }}</b>
-              <ol>
+              <table class="documents-list">
+                <tbody>
+                  <tr v-for="(item, index) in controller.documents">
+                    <td>{{ index + 1 }}.</td>
+                    <td class="document-name">
+                      <span
+                        :class="{ clickable: controller.canShowDocument(item) }"
+                        @click="controller.onDocumentClicked(item)"
+                      >
+                        {{ item.documentName }}
+                      </span>
+                    </td>
+                    <td class="action">
+                      <span
+                        class="clickable"
+                        :class="{ disabled: controller.canDownloadDocument(item) }"
+                        @click="controller.onDownloadDocument(item)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isDownloadingDocument(item) ? 'fa-spin fa-spinner' : 'fa-cloud-arrow-down'"
+                        ></i>
+                      </span>
+                    </td>
+                    <td class="action">
+                      <span class="clickable">
+                        <i class="fa-regular fa-print"></i>
+                      </span>
+                    </td>
+                    <td class="action">
+                      <span class="clickable">
+                        <i class="fa-regular fa-cloud-arrow-up"></i>
+                      </span>
+                    </td>
+                    <td>
+                      <span>Purchase from MyData</span>
+                    </td>
+                    <td>
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <!-- <ol>
                 <li v-for="(item, index) in controller.documents">
                   <span
                     :class="{ clickable: controller.canShowDocument(item) }"
@@ -45,33 +91,11 @@
                     <small>(Not in Available in Company Documents)</small>
                   </span>
                 </li>
-              </ol>
+              </ol> -->
             </div>
           </template>
-          <template #nodeOptions>
-            <div class="action-buttons">
-              <button
-                class="btn btn-pill btn-primary"
-                @click="controller.onDownloadClicked()"
-              >
-                {{ controller.downloadLabel }}
-              </button>
-              <button
-                class="btn btn-pill btn-primary"
-                @click="controller.onPrintClicked()"
-              >
-                {{ controller.printLabel }}
-              </button>
-            </div>
-          </template>
-          <template #nodeActions>
-            <button
-              class="btn btn-pill btn-submit"
-              @click="controller.onUploadClicked()"
-            >
-              {{ controller.uploadLabel }}
-            </button>
-          </template>
+          <template #nodeOptions></template>
+          <template #nodeActions></template>
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.deliveryNodeProps"
