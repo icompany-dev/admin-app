@@ -237,5 +237,6 @@ export const useCompanyStore = defineStore("company", () => {
     setToSwitchedOut,
     fetchSingleCompact,
     fetchBeforeAfter,
+    fetchForSdnbhdPages,
   }
 })
