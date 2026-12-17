@@ -3,6 +3,7 @@
     id="companies-category"
     class="companies-category"
     :class="{ expanded: controller.isExpanded.value }"
+    ref="listRef"
   >
     <div
       class="expand-collapse"
@@ -68,6 +69,8 @@
 
   const emit = defineEmits(["expanded", "collapsed"])
 
+  const listRef: Ref<HTMLDivElement | null> = ref<HTMLDivElement | null>(null)
+
   const controller = new CategoryController(props, emit)
 
   watch(
@@ -76,6 +79,14 @@
       controller.setDataFromProps(newVal)
     },
     { deep: true }
+  )
+
+  watch(
+    listRef,
+    (newVal) => {
+      controller.setListRef(newVal)
+    },
+    { immediate: true }
   )
 
   defineExpose({

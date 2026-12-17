@@ -23,11 +23,17 @@ export class CategoryController {
 
   currentPage: Ref<number> = ref<number>(1)
 
+  listRef: Ref<HTMLDivElement | null> = ref<HTMLDivElement | null>(null)
+
   constructor(props: PropsCompaniesCategory, emitEvents: any) {
     this.emitEvents = emitEvents
 
     this.setDataFromProps(props)
     this.fetchData()
+  }
+
+  setListRef(listRef: HTMLDivElement | null): void {
+    this.listRef.value = listRef
   }
 
   setDataFromProps(props: PropsCompaniesCategory): void {
@@ -87,6 +93,12 @@ export class CategoryController {
 
     setTimeout(() => {
       this.isExpanded.value = !this.isExpanded.value
+      if (this.listRef.value) {
+        this.listRef.value.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        })
+      }
     }, 500)
   }
 
