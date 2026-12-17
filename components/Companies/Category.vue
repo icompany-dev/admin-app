@@ -6,6 +6,7 @@
     ref="listRef"
   >
     <div
+      v-if="!controller.isLoading.value"
       class="expand-collapse"
       @click="controller.onExpandClicked()"
     >
@@ -19,6 +20,7 @@
     </div>
     <div
       class="companies-list"
+      :class="{ 'is-loading': controller.isLoading.value }"
       v-if="!controller.isExpanded.value"
     >
       <div
