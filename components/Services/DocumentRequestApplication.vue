@@ -181,6 +181,24 @@
                   {{ controller.deliveryAddressCountry }}
                   <CopyValue :value="controller.deliveryAddressCountry" />
                 </div>
+                <br />
+                <br />
+                <b>Tracking URL:</b>
+                &nbsp;
+                <span :class="{ placeholder: !controller.hasTrackingUrl }">{{ controller.trackingUrl }}</span>
+                <CopyValue
+                  v-if="controller.hasTrackingUrl"
+                  :value="controller.trackingUrl"
+                />
+                <br />
+                <b>Tracking Number:</b>
+                &nbsp;
+                <span :class="{ placeholder: !controller.hasTrackingNumber }">{{ controller.trackingNumber }}</span>
+                <CopyValue
+                  v-if="controller.hasTrackingNumber"
+                  :value="controller.trackingNumber"
+                />
+                <br />
               </div>
             </div>
           </template>

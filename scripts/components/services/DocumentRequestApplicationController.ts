@@ -897,4 +897,28 @@ export class DocumentRequestApplicationController extends ApplicationController<
   get hasSentEmail(): boolean {
     return this.isShipped
   }
+
+  get hasTrackingUrl(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.trackingUrl ?? "")
+  }
+
+  get trackingUrl(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    return this.application.value.trackingUrl ?? "(No Tracking URL)"
+  }
+
+  get hasTrackingNumber(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value?.trackingNumber ?? "")
+  }
+
+  get trackingNumber(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    return this.application.value.trackingNumber ?? "(No Tracking Number)"
+  }
 }
