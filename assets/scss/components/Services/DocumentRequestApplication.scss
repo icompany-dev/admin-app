@@ -25,6 +25,10 @@
 
   .application-details {
     width: 100%;
+
+    .delivery-complete {
+      color: var(--bs-icompany-green);
+    }
   }
 
   .documents-list {

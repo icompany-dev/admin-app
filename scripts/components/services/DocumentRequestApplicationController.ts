@@ -893,4 +893,8 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
     return props
   }
+
+  get hasSentEmail(): boolean {
+    return this.isShipped
+  }
 }

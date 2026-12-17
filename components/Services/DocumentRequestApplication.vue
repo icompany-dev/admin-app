@@ -131,6 +131,10 @@
               <b>{{ controller.deliverMethodLabel }}</b>
               <br />
               {{ controller.deliveryMethod }}
+              <template v-if="controller.isShipped">
+                &nbsp;
+                <i class="fa-solid fa-circle-check delivery-complete" />
+              </template>
               <br />
               <br />
               <b>{{ controller.deliverToLabel }}</b>
