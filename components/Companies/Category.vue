@@ -70,8 +70,12 @@
       v-if="controller.isExpanded.value"
     >
       <SdnBhd
-        v-for="(company, id) in controller.companiesOnPage"
+        v-for="(company, i) in controller.companiesOnPage"
         :company="company"
+        :is-favourite="controller.isFavourited(company.id)"
+        :is-hidden="controller.isHidden(company.id)"
+        @starClicked="controller.onStarClicked(company.id)"
+        @hideClicked="controller.onHideClicked(company.id)"
       />
       <TablePagination
         v-bind="controller.tablePaginationProps"
