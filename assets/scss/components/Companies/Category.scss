@@ -1,3 +1,102 @@
-#companies-category {
-  // Styles go here
+.companies-category {
+  width: calc(30% - 40px);
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 20px;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  gap: 20px;
+  transition: all 0.7s ease;
+  position: relative;
+
+  .starts-with-header {
+    font-size: 2rem;
+    font-weight: 600;
+    opacity: 0.5;
+    color: var(--bs-icompany-purple);
+    transition: all 0.7s ease;
+  }
+
+  .companies-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+    height: 100%;
+    max-height: 200px;
+    overflow: hidden;
+    width: 100%;
+
+    .company {
+      width: 100%;
+
+      .company-name {
+        max-width: 99%;
+        text-transform: uppercase;
+        font-weight: 600;
+        font-size: 1.1rem;
+        line-height: 1.3rem;
+        text-overflow: ellipsis;
+        text-wrap: nowrap;
+        overflow: hidden;
+      }
+    }
+  }
+
+  .expanded-companies-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+    height: 100%;
+    max-height: 70dvh;
+    overflow: auto;
+  }
+
+  .expand-collapse {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.7s ease;
+    z-index: 2;
+
+    &:hover {
+      color: var(--bs-icompany-blue);
+    }
+  }
+
+  .more-indicator {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border-radius: 0 0 10px 10px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: var(--bs-white);
+    text-align: center;
+    padding: 5px;
+    width: calc(100% - 10px);
+    cursor: pointer;
+  }
+
+  // &.has-more {
+  //   mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+  //   -webkit-mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+  // }
+
+  &:hover {
+    .starts-with-header {
+      opacity: 1;
+    }
+  }
+
+  &.expanded {
+    width: 90%;
+  }
 }

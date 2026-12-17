@@ -4,13 +4,25 @@
     class="companies-category"
     :class="{ expanded: controller.isExpanded.value }"
   >
+    <div
+      class="expand-collapse"
+      @click="controller.onExpandClicked()"
+    >
+      <i
+        class="fa-regular"
+        :class="controller.isExpanded.value ? 'fa-arrows-minimize' : 'fa-arrows-maximize'"
+      ></i>
+    </div>
     <div class="starts-with-header">
       {{ controller.startsWith.value }}
     </div>
-    <div class="companies-list">
+    <div
+      class="companies-list"
+      v-if="!controller.isExpanded.value"
+    >
       <div
         class="company"
-        v-for="(company, id) in controller.companiesOnPage"
+        v-for="(company, id) in controller.filteredCompanies"
       >
         <div class="company-name">{{ company.getFullName() }}</div>
         <div class="registration-numbers">
@@ -18,7 +30,17 @@
         </div>
       </div>
     </div>
-    <!-- <div class="expanded-companies-list">
+    <div
+      class="more-indicator"
+      v-if="controller.hasMore && !controller.isExpanded.value"
+      @click="controller.onExpandClicked()"
+    >
+      {{ controller.expandForMoreLabel }}
+    </div>
+    <div
+      class="expanded-companies-list"
+      v-if="controller.isExpanded.value"
+    >
       <SdnBhd
         v-for="(company, id) in controller.companiesOnPage"
         :company="company"
@@ -27,7 +49,7 @@
         v-bind="controller.tablePaginationProps"
         @goToPage="controller.goToPage($event)"
       />
-    </div> -->
+    </div>
   </div>
 </template>
 

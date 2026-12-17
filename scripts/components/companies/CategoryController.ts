@@ -81,7 +81,7 @@ export class CategoryController {
   }
 
   onExpandClicked(): void {
-    this.isExpanded.value = true
+    this.isExpanded.value = !this.isExpanded.value
   }
 
   onCollapseClicked(): void {
@@ -135,5 +135,13 @@ export class CategoryController {
     filterForTable.totalPages = this.totalPages
 
     return new PropsTablePagination(filterForTable)
+  }
+
+  get hasMore(): boolean {
+    return this.filteredCompanies.length > 5
+  }
+
+  get expandForMoreLabel(): string {
+    return this.language.isMalay() ? "Papar Semua" : "View All"
   }
 }
