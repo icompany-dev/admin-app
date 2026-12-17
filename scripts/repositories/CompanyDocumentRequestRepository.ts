@@ -38,6 +38,18 @@ export class CompanyDocumentRequestRepository extends Repository<CompanyDocument
     }
   }
 
+  async upload(itemId: string, fileId: string): Promise<any> {
+    try {
+      const data = {
+        file_id: fileId,
+      }
+      const response = this.post(`${this.singleResourceUrl}/item/upload/${itemId}`, data)
+      return response
+    } catch (error) {
+      throw error
+    }
+  }
+
   async fetchLatestPaidForDocument(companyId: string, documentName: string): Promise<any> {
     try {
       const response = this.get(

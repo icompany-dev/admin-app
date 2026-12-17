@@ -36,6 +36,8 @@ export class SendEmailController extends BaseDrawerController {
 
   isSendingEmail: Ref<boolean> = ref<boolean>(false)
 
+  isPreventReset: Ref<boolean> = ref<boolean>(false)
+
   eventManager = useEventManagerStore()
 
   maxSize: number = 10 * 1024 * 1024
@@ -62,6 +64,7 @@ export class SendEmailController extends BaseDrawerController {
 
     this.directorEmails.value = props.directorEmails
     this.shareholderEmails.value = props.shareholderEmails
+    this.isPreventReset.value = props.isPreventReset
   }
 
   setFileInputRef(fileInputRef: any): void {
@@ -88,6 +91,10 @@ export class SendEmailController extends BaseDrawerController {
   }
 
   resetValues(): void {
+    if (this.isPreventReset.value) {
+      return
+    }
+
     this.adminEmail.value = new AdminEmail()
   }
 
@@ -407,6 +414,7 @@ export class SendEmailController extends BaseDrawerController {
       let toast = new Toast(toastTitle, "")
       toast.success()
 
+      this.emitEvents("sent")
       this.hide()
     } catch (e) {
       console.error(e)

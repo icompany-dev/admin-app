@@ -9,6 +9,7 @@ export interface IPropsSendEmail {
 
   directorEmails: string[]
   shareholderEmails: string[]
+  isPreventReset: boolean
 }
 
 export class PropsSendEmail implements IPropsSendEmail {
@@ -19,6 +20,7 @@ export class PropsSendEmail implements IPropsSendEmail {
   files: File[] = []
   directorEmails: string[] = []
   shareholderEmails: string[] = []
+  isPreventReset: boolean = false
 
   constructor(
     recipients: string[] = [],

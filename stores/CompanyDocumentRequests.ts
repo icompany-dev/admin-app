@@ -64,6 +64,21 @@ export const useCompanyDocumentRequestStore = defineStore("companyDocumentReques
     }
   }
 
+  async function upload(itemId: string, fileId: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response: any = await $repositories.companyDocumentRequests.upload(itemId, fileId)
+      return response
+    } catch (e: any) {
+      console.error(`Error to check has ongoing amendment names`, e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   async function fetchLatestPaidForDocument(
     companyId: string,
     documentName: string
@@ -118,6 +133,7 @@ export const useCompanyDocumentRequestStore = defineStore("companyDocumentReques
     purchaseDocuments,
     purchaseCorporateProfile,
     download,
+    upload,
     fetchLatestPaidForDocument,
     email,
   }
