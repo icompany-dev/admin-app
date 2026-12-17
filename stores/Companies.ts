@@ -2,6 +2,7 @@ import { defineStore } from "pinia"
 import { useNuxtApp } from "#app"
 import { useStoreActions } from "~/stores/StoreActions"
 import { Company } from "~/scripts/models/Company"
+import type { Filter } from "~/scripts/library/Filter"
 
 export const useCompanyStore = defineStore("company", () => {
   const { $repositories } = useNuxtApp()
@@ -195,6 +196,20 @@ export const useCompanyStore = defineStore("company", () => {
       return response
     } catch (e: any) {
       console.error(`Error to check isSwitched`, e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchForSdnbhdPages(filter: Filter): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response = await $repositories.companies.fetchForSdnbhdPages(filter)
+      return response.data ?? response
+    } catch (e: any) {
       return null
     } finally {
       isLoading.value = false
