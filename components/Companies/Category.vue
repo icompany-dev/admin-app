@@ -24,7 +24,12 @@
         class="company"
         v-for="(company, id) in controller.filteredCompanies"
       >
-        <div class="company-name">{{ company.getFullName() }}</div>
+        <div
+          class="company-name"
+          @click="controller.onCompanyClicked(company.id)"
+        >
+          {{ company.getFullName() }}
+        </div>
         <div class="registration-numbers">
           {{ company.registrationNumberNew }} ({{ company.registrationNumberOld }})
         </div>
