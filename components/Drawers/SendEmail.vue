@@ -224,7 +224,7 @@
 
   const props = defineProps<IPropsSendEmail>()
 
-  const emit = defineEmits(["close"])
+  const emit = defineEmits(["close", "sent"])
 
   const dropZoneRef = ref(null)
 
@@ -259,7 +259,7 @@
   //Quill Editor has to be placed here
   const editorNode = ref<HTMLElement | null>(null)
   let quillInstance: Quill | null = null
-  const customFontSizes = ["12px", "14px", "16px", "18px", "24px", "32px", "48px"]
+  const customFontSizes = ["11px", "12px", "14px", "16px", "18px", "24px", "32px", "48px"]
   const customFonts = ["Arial", "Georgia", "Courier-New", "Times-New-Roman"]
 
   const initQuill = async (el: HTMLElement) => {
@@ -307,9 +307,9 @@
     })
 
     if (StringUtil.isNullOrEmpty(controller.adminEmail.value.content)) {
-      quillInstance.root.innerHTML = ""
+      quillInstance.setText("")
     } else {
-      quillInstance.root.innerHTML = controller.adminEmail.value.content
+      quillInstance.clipboard.dangerouslyPasteHTML(controller.adminEmail.value.content)
     }
 
     quillInstance.on("text-change", () => {

@@ -181,7 +181,14 @@
             </div>
           </template>
           <!--This will be where the print slips be-->
-          <template #nodeOptions></template>
+          <template #nodeOptions>
+            <button
+              class="btn btn-pill btn-primary"
+              @click="controller.onEmailClicked()"
+            >
+              {{ controller.emailLabel }}
+            </button>
+          </template>
           <template #nodeActions>
             <button
               class="btn btn-pill btn-submit"
@@ -231,6 +238,11 @@
       @proceed="controller.onProceedUploadDocument($event)"
       @back="controller.onCancelUploadDocument()"
     />
+    <SendEmail
+      ref="sendEmailRef"
+      v-bind="controller.sendEmailProps"
+      @sent="controller.onEmailSent()"
+    />
   </div>
 </template>
 
@@ -239,6 +251,7 @@
   import CopyValue from "../Buttons/CopyValue.vue"
   import PopupShipApplication from "@/components/Popups/ShipApplication.vue"
   import PopupUploadDocument from "@/components/Popups/UploadDocument.vue"
+  import SendEmail from "../Drawers/SendEmail.vue"
   import ServiceApplication from "./ServiceApplication.vue"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
   import type { IPropsApplication } from "~/scripts/props/PropsApplication"
@@ -250,6 +263,7 @@
   const shipApplicationRef = ref(null)
   const serviceApplicationRef = ref(null)
   const uploadeDocumentRef = ref(null)
+  const sendEmailRef = ref(null)
 
   const emit = defineEmits(EmitMessages.APPLICATION_SERVICES)
   const controller = new DocumentRequestApplicationController(props, emit)
@@ -289,6 +303,14 @@
     uploadeDocumentRef,
     (newVal) => {
       controller.setUploadDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
     },
     { immediate: true }
   )
