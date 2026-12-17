@@ -433,6 +433,10 @@ export class DocumentRequestApplicationController extends ApplicationController<
     return StringUtil.isNullOrEmpty(item.iCompanyFileId)
   }
 
+  onPurchaseClicked(): void {
+    window.open("https://lite.mydata-ssm.com.my", "_blank")
+  }
+
   //getters
   get serviceName(): string {
     return this.language.isMalay() ? "Permintaan Dokumen" : "Document Requests"
