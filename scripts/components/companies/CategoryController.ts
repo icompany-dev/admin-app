@@ -1,8 +1,11 @@
 import { Error } from "~/scripts/library/Error"
 import { Filter } from "~/scripts/library/Filter"
+import { Toast } from "~/scripts/library/Toast"
 import { Company } from "~/scripts/models/Company"
+import { User } from "~/scripts/models/User"
 import type { PropsCompaniesCategory } from "~/scripts/props/PropsCompaniesCategory"
 import { PropsTablePagination } from "~/scripts/props/PropsTablePagination"
+import { CurrentUser } from "~/scripts/utils/CurrentUser"
 import { StringUtil } from "~/scripts/utils/String"
 
 export class CategoryController {
@@ -24,6 +27,9 @@ export class CategoryController {
   currentPage: Ref<number> = ref<number>(1)
 
   listRef: Ref<HTMLDivElement | null> = ref<HTMLDivElement | null>(null)
+
+  user: Ref<User> = ref<User>(new User())
+  favouriteCompanies: Ref<string[]> = ref<string[]>([])
 
   constructor(props: PropsCompaniesCategory, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -48,6 +54,9 @@ export class CategoryController {
     if (this.isLoading.value) {
       return
     }
+
+    this.user.value = await CurrentUser.get()
+    this.setFavouriteCompanies()
 
     this.filter.value.startsWith = this.startsWith.value
     this.filter.value.isStrikedOffSwitchOuts = this.isStrikedOffSwitchOuts.value
@@ -106,12 +115,95 @@ export class CategoryController {
     this.isExpanded.value = false
   }
 
+  isFavourited(id: string): boolean {
+    return this.favouriteCompanies.value.includes(id)
+  }
+
+  onStarClicked(code: string): void {
+    if (this.isFavourited(code)) {
+      this.favouriteCompanies.value = this.favouriteCompanies.value.filter((d: string) => {
+        return d !== code
+      })
+
+      let title = this.language.isMalay()
+        ? "Anda telah membuang satu Syarikat dari senarai ini.."
+        : "You have removed a Company from list of favourites."
+      let message = this.language.isMalay()
+        ? "Klik 'Bintang' untuk tambah semula."
+        : "Click on the 'Star' to add it back."
+      let toast = new Toast(title, message)
+      toast.success()
+    } else {
+      if (this.favouriteCompanies.value.length === 3) {
+        let title = this.language.isMalay()
+          ? "Terhad kepada tiga (3) syarikat kegemaran sahaja."
+          : "Maximum limit of three (3) favourite companies only."
+        let message = this.language.isMalay()
+          ? "Sila buang satu pilihan anda untuk teruskan."
+          : "Please remove one favourite to continue."
+
+        let toast = new Toast(title, message)
+        toast.warning()
+        return
+      }
+
+      this.favouriteCompanies.value.push(code)
+
+      let title = this.language.isMalay()
+        ? "Anda telah pilih Syarikat Kegemeran."
+        : "You have selected a Favourite Company."
+      let message = this.language.isMalay()
+        ? "Maklumat ini disimpan di dalam alat peranti ini sahaja dan akan dibuang jika anda buang cookies."
+        : "This preference is stored in this device only and it will be removed if you clear your cookies."
+      let toast = new Toast(title, message)
+      toast.success()
+    }
+
+    this.updateCookie()
+    // this.setCompaniesForFavourites()
+  }
+
+  updateCookie(): void {
+    let favourites = this.favouriteCompanies.value.join(",")
+
+    let config = useRuntimeConfig()
+    const cookiePrefix = `${config.public.appName}_${this.user.value.id}`
+    const cookieOptions = {
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax" as const,
+      path: "/", // CRITICAL for S3/Cloudflare sub-routes
+      secure: true, // Always true for Cloudflare HTTPS
+    }
+    let favouriteCookie = useCookie<string | null>(`${cookiePrefix}_companies`, cookieOptions)
+    favouriteCookie.value = favourites
+  }
+
+  setFavouriteCompanies(): void {
+    let config = useRuntimeConfig()
+    const cookiePrefix = `${config.public.appName}_${this.user.value.id}`
+    const cookieOptions = {
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax" as const,
+      path: "/", // CRITICAL for S3/Cloudflare sub-routes
+      secure: true, // Always true for Cloudflare HTTPS
+    }
+    let favouriteCookie = useCookie<string | null>(`${cookiePrefix}_companies`, cookieOptions)
+
+    if (favouriteCookie.value !== null && favouriteCookie.value !== undefined) {
+      this.favouriteCompanies.value = favouriteCookie.value.split(",").filter((d: string) => {
+        return !StringUtil.isNullOrEmpty(d)
+      })
+    } else {
+      this.favouriteCompanies.value = []
+    }
+  }
+
   get totalRecords(): number {
-    return this.companies.value.length
+    return this.filteredCompanies.length
   }
 
   get totalPages(): number {
-    if (this.companies.value.length <= 0) {
+    if (this.filteredCompanies.length <= 0) {
       return 1
     }
 
@@ -129,7 +221,7 @@ export class CategoryController {
     return this.companies.value
       .filter((c: Company) => {
         if (this.isStrikedOffSwitchOuts.value) {
-          return c.hasStrikedOut || c.hasStrikedOut
+          return c.hasStrikedOut || c.hasSwitchedOut
         }
 
         if (this.startsWith.value === "#") {
@@ -149,15 +241,17 @@ export class CategoryController {
           StringUtil.contains(c.registrationNumberOld, this.filter.value.searchText ?? "")
         )
       })
+      .sort((a: Company, b: Company) => {
+        const aFav = this.isFavourited(a.id) ? 1 : 0
+        const bFav = this.isFavourited(b.id) ? 1 : 0
+
+        return bFav - aFav
+      })
   }
 
   get companiesOnPage(): Company[] {
     let startIndex = (this.currentPage.value - 1) * this.maxToDisplay
     let endIndex = startIndex + this.maxToDisplay
-
-    if (endIndex >= this.filteredCompanies.length) {
-      endIndex = this.filteredCompanies.length - 1
-    }
 
     return this.filteredCompanies.slice(startIndex, endIndex)
   }

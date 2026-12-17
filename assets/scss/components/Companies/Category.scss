@@ -26,7 +26,7 @@
     align-items: flex-start;
     gap: 10px;
     height: 100%;
-    max-height: 200px;
+    max-height: 250px;
     overflow: hidden;
     width: 100%;
 
@@ -34,19 +34,40 @@
       width: 100%;
 
       .company-name {
-        cursor: pointer;
-        max-width: 99%;
-        text-transform: uppercase;
-        font-weight: 600;
-        font-size: 1.1rem;
-        line-height: 1.3rem;
-        text-overflow: ellipsis;
-        text-wrap: nowrap;
-        overflow: hidden;
-        transition: all 0.7s ease;
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
 
-        &:hover {
-          color: var(--bs-icompany-blue);
+        .name {
+          cursor: pointer;
+          max-width: 99%;
+          text-transform: uppercase;
+          font-weight: 600;
+          font-size: 1.1rem;
+          line-height: 1.3rem;
+          text-overflow: ellipsis;
+          text-wrap: nowrap;
+          overflow: hidden;
+          transition: all 0.7s ease;
+
+          &:hover {
+            color: var(--bs-icompany-blue);
+          }
+        }
+
+        .favourite-container {
+          cursor: pointer;
+          font-size: 18px;
+          color: var(--bs-gray-500);
+          transition: all 0.7s ease;
+
+          &.selected {
+            color: var(--bs-icompany-yellow);
+            transform: rotate(-45deg);
+          }
         }
       }
     }

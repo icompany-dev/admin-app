@@ -25,11 +25,20 @@
         class="company"
         v-for="(company, id) in controller.filteredCompanies"
       >
-        <div
-          class="company-name"
-          @click="controller.onCompanyClicked(company.id)"
-        >
-          {{ company.getFullName() }}
+        <div class="company-name">
+          <span
+            class="name"
+            @click="controller.onCompanyClicked(company.id)"
+          >
+            {{ company.getFullName() }}
+          </span>
+          <span
+            class="favourite-container"
+            :class="{ selected: controller.isFavourited(company.id) }"
+            @click="controller.onStarClicked(company.id)"
+          >
+            <i class="fa-solid fa-star" />
+          </span>
         </div>
         <div class="registration-numbers">
           {{ company.registrationNumberNew }} ({{ company.registrationNumberOld }})
