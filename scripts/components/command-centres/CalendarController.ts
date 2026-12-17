@@ -38,7 +38,7 @@ export class CalendarController {
   endDate: Ref<string> = ref<string>("")
   visibleStartDate: Ref<string> = ref<string>("") // Inclusive FullCalendar grid start (YYYY-MM-DD)
   visibleEndDate: Ref<string> = ref<string>("") // Exclusive FullCalendar grid end (YYYY-MM-DD)
-  selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("all")
+  selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
 
@@ -72,8 +72,7 @@ export class CalendarController {
 
     try {
       await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar()])
-      this.fetchPaidAnnualReturnRequests()
-      this.fetchMydataDocuments()
+      await Promise.all([this.fetchPaidAnnualReturnRequests(), this.fetchMydataDocuments()])
     } catch (e) {
       console.error("Failed to fetch calendar data:", e)
     } finally {
@@ -157,8 +156,8 @@ export class CalendarController {
     }
 
     this.activeMonthKey.value = monthKey
-    this.startDate.value = activeMonth.subtract(1, "month").startOf("month").format("YYYY-MM-DD")
-    this.endDate.value = activeMonth.add(1, "month").endOf("month").format("YYYY-MM-DD")
+    this.startDate.value = activeMonth.subtract(14, "days").startOf("day").format("YYYY-MM-DD")
+    this.endDate.value = activeMonth.add(14, "days").endOf("day").format("YYYY-MM-DD")
 
     await this.fetchData()
   }
@@ -249,7 +248,7 @@ export class CalendarController {
   ): CompanyAnnualReturnRequest | undefined {
     const targetYear = this.dayjs(annualReturnDate).year().toString()
 
-    let item =
+    const item =
       this.paidAnnualReturnRequests.value.find((req: any) => {
         const reqCompanyId = (req as any).companyId ?? req.company?.id
         return reqCompanyId === companyId && req.year === targetYear
@@ -260,10 +259,10 @@ export class CalendarController {
       })
 
     if (!item) {
-      return item
+      return undefined
     }
 
-    return new CompanyAnnualReturnRequest(item)
+    return item instanceof CompanyAnnualReturnRequest ? item : new CompanyAnnualReturnRequest(item)
   }
 
   private resolveCompanyStatus(
@@ -309,7 +308,7 @@ export class CalendarController {
     return isMalay ? "Bayaran Diterima" : "Payment Received"
   }
 
-  private get normalizedRecords(): NormalizedCalendarCompany[] {
+  private normalizedRecords = computed<NormalizedCalendarCompany[]>(() => {
     const records: NormalizedCalendarCompany[] = []
 
     this.annualReturnCalendar.value.items.forEach((item: AnnualReturnCalendarItem) => {
@@ -346,55 +345,107 @@ export class CalendarController {
     })
 
     return records
+  })
+
+  private get activeMonthRange(): { start: string; endExclusive: string } {
+    if (!this.activeMonthKey.value) {
+      return { start: "", endExclusive: "" }
+    }
+    const start = this.dayjs(`${this.activeMonthKey.value}-01`).startOf("month")
+    const endExclusive = start.add(1, "month")
+    return {
+      start: start.format("YYYY-MM-DD"),
+      endExclusive: endExclusive.format("YYYY-MM-DD"),
+    }
   }
 
-  private isDateInVisibleGrid(dateStr: string): boolean {
-    const start = this.visibleStartDate.value
-    const end = this.visibleEndDate.value
-    if (!start || !end) return true
-    return dateStr >= start && dateStr < end
+  private isDateInActiveMonth(dateStr: string): boolean {
+    const { start, endExclusive } = this.activeMonthRange
+    if (!start || !endExclusive) return true
+    return dateStr >= start && dateStr < endExclusive
   }
 
-  private isSpanInVisibleGrid(startStr: string, endStrInclusive: string): boolean {
-    const gridStart = this.visibleStartDate.value
-    const gridEnd = this.visibleEndDate.value
-    if (!gridStart || !gridEnd) return true
-    return startStr < gridEnd && endStrInclusive >= gridStart
+  private isSpanInActiveMonth(startStr: string, endStrInclusive: string): boolean {
+    const { start, endExclusive } = this.activeMonthRange
+    if (!start || !endExclusive) return true
+    return startStr < endExclusive && endStrInclusive >= start
   }
 
-  /**
-   * Counts the exact number of unique event pills rendered on the visible
-   * FullCalendar grid page for a given status (matching active search & focus state).
-   */
-  private countVisiblePillsForStatus(targetStatus: CalendarRecordStatus): number {
+  private buildEventsForStatus(filter: PaymentFilter): EventInput[] {
+    const events: EventInput[] = []
     const focusedKey = this.focusedEventKey.value
-    const cfg = STATUS_CONFIG[targetStatus]
-    let pillCount = 0
 
-    this.normalizedRecords.forEach(({ company: c, status, annualReturnDate, lastLodgementDate }) => {
-      if (status !== targetStatus) return
-      if (!this.matchesSearch(c.name)) return
+    this.normalizedRecords.value.forEach(
+      ({ company: c, bucket, status, annualReturnDate, lastLodgementDate, lodgedOn, paidAt }) => {
+        if (filter !== "all" && filter !== status) return
+        if (!this.matchesSearch(c.name)) return
 
-      const key = `${status}-${c.id}-${annualReturnDate}`
-      const isFocused = focusedKey === key
+        const cfg = STATUS_CONFIG[status]
+        const key = `${status}-${c.id}-${annualReturnDate}`
+        const isFocused = focusedKey === key
 
-      if (isFocused) {
-        if (this.isSpanInVisibleGrid(annualReturnDate, lastLodgementDate)) {
-          pillCount += 1
+        const sharedExtendedProps = {
+          companyId: c.id,
+          companyName: c.name,
+          annualReturnDate,
+          lastLodgementDate,
+          lodgedOn,
+          paidAt,
+          paymentStatus: status,
+          paymentLabel: this.formatPaymentStatusLabel(bucket, paidAt),
+          lodgementStatus: this.formatLodgementStatusLabel(status),
         }
-        return
-      }
 
-      if (this.isDateInVisibleGrid(annualReturnDate)) {
-        pillCount += 1
-      }
+        if (isFocused) {
+          if (this.isSpanInActiveMonth(annualReturnDate, lastLodgementDate)) {
+            events.push({
+              id: key,
+              groupId: cfg.groupId,
+              title: `${c.name} SDN BHD (${this.dayjs(annualReturnDate).format("DD MMM")} – ${this.dayjs(lastLodgementDate).format("DD MMM YYYY")})`,
+              start: annualReturnDate,
+              end: this.dayjs(lastLodgementDate).add(1, "day").format("YYYY-MM-DD"),
+              allDay: true,
+              color: cfg.color,
+              contrastColor: cfg.contrastColor,
+              className: `ar-event ${cfg.className} is-focused-span`,
+              extendedProps: sharedExtendedProps,
+            })
+          }
+          return
+        }
 
-      if (cfg.showDeadlineMarker && this.isDateInVisibleGrid(lastLodgementDate)) {
-        pillCount += 1
-      }
-    })
+        if (this.isDateInActiveMonth(annualReturnDate)) {
+          events.push({
+            id: key,
+            groupId: cfg.groupId,
+            title: `${c.name} SDN BHD`,
+            start: annualReturnDate,
+            end: this.dayjs(annualReturnDate).add(1, "day").format("YYYY-MM-DD"),
+            allDay: true,
+            color: cfg.color,
+            contrastColor: cfg.contrastColor,
+            className: `ar-event ${cfg.className}`,
+            extendedProps: sharedExtendedProps,
+          })
+        }
 
-    return pillCount
+        if (cfg.showDeadlineMarker && this.isDateInActiveMonth(lastLodgementDate)) {
+          events.push({
+            id: `${status}-lodgement-due-${c.id}-${lastLodgementDate}`,
+            groupId: cfg.groupId,
+            title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
+            start: lastLodgementDate,
+            allDay: true,
+            color: cfg.color,
+            contrastColor: cfg.contrastColor,
+            className: `ar-event ${cfg.className} ar-deadline`,
+            extendedProps: sharedExtendedProps,
+          })
+        }
+      }
+    )
+
+    return events
   }
 
   private buildDetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): AnnualReturnDetail {
@@ -504,15 +555,15 @@ export class CalendarController {
   }
 
   get lodgedCount(): number {
-    return this.countVisiblePillsForStatus("lodged")
+    return this.buildEventsForStatus("lodged").length
   }
 
   get paidCount(): number {
-    return this.countVisiblePillsForStatus("paid")
+    return this.buildEventsForStatus("paid").length
   }
 
   get unpaidCount(): number {
-    return this.countVisiblePillsForStatus("unpaid")
+    return this.buildEventsForStatus("unpaid").length
   }
 
   get totalCount(): number {
@@ -548,6 +599,7 @@ export class CalendarController {
   calendarOptions = computed<CalendarOptions>(() => ({
     plugins: [dayGridPlugin, classicTheme],
     initialView: "dayGridMonth",
+    showNonCurrentDates: false,
     headerToolbar: {
       left: "prev,next today",
       center: "title",
@@ -569,67 +621,7 @@ export class CalendarController {
   }))
 
   get annualReturnEvents(): EventInput[] {
-    const events: EventInput[] = []
-    const activeFilter = this.selectedPaymentFilter.value
-    const focusedKey = this.focusedEventKey.value
-
-    this.normalizedRecords.forEach(
-      ({ company: c, bucket, status, annualReturnDate, lastLodgementDate, lodgedOn, paidAt }) => {
-        if (activeFilter !== "all" && activeFilter !== status) return
-        if (!this.matchesSearch(c.name)) return
-
-        const cfg = STATUS_CONFIG[status]
-        const key = `${status}-${c.id}-${annualReturnDate}`
-        const isFocused = focusedKey === key
-
-        const endDate = isFocused
-          ? this.dayjs(lastLodgementDate).add(1, "day").format("YYYY-MM-DD")
-          : this.dayjs(annualReturnDate).add(1, "day").format("YYYY-MM-DD")
-
-        const sharedExtendedProps = {
-          companyId: c.id,
-          companyName: c.name,
-          annualReturnDate,
-          lastLodgementDate,
-          lodgedOn,
-          paidAt,
-          paymentStatus: status,
-          paymentLabel: this.formatPaymentStatusLabel(bucket, paidAt),
-          lodgementStatus: this.formatLodgementStatusLabel(status),
-        }
-
-        events.push({
-          id: key,
-          groupId: cfg.groupId,
-          title: isFocused
-            ? `${c.name} SDN BHD (${this.dayjs(annualReturnDate).format("DD MMM")} – ${this.dayjs(lastLodgementDate).format("DD MMM YYYY")})`
-            : `${c.name} SDN BHD`,
-          start: annualReturnDate,
-          end: endDate,
-          allDay: true,
-          color: cfg.color,
-          contrastColor: cfg.contrastColor,
-          className: isFocused ? `ar-event ${cfg.className} is-focused-span` : `ar-event ${cfg.className}`,
-          extendedProps: sharedExtendedProps,
-        })
-
-        if (cfg.showDeadlineMarker && !isFocused) {
-          events.push({
-            id: `${status}-lodgement-due-${c.id}-${lastLodgementDate}`,
-            groupId: cfg.groupId,
-            title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
-            start: lastLodgementDate,
-            allDay: true,
-            color: cfg.color,
-            contrastColor: cfg.contrastColor,
-            className: `ar-event ${cfg.className} ar-deadline`,
-            extendedProps: sharedExtendedProps,
-          })
-        }
-      }
-    )
-
-    return events
+    return this.buildEventsForStatus(this.selectedPaymentFilter.value)
   }
 
   get detailLabels() {
@@ -655,12 +647,12 @@ export class CalendarController {
     const query = this.searchQuery.value.trim().toLowerCase()
     if (!query) return []
 
-    return this.normalizedRecords
+    return this.normalizedRecords.value
       .filter((r) => {
         if (!r.company.name.toLowerCase().includes(query)) return false
-        const hasVisibleAnniversary = this.isDateInVisibleGrid(r.annualReturnDate)
+        const hasVisibleAnniversary = this.isDateInActiveMonth(r.annualReturnDate)
         const hasVisibleDeadline =
-          STATUS_CONFIG[r.status].showDeadlineMarker && this.isDateInVisibleGrid(r.lastLodgementDate)
+          STATUS_CONFIG[r.status].showDeadlineMarker && this.isDateInActiveMonth(r.lastLodgementDate)
         return hasVisibleAnniversary || hasVisibleDeadline
       })
       .map((r) => ({

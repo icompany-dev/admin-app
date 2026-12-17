@@ -125,9 +125,9 @@
                   :class="`status-badge--${controller.activeDetail.value.paymentStatus}`"
                 >
                   {{
-                    controller.activeDetail.value.paymentStatus === "paid"
-                      ? controller.detailLabels.paid
-                      : controller.detailLabels.unpaid
+                    controller.activeDetail.value.paymentStatus === "unpaid"
+                      ? controller.detailLabels.unpaid
+                      : controller.detailLabels.paid
                   }}
                   <template v-if="controller.activeDetail.value.paymentStatus === 'paid'">
                     {{ controller.language.isMalay() ? "pada" : "at" }}
