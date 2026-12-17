@@ -41,6 +41,11 @@
 
             .clickable {
               font-size: 1rem !important;
+
+              &.disabled {
+                color: var(--color-text-primary) !important;
+                cursor: default;
+              }
             }
           }
 
@@ -56,11 +61,28 @@
             &:hover {
               color: var(--bs-icompany-purple);
             }
+
+            &.disabled {
+              color: var(--bs-gray-500) !important;
+              cursor: default;
+            }
           }
 
           .form-check-input {
             background-color: var(--bs-white);
           }
+        }
+      }
+    }
+  }
+
+  .services-application-node {
+    cursor: default;
+
+    &.is-selected {
+      .clickable {
+        &.disabled {
+          color: var(--bs-gray-600) !important;
         }
       }
     }

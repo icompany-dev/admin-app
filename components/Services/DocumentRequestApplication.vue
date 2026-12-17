@@ -34,7 +34,10 @@
                     <td>{{ index + 1 }}.</td>
                     <td class="document-name">
                       <span
-                        :class="{ clickable: controller.canShowDocument(item) }"
+                        :class="{
+                          clickable: controller.canShowDocument(item),
+                          disabled: !controller.canDownloadDocument(item),
+                        }"
                         @click="controller.onDocumentClicked(item)"
                       >
                         {{ item.documentName }}
@@ -43,7 +46,7 @@
                     <td class="action">
                       <span
                         class="clickable"
-                        :class="{ disabled: controller.canDownloadDocument(item) }"
+                        :class="{ disabled: !controller.canDownloadDocument(item) }"
                         @click="controller.onDownloadDocument(item)"
                       >
                         <i
@@ -53,8 +56,15 @@
                       </span>
                     </td>
                     <td class="action">
-                      <span class="clickable">
-                        <i class="fa-regular fa-print"></i>
+                      <span
+                        class="clickable"
+                        :class="{ disabled: !controller.canDownloadDocument(item) }"
+                        @click="controller.onPrint(item)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isPrintingDocument(item) ? 'fa-spin fa-spinner' : 'fa-print'"
+                        ></i>
                       </span>
                     </td>
                     <td class="action">

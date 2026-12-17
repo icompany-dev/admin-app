@@ -287,7 +287,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
   }
 
   async onDownloadDocument(item: CompanyDocumentRequestItem): Promise<void> {
-    if (this.isDownloading.value) {
+    if (this.isDownloading.value || !this.canDownloadDocument(item)) {
       return
     }
 
@@ -356,11 +356,66 @@ export class DocumentRequestApplicationController extends ApplicationController<
         StringUtil.contains(item.documentName, "superform") ||
         StringUtil.contains(item.documentName, "certificte of incorporation")
       ) {
+        console.log("ini??")
         return false
       }
     }
 
     return item.iCompanyFile !== null && !StringUtil.isNullOrEmpty(item.iCompanyFile?.url ?? "")
+  }
+
+  async onPrint(item: CompanyDocumentRequestItem): Promise<void> {
+    if (this.isPrinting.value || !this.canDownloadDocument(item)) {
+      console.log("this???")
+      return
+    }
+
+    this.isPrinting.value = true
+    try {
+      this.documentRequestItemInFocus.value = new CompanyDocumentRequestItem(item)
+
+      let url = this.documentRequestItemInFocus.value.iCompanyFile?.url ?? null
+
+      if (!url || StringUtil.isNullOrEmpty(url)) {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        throw error
+      }
+
+      let response = await fetch(url)
+      if (!response.ok) {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        throw error
+      }
+
+      let filename = this.documentRequestItemInFocus.value.documentName
+      if (!StringUtil.contains(filename, "pdf")) {
+        filename = `${filename}.pdf`
+      }
+
+      let blob = await response.blob()
+
+      this.openAndPrintBlob(blob)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.documentRequestItemInFocus.value = new CompanyDocumentRequestItem()
+      this.isPrinting.value = false
+    }
+  }
+
+  isPrintingDocument(item: CompanyDocumentRequestItem): boolean {
+    return this.documentRequestItemInFocus.value.id === item.id && this.isPrinting.value
   }
 
   //getters
