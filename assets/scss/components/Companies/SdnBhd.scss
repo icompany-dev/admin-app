@@ -41,8 +41,9 @@
       top: -10px;
       cursor: pointer;
       font-size: 24px;
-      color: var(--bs-gray-500);
+      color: var(--bs-gray-700);
       transition: all 0.7s ease;
+      transform: rotate(30deg);
 
       &:hover,
       &.selected {
