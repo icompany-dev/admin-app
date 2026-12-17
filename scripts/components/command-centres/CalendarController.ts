@@ -11,6 +11,14 @@ import {
 import FullCalendar from "@fullcalendar/vue3"
 import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
 import { SelectOption } from "~/scripts/types/SelectOption"
+import type { CalendarRecordStatus, PaymentFilter } from "~/scripts/types/calendars/CalendarTypes"
+import {
+  type StatusVisualConfig,
+  STATUS_CONFIG,
+  type NormalizedCalendarCompany,
+  type AnnualReturnDetail,
+  type DateContextMenu,
+} from "~/scripts/types/calendars/Configs"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
 import { StringUtil } from "~/scripts/utils/String"
@@ -18,81 +26,6 @@ import { StringUtil } from "~/scripts/utils/String"
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
 type EventHoverArg = Parameters<NonNullable<CalendarOptions["eventMouseEnter"]>>[0]
-
-export type CalendarRecordStatus = "lodged" | "paid" | "unpaid"
-export type PaymentFilter = "all" | CalendarRecordStatus
-
-interface StatusVisualConfig {
-  groupId: string
-  color: string
-  contrastColor: string
-  className: string
-  showDeadlineMarker: boolean
-  deadlinePrefix: string
-}
-
-const STATUS_CONFIG: Record<CalendarRecordStatus, StatusVisualConfig> = {
-  lodged: {
-    groupId: "ar-lodged",
-    color: "#dbeafe",
-    contrastColor: "#1e3a8a",
-    className: "ar-lodged",
-    showDeadlineMarker: false, // Lodged items show only on anniversary date
-    deadlinePrefix: "LODGED FOR",
-  },
-  paid: {
-    groupId: "ar-paid",
-    color: "#10b981",
-    contrastColor: "#065f46",
-    className: "ar-paid",
-    showDeadlineMarker: true,
-    deadlinePrefix: "DEADLINE FOR",
-  },
-  unpaid: {
-    groupId: "ar-unpaid",
-    color: "#f59e0b",
-    contrastColor: "#92400e",
-    className: "ar-unpaid",
-    showDeadlineMarker: false,
-    deadlinePrefix: "DEADLINE FOR",
-  },
-}
-
-interface NormalizedCalendarCompany {
-  company: AnnualReturnCalendarItemCompany
-  bucket: "paid" | "unpaid"
-  status: CalendarRecordStatus
-  annualReturnDate: string // YYYY-MM-DD
-  lastLodgementDate: string // YYYY-MM-DD
-  lodgedOn: string | null
-  paidAt: string | null
-}
-
-export interface AnnualReturnDetail {
-  id: string
-  companyName: string
-  annualReturnDate: string
-  lastDateToLodge: string
-  lodgedOn: string | null
-  paidAt: string | null
-  paymentStatus: CalendarRecordStatus
-  paymentLabel: string
-  lodgementStatus: string
-  position: {
-    top: number
-    left: number
-    placement: "top" | "bottom"
-  }
-}
-
-export interface DateContextMenu {
-  date: string // YYYY-MM-DD
-  formattedDate: string // DD MMM YYYY
-  position: {
-    top: number
-    left: number
-  }
-}
 
 export class CalendarController {
   dayjs = useDayjs()
