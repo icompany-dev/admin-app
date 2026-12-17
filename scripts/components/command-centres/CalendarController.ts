@@ -22,6 +22,7 @@ import {
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
 import { StringUtil } from "~/scripts/utils/String"
+import { FinancialPeriodCalendar } from "~/scripts/models/FinancialPeriodCalendar"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
@@ -49,6 +50,9 @@ export class CalendarController {
   searchQuery: Ref<string> = ref<string>("")
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
+  financialPeriodCalendar: Ref<FinancialPeriodCalendar> = ref<FinancialPeriodCalendar>(
+    new FinancialPeriodCalendar("", "", [])
+  )
 
   isFetchingPaidAnnualReturnRequests: Ref<boolean> = ref<boolean>(false)
   paidAnnualReturnRequests = ref<CompanyAnnualReturnRequest[]>([])
@@ -67,16 +71,28 @@ export class CalendarController {
     this.isLoading.value = true
 
     try {
-      const repository = useAdminToDoStore()
-      const response = await repository.fetchAnnualReturnCompleteCalendar(this.filter)
-
-      this.annualReturnCalendar.value = new AnnualReturnCalendar(this.startDate.value, this.endDate.value, response)
-      await Promise.all([this.fetchPaidAnnualReturnRequests(), this.fetchMydataDocuments()])
+      await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar()])
+      this.fetchPaidAnnualReturnRequests()
+      this.fetchMydataDocuments()
     } catch (e) {
-      console.error("Failed to fetch Annual Return calendar:", e)
+      console.error("Failed to fetch calendar data:", e)
     } finally {
       this.isLoading.value = false
     }
+  }
+
+  async fetchAnnualReturnCalendar(): Promise<void> {
+    const repository = useAdminToDoStore()
+    const response = await repository.fetchAnnualReturnCompleteCalendar(this.filter)
+
+    this.annualReturnCalendar.value = new AnnualReturnCalendar(this.startDate.value, this.endDate.value, response)
+  }
+
+  async fetchFinancialPeriodCalendar(): Promise<void> {
+    const repository = useAdminToDoStore()
+    const response = await repository.fetchFyeCalendar(this.filter)
+
+    this.financialPeriodCalendar.value = new FinancialPeriodCalendar(this.startDate.value, this.endDate.value, response)
   }
 
   async fetchPaidAnnualReturnRequests(): Promise<void> {
