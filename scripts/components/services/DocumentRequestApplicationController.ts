@@ -11,7 +11,7 @@ import { File } from "~/scripts/models/File"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import { CompanyDocumentRequest } from "~/scripts/models/CompanyDocumentRequest"
-import { Bank } from "~/scripts/models/Bank"
+import { File as UploadedFile } from "~/scripts/models/File"
 import { Filter } from "~/scripts/library/Filter"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import { CtcConstants, DeliveryConstants } from "~/scripts/constants/Payment"
@@ -25,6 +25,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
   isDownloading: Ref<boolean> = ref<boolean>(false)
   isPrinting: Ref<boolean> = ref<boolean>(false)
+  isUploading: Ref<boolean> = ref<boolean>(false)
 
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
@@ -434,7 +435,101 @@ export class DocumentRequestApplicationController extends ApplicationController<
   }
 
   onPurchaseClicked(): void {
+    // Check if can purchase from mydata api
     window.open("https://lite.mydata-ssm.com.my", "_blank")
+  }
+
+  onCancelUploadDocument(): void {
+    this.isUploading.value = false
+    this.documentRequestItemInFocus.value = new CompanyDocumentRequestItem()
+  }
+
+  onUploadDocument(item: CompanyDocumentRequestItem): void {
+    if (this.isUploading.value) {
+      return
+    }
+
+    if (!this.uploadDocumentRef) {
+      return
+    }
+
+    this.isUploading.value = true
+    this.documentRequestItemInFocus.value = new CompanyDocumentRequestItem(item)
+    this.uploadDocumentRef.show()
+  }
+
+  async onProceedUploadDocument(files: UploadedFile[]): Promise<void> {
+    if (
+      !this.isUploading.value ||
+      StringUtil.isNullOrEmpty(this.documentRequestItemInFocus.value.id) ||
+      !this.application.value
+    ) {
+      return
+    }
+
+    try {
+      if (files.length <= 0) {
+        let error = new Error()
+        error.type = Error.ERROR_TYPE_DATA
+        error.title = this.language.isMalay() ? "Tiada fail dimuat naik." : "No file uploaded."
+        throw error
+      }
+
+      let item = this.application.value.items.find((cdri: CompanyDocumentRequestItem) => {
+        return cdri.id === this.documentRequestItemInFocus.value.id
+      })
+
+      if (!item) {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        throw error
+      }
+
+      let file = files[0]
+
+      item.uploadedFile = new UploadedFile(file)
+      let repository = useCompanyDocumentRequestStore()
+      await repository.upload(item.id, file.id)
+
+      if (repository.error !== null) {
+        throw repository.error
+      }
+
+      let toastTitle = this.language.isMalay() ? `${file.name} telah dimuat naik.` : `${file.name} is uploaded.`
+      let toastMessage = this.language.isMalay()
+        ? "Fail ini boleh dimuat turun melalui Dokumen Syarikat."
+        : "The file can be downloade from the Company Documents."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUploading.value = false
+    }
+  }
+
+  isUploadingDocument(item: CompanyDocumentRequestItem): boolean {
+    return this.isUploading.value && this.documentRequestItemInFocus.value.id === item.id
+  }
+
+  hasUploadedFile(item: CompanyDocumentRequestItem): boolean {
+    return !StringUtil.isNullOrEmpty(item.uploadedFile?.id ?? "")
+  }
+
+  uploadedFileName(item: CompanyDocumentRequestItem): string {
+    if (!this.hasUploadedFile(item)) {
+      return ""
+    }
+
+    return item.uploadedFile?.name ?? ""
   }
 
   //getters
@@ -594,5 +689,15 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
   get documents(): CompanyDocumentRequestItem[] {
     return this.application.value?.items ?? []
+  }
+
+  override get uploadDocumentProps(): PropsUploadDocument {
+    let companyId = this.application.value?.companyId ?? this.companyId.value
+    let props = new PropsUploadDocument(companyId)
+
+    props.canUploadPdf = true
+    props.canUploadOnlyOne = true
+
+    return props
   }
 }

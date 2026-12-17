@@ -3,12 +3,17 @@
     <Popup
       ref="popupRef"
       v-bind="controller.popupProps"
+      @back="emit('back')"
     >
       <template #content>
         <div
           ref="dropZoneRef"
           class="drop-zone"
-          :class="{ collapsed: controller.anyFileAdded, 'drag-enter': controller.isDragEnter.value }"
+          :class="{
+            collapsed: controller.anyFileAdded,
+            'drag-enter': controller.isDragEnter.value,
+            disabled: controller.isDisableDragAndDrop,
+          }"
           @click="controller.onUploadClicked()"
         >
           <i class="fa-regular fa-cloud-arrow-up icon"></i>
@@ -19,7 +24,7 @@
           ref="fileInputRef"
           class="hidden"
           :accept="controller.fileToAccept"
-          multiple="true"
+          :multiple="!controller.canUploadOnlyOne.value"
           @change="controller.handleFileSelected($event)"
         />
         <Transition name="fade">
@@ -132,7 +137,7 @@
 
   const props = defineProps<IPropsUploadDocument>()
 
-  const emit = defineEmits(["proceed"])
+  const emit = defineEmits(["proceed", "back"])
 
   const popupRef = ref(null)
   const fileInputRef = ref(null)

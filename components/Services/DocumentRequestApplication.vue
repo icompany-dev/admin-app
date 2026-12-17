@@ -42,6 +42,13 @@
                       >
                         {{ item.documentName }}
                       </span>
+                      <template v-if="controller.hasUploadedFile(item)">
+                        <br />
+                        <span class="clickable">
+                          <i class="fa-regular fa-cloud-arrow-down"></i>
+                          {{ controller.uploadedFileName(item) }}
+                        </span>
+                      </template>
                     </td>
                     <td class="action">
                       <span
@@ -68,8 +75,14 @@
                       </span>
                     </td>
                     <td class="action">
-                      <span class="clickable upload">
-                        <i class="fa-regular fa-cloud-arrow-up"></i>
+                      <span
+                        class="clickable upload"
+                        @click="controller.onUploadDocument(item)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isUploadingDocument(item) ? 'fa-spin fa-spinner' : 'fa-cloud-arrow-up'"
+                        ></i>
                       </span>
                     </td>
                     <td>
@@ -209,7 +222,8 @@
     <PopupUploadDocument
       v-bind="controller.uploadDocumentProps"
       ref="uploadeDocumentRef"
-      @proceed="controller.onPostUploadDocuments()"
+      @proceed="controller.onProceedUploadDocument($event)"
+      @back="controller.onCancelUploadDocument()"
     />
   </div>
 </template>
