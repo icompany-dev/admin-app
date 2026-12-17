@@ -28,6 +28,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
   isUploading: Ref<boolean> = ref<boolean>(false)
 
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
+  isShowShipping: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
   isCompleting: Ref<boolean> = ref<boolean>(false)
 
@@ -56,6 +57,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
   onPaymentStepClicked(): void {
     this.isShowReceipt.value = true
     this.isShowResolutions.value = false
+    this.isShowShipping.value = false
     this.isShowCompleted.value = false
 
     this.emitEvents("show", "")
@@ -65,6 +67,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
   onApplicationDetailsClicked(): void {
     this.isShowReceipt.value = false
     this.isShowResolutions.value = true
+    this.isShowShipping.value = false
     this.isShowCompleted.value = false
 
     let firstItem = this.documents[0] ?? null
@@ -74,7 +77,17 @@ export class DocumentRequestApplicationController extends ApplicationController<
     // this.emitEvents("documentSelected", DocumentTargets.TARGET_DOCUMENT_REQUESTS)
   }
 
-  onCompleteApplicationClickedClicked(): void {
+  onShippingClicked(): void {
+    this.isShowReceipt.value = false
+    this.isShowResolutions.value = false
+    this.isShowShipping.value = true
+    this.isShowCompleted.value = false
+
+    this.emitEvents("show", "")
+    this.emitEvents("documentSelected", DocumentTargets.TARGET_RECEIPT)
+  }
+
+  onCompleteApplicationClicked(): void {
     this.isShowReceipt.value = false
     this.isShowResolutions.value = false
     this.isShowCompleted.value = true
@@ -542,7 +555,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
   }
 
   get applicationDetailsNodeProps(): PropsServiceApplicationNode {
-    return new PropsServiceApplicationNode(this.hasPaid, this.isShipped, this.isShowResolutions.value)
+    return new PropsServiceApplicationNode(this.hasPaid, this.areDocumentsReady, this.isShowResolutions.value)
   }
 
   get applicationDetailsLabel(): string {
@@ -553,6 +566,31 @@ export class DocumentRequestApplicationController extends ApplicationController<
     return this.language.isMalay()
       ? "Butiran Dokumen yang Diminta dan Keperluan"
       : "Documents Requested and Requirements"
+  }
+
+  get areDocumentsReady(): boolean {
+    if (!this.application.value) {
+      return false
+    }
+
+    return this.application.value.items.every((cdri: CompanyDocumentRequestItem) => {
+      if (!this.application.value) {
+        return false
+      }
+
+      if (this.application.value.isSsmCtcRequired || this.application.value.isCtcRequired) {
+        return !StringUtil.isNullOrEmpty(cdri.uploadedFile?.id ?? "") || !StringUtil.isNullOrEmpty(cdri.uploadedFileId)
+      }
+
+      if (
+        StringUtil.contains(cdri.documentName, "superform") ||
+        StringUtil.contains(cdri.documentName, "certificatie of incorporation")
+      ) {
+        return !StringUtil.isNullOrEmpty(cdri.uploadedFile?.id ?? "") || !StringUtil.isNullOrEmpty(cdri.uploadedFileId)
+      }
+
+      return true
+    })
   }
 
   get documentsRequestLabel(): string {
@@ -640,7 +678,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
   }
 
   get deliveryNodeProps(): PropsServiceApplicationNode {
-    return new PropsServiceApplicationNode(this.hasPaid, this.isShipped, this.isShowResolutions.value)
+    return new PropsServiceApplicationNode(this.areDocumentsReady, this.isShipped, this.isShowShipping.value)
   }
 
   get uploadLabel(): string {

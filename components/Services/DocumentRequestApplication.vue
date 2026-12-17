@@ -116,7 +116,7 @@
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.deliveryNodeProps"
-          @click="controller.onApplicationDetailsClicked()"
+          @click="controller.onShippingClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
@@ -193,7 +193,7 @@
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.completedNodeProps"
-          @click="controller.onApplicationDetailsClicked()"
+          @click="controller.onCompleteApplicationClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
