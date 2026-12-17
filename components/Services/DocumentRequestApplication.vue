@@ -68,12 +68,17 @@
                       </span>
                     </td>
                     <td class="action">
-                      <span class="clickable">
+                      <span class="clickable upload">
                         <i class="fa-regular fa-cloud-arrow-up"></i>
                       </span>
                     </td>
                     <td>
-                      <span>Purchase from MyData</span>
+                      <span
+                        class="clickable purchase"
+                        :class="{ disabled: !controller.isPurchaseRequired(item) }"
+                      >
+                        <i class="fa-regular fa-cart-plus" />
+                      </span>
                     </td>
                     <td>
                       <input

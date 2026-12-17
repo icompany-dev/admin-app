@@ -354,9 +354,8 @@ export class DocumentRequestApplicationController extends ApplicationController<
     if (!this.application.value.isCtcRequired) {
       if (
         StringUtil.contains(item.documentName, "superform") ||
-        StringUtil.contains(item.documentName, "certificte of incorporation")
+        StringUtil.contains(item.documentName, "certificate of incorporation")
       ) {
-        console.log("ini??")
         return false
       }
     }
@@ -366,7 +365,6 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
   async onPrint(item: CompanyDocumentRequestItem): Promise<void> {
     if (this.isPrinting.value || !this.canDownloadDocument(item)) {
-      console.log("this???")
       return
     }
 
@@ -416,6 +414,23 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
   isPrintingDocument(item: CompanyDocumentRequestItem): boolean {
     return this.documentRequestItemInFocus.value.id === item.id && this.isPrinting.value
+  }
+
+  isPurchaseRequired(item: CompanyDocumentRequestItem): boolean {
+    if (!this.application.value) {
+      return false
+    }
+
+    if (!this.application.value.isCtcRequired) {
+      if (
+        StringUtil.contains(item.documentName, "superform") ||
+        StringUtil.contains(item.documentName, "certificate of incorporation")
+      ) {
+        return true
+      }
+    }
+
+    return StringUtil.isNullOrEmpty(item.iCompanyFileId)
   }
 
   //getters

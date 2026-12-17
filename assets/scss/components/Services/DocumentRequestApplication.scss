@@ -62,6 +62,14 @@
               color: var(--bs-icompany-purple);
             }
 
+            &.upload {
+              color: var(--bs-icompany-green);
+            }
+
+            &.purchase {
+              color: var(--bs-icompany-orange-dark);
+            }
+
             &.disabled {
               color: var(--bs-gray-500) !important;
               cursor: default;
@@ -82,7 +90,7 @@
     &.is-selected {
       .clickable {
         &.disabled {
-          color: var(--bs-gray-600) !important;
+          color: var(--bs-gray-600);
         }
       }
     }

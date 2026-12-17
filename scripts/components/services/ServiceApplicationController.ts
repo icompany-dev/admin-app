@@ -46,8 +46,8 @@ export class ServiceApplicationController {
   }
 
   onPanelClicked(): void {
-    this.isCollapsed.value = !this.isCollapsed.value
-    this.emitEvents(this.isCollapsed.value ? "hide" : "show")
+    // this.isCollapsed.value = !this.isCollapsed.value
+    // this.emitEvents(this.isCollapsed.value ? "hide" : "show")
   }
 
   expand(): void {
