@@ -3,6 +3,7 @@ import { Filter } from "~/scripts/library/Filter"
 import { Company } from "~/scripts/models/Company"
 import type { PropsCompaniesCategory } from "~/scripts/props/PropsCompaniesCategory"
 import { PropsTablePagination } from "~/scripts/props/PropsTablePagination"
+import { StringUtil } from "~/scripts/utils/String"
 
 export class CategoryController {
   startsWith: Ref<string> = ref<string>("")
@@ -26,6 +27,7 @@ export class CategoryController {
     this.emitEvents = emitEvents
 
     this.setDataFromProps(props)
+    this.fetchData()
   }
 
   setDataFromProps(props: PropsCompaniesCategory): void {
@@ -34,7 +36,6 @@ export class CategoryController {
     this.isStrikedOffSwitchOuts.value = props.isStrikedOffSwitchOuts
 
     this.currentPage.value = 1
-    this.fetchData()
   }
 
   async fetchData(): Promise<void> {
@@ -108,13 +109,29 @@ export class CategoryController {
 
   get filteredCompanies(): Company[] {
     //Filter: sort by favourites, hide the ones to hide
-    return this.companies.value.filter((c: Company) => {
-      if (this.isStrikedOffSwitchOuts.value) {
-        return c.hasStrikedOut || c.hasStrikedOut
-      }
+    return this.companies.value
+      .filter((c: Company) => {
+        if (this.isStrikedOffSwitchOuts.value) {
+          return c.hasStrikedOut || c.hasStrikedOut
+        }
 
-      return !c.hasStrikedOut && !c.hasSwitchedOut
-    })
+        if (this.startsWith.value === "#") {
+          return /^[^a-zA-Z]/.test(c.name)
+        }
+
+        return !c.hasStrikedOut && !c.hasSwitchedOut
+      })
+      .filter((c: Company) => {
+        if (StringUtil.isNullOrEmpty(this.filter.value.searchText)) {
+          return true
+        }
+
+        return (
+          StringUtil.contains(c.name, this.filter.value.searchText ?? "") ||
+          StringUtil.contains(c.registrationNumberNew, this.filter.value.searchText ?? "") ||
+          StringUtil.contains(c.registrationNumberOld, this.filter.value.searchText ?? "")
+        )
+      })
   }
 
   get companiesOnPage(): Company[] {

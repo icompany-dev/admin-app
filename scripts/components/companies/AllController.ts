@@ -32,6 +32,8 @@ export class AllController {
   async setSearch(searchText: string): Promise<void> {
     this.tableDataFetcher.value.filter.searchText = searchText
     this.filter.value.searchText = searchText
+
+    console.log("yes?")
     // await this.tableDataFetcher.value.fetchData()
   }
 
