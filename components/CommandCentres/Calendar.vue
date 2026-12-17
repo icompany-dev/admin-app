@@ -94,6 +94,10 @@
           <div class="popover-header">
             <h4 class="company-name">
               {{ controller.activeDetail.value.companyName }}
+              &nbsp;
+              <NuxtLink :to="`/sdnbhds/${controller.activeDetail.value.id}`">
+                <i class="fa-regular fa-arrow-up-right-from-square"></i>
+              </NuxtLink>
             </h4>
             <button
               v-if="controller.isPinned.value"
@@ -129,7 +133,7 @@
                       ? controller.detailLabels.unpaid
                       : controller.detailLabels.paid
                   }}
-                  <template v-if="controller.activeDetail.value.paymentStatus === 'paid'">
+                  <template v-if="controller.activeDetail.value.paymentStatus !== 'unpaid'">
                     {{ controller.language.isMalay() ? "pada" : "at" }}
                     {{ controller.activeDetail.value.paidAt }}
                   </template>

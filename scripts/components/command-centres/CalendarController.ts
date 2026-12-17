@@ -71,8 +71,13 @@ export class CalendarController {
     this.isLoading.value = true
 
     try {
-      await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar()])
-      await Promise.all([this.fetchPaidAnnualReturnRequests(), this.fetchMydataDocuments()])
+      // await this.fetchAnnualReturnCalendar()
+      await Promise.all([
+        this.fetchAnnualReturnCalendar(),
+        this.fetchFinancialPeriodCalendar(),
+        // this.fetchPaidAnnualReturnRequests(),
+      ])
+      await this.fetchMydataDocuments()
     } catch (e) {
       console.error("Failed to fetch calendar data:", e)
     } finally {
@@ -95,12 +100,17 @@ export class CalendarController {
   }
 
   async fetchPaidAnnualReturnRequests(): Promise<void> {
+    if (this.paidAnnualReturnRequests.value.length > 0) {
+      return
+    }
+
     if (this.isFetchingPaidAnnualReturnRequests.value) return
 
     this.isFetchingPaidAnnualReturnRequests.value = true
     try {
       const repository = useCompanyAnnualReturnRequestStore()
       const filter = new Filter()
+      filter.takeAll = true
       filter.statuses = ["paid"]
       const response = await repository.fetchAll(filter)
 
@@ -326,8 +336,9 @@ export class CalendarController {
         const parsedLodgedDate = matchedMyDataDoc ? this.parseDocumentDate(matchedMyDataDoc.documentDate) : null
         const lodgedOn = c.lodgedOn || (parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null)
 
-        const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
-        const paidAt = (paidRequest as any)?.paidAt ?? null
+        const paidAt = c.paymentReceivedAt
+        // const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
+        // const paidAt = (paidRequest as any)?.paidAt ?? null
 
         records.push({
           company: c,
@@ -391,7 +402,7 @@ export class CalendarController {
           lastLodgementDate,
           lodgedOn,
           paidAt,
-          paymentStatus: status,
+          paymentStatus: bucket,
           paymentLabel: this.formatPaymentStatusLabel(bucket, paidAt),
           lodgementStatus: this.formatLodgementStatusLabel(status),
         }
