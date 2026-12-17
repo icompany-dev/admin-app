@@ -11,7 +11,7 @@
       <template #application>
         <ApplicationNode
           v-bind="controller.applicationDetailsNodeProps"
-          @click="controller.onApplicationDetailsClicked()"
+          @click.self="controller.onApplicationDetailsClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
@@ -28,54 +28,95 @@
               <br />
               <br />
               <b>{{ controller.documentsRequestLabel }}</b>
-              <ol>
-                <li v-for="(item, index) in controller.documents">
-                  <span
-                    :class="{ clickable: controller.canShowDocument(item) }"
-                    @click="controller.onDocumentClicked(item)"
-                  >
-                    {{ item.documentName }}
-                  </span>
-                  <span v-if="item.isSsmPurchase">{{ controller.purchaseFrom }} MyData</span>
-                  <span
-                    v-if="!controller.canShowDocument(item)"
-                    class="text-danger"
-                  >
-                    &nbsp;
-                    <small>(Not in Available in Company Documents)</small>
-                  </span>
-                </li>
-              </ol>
+              <table class="documents-list">
+                <tbody>
+                  <tr v-for="(item, index) in controller.documents">
+                    <td>{{ index + 1 }}.</td>
+                    <td class="document-name">
+                      <span
+                        :class="{
+                          clickable: controller.canShowDocument(item),
+                          disabled: !controller.canDownloadDocument(item),
+                        }"
+                        @click="controller.onDocumentClicked(item.iCompanyFile?.url ?? '')"
+                      >
+                        {{ item.documentName }}
+                      </span>
+                      <div
+                        class="uploaded-file"
+                        v-if="controller.hasUploadedFile(item)"
+                      >
+                        <i class="fa-solid fa-turn-down-right"></i>
+                        &nbsp;
+                        <span
+                          class="clickable"
+                          @click="controller.onDocumentClicked(item.uploadedFile?.url ?? '')"
+                        >
+                          {{ controller.uploadedFileName(item) }}
+                        </span>
+                      </div>
+                    </td>
+                    <td class="action">
+                      <span
+                        class="clickable"
+                        :class="{ disabled: !controller.canDownloadDocument(item) }"
+                        @click="controller.onDownloadDocument(item)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isDownloadingDocument(item) ? 'fa-spin fa-spinner' : 'fa-cloud-arrow-down'"
+                        ></i>
+                      </span>
+                    </td>
+                    <td class="action">
+                      <span
+                        class="clickable"
+                        :class="{ disabled: !controller.canDownloadDocument(item) }"
+                        @click="controller.onPrint(item)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isPrintingDocument(item) ? 'fa-spin fa-spinner' : 'fa-print'"
+                        ></i>
+                      </span>
+                    </td>
+                    <td class="action">
+                      <span
+                        class="clickable upload"
+                        @click="controller.onUploadDocument(item)"
+                      >
+                        <i
+                          class="fa-regular"
+                          :class="controller.isUploadingDocument(item) ? 'fa-spin fa-spinner' : 'fa-cloud-arrow-up'"
+                        ></i>
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="clickable purchase"
+                        :class="{ disabled: !controller.isPurchaseRequired(item) }"
+                        @click="controller.onPurchaseClicked()"
+                      >
+                        <i class="fa-regular fa-cart-plus" />
+                      </span>
+                    </td>
+                    <td>
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </template>
-          <template #nodeOptions>
-            <div class="action-buttons">
-              <button
-                class="btn btn-pill btn-primary"
-                @click="controller.onDownloadClicked()"
-              >
-                {{ controller.downloadLabel }}
-              </button>
-              <button
-                class="btn btn-pill btn-primary"
-                @click="controller.onPrintClicked()"
-              >
-                {{ controller.printLabel }}
-              </button>
-            </div>
-          </template>
-          <template #nodeActions>
-            <button
-              class="btn btn-pill btn-submit"
-              @click="controller.onUploadClicked()"
-            >
-              {{ controller.uploadLabel }}
-            </button>
-          </template>
+          <template #nodeOptions></template>
+          <template #nodeActions></template>
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.deliveryNodeProps"
-          @click="controller.onApplicationDetailsClicked()"
+          @click="controller.onShippingClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
@@ -90,6 +131,10 @@
               <b>{{ controller.deliverMethodLabel }}</b>
               <br />
               {{ controller.deliveryMethod }}
+              <template v-if="controller.isShipped">
+                &nbsp;
+                <i class="fa-solid fa-circle-check delivery-complete" />
+              </template>
               <br />
               <br />
               <b>{{ controller.deliverToLabel }}</b>
@@ -136,11 +181,36 @@
                   {{ controller.deliveryAddressCountry }}
                   <CopyValue :value="controller.deliveryAddressCountry" />
                 </div>
+                <br />
+                <br />
+                <b>Tracking URL:</b>
+                &nbsp;
+                <span :class="{ placeholder: !controller.hasTrackingUrl }">{{ controller.trackingUrl }}</span>
+                <CopyValue
+                  v-if="controller.hasTrackingUrl"
+                  :value="controller.trackingUrl"
+                />
+                <br />
+                <b>Tracking Number:</b>
+                &nbsp;
+                <span :class="{ placeholder: !controller.hasTrackingNumber }">{{ controller.trackingNumber }}</span>
+                <CopyValue
+                  v-if="controller.hasTrackingNumber"
+                  :value="controller.trackingNumber"
+                />
+                <br />
               </div>
             </div>
           </template>
           <!--This will be where the print slips be-->
-          <template #nodeOptions></template>
+          <template #nodeOptions>
+            <button
+              class="btn btn-pill btn-primary"
+              @click="controller.onEmailClicked()"
+            >
+              {{ controller.emailLabel }}
+            </button>
+          </template>
           <template #nodeActions>
             <button
               class="btn btn-pill btn-submit"
@@ -152,7 +222,7 @@
         </ApplicationNode>
         <ApplicationNode
           v-bind="controller.completedNodeProps"
-          @click="controller.onApplicationDetailsClicked()"
+          @click="controller.onCompleteApplicationClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
@@ -187,7 +257,13 @@
     <PopupUploadDocument
       v-bind="controller.uploadDocumentProps"
       ref="uploadeDocumentRef"
-      @proceed="controller.onPostUploadDocuments()"
+      @proceed="controller.onProceedUploadDocument($event)"
+      @back="controller.onCancelUploadDocument()"
+    />
+    <SendEmail
+      ref="sendEmailRef"
+      v-bind="controller.sendEmailProps"
+      @sent="controller.onEmailSent()"
     />
   </div>
 </template>
@@ -197,6 +273,7 @@
   import CopyValue from "../Buttons/CopyValue.vue"
   import PopupShipApplication from "@/components/Popups/ShipApplication.vue"
   import PopupUploadDocument from "@/components/Popups/UploadDocument.vue"
+  import SendEmail from "../Drawers/SendEmail.vue"
   import ServiceApplication from "./ServiceApplication.vue"
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
   import type { IPropsApplication } from "~/scripts/props/PropsApplication"
@@ -208,6 +285,7 @@
   const shipApplicationRef = ref(null)
   const serviceApplicationRef = ref(null)
   const uploadeDocumentRef = ref(null)
+  const sendEmailRef = ref(null)
 
   const emit = defineEmits(EmitMessages.APPLICATION_SERVICES)
   const controller = new DocumentRequestApplicationController(props, emit)
@@ -247,6 +325,14 @@
     uploadeDocumentRef,
     (newVal) => {
       controller.setUploadDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    sendEmailRef,
+    (newVal) => {
+      controller.setSendEmailRef(newVal)
     },
     { immediate: true }
   )

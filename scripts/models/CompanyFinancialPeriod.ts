@@ -18,7 +18,7 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
   auditRecommendation: string | null = null
   isSubmittingAudited: boolean | null = null
   financialStatementStatus: string | null = null
-  status: string = ""
+  status: string = "active"
   createdAt: string | null = null
   updatedAt: string | null = null
   deletedAt: string | null = null

@@ -25,6 +25,7 @@ export class UploadDocumentController extends BasePopupController {
 
   canUploadImage: Ref<boolean> = ref<boolean>(false)
   canUploadPdf: Ref<boolean> = ref<boolean>(false)
+  canUploadOnlyOne: Ref<boolean> = ref<boolean>(false)
 
   isUploading: Ref<boolean> = ref<boolean>(false)
   isDragEnter: Ref<boolean> = ref<boolean>(false)
@@ -39,6 +40,7 @@ export class UploadDocumentController extends BasePopupController {
     this.companyId.value = props.companyId
     this.canUploadImage.value = props.canUploadImage
     this.canUploadPdf.value = props.canUploadPdf
+    this.canUploadOnlyOne.value = props.canUploadOnlyOne
 
     this.fetchFormTypes()
   }
@@ -77,11 +79,21 @@ export class UploadDocumentController extends BasePopupController {
     this.companyId.value = props.companyId
     this.canUploadImage.value = props.canUploadImage
     this.canUploadPdf.value = props.canUploadPdf
+    this.canUploadOnlyOne.value = props.canUploadOnlyOne
   }
 
   onUploadClicked(): void {
     if (!this.fileInputRef) {
       return
+    }
+
+    if (this.files.value.length >= 1 && this.canUploadOnlyOne.value) {
+      let toastTitle = this.language.isMalay() ? "Sila pilih SATU (1) fail sahaja." : "Please select ONE (1) file."
+      let toastMessage = this.language.isMalay()
+        ? "Pilihan anda akan menggantikan yang sedia ada."
+        : "This selection will replace the previous file."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.warning()
     }
 
     this.fileInputRef.click()
@@ -93,7 +105,24 @@ export class UploadDocumentController extends BasePopupController {
       return
     }
 
-    this.files.value = this.files.value.concat(Array.from(eventFileInput.files))
+    if (!this.canUploadOnlyOne.value) {
+      this.files.value = this.files.value.concat(Array.from(eventFileInput.files))
+    } else {
+      let files: File[] = Array.from(eventFileInput.files)
+
+      if (files.length <= 0) {
+        return
+      }
+
+      if (files.length > 1) {
+        let toastTitle = this.language.isMalay() ? "Sila pilih SATU (1) fail sahaja." : "Please drop only ONE (1) file."
+        let toast = new Toast(toastTitle, "")
+        toast.warning()
+
+        return
+      }
+      this.files.value = [files[0]]
+    }
 
     this.postFileSelection()
   }
@@ -205,7 +234,7 @@ export class UploadDocumentController extends BasePopupController {
       let toast = new Toast(toastTitle, toastMessage)
       toast.success()
 
-      this.emitEvents("proceed")
+      this.emitEvents("proceed", this.uploadedFiles.value)
 
       this.hide()
     } catch (e) {
@@ -315,12 +344,38 @@ export class UploadDocumentController extends BasePopupController {
   async handleDrop(e: DragEvent): Promise<void> {
     this.dragAndDropFile.value.handleDrop(e)
 
+    if (this.files.value.length > 0 && this.canUploadOnlyOne.value) {
+      let toastTitle = this.language.isMalay()
+        ? "Sila keluarkan fail yang telah dipilih untuk memilih fail baharu."
+        : "Please remove the current selected file to drop a different file."
+      let toast = new Toast(toastTitle, "")
+      toast.warning()
+      return
+    }
+
     if (!this.dragAndDropFile.value.files) {
       this.isDragEnter.value = false
       return
     }
 
-    this.files.value = this.files.value.concat(Array.from(this.dragAndDropFile.value.files))
+    if (!this.canUploadOnlyOne.value) {
+      this.files.value = this.files.value.concat(Array.from(this.dragAndDropFile.value.files))
+    } else {
+      let files: File[] = Array.from(this.dragAndDropFile.value.files)
+
+      if (files.length <= 0) {
+        return
+      }
+
+      if (files.length > 1) {
+        let toastTitle = this.language.isMalay() ? "Sila pilih SATU (1) fail sahaja." : "Please drop only ONE (1) file."
+        let toast = new Toast(toastTitle, "")
+        toast.warning()
+
+        return
+      }
+      this.files.value = [files[0]]
+    }
 
     this.postFileSelection()
     this.isDragEnter.value = false
@@ -368,6 +423,18 @@ export class UploadDocumentController extends BasePopupController {
   }
 
   get instructions(): string {
+    if (this.canUploadOnlyOne.value) {
+      if (this.files.value.length > 0) {
+        return this.language.isMalay()
+          ? "Anda telah memilih satu fail. Sila keluarkan untuk membuat pilihan lain."
+          : "You have selected one file. Please remove the selection to pick another."
+      }
+
+      return this.language.isMalay()
+        ? "Letakkan fail anda di sini atau klik untuk layar. Anda hanya boleh muat naik SATU fail."
+        : "Drop ONE (1) file here or click to browse. You can only upload ONE file."
+    }
+
     return this.language.isMalay()
       ? "Letakkan fail anda di sini atau klik untuk layar."
       : "Drop your files here or click to browse."
@@ -420,5 +487,9 @@ export class UploadDocumentController extends BasePopupController {
     props.cssClass = "upload-document"
 
     return props
+  }
+
+  get isDisableDragAndDrop(): boolean {
+    return this.files.value.length > 0 && this.canUploadOnlyOne.value
   }
 }

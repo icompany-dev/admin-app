@@ -9,6 +9,7 @@ export interface IPropsManagementAccountDocument {
   isShowEarMark: boolean
   isForPrinting: boolean
   isShowAlert: boolean
+  isShowActionTray: boolean
 }
 
 export class PropsManagementAccountDocument implements IPropsManagementAccountDocument {
@@ -22,6 +23,7 @@ export class PropsManagementAccountDocument implements IPropsManagementAccountDo
   isShowEarMark: boolean
   isForPrinting: boolean
   isShowAlert: boolean
+  isShowActionTray: boolean = true
 
   constructor(
     companyId: string,
