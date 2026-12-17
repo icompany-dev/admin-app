@@ -102,11 +102,13 @@ export class CategoryController {
 
     setTimeout(() => {
       this.isExpanded.value = !this.isExpanded.value
-      if (this.listRef.value) {
-        this.listRef.value.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        })
+      if (this.isExpanded.value) {
+        if (this.listRef.value) {
+          this.listRef.value.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          })
+        }
       }
     }, 500)
   }
