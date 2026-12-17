@@ -43,7 +43,7 @@ export class CompanyDocumentRequestRepository extends Repository<CompanyDocument
       const data = {
         file_id: fileId,
       }
-      const response = this.post(`${this.singleResourceUrl}/item/upload/${itemId}`, {})
+      const response = this.post(`${this.singleResourceUrl}/item/upload/${itemId}`, data)
       return response
     } catch (error) {
       throw error

@@ -69,7 +69,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
     let firstItem = this.documents[0] ?? null
     if (firstItem && firstItem.iCompanyFile?.url) {
-      this.onDocumentClicked(firstItem)
+      this.onDocumentClicked(firstItem.iCompanyFile?.url)
     }
     // this.emitEvents("documentSelected", DocumentTargets.TARGET_DOCUMENT_REQUESTS)
   }
@@ -81,7 +81,7 @@ export class DocumentRequestApplicationController extends ApplicationController<
 
     let firstItem = this.documents[0] ?? null
     if (firstItem && firstItem.iCompanyFile?.url) {
-      this.onDocumentClicked(firstItem)
+      this.onDocumentClicked(firstItem.iCompanyFile?.url)
     }
   }
 
@@ -274,13 +274,13 @@ export class DocumentRequestApplicationController extends ApplicationController<
     }
   }
 
-  onDocumentClicked(item: CompanyDocumentRequestItem): void {
-    if (!this.canShowDocument(item)) {
+  onDocumentClicked(url: string): void {
+    if (StringUtil.isNullOrEmpty(url)) {
       return
     }
 
     this.emitEvents("documentSelected", "")
-    this.emitEvents("show", item.iCompanyFile?.url)
+    this.emitEvents("show", url)
   }
 
   canShowDocument(item: CompanyDocumentRequestItem): boolean {

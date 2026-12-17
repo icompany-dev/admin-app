@@ -11,7 +11,7 @@
       <template #application>
         <ApplicationNode
           v-bind="controller.applicationDetailsNodeProps"
-          @click="controller.onApplicationDetailsClicked()"
+          @click.self="controller.onApplicationDetailsClicked()"
         >
           <template #nodeContent>
             <div class="application-container">
@@ -38,17 +38,23 @@
                           clickable: controller.canShowDocument(item),
                           disabled: !controller.canDownloadDocument(item),
                         }"
-                        @click="controller.onDocumentClicked(item)"
+                        @click="controller.onDocumentClicked(item.iCompanyFile?.url ?? '')"
                       >
                         {{ item.documentName }}
                       </span>
-                      <template v-if="controller.hasUploadedFile(item)">
-                        <br />
-                        <span class="clickable">
-                          <i class="fa-regular fa-cloud-arrow-down"></i>
+                      <div
+                        class="uploaded-file"
+                        v-if="controller.hasUploadedFile(item)"
+                      >
+                        <i class="fa-solid fa-turn-down-right"></i>
+                        &nbsp;
+                        <span
+                          class="clickable"
+                          @click="controller.onDocumentClicked(item.uploadedFile?.url ?? '')"
+                        >
                           {{ controller.uploadedFileName(item) }}
                         </span>
-                      </template>
+                      </div>
                     </td>
                     <td class="action">
                       <span
