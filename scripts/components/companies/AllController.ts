@@ -16,6 +16,8 @@ export class AllController {
 
   emitEvents: any | null = null
 
+  sdnbhdRefs: Record<string, any> = {}
+
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -27,6 +29,10 @@ export class AllController {
     this.filter.value = new Filter()
 
     // this.tableDataFetcher.value.fetchData()
+  }
+
+  setSdnbhdRef(startsWith: string, ref: any): void {
+    this.sdnbhdRefs[startsWith] = ref
   }
 
   async setSearch(searchText: string): Promise<void> {
@@ -82,6 +88,22 @@ export class AllController {
 
   onCompanyUnselected(): void {
     this.selectedCompanyId.value = ""
+  }
+
+  onExpanded(startsWith: string): void {
+    let keys = Object.keys(this.sdnbhdRefs)
+
+    keys.forEach((k: string) => {
+      if (k === startsWith) {
+        return
+      }
+
+      if (!this.sdnbhdRefs[k]) {
+        return
+      }
+
+      this.sdnbhdRefs[k].onCollapseClicked()
+    })
   }
 
   // getters

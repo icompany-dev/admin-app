@@ -82,7 +82,12 @@ export class CategoryController {
   }
 
   onExpandClicked(): void {
-    this.isExpanded.value = !this.isExpanded.value
+    let emitMessage = !this.isExpanded.value ? "expanded" : "collapsed"
+    this.emitEvents(emitMessage)
+
+    setTimeout(() => {
+      this.isExpanded.value = !this.isExpanded.value
+    }, 500)
   }
 
   onCollapseClicked(): void {

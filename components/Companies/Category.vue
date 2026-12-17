@@ -66,7 +66,7 @@
 
   const props = defineProps<IPropsCompaniesCategory>()
 
-  const emit = defineEmits([])
+  const emit = defineEmits(["expanded", "collapsed"])
 
   const controller = new CategoryController(props, emit)
 
@@ -77,6 +77,10 @@
     },
     { deep: true }
   )
+
+  defineExpose({
+    onCollapseClicked: controller.onCollapseClicked.bind(controller),
+  })
 </script>
 
 <style lang="scss">

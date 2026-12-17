@@ -1,5 +1,5 @@
 .companies-category {
-  width: calc(30% - 40px);
+  width: calc(100%/3 - 60px);
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -103,6 +103,6 @@
   }
 
   &.expanded {
-    width: 90%;
+    width: 100%;
   }
 }

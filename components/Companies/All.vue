@@ -9,9 +9,11 @@
       <div class="sdn-bhd-container">
         <Category
           v-for="(startsWith, i) in controller.alphabetsList"
+          :ref="(el) => controller.setSdnbhdRef(startsWith, el)"
           :starts-with="startsWith"
           :filter="controller.filter.value"
           :is-striked-off-switch-outs="startsWith === 'SO'"
+          @expanded="controller.onExpanded(startsWith)"
         />
         <!-- <TransitionGroup name="fade">
           <template v-if="!controller.isShowSelectedSdnBhd">
