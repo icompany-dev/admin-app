@@ -30,6 +30,7 @@ export class CategoryController {
 
   user: Ref<User> = ref<User>(new User())
   favouriteCompanies: Ref<string[]> = ref<string[]>([])
+  hiddenCompanies: Ref<string[]> = ref<string[]>([])
 
   constructor(props: PropsCompaniesCategory, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -57,6 +58,7 @@ export class CategoryController {
 
     this.user.value = await CurrentUser.get()
     this.setFavouriteCompanies()
+    this.setHiddenCompanies()
 
     this.filter.value.startsWith = this.startsWith.value
     this.filter.value.isStrikedOffSwitchOuts = this.isStrikedOffSwitchOuts.value
@@ -102,13 +104,11 @@ export class CategoryController {
 
     setTimeout(() => {
       this.isExpanded.value = !this.isExpanded.value
-      if (this.isExpanded.value) {
-        if (this.listRef.value) {
-          this.listRef.value.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          })
-        }
+      if (this.listRef.value) {
+        this.listRef.value.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        })
       }
     }, 500)
   }
@@ -117,15 +117,27 @@ export class CategoryController {
     this.isExpanded.value = false
   }
 
-  isFavourited(id: string): boolean {
-    return this.favouriteCompanies.value.includes(id)
+  // --- Shared Cookie Helper ---
+  private getPreferenceCookie(suffix: string) {
+    let config = useRuntimeConfig()
+    const cookiePrefix = `${config.public.appName}_${this.user.value.id}`
+    const cookieOptions = {
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax" as const,
+      path: "/", // CRITICAL for S3/Cloudflare sub-routes
+      secure: true, // Always true for Cloudflare HTTPS
+    }
+    return useCookie<string | null>(`${cookiePrefix}_${suffix}`, cookieOptions)
+  }
+
+  // --- Favourites ---
+  isFavourited(code: string): boolean {
+    return this.favouriteCompanies.value.includes(code)
   }
 
   onStarClicked(code: string): void {
     if (this.isFavourited(code)) {
-      this.favouriteCompanies.value = this.favouriteCompanies.value.filter((d: string) => {
-        return d !== code
-      })
+      this.favouriteCompanies.value = this.favouriteCompanies.value.filter((d: string) => d !== code)
 
       let title = this.language.isMalay()
         ? "Anda telah membuang satu Syarikat dari senarai ini.."
@@ -133,8 +145,7 @@ export class CategoryController {
       let message = this.language.isMalay()
         ? "Klik 'Bintang' untuk tambah semula."
         : "Click on the 'Star' to add it back."
-      let toast = new Toast(title, message)
-      toast.success()
+      new Toast(title, message).success()
     } else {
       if (this.favouriteCompanies.value.length === 3) {
         let title = this.language.isMalay()
@@ -144,9 +155,14 @@ export class CategoryController {
           ? "Sila buang satu pilihan anda untuk teruskan."
           : "Please remove one favourite to continue."
 
-        let toast = new Toast(title, message)
-        toast.warning()
+        new Toast(title, message).warning()
         return
+      }
+
+      // If it was hidden, unhide it since a favourite cannot be in the hidden list
+      if (this.isHidden(code)) {
+        this.hiddenCompanies.value = this.hiddenCompanies.value.filter((d: string) => d !== code)
+        this.updateHiddenCookie()
       }
 
       this.favouriteCompanies.value.push(code)
@@ -157,39 +173,19 @@ export class CategoryController {
       let message = this.language.isMalay()
         ? "Maklumat ini disimpan di dalam alat peranti ini sahaja dan akan dibuang jika anda buang cookies."
         : "This preference is stored in this device only and it will be removed if you clear your cookies."
-      let toast = new Toast(title, message)
-      toast.success()
+      new Toast(title, message).success()
     }
 
     this.updateCookie()
-    // this.setCompaniesForFavourites()
   }
 
   updateCookie(): void {
-    let favourites = this.favouriteCompanies.value.join(",")
-
-    let config = useRuntimeConfig()
-    const cookiePrefix = `${config.public.appName}_${this.user.value.id}`
-    const cookieOptions = {
-      maxAge: 60 * 60 * 24 * 30,
-      sameSite: "lax" as const,
-      path: "/", // CRITICAL for S3/Cloudflare sub-routes
-      secure: true, // Always true for Cloudflare HTTPS
-    }
-    let favouriteCookie = useCookie<string | null>(`${cookiePrefix}_companies`, cookieOptions)
-    favouriteCookie.value = favourites
+    let favouriteCookie = this.getPreferenceCookie("companies")
+    favouriteCookie.value = this.favouriteCompanies.value.join(",")
   }
 
   setFavouriteCompanies(): void {
-    let config = useRuntimeConfig()
-    const cookiePrefix = `${config.public.appName}_${this.user.value.id}`
-    const cookieOptions = {
-      maxAge: 60 * 60 * 24 * 30,
-      sameSite: "lax" as const,
-      path: "/", // CRITICAL for S3/Cloudflare sub-routes
-      secure: true, // Always true for Cloudflare HTTPS
-    }
-    let favouriteCookie = useCookie<string | null>(`${cookiePrefix}_companies`, cookieOptions)
+    let favouriteCookie = this.getPreferenceCookie("companies")
 
     if (favouriteCookie.value !== null && favouriteCookie.value !== undefined) {
       this.favouriteCompanies.value = favouriteCookie.value.split(",").filter((d: string) => {
@@ -198,6 +194,73 @@ export class CategoryController {
     } else {
       this.favouriteCompanies.value = []
     }
+  }
+
+  // --- Hidden from View ---
+  isHidden(id: string): boolean {
+    return this.hiddenCompanies.value.includes(id)
+  }
+
+  onHideClicked(code: string): void {
+    if (this.isHidden(code)) {
+      this.hiddenCompanies.value = this.hiddenCompanies.value.filter((d: string) => d !== code)
+
+      let title = this.language.isMalay() ? "Syarikat telah dipaparkan semula." : "Company is now visible again."
+      let message = this.language.isMalay()
+        ? "Ia telah dibuang dari senarai tersembunyi."
+        : "It has been removed from your hidden list."
+      new Toast(title, message).success()
+    } else {
+      // A favourite cannot be on the hidden list
+      if (this.isFavourited(code)) {
+        let title = this.language.isMalay()
+          ? "Syarikat kegemaran tidak boleh disembunyikan."
+          : "A favourite company cannot be hidden."
+        let message = this.language.isMalay()
+          ? "Sila buang dari senarai kegemaran terlebih dahulu."
+          : "Please remove it from favourites first."
+        new Toast(title, message).warning()
+        return
+      }
+
+      this.hiddenCompanies.value.push(code)
+
+      let title = this.language.isMalay()
+        ? "Syarikat telah disembunyikan dari paparan."
+        : "Company has been hidden from view."
+      let message = this.language.isMalay()
+        ? "Ia akan dipaparkan di bahagian paling bawah. Maklumat ini disimpan di dalam alat peranti ini sahaja."
+        : "It will appear at the bottom of the list. This preference is stored in this device only."
+      new Toast(title, message).success()
+    }
+
+    this.updateHiddenCookie()
+  }
+
+  updateHiddenCookie(): void {
+    let hiddenCookie = this.getPreferenceCookie("hidden_companies")
+    hiddenCookie.value = this.hiddenCompanies.value.join(",")
+  }
+
+  setHiddenCompanies(): void {
+    let hiddenCookie = this.getPreferenceCookie("hidden_companies")
+
+    if (hiddenCookie.value !== null && hiddenCookie.value !== undefined) {
+      this.hiddenCompanies.value = hiddenCookie.value
+        .split(",")
+        .filter((d: string) => !StringUtil.isNullOrEmpty(d))
+        // Defensive guard: ensure no favourited code leaks into hidden (e.g., stale cookie)
+        .filter((d: string) => !this.isFavourited(d))
+    } else {
+      this.hiddenCompanies.value = []
+    }
+  }
+
+  // --- Computed / Getters ---
+  private getSortRank(code: string): number {
+    if (this.isFavourited(code)) return 0 // Always first
+    if (this.isHidden(code)) return 2 // Always last
+    return 1 // Normal
   }
 
   get totalRecords(): number {
@@ -219,7 +282,6 @@ export class CategoryController {
   }
 
   get filteredCompanies(): Company[] {
-    //Filter: sort by favourites, hide the ones to hide
     return this.companies.value
       .filter((c: Company) => {
         if (this.isStrikedOffSwitchOuts.value) {
@@ -244,10 +306,7 @@ export class CategoryController {
         )
       })
       .sort((a: Company, b: Company) => {
-        const aFav = this.isFavourited(a.id) ? 1 : 0
-        const bFav = this.isFavourited(b.id) ? 1 : 0
-
-        return bFav - aFav
+        return this.getSortRank(a.id) - this.getSortRank(b.id)
       })
   }
 

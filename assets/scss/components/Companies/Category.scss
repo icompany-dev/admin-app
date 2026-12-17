@@ -64,11 +64,28 @@
           color: var(--bs-gray-500);
           transition: all 0.7s ease;
 
+          &:hover,
           &.selected {
             color: var(--bs-icompany-yellow);
             transform: rotate(-45deg);
           }
         }
+
+        .hide-container {
+          cursor: pointer;
+          font-size: 16px;
+          color: var(--bs-gray-500);
+          transition: all 0.7s ease;
+
+          &:hover,
+          &.selected {
+            color: var(--bs-danger);
+          }
+        }
+      }
+
+      &.hidden {
+        opacity: 0.4;
       }
     }
   }

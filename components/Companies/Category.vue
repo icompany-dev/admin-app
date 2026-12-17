@@ -24,6 +24,7 @@
       <div
         class="company"
         v-for="(company, id) in controller.filteredCompanies"
+        :class="{ hidden: controller.isHidden(company.id) }"
       >
         <div class="company-name">
           <span
@@ -33,11 +34,23 @@
             {{ company.getFullName() }}
           </span>
           <span
+            v-if="!controller.isHidden(company.id)"
             class="favourite-container"
             :class="{ selected: controller.isFavourited(company.id) }"
             @click="controller.onStarClicked(company.id)"
           >
             <i class="fa-solid fa-star" />
+          </span>
+          <span
+            v-if="!controller.isFavourited(company.id)"
+            class="hide-container"
+            :class="{ selected: controller.isHidden(company.id) }"
+            @click="controller.onHideClicked(company.id)"
+          >
+            <i
+              class="fa-solid"
+              :class="!controller.isHidden(company.id) ? 'fa-eye' : 'fa-eye-closed'"
+            />
           </span>
         </div>
         <div class="registration-numbers">
