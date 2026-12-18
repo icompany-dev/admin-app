@@ -112,6 +112,7 @@
       <div
         class="document-view"
         :class="{ show: controller.isDocumentEnlarged.value }"
+        @click.self="controller.minimize(null)"
       >
         <template v-if="controller.showGeneratedDocument(props.pdfUrl)">
           <div
@@ -123,7 +124,7 @@
               class="service-wrapper-document"
               @click.self="controller.minimize(null)"
             >
-              <div @click.capture.stop>
+              <div>
                 <PdfViewer
                   :company-id="props.companyId"
                   :pdf-url="props.pdfUrl ?? ''"
