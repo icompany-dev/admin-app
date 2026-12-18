@@ -66,4 +66,13 @@ export class AdminToDoRepository extends Repository<AdminToDo> {
       throw e
     }
   }
+
+  async fetchFyeCalendar(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/fye-calendar?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }
