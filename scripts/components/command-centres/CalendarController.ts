@@ -646,15 +646,25 @@ export class CalendarController {
   }
 
   private getPopoverPosition(jsEvent: MouseEvent): { top: number; left: number; placement: "top" | "bottom" } {
-    const popoverWidth = 300
-    const popoverHeight = 220
+    const popoverWidth = 360 // Matches max-width + padding
+    const popoverHeight = 240
     const offset = 12
+    const viewportPadding = 16
 
-    const maxLeft = window.innerWidth - popoverWidth - 16
-    const left = Math.max(16, Math.min(jsEvent.clientX + offset, maxLeft))
+    const viewportWidth = document.documentElement.clientWidth
+    const viewportHeight = document.documentElement.clientHeight
 
-    const showAbove = jsEvent.clientY + popoverHeight + offset > window.innerHeight
-    const top = showAbove ? Math.max(16, jsEvent.clientY - popoverHeight - offset) : jsEvent.clientY + offset
+    // If hovering near the right edge, flip the popover to the left of the cursor
+    const maxLeft = viewportWidth - popoverWidth - viewportPadding
+    const left =
+      jsEvent.clientX + offset + popoverWidth > viewportWidth - viewportPadding
+        ? Math.max(viewportPadding, jsEvent.clientX - popoverWidth - offset)
+        : Math.max(viewportPadding, Math.min(jsEvent.clientX + offset, maxLeft))
+
+    const showAbove = jsEvent.clientY + popoverHeight + offset > viewportHeight - viewportPadding
+    const top = showAbove
+      ? Math.max(viewportPadding, jsEvent.clientY - popoverHeight - offset)
+      : jsEvent.clientY + offset
 
     return {
       top,
