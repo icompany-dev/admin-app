@@ -10,11 +10,16 @@
   border-radius: 10px;
   transition: all 0.5s ease;
 
+  &.hide {
+    opacity: 0.5;
+  }
+
   .logo {
     width: 100px;
     height: 100px;
     background-color: var(--bs-white);
     border-radius: 5px;
+    position: relative;
 
     img {
       width: 100%;
@@ -27,6 +32,23 @@
       img {
         opacity: 0.5;
         filter: grayscale(1);
+      }
+    }
+
+    .favourite-container {
+      position: absolute;
+      left: -13px;
+      top: -10px;
+      cursor: pointer;
+      font-size: 24px;
+      color: var(--bs-gray-700);
+      transition: all 0.7s ease;
+      transform: rotate(30deg);
+
+      &:hover,
+      &.selected {
+        color: var(--bs-icompany-yellow);
+        transform: rotate(-45deg);
       }
     }
   }
@@ -61,6 +83,18 @@
           a {
             text-decoration: none;
             color: var(----color-text-primary);
+          }
+        }
+
+        .hide-container {
+          cursor: pointer;
+          font-size: 16px;
+          color: var(--bs-gray-500);
+          transition: all 0.7s ease;
+
+          &:hover,
+          &.selected {
+            color: var(--bs-danger);
           }
         }
       }

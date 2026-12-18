@@ -33,6 +33,11 @@ export class Filter {
   isOverdueFinancialStatements: boolean | null = null
   isAnnualReturnIncoming: boolean | null = null
 
+  companyIds: string[] | null = null
+  hiddenCompanyIds: string[] | null = null
+  excludeCompanyIds: string[] | null = null
+  isStrikedOffSwitchOuts: boolean | null = null
+
   statuses: string[] = []
 
   // this is for filtering the row based on the column starts with
@@ -144,6 +149,22 @@ export class Filter {
 
     if (!StringUtil.isNullOrEmpty(this.startsWith)) {
       slugElements.push(`starts_with=${this.startsWith}`)
+    }
+
+    if (this.companyIds !== null && this.companyIds.length > 0) {
+      slugElements.push(`company_ids=${this.companyIds.join(",")}`)
+    }
+
+    if (this.hiddenCompanyIds !== null && this.hiddenCompanyIds.length > 0) {
+      slugElements.push(`hidden_company_ids=${this.hiddenCompanyIds.join(",")}`)
+    }
+
+    if (this.excludeCompanyIds !== null && this.excludeCompanyIds.length > 0) {
+      slugElements.push(`exclude_company_ids=${this.excludeCompanyIds.join(",")}`)
+    }
+
+    if (this.isStrikedOffSwitchOuts !== null && this.isStrikedOffSwitchOuts) {
+      slugElements.push(`is_striked_off_switch_outs=1`)
     }
 
     return slugElements.join("&")
