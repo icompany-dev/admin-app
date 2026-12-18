@@ -20,6 +20,7 @@
       >
         <div class="nric-document-content">
           <IdentificationDocumentWatermark
+            :key="controller.previewVersion.value"
             v-bind="controller.identificationDocumentWatermarkProps"
             ref="identificationRef"
           />
@@ -53,6 +54,44 @@
             />
           </div>
 
+          <div class="nric-document-editor-input-wrapper">
+            <div class="label">Front Image:</div>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
+              class="form-control"
+              :disabled="controller.isLoading"
+              @change="controller.onUploadFile($event, 'front')"
+            />
+
+            <div
+              v-if="controller.uploadedFrontId.value"
+              class="text-success mt-1"
+            >
+              <i class="fa-solid fa-check" />
+              Uploaded
+            </div>
+          </div>
+
+          <div class="nric-document-editor-input-wrapper">
+            <div class="label">Back Image:</div>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
+              class="form-control"
+              :disabled="controller.isLoading"
+              @change="controller.onUploadFile($event, 'back')"
+            />
+
+            <div
+              v-if="controller.uploadedBackId.value"
+              class="text-success mt-1"
+            >
+              <i class="fa-solid fa-check" />
+              Uploaded
+            </div>
+          </div>
+
           <div class="action-buttons">
             <button
               type="button"
@@ -67,6 +106,7 @@
             <button
               type="button"
               class="btn btn-sm btn-danger"
+              :disabled="controller.isUploading.value"
               @click="controller.onCloseNricClicked()"
             >
               Close
@@ -132,13 +172,15 @@
     },
     companyId: {
       type: String,
-      default: "BANK ACCOUNT OPENING PURPOSE ONLY",
+      default: "",
     },
   })
 
+  const emit = defineEmits(["uploaded"])
+
   const identificationRef = ref(null)
 
-  const controller = new IdentificationController(props)
+  const controller = new IdentificationController(props, emit)
 
   watch(
     identificationRef,
@@ -148,13 +190,21 @@
     { immediate: true }
   )
 
+  watch(
+    () => controller.identificationKey,
+    () => {
+      controller.resetIdentification()
+    }
+  )
+
   onBeforeUnmount(() => {
-    controller.clearObjectUrls()
+    controller.resetIdentification()
   })
 
   defineExpose({
     show: controller.onOpenNricClicked.bind(controller),
     close: controller.onCloseNricClicked.bind(controller),
+    getUploadedFiles: controller.getUploadedFiles.bind(controller),
   })
 </script>
 

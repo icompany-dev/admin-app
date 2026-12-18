@@ -22,6 +22,8 @@
         :target-id="controller.paymentOrderId.value"
         :target-type="controller.target"
         :bank-id="controller.application.value.bankId"
+        :pdf-url="controller.generatedDocumentUrl"
+        :filename="controller.generatedDocumentName"
       />
     </div>
   </div>
@@ -49,6 +51,10 @@
   }
 
   const activeDocumentComponent = computed(() => {
+    if (controller.isLoading.value) {
+      return null
+    }
+
     const target = controller.selectedDocumentTarget.value
     return target && componentMap[target] ? componentMap[target] : null
   })

@@ -5,6 +5,7 @@ import { DocumentScaler } from "~/scripts/library/DocumentScaler"
 import { StringUtil } from "~/scripts/utils/String"
 import { PropsServiceWrapper } from "~/scripts/props/PropsServiceWrapper"
 import { CompanyConstants } from "~/scripts/constants/Company"
+import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
 
 export class CompanyServiceWrapperController {
   isDocumentEnlarged = ref<boolean>(false)
@@ -49,6 +50,10 @@ export class CompanyServiceWrapperController {
   eventManager = useEventManagerStore()
 
   resolutionContainerStyle: Ref<string> = ref<string>("")
+
+  isEditingDocument: Ref<boolean> = ref<boolean>(false)
+  isDownloading: Ref<boolean> = ref<boolean>(false)
+  isPrinting: Ref<boolean> = ref<boolean>(false)
 
   constructor(
     application: any | null,
@@ -206,6 +211,7 @@ export class CompanyServiceWrapperController {
   minimize(applicationData: any): void {
     this.documentViewMode.value = ViewMode.Edit
     this.isDocumentEnlarged.value = false
+    this.isEditingDocument.value = false
     this.serviceWrapperConfig.value.isShowing = false
     this.emitEvents("minimized", applicationData)
   }
@@ -557,5 +563,155 @@ export class CompanyServiceWrapperController {
       this.isDocumentEnlarged.value,
       this.serviceWrapperConfig.value.isInPreviewMode
     )
+  }
+
+  getActionTrayElements(pdfUrl?: string, filename?: string): ActionTrayElement[] {
+    return [
+      new ActionTrayElement("edit-application", this.onEditDocumentClicked.bind(this), {
+        label: new ActionTrayLabel("Edit", "Ubah"),
+        iconClass: "fa-solid fa-pen",
+        isIconStart: true,
+      }),
+      new ActionTrayElement("download-application", this.onDownloadClicked.bind(this, pdfUrl, filename), {
+        label: new ActionTrayLabel("Download", "Muat Turun"),
+        iconClass: this.isDownloading.value ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-download",
+        isIconStart: true,
+        isDisabled: this.isDownloading.value,
+      }),
+      new ActionTrayElement("print-application", this.onPrintClicked.bind(this, pdfUrl), {
+        label: new ActionTrayLabel("Print", "Cetak"),
+        iconClass: this.isPrinting.value ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-print",
+        isIconStart: true,
+        isDisabled: this.isPrinting.value,
+      }),
+    ]
+  }
+
+  async fetchPdfBlob(pdfUrl: string): Promise<Blob> {
+    const response = await fetch(pdfUrl)
+
+    if (!response.ok) {
+      throw new Error(`Unable to fetch PDF: ${response.status}`)
+    }
+
+    return new Blob([await response.arrayBuffer()], {
+      type: "application/pdf",
+    })
+  }
+
+  async onDownloadClicked(pdfUrl?: string, filename?: string): Promise<void> {
+    if (this.isDownloading.value || !pdfUrl) {
+      return
+    }
+
+    this.isDownloading.value = true
+
+    try {
+      const blob = await this.fetchPdfBlob(pdfUrl)
+      const url = URL.createObjectURL(blob)
+
+      const link = document.createElement("a")
+      link.href = url
+      link.download = filename || "Document.pdf"
+
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 1000)
+    } catch (e) {
+      console.error("Unable to download generated document", e)
+    } finally {
+      this.isDownloading.value = false
+    }
+  }
+
+  async onPrintClicked(pdfUrl?: string): Promise<void> {
+    if (this.isPrinting.value || !pdfUrl) {
+      return
+    }
+
+    this.isPrinting.value = true
+
+    try {
+      const blob = await this.fetchPdfBlob(pdfUrl)
+
+      await this.openAndPrintBlob(blob)
+    } catch (e) {
+      console.error("Unable to print generated document", e)
+    } finally {
+      this.isPrinting.value = false
+    }
+  }
+
+  openAndPrintBlob(blob: Blob): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob)
+      const iframe = document.createElement("iframe")
+
+      iframe.style.position = "fixed"
+      iframe.style.width = "1px"
+      iframe.style.height = "1px"
+      iframe.style.opacity = "0"
+      iframe.style.pointerEvents = "none"
+      iframe.style.border = "none"
+
+      const cleanup = () => {
+        iframe.remove()
+        URL.revokeObjectURL(url)
+      }
+
+      const timeout = window.setTimeout(() => {
+        cleanup()
+        reject(new Error("PDF print preparation timed out"))
+      }, 30000)
+
+      iframe.onload = () => {
+        window.clearTimeout(timeout)
+
+        try {
+          const printWindow = iframe.contentWindow
+
+          if (!printWindow) {
+            throw new Error("Unable to open print window")
+          }
+
+          printWindow.addEventListener("afterprint", cleanup, { once: true })
+
+          printWindow.focus()
+          printWindow.print()
+
+          window.setTimeout(cleanup, 300000)
+
+          resolve()
+        } catch (e) {
+          cleanup()
+          reject(e)
+        }
+      }
+
+      iframe.onerror = () => {
+        window.clearTimeout(timeout)
+        cleanup()
+        reject(new Error("Unable to load PDF for printing"))
+      }
+
+      iframe.src = url
+      document.body.appendChild(iframe)
+    })
+  }
+
+  onEditDocumentClicked(): void {
+    this.isEditingDocument.value = true
+  }
+
+  showGeneratedDocument(pdfUrl?: string): boolean {
+    return !StringUtil.isNullOrEmpty(pdfUrl ?? "") && !this.isEditingDocument.value
+  }
+
+  get editDocumentLabel(): string {
+    return this.language.isMalay() ? "Ubah" : "Edit"
   }
 }
