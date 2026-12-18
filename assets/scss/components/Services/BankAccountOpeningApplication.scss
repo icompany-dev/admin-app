@@ -7,4 +7,23 @@
       padding-bottom: 3px;
     }
   }
+
+  .detail-badge {
+    background-color: var(--bs-icompany-orange);
+    color: var(--bs-white);
+    padding: 2px 8px;
+    font-size: 12px;
+    border-radius: 3px;
+    margin: 0px 5px;
+  }
+
+  .download-icon {
+    cursor: pointer;
+    margin-left: 5px;
+    color: var(--bs-icompany-blue);
+  }
+
+  .text-gray {
+    color: var(--bs-gray-600);
+  }
 }

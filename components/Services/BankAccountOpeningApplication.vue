@@ -34,6 +34,11 @@
               <br />
               <br />
 
+              <b>{{ controller.resolutionDateLabel }}</b>
+              : {{ controller.resolutionDate }}
+              <br />
+              <br />
+
               <b>{{ controller.bankSignatoriesLabel }}</b>
               <ol>
                 <li v-for="person in controller.signatoryList">
@@ -98,7 +103,30 @@
                   v-for="(item, i) in controller.itemsToPrepare"
                   :key="i"
                 >
-                  {{ item }}
+                  <span :class="{ 'text-gray': item.downloadedOnce }">
+                    {{ item.name }}
+                  </span>
+
+                  <span
+                    v-for="badge in item.badges"
+                    class="detail-badge"
+                  >
+                    {{ badge }}
+                  </span>
+
+                  <span
+                    v-if="!StringUtil.isNullOrEmpty(item.url)"
+                    @click="controller.onItemToPrepareDownloadClick(item)"
+                  >
+                    <i
+                      v-if="!item.isLoading"
+                      class="download-icon fa-solid fa-download"
+                    />
+                    <i
+                      v-if="item.isLoading"
+                      class="download-icon fa-duotone fa-loader fa-spin-pulse"
+                    ></i>
+                  </span>
                 </li>
               </ol>
 
