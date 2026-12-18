@@ -91,7 +91,7 @@ export class CalendarController {
 
     try {
       await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar()])
-      await this.fetchMydataDocuments()
+      this.fetchMydataDocuments()
     } catch (e) {
       console.error("Failed to fetch calendar data:", e)
     } finally {
@@ -100,6 +100,7 @@ export class CalendarController {
   }
 
   async fetchAnnualReturnCalendar(): Promise<void> {
+    this.annualReturnCalendar.value = new AnnualReturnCalendar(this.startDate.value, this.endDate.value, [])
     const repository = useAdminToDoStore()
     const response = await repository.fetchAnnualReturnCompleteCalendar(this.filter)
 
@@ -107,6 +108,7 @@ export class CalendarController {
   }
 
   async fetchFinancialPeriodCalendar(): Promise<void> {
+    this.financialPeriodCalendar.value = new FinancialPeriodCalendar(this.startDate.value, this.endDate.value, [])
     const repository = useAdminToDoStore()
     const response = await repository.fetchFyeCalendar(this.filter)
 
@@ -115,8 +117,6 @@ export class CalendarController {
       this.endDate.value,
       response.data
     )
-
-    console.log("fp calendar", this.financialPeriodCalendar.value)
   }
 
   async fetchPaidAnnualReturnRequests(force = false): Promise<void> {
@@ -443,8 +443,9 @@ export class CalendarController {
         const parsedLodgedDate = matchedMyDataDoc ? this.parseDocumentDate(matchedMyDataDoc.documentDate) : null
         const lodgedOn = c.lodgedOn || (parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null)
 
-        const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
-        const paidAt = (paidRequest as any)?.paidAt ?? null
+        const paidAt = c.paymentReceivedAt
+        // const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
+        // const paidAt = (paidRequest as any)?.paidAt ?? null
 
         records.push({
           company: c,
