@@ -131,17 +131,19 @@ export interface FinancialPeriodDetail {
   lodgedOn: string | null
   incorporatedAt: string | null
   fyeDate: string | null
+  statutoryFyeDate: string | null
+  directorFyeDate: string | null
   paidAt: string | null
   circulateDeadline: string | null
   lastDateToLodge: string | null
+  fyeClassification: FyeDateClassification | null
+  fyeClassificationLabel: string | null
+  monthsFromIncorporation: number | null
   position: {
     top: number
     left: number
     placement: "top" | "bottom"
   }
-  fyeClassification: FyeDateClassification | null
-  fyeClassificationLabel: string | null
-  monthsFromIncorporation: number | null
 }
 
 export interface NormalizedFinancialPeriodEvent {

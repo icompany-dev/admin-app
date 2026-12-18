@@ -621,7 +621,11 @@ export class CalendarController {
       const cfg = FINANCIAL_PERIOD_CONFIG[record.displayStatus]
       const key = `fp-${record.displayStatus}-${record.company.id}-${record.date}`
 
-      const firstFyeMeta = this.classifyFirstFye(record.company.incorporatedAt || null, record.fyeDate)
+      const firstFyeMeta = this.classifyFirstFye(
+        record.company.incorporatedAt || null,
+        record.fyeDate,
+        record.company.isFirst
+      )
 
       events.push({
         id: key,
@@ -649,6 +653,8 @@ export class CalendarController {
           lodgedOn: record.lodgedOn,
           incorporatedAt: record.company.incorporatedAt || null,
           fyeDate: record.fyeDate,
+          statutoryFyeDate: record.company.statutoryFyeDate || null,
+          directorFyeDate: record.company.directorFyeDate || null,
           paidAt: record.paidAt,
           circulateDeadline: record.circulateDeadline,
           lastDateToLodge: record.lastDateToLodge,
@@ -727,13 +733,15 @@ export class CalendarController {
       lodgedOn: formatOrNull(event.extendedProps.lodgedOn),
       incorporatedAt: formatOrNull(event.extendedProps.incorporatedAt),
       fyeDate: formatOrNull(event.extendedProps.fyeDate),
+      statutoryFyeDate: formatOrNull(event.extendedProps.statutoryFyeDate),
+      directorFyeDate: formatOrNull(event.extendedProps.directorFyeDate),
       paidAt: formatOrNull(event.extendedProps.paidAt),
       circulateDeadline: formatOrNull(event.extendedProps.circulateDeadline),
       lastDateToLodge: formatOrNull(event.extendedProps.lastDateToLodge),
-      position: this.getPopoverPosition(jsEvent),
       fyeClassification: event.extendedProps.fyeClassification ?? null,
       fyeClassificationLabel: event.extendedProps.fyeClassificationLabel ?? null,
       monthsFromIncorporation: event.extendedProps.monthsFromIncorporation ?? null,
+      position: this.getPopoverPosition(jsEvent),
     }
   }
 
@@ -1000,6 +1008,10 @@ export class CalendarController {
     const isMalay = this.language.isMalay()
     return {
       firstFye: isMalay ? "Tahun Kewangan Pertama" : "First FYE",
+      directorSet: isMalay ? "Tetapan Syarikat" : "Company-Set",
+      statutory: isMalay ? "Statutori" : "Statutory",
+      statutoryFyeDate: isMalay ? "FYE Statutori" : "Statutory FYE",
+      directorFyeDate: isMalay ? "FYE Pengarah" : "Director FYE",
       lodgedOn: isMalay ? "Tarikh Diserah Simpan" : "Lodged On",
       incorporatedAt: isMalay ? "Tarikh Penubuhan" : "Incorporated Date",
       fyeDate: isMalay ? "Tarikh FYE" : "FYE Date",
@@ -1217,13 +1229,14 @@ export class CalendarController {
 
   private classifyFirstFye(
     incorporatedAt: string | null | undefined,
-    fyeDate: string
+    fyeDate: string,
+    isFirst: boolean
   ): {
     fyeClassification: FyeDateClassification | null
     fyeClassificationLabel: string | null
     monthsFromIncorporation: number | null
   } {
-    if (!incorporatedAt) {
+    if (!isFirst || !incorporatedAt) {
       return {
         fyeClassification: null,
         fyeClassificationLabel: null,
@@ -1250,8 +1263,8 @@ export class CalendarController {
       return {
         fyeClassification: "director_set",
         fyeClassificationLabel: isMalay
-          ? `Ditetapkan oleh Syarikat (< 18 bulan dari tarikh penubuhan)`
-          : `Set by Company (< 18 months from incorp date)`,
+          ? "Ditetapkan oleh Pengarah (< 17 bulan dari tarikh penubuhan)"
+          : "Director-set (< 17 months from incorp date)",
         monthsFromIncorporation: displayMonths,
       }
     }
@@ -1260,8 +1273,8 @@ export class CalendarController {
       return {
         fyeClassification: "statutory_18m",
         fyeClassificationLabel: isMalay
-          ? `Statutori 18 bulan dari tarikh penubuhan (FYE Pertama)`
-          : `Statutory 18 months from incorp date (First FYE)`,
+          ? "Statutori 18 bulan dari tarikh penubuhan (FYE Pertama)"
+          : "Statutory 18 months from incorp date (First FYE)",
         monthsFromIncorporation: displayMonths,
       }
     }
