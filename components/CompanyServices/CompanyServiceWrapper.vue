@@ -135,9 +135,8 @@
             </div>
 
             <ActionTray
-              v-if="controller.showGeneratedDocument(props.pdfUrl)"
               :is-lock-position="true"
-              :actions="controller.actionTrayElements"
+              :actions="controller.getActionTrayElements(props.pdfUrl, props.filename)"
             />
           </div>
         </template>
