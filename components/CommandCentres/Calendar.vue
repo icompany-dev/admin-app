@@ -180,7 +180,10 @@
             <h4 class="company-name">
               {{ controller.activeDetail.value.companyName }}
               &nbsp;
-              <NuxtLink :to="`/sdnbhds/${controller.activeDetail.value.id}`">
+              <NuxtLink
+                :to="`/sdnbhds/${controller.activeDetail.value.id}`"
+                target="_blank"
+              >
                 <i class="fa-regular fa-arrow-up-right-from-square"></i>
               </NuxtLink>
             </h4>
@@ -255,7 +258,10 @@
           <div class="popover-header">
             <h4 class="company-name">
               {{ controller.activeFinancialPeriodDetail.value.companyName }} SDN BHD &nbsp;
-              <NuxtLink :to="`/sdnbhds/${controller.activeFinancialPeriodDetail.value.id}`">
+              <NuxtLink
+                :to="`/sdnbhds/${controller.activeFinancialPeriodDetail.value.id}`"
+                target="_blank"
+              >
                 <i class="fa-regular fa-arrow-up-right-from-square"></i>
               </NuxtLink>
             </h4>
