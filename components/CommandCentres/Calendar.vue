@@ -289,6 +289,13 @@
             >
               {{ controller.financialPeriodDetailLabels.firstFye }}
             </span>
+            <span
+              v-if="controller.activeFinancialPeriodDetail.value.paymentStatus === 'paid'"
+              class="status-badge"
+              :class="`status-badge--${controller.activeFinancialPeriodDetail.value.paymentStatus}`"
+            >
+              {{ controller.detailLabels.paid }} {{ controller.activeFinancialPeriodDetail.value.paidAt }}
+            </span>
           </div>
 
           <dl class="detail-list">
@@ -299,6 +306,13 @@
               <dt>{{ controller.financialPeriodDetailLabels.lodgedOn }}</dt>
               <dd>{{ controller.activeFinancialPeriodDetail.value.lodgedOn }}</dd>
             </div> -->
+            <div
+              v-if="controller.activeFinancialPeriodDetail.value.incorporatedAt"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.incorporatedAt }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.incorporatedAt }}</dd>
+            </div>
             <div
               v-if="controller.activeFinancialPeriodDetail.value.fyeDate"
               class="detail-row"
@@ -321,14 +335,6 @@
             >
               <dt>{{ controller.financialPeriodDetailLabels.lastDateToLodge }}</dt>
               <dd class="deadline-text">{{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}</dd>
-            </div>
-
-            <div
-              v-if="controller.activeFinancialPeriodDetail.value.incorporatedAt"
-              class="detail-row"
-            >
-              <dt>{{ controller.financialPeriodDetailLabels.incorporatedAt }}</dt>
-              <dd>{{ controller.activeFinancialPeriodDetail.value.incorporatedAt }}</dd>
             </div>
           </dl>
         </div>

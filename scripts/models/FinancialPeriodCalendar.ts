@@ -98,6 +98,7 @@ export class FinancialPeriodCalendarItemCompany {
   name: string = ""
   isFirst: boolean = false
   incorporatedAt: string = ""
+  paidAt: string = ""
 
   constructor(data: any | null = null) {
     if (!data) {
@@ -116,6 +117,7 @@ export class FinancialPeriodCalendarItemCompany {
     this.name = data.name ?? ""
     this.isFirst = data.is_first ? data.is_first === "1" : false
     this.incorporatedAt = data.incorporated_at ?? ""
+    this.paidAt = data.paid_at ?? ""
   }
 
   clone(data: FinancialPeriodCalendarItemCompany): void {
@@ -123,5 +125,6 @@ export class FinancialPeriodCalendarItemCompany {
     this.name = data.name
     this.isFirst = data.isFirst
     this.incorporatedAt = data.incorporatedAt
+    this.paidAt = data.paidAt
   }
 }

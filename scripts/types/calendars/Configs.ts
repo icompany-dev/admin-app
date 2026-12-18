@@ -119,12 +119,14 @@ export interface FinancialPeriodDetail {
   companyName: string
   eventType: FinancialPeriodEventType
   displayStatus: FinancialPeriodDisplayStatus
+  paymentStatus: "paid" | "unpaid"
   eventLabel: string
   isFirst: boolean
   isLodged: boolean
   lodgedOn: string | null
   incorporatedAt: string | null
   fyeDate: string | null
+  paidAt: string | null
   circulateDeadline: string | null
   lastDateToLodge: string | null
   position: {
@@ -138,10 +140,12 @@ export interface NormalizedFinancialPeriodEvent {
   company: FinancialPeriodCalendarItemCompany
   eventType: FinancialPeriodEventType
   displayStatus: FinancialPeriodDisplayStatus
+  paymentStatus: "paid" | "unpaid"
   date: string // YYYY-MM-DD
   fyeDate: string
   circulateDeadline: string
   lastDateToLodge: string
   isLodged: boolean
   lodgedOn: string | null
+  paidAt: string
 }

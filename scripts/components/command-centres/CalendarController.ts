@@ -54,7 +54,7 @@ export class CalendarController {
 
   calendarMode: Ref<CalendarMode> = ref<CalendarMode>("annual_return")
   selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
-  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("lodge_due")
+  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("paid")
 
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
@@ -476,17 +476,21 @@ export class CalendarController {
         const matchedDoc = this.findMyDataFinancialStatementDoc(company.id, fyeDate, lastDateToLodge)
         const parsedLodgedDate = matchedDoc ? this.parseDocumentDate(matchedDoc.documentDate) : null
         const isLodged = Boolean(matchedDoc)
+        const paidAt = company.paidAt
+        const paymentStatus = !StringUtil.isNullOrEmpty(company.paidAt) ? "paid" : "unpaid"
 
         events.push({
           company,
           eventType,
           displayStatus: isLodged ? "lodged" : eventType,
+          paymentStatus: paymentStatus,
           date: dateStr,
           fyeDate,
           circulateDeadline,
           lastDateToLodge,
           isLodged,
           lodgedOn: parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null,
+          paidAt,
         })
       }
 
@@ -604,7 +608,12 @@ export class CalendarController {
     const events: EventInput[] = []
 
     this.normalizedFinancialPeriodRecords.value.forEach((record) => {
-      if (filter !== "all" && filter !== record.displayStatus) return
+      if (filter === "paid") {
+        if (record.paymentStatus !== "paid") return
+      } else if (filter !== "all" && filter !== record.displayStatus) {
+        return
+      }
+
       if (!this.matchesSearch(record.company.name)) return
       if (!this.isDateInActiveMonth(record.date)) return
 
@@ -626,6 +635,7 @@ export class CalendarController {
           companyName: record.company.name,
           eventType: record.eventType,
           displayStatus: record.displayStatus,
+          paymentStatus: record.paymentStatus,
           eventLabel: record.isLodged
             ? this.language.isMalay()
               ? "Telah Diserah Simpan"
@@ -636,6 +646,7 @@ export class CalendarController {
           lodgedOn: record.lodgedOn,
           incorporatedAt: record.company.incorporatedAt || null,
           fyeDate: record.fyeDate,
+          paidAt: record.paidAt,
           circulateDeadline: record.circulateDeadline,
           lastDateToLodge: record.lastDateToLodge,
         },
@@ -703,12 +714,14 @@ export class CalendarController {
       companyName: event.extendedProps.companyName,
       eventType: event.extendedProps.eventType,
       displayStatus: event.extendedProps.displayStatus,
+      paymentStatus: event.extendedProps.paymentStatus,
       eventLabel: event.extendedProps.eventLabel,
       isFirst: Boolean(event.extendedProps.isFirst),
       isLodged: Boolean(event.extendedProps.isLodged),
       lodgedOn: formatOrNull(event.extendedProps.lodgedOn),
       incorporatedAt: formatOrNull(event.extendedProps.incorporatedAt),
       fyeDate: formatOrNull(event.extendedProps.fyeDate),
+      paidAt: formatOrNull(event.extendedProps.paidAt),
       circulateDeadline: formatOrNull(event.extendedProps.circulateDeadline),
       lastDateToLodge: formatOrNull(event.extendedProps.lastDateToLodge),
       position: this.getPopoverPosition(jsEvent),
@@ -825,6 +838,10 @@ export class CalendarController {
     return this.buildFinancialPeriodEventsForFilter("lodged").length
   }
 
+  get fpPaidCount(): number {
+    return this.buildFinancialPeriodEventsForFilter("paid").length
+  }
+
   get fyeEndCount(): number {
     return this.buildFinancialPeriodEventsForFilter("fye_end").length
   }
@@ -893,6 +910,11 @@ export class CalendarController {
         key: "lodged",
         label: isMalay ? "Telah Diserah Simpan" : "Lodged",
         count: this.fpLodgedCount,
+      },
+      {
+        key: "paid",
+        label: isMalay ? "Bayaran Diterima" : "Payment Received",
+        count: this.fpPaidCount,
       },
       {
         key: "fye_end",
@@ -974,6 +996,7 @@ export class CalendarController {
       fyeDate: isMalay ? "Tarikh FYE" : "FYE Date",
       circulateDeadline: isMalay ? "Tarikh Akhir Edaran" : "Circulate Deadline",
       lastDateToLodge: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Lodge",
+      paymentDate: isMalay ? "Status Bayaran" : "Payment Status",
     }
   }
 
