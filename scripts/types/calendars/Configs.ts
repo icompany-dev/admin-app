@@ -1,5 +1,6 @@
 import type { AnnualReturnCalendarItemCompany } from "~/scripts/models/AnnualReturnCalendar"
 import type { CalendarRecordStatus, FinancialPeriodDisplayStatus, FinancialPeriodEventType } from "./CalendarTypes"
+import type { FinancialPeriodCalendarItemCompany } from "~/scripts/models/FinancialPeriodCalendar"
 
 export interface StatusVisualConfig {
   groupId: string
@@ -131,4 +132,16 @@ export interface FinancialPeriodDetail {
     left: number
     placement: "top" | "bottom"
   }
+}
+
+export interface NormalizedFinancialPeriodEvent {
+  company: FinancialPeriodCalendarItemCompany
+  eventType: FinancialPeriodEventType
+  displayStatus: FinancialPeriodDisplayStatus
+  date: string // YYYY-MM-DD
+  fyeDate: string
+  circulateDeadline: string
+  lastDateToLodge: string
+  isLodged: boolean
+  lodgedOn: string | null
 }

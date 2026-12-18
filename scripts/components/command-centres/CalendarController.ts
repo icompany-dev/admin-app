@@ -26,6 +26,7 @@ import {
   type AnnualReturnDetail,
   type FinancialPeriodDetail,
   type DateContextMenu,
+  type NormalizedFinancialPeriodEvent,
 } from "~/scripts/types/calendars/Configs"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
@@ -40,18 +41,6 @@ type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
 type EventHoverArg = Parameters<NonNullable<CalendarOptions["eventMouseEnter"]>>[0]
 
-interface NormalizedFinancialPeriodEvent {
-  company: FinancialPeriodCalendarItemCompany
-  eventType: FinancialPeriodEventType
-  displayStatus: FinancialPeriodDisplayStatus
-  date: string // YYYY-MM-DD
-  fyeDate: string
-  circulateDeadline: string
-  lastDateToLodge: string
-  isLodged: boolean
-  lodgedOn: string | null
-}
-
 export class CalendarController {
   dayjs = useDayjs()
   time = useLocalTime()
@@ -65,7 +54,7 @@ export class CalendarController {
 
   calendarMode: Ref<CalendarMode> = ref<CalendarMode>("annual_return")
   selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
-  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("all")
+  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("lodge_due")
 
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
