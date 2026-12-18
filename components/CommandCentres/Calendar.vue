@@ -15,7 +15,6 @@
 
     <div class="calendar-toolbar-controls">
       <div class="calendar-controls-left">
-        <!-- Mode Toggle -->
         <div
           class="calendar-mode-toggle"
           role="tablist"
@@ -34,7 +33,6 @@
           </button>
         </div>
 
-        <!-- Annual Return Filter Bar -->
         <div
           v-if="controller.calendarMode.value === 'annual_return'"
           class="calendar-filter-bar"
@@ -59,7 +57,6 @@
           </button>
         </div>
 
-        <!-- Financial Period Filter Bar -->
         <div
           v-else
           class="calendar-filter-bar"
@@ -221,8 +218,7 @@
         >
           <div class="popover-header">
             <h4 class="company-name">
-              {{ controller.activeFinancialPeriodDetail.value.companyName }}
-              &nbsp;
+              {{ controller.activeFinancialPeriodDetail.value.companyName }} SDN BHD &nbsp;
               <NuxtLink :to="`/sdnbhds/${controller.activeFinancialPeriodDetail.value.id}`">
                 <i class="fa-regular fa-arrow-up-right-from-square"></i>
               </NuxtLink>
@@ -241,7 +237,7 @@
           <div class="fp-popover-badges">
             <span
               class="status-badge"
-              :class="`status-badge--${controller.activeFinancialPeriodDetail.value.eventType}`"
+              :class="`status-badge--${controller.activeFinancialPeriodDetail.value.displayStatus}`"
             >
               {{ controller.activeFinancialPeriodDetail.value.eventLabel }}
             </span>
@@ -254,6 +250,13 @@
           </div>
 
           <dl class="detail-list">
+            <!-- <div
+              v-if="controller.activeFinancialPeriodDetail.value.lodgedOn"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.lodgedOn }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.lodgedOn }}</dd>
+            </div> -->
             <div
               v-if="controller.activeFinancialPeriodDetail.value.fyeDate"
               class="detail-row"

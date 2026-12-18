@@ -1,5 +1,5 @@
 import type { AnnualReturnCalendarItemCompany } from "~/scripts/models/AnnualReturnCalendar"
-import type { CalendarRecordStatus, FinancialPeriodEventType } from "./CalendarTypes"
+import type { CalendarRecordStatus, FinancialPeriodDisplayStatus, FinancialPeriodEventType } from "./CalendarTypes"
 
 export interface StatusVisualConfig {
   groupId: string
@@ -16,7 +16,7 @@ export const STATUS_CONFIG: Record<CalendarRecordStatus, StatusVisualConfig> = {
     color: "#dbeafe",
     contrastColor: "#1e3a8a",
     className: "ar-lodged",
-    showDeadlineMarker: false, // Lodged items show only on anniversary date
+    showDeadlineMarker: false,
     deadlinePrefix: "LODGED FOR",
   },
   paid: {
@@ -74,7 +74,7 @@ export interface DateContextMenu {
 }
 
 export const FINANCIAL_PERIOD_CONFIG: Record<
-  FinancialPeriodEventType,
+  FinancialPeriodDisplayStatus,
   {
     groupId: string
     color: string
@@ -83,24 +83,31 @@ export const FINANCIAL_PERIOD_CONFIG: Record<
     prefix: string
   }
 > = {
+  lodged: {
+    groupId: "fp-lodged",
+    color: "#dbeafe",
+    contrastColor: "#1e3a8a",
+    className: "fp-lodged",
+    prefix: "LODGED:",
+  },
   fye_end: {
     groupId: "fye-end",
-    color: "#7C3AED",
-    contrastColor: "#4c1d95", // Dark violet for #f5f3ff pastel background
+    color: "#f5f3ff",
+    contrastColor: "#4c1d95",
     className: "fp-fye-end",
     prefix: "FYE:",
   },
   circulate_due: {
     groupId: "fye-circulate-due",
-    color: "#D97706",
-    contrastColor: "#92400e", // Dark amber for #fffbeb pastel background
+    color: "#fffbeb",
+    contrastColor: "#92400e",
     className: "fp-circulate-due",
     prefix: "CIRCULATE DUE:",
   },
   lodge_due: {
     groupId: "fye-lodge-due",
-    color: "#DC2626",
-    contrastColor: "#991b1b", // Dark red for #fef2f2 pastel background
+    color: "#fef2f2",
+    contrastColor: "#991b1b",
     className: "fp-lodge-due",
     prefix: "LODGE DUE:",
   },
@@ -110,8 +117,11 @@ export interface FinancialPeriodDetail {
   id: string
   companyName: string
   eventType: FinancialPeriodEventType
+  displayStatus: FinancialPeriodDisplayStatus
   eventLabel: string
   isFirst: boolean
+  isLodged: boolean
+  lodgedOn: string | null
   incorporatedAt: string | null
   fyeDate: string | null
   circulateDeadline: string | null

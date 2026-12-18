@@ -14,6 +14,7 @@ import { SelectOption } from "~/scripts/types/SelectOption"
 import type {
   CalendarMode,
   CalendarRecordStatus,
+  FinancialPeriodDisplayStatus,
   FinancialPeriodEventType,
   FinancialPeriodFilter,
   PaymentFilter,
@@ -42,10 +43,13 @@ type EventHoverArg = Parameters<NonNullable<CalendarOptions["eventMouseEnter"]>>
 interface NormalizedFinancialPeriodEvent {
   company: FinancialPeriodCalendarItemCompany
   eventType: FinancialPeriodEventType
+  displayStatus: FinancialPeriodDisplayStatus
   date: string // YYYY-MM-DD
   fyeDate: string
   circulateDeadline: string
   lastDateToLodge: string
+  isLodged: boolean
+  lodgedOn: string | null
 }
 
 export class CalendarController {
@@ -310,6 +314,35 @@ export class CalendarController {
     return item instanceof CompanyAnnualReturnRequest ? item : new CompanyAnnualReturnRequest(item)
   }
 
+  private findMyDataFinancialStatementDoc(
+    companyId: string,
+    fyeDate: string,
+    lastDateToLodge: string
+  ): MyDataDocument | undefined {
+    const record = this.myDataRecords.value[companyId] ?? null
+    if (!record) return undefined
+
+    const cycleStart = this.dayjs(fyeDate).startOf("day")
+    const cycleMaxEnd = this.dayjs(lastDateToLodge).add(60, "days").endOf("day")
+
+    return record.documents.find((d: MyDataDocument) => {
+      const parsedDocDate = this.parseDocumentDate(d.documentDate)
+      if (!parsedDocDate) return false
+
+      const isFinancialStatementDoc =
+        StringUtil.contains(d.formType, "557") ||
+        StringUtil.contains(d.formType, "FS-MPERS") ||
+        StringUtil.contains(d.formType, "FS-MFRS") ||
+        StringUtil.contains(d.formDescription, "annual report") ||
+        StringUtil.contains(d.formDescription, "financial statement")
+
+      if (!isFinancialStatementDoc) return false
+
+      const docTime = parsedDocDate.startOf("day").valueOf()
+      return docTime >= cycleStart.valueOf() && docTime <= cycleMaxEnd.valueOf()
+    })
+  }
+
   private resolveCompanyStatus(
     company: AnnualReturnCalendarItemCompany,
     bucket: "paid" | "unpaid",
@@ -450,14 +483,20 @@ export class CalendarController {
 
       const pushEvent = (company: FinancialPeriodCalendarItemCompany, eventType: FinancialPeriodEventType) => {
         const { fyeDate, circulateDeadline, lastDateToLodge } = this.deduceFinancialPeriodDates(eventType, dateStr)
+        const matchedDoc = this.findMyDataFinancialStatementDoc(company.id, fyeDate, lastDateToLodge)
+        const parsedLodgedDate = matchedDoc ? this.parseDocumentDate(matchedDoc.documentDate) : null
+        const isLodged = Boolean(matchedDoc)
 
         events.push({
           company,
           eventType,
+          displayStatus: isLodged ? "lodged" : eventType,
           date: dateStr,
           fyeDate,
           circulateDeadline,
           lastDateToLodge,
+          isLodged,
+          lodgedOn: parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null,
         })
       }
 
@@ -575,12 +614,12 @@ export class CalendarController {
     const events: EventInput[] = []
 
     this.normalizedFinancialPeriodRecords.value.forEach((record) => {
-      if (filter !== "all" && filter !== record.eventType) return
+      if (filter !== "all" && filter !== record.displayStatus) return
       if (!this.matchesSearch(record.company.name)) return
       if (!this.isDateInActiveMonth(record.date)) return
 
-      const cfg = FINANCIAL_PERIOD_CONFIG[record.eventType]
-      const key = `fp-${record.eventType}-${record.company.id}-${record.date}`
+      const cfg = FINANCIAL_PERIOD_CONFIG[record.displayStatus]
+      const key = `fp-${record.displayStatus}-${record.company.id}-${record.date}`
 
       events.push({
         id: key,
@@ -596,8 +635,15 @@ export class CalendarController {
           companyId: record.company.id,
           companyName: record.company.name,
           eventType: record.eventType,
-          eventLabel: this.formatFinancialPeriodEventLabel(record.eventType),
+          displayStatus: record.displayStatus,
+          eventLabel: record.isLodged
+            ? this.language.isMalay()
+              ? "Telah Diserah Simpan"
+              : "Lodged"
+            : this.formatFinancialPeriodEventLabel(record.eventType),
           isFirst: record.company.isFirst,
+          isLodged: record.isLodged,
+          lodgedOn: record.lodgedOn,
           incorporatedAt: record.company.incorporatedAt || null,
           fyeDate: record.fyeDate,
           circulateDeadline: record.circulateDeadline,
@@ -656,8 +702,11 @@ export class CalendarController {
       id: event.extendedProps.companyId,
       companyName: event.extendedProps.companyName,
       eventType: event.extendedProps.eventType,
+      displayStatus: event.extendedProps.displayStatus,
       eventLabel: event.extendedProps.eventLabel,
       isFirst: Boolean(event.extendedProps.isFirst),
+      isLodged: Boolean(event.extendedProps.isLodged),
+      lodgedOn: formatOrNull(event.extendedProps.lodgedOn),
       incorporatedAt: formatOrNull(event.extendedProps.incorporatedAt),
       fyeDate: formatOrNull(event.extendedProps.fyeDate),
       circulateDeadline: formatOrNull(event.extendedProps.circulateDeadline),
@@ -772,6 +821,10 @@ export class CalendarController {
   }
 
   // Financial Period Counts
+  get fpLodgedCount(): number {
+    return this.buildFinancialPeriodEventsForFilter("lodged").length
+  }
+
   get fyeEndCount(): number {
     return this.buildFinancialPeriodEventsForFilter("fye_end").length
   }
@@ -785,7 +838,7 @@ export class CalendarController {
   }
 
   get financialPeriodTotalCount(): number {
-    return this.fyeEndCount + this.circulateDueCount + this.lodgeDueCount
+    return this.fpLodgedCount + this.fyeEndCount + this.circulateDueCount + this.lodgeDueCount
   }
 
   get calendarModeOptions(): Array<{ key: CalendarMode; label: string }> {
@@ -835,6 +888,11 @@ export class CalendarController {
         key: "all",
         label: isMalay ? "Semua" : "All",
         count: this.financialPeriodTotalCount,
+      },
+      {
+        key: "lodged",
+        label: isMalay ? "Telah Diserah Simpan" : "Lodged",
+        count: this.fpLodgedCount,
       },
       {
         key: "fye_end",
@@ -911,6 +969,7 @@ export class CalendarController {
     const isMalay = this.language.isMalay()
     return {
       firstFye: isMalay ? "Tahun Kewangan Pertama" : "First FYE",
+      lodgedOn: isMalay ? "Tarikh Diserah Simpan" : "Lodged On",
       incorporatedAt: isMalay ? "Tarikh Penubuhan" : "Incorporated Date",
       fyeDate: isMalay ? "Tarikh FYE" : "FYE Date",
       circulateDeadline: isMalay ? "Tarikh Akhir Edaran" : "Circulate Deadline",
@@ -1008,12 +1067,18 @@ export class CalendarController {
   }
 
   get companyIdsInMonth(): string[] {
-    const ids = this.annualReturnCalendar.value.items.flatMap((arci: AnnualReturnCalendarItem) => [
+    const arIds = this.annualReturnCalendar.value.items.flatMap((arci: AnnualReturnCalendarItem) => [
       ...arci.companiesPaid.map((c: AnnualReturnCalendarItemCompany) => c.id),
       ...arci.companiesUnpaid.map((c: AnnualReturnCalendarItemCompany) => c.id),
     ])
 
-    return [...new Set(ids)]
+    const fpIds = this.financialPeriodCalendar.value.items.flatMap((fpci: FinancialPeriodCalendarItem) => [
+      ...fpci.fyeEnds.map((c: FinancialPeriodCalendarItemCompany) => c.id),
+      ...fpci.circulateDue.map((c: FinancialPeriodCalendarItemCompany) => c.id),
+      ...fpci.lodgeDue.map((c: FinancialPeriodCalendarItemCompany) => c.id),
+    ])
+
+    return [...new Set([...arIds, ...fpIds].filter(Boolean))]
   }
 
   // Date cell clicked functions
