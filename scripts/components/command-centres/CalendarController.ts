@@ -117,7 +117,13 @@ export class CalendarController {
     const repository = useAdminToDoStore()
     const response = await repository.fetchFyeCalendar(this.filter)
 
-    this.financialPeriodCalendar.value = new FinancialPeriodCalendar(this.startDate.value, this.endDate.value, response)
+    this.financialPeriodCalendar.value = new FinancialPeriodCalendar(
+      this.startDate.value,
+      this.endDate.value,
+      response.data
+    )
+
+    console.log("fp calendar", this.financialPeriodCalendar.value)
   }
 
   async fetchPaidAnnualReturnRequests(force = false): Promise<void> {

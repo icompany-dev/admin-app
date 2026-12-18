@@ -73,7 +73,6 @@ export interface DateContextMenu {
   }
 }
 
-// Configs.ts
 export const FINANCIAL_PERIOD_CONFIG: Record<
   FinancialPeriodEventType,
   {
@@ -86,22 +85,22 @@ export const FINANCIAL_PERIOD_CONFIG: Record<
 > = {
   fye_end: {
     groupId: "fye-end",
-    color: "#7C3AED", // Violet - stands apart from AR green/amber/blue
-    contrastColor: "#FFFFFF",
+    color: "#7C3AED",
+    contrastColor: "#4c1d95", // Dark violet for #f5f3ff pastel background
     className: "fp-fye-end",
     prefix: "FYE:",
   },
   circulate_due: {
     groupId: "fye-circulate-due",
-    color: "#D97706", // Amber
-    contrastColor: "#FFFFFF",
+    color: "#D97706",
+    contrastColor: "#92400e", // Dark amber for #fffbeb pastel background
     className: "fp-circulate-due",
     prefix: "CIRCULATE DUE:",
   },
   lodge_due: {
     groupId: "fye-lodge-due",
-    color: "#DC2626", // Red
-    contrastColor: "#FFFFFF",
+    color: "#DC2626",
+    contrastColor: "#991b1b", // Dark red for #fef2f2 pastel background
     className: "fp-lodge-due",
     prefix: "LODGE DUE:",
   },
