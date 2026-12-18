@@ -170,6 +170,34 @@
     }
   }
 
+  .calendar-month-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    .month-year-select {
+      padding: 0.38rem 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #111827;
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+      &:hover {
+        border-color: #9ca3af;
+      }
+
+      &:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+      }
+    }
+  }
+
   .calendar-filter-bar {
     display: flex;
     flex-wrap: wrap;

@@ -82,6 +82,42 @@
         </div>
       </div>
 
+      <!-- <div class="calendar-month-jump">
+        <select
+          class="month-year-select"
+          :value="controller.selectedMonth"
+          aria-label="Select month"
+          @change="
+            controller.onMonthYearChanged(Number(($event.target as HTMLSelectElement).value), controller.selectedYear)
+          "
+        >
+          <option
+            v-for="m in controller.monthOptions"
+            :key="m.value"
+            :value="m.value"
+          >
+            {{ m.label }}
+          </option>
+        </select>
+
+        <select
+          class="month-year-select"
+          :value="controller.selectedYear"
+          aria-label="Select year"
+          @change="
+            controller.onMonthYearChanged(controller.selectedMonth, Number(($event.target as HTMLSelectElement).value))
+          "
+        >
+          <option
+            v-for="y in controller.yearOptions"
+            :key="y"
+            :value="y"
+          >
+            {{ y }}
+          </option>
+        </select>
+      </div> -->
+
       <div class="calendar-search-box">
         <input
           :value="controller.searchQuery.value"

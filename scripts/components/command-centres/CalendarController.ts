@@ -1121,4 +1121,65 @@ export class CalendarController {
       addLodgement: isMalay ? "Tambah Serah Simpan SSM" : "Add Lodgement to SSM",
     }
   }
+
+  // Add these getters & handlers inside CalendarController
+
+  get selectedYear(): number {
+    if (this.activeMonthKey.value) {
+      return Number(this.activeMonthKey.value.split("-")[0])
+    }
+    return this.dayjs().year()
+  }
+
+  get selectedMonth(): number {
+    if (this.activeMonthKey.value) {
+      return Number(this.activeMonthKey.value.split("-")[1])
+    }
+    return this.dayjs().month() + 1 // 1-12
+  }
+
+  get monthOptions(): Array<{ value: number; label: string }> {
+    const isMalay = this.language.isMalay()
+    const en = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ]
+    const ms = [
+      "Januari",
+      "Februari",
+      "Mac",
+      "April",
+      "Mei",
+      "Jun",
+      "Julai",
+      "Ogos",
+      "September",
+      "Oktober",
+      "November",
+      "Disember",
+    ]
+    const names = isMalay ? ms : en
+    return names.map((label, idx) => ({ value: idx + 1, label }))
+  }
+
+  get yearOptions(): number[] {
+    const currentYear = this.dayjs().year()
+    // Range from 3 years back to 3 years forward (adjust as needed)
+    return Array.from({ length: 7 }, (_, i) => currentYear - 3 + i)
+  }
+
+  onMonthYearChanged(month: number, year: number): void {
+    const paddedMonth = String(month).padStart(2, "0")
+    this.jumpToDate(`${year}-${paddedMonth}-01`)
+  }
 }
