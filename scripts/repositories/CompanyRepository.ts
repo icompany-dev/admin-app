@@ -148,4 +148,13 @@ export class CompanyRepository extends Repository<Company> {
       throw error
     }
   }
+
+  async fetchForSdnbhdPages(filter: Filter): Promise<any> {
+    try {
+      const response = this.get<any>(`api/sdnbhds/dashboard?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }

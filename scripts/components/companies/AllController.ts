@@ -16,6 +16,8 @@ export class AllController {
 
   emitEvents: any | null = null
 
+  sdnbhdRefs: Record<string, any> = {}
+
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -24,27 +26,38 @@ export class AllController {
     this.tableDataFetcher.value.filter.orderBy = "name"
     this.tableDataFetcher.value.filter.sortOrder = "asc"
 
-    this.tableDataFetcher.value.fetchData()
+    this.filter.value = new Filter()
+
+    // this.tableDataFetcher.value.fetchData()
+  }
+
+  setSdnbhdRef(startsWith: string, ref: any): void {
+    this.sdnbhdRefs[startsWith] = ref
   }
 
   async setSearch(searchText: string): Promise<void> {
     this.tableDataFetcher.value.filter.searchText = searchText
-    await this.tableDataFetcher.value.fetchData()
+    this.filter.value.searchText = searchText
+
+    console.log("yes?")
+    // await this.tableDataFetcher.value.fetchData()
   }
 
   async setSortOrder(sortOrder: string): Promise<void> {
     this.tableDataFetcher.value.filter.sortOrder = sortOrder
-    await this.tableDataFetcher.value.fetchData()
+    this.filter.value.sortOrder = sortOrder
+    // await this.tableDataFetcher.value.fetchData()
   }
 
   async setIsIncludeDemo(isIncludeDemo: boolean): Promise<void> {
     this.tableDataFetcher.value.filter.includeTestAccount = isIncludeDemo
-    await this.tableDataFetcher.value.fetchData()
+    this.filter.value.includeTestAccount = isIncludeDemo
+    // await this.tableDataFetcher.value.fetchData()
   }
 
   async setSelectedStartWith(selectedStartWith: string): Promise<void> {
     this.tableDataFetcher.value.filter.startsWith = selectedStartWith
-    await this.tableDataFetcher.value.fetchData()
+    // await this.tableDataFetcher.value.fetchData()
   }
 
   async setIsOverdueAnnualReturn(isOverdueAnnualReturn: boolean): Promise<void> {
@@ -56,7 +69,9 @@ export class AllController {
       this.tableDataFetcher.value.filter.orderBy = "name"
       this.tableDataFetcher.value.filter.sortOrder = "asc"
     }
-    await this.tableDataFetcher.value.fetchData()
+
+    this.filter.value = this.tableDataFetcher.value.filter
+    // await this.tableDataFetcher.value.fetchData()
   }
 
   async goToPage(page: number): Promise<void> {
@@ -73,6 +88,22 @@ export class AllController {
 
   onCompanyUnselected(): void {
     this.selectedCompanyId.value = ""
+  }
+
+  onExpanded(startsWith: string): void {
+    let keys = Object.keys(this.sdnbhdRefs)
+
+    keys.forEach((k: string) => {
+      if (k === startsWith) {
+        return
+      }
+
+      if (!this.sdnbhdRefs[k]) {
+        return
+      }
+
+      this.sdnbhdRefs[k].onCollapseClicked()
+    })
   }
 
   // getters
@@ -106,5 +137,19 @@ export class AllController {
 
   get isShowSelectedSdnBhd(): boolean {
     return !StringUtil.isNullOrEmpty(this.selectedCompanyId.value)
+  }
+
+  get alphabetsList(): string[] {
+    let alphabets = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i))
+
+    if (this.filter.value.sortOrder === "desc") {
+      let range = alphabets.sort((a, b) => {
+        return b.localeCompare(a)
+      })
+
+      return [...range, "#", "SO"]
+    }
+
+    return [...alphabets, "#", "SO"]
   }
 }
