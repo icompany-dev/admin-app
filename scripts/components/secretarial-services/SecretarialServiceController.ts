@@ -34,6 +34,8 @@ export abstract class SecretarialServiceController<T, R> {
   selectedDocumentTarget: Ref<string> = ref<string>(DocumentTargets.TARGET_RECEIPT)
   canCompleteService: Ref<boolean> = ref<boolean>(false)
 
+  generatedDocument = ref<Form | null>(null)
+
   constructor(props: PropsSecretarialService, target: string, emitEvents: any) {
     this.emitEvents = emitEvents
     this.target = target
@@ -61,7 +63,7 @@ export abstract class SecretarialServiceController<T, R> {
     try {
       this.isLoading.value = true
 
-      await Promise.allSettled([this.fetchApplication(), this.fetchPaymentOrder()])
+      await Promise.allSettled([this.fetchApplication(), this.fetchGeneratedDocument(), this.fetchPaymentOrder()])
     } catch (e) {
       if (e instanceof Error) {
         e.isMalay = this.language.isMalay()
@@ -87,6 +89,19 @@ export abstract class SecretarialServiceController<T, R> {
     let repository = usePaymentOrderStore()
     let response = await repository.fetch(this.paymentOrderId.value)
     this.paymentOrder.value = new PaymentOrder(response)
+  }
+
+  async fetchGeneratedDocument(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.applicationId.value) || StringUtil.isNullOrEmpty(this.target)) {
+      return
+    }
+
+    let repository = useFormStore()
+    let response = await repository.fetchByApplication(this.target, this.applicationId.value)
+
+    console.log(response, "generated document response")
+    let data = Array.isArray(response) ? response[0] : response
+    this.generatedDocument.value = data ? new Form(data) : null
   }
 
   onPaymentOrderIdUpdated(id: string): void {
@@ -153,6 +168,7 @@ export abstract class SecretarialServiceController<T, R> {
     this.selectedDocumentTarget.value = target
   }
 
+  // Getters
   get applicationProps(): PropsApplication {
     let props = new PropsApplication("", this.applicationId.value)
 
@@ -161,5 +177,17 @@ export abstract class SecretarialServiceController<T, R> {
     props.isGenerating = this.isGenerating.value
 
     return props
+  }
+
+  get hasGeneratedDocument(): boolean {
+    return !StringUtil.isNullOrEmpty(this.generatedDocument.value?.file?.url ?? "")
+  }
+
+  get generatedDocumentUrl(): string {
+    return this.generatedDocument.value?.file?.url ?? ""
+  }
+
+  get generatedDocumentName(): string {
+    return this.generatedDocument.value?.file?.name ?? ""
   }
 }

@@ -16,6 +16,8 @@ import { Filter } from "~/scripts/library/Filter"
 import { PaymentOrderItem } from "~/scripts/models/PaymentOrderItem"
 import type { PaymentOrderItemMandatory } from "~/scripts/models/PaymentOrderItemMandatory"
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
+import { ItemToPrepare } from "~/scripts/types/ItemToPrepare"
+import { StatutoryFormKeywords } from "~/scripts/constants/StatutoryForms"
 
 export class BankAccountOpeningApplicationController extends ApplicationController<CompanyBankAccountOpening> {
   resolutionsRef: any | null = null
@@ -24,6 +26,13 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
 
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
+
+  editableDocumentDate: Ref<string> = ref<string>("")
+  isEditDocumentDate: Ref<boolean> = ref<boolean>(false)
+  isUpdating: Ref<boolean> = ref<boolean>(false)
+
+  downloadingUrls: Ref<Set<string>> = ref(new Set<string>())
+  downloadedUrls: Ref<Set<string>> = ref(new Set<string>())
 
   addBankAccountRef: any | null = null
 
@@ -66,6 +75,58 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     }
   }
 
+  getBankFormUrl(keywords: string): string {
+    const forms = this.uploadedDocumentChecker.value.documentsAndForms.forms
+
+    const searchTerms = keywords
+      .toLowerCase()
+      .split(",")
+      .map((keyword) => keyword.trim())
+      .filter(Boolean)
+
+    const matchedForms = forms.filter((form) => {
+      if (!form.file?.name || !form.file.url) {
+        return false
+      }
+
+      const fileName = form.file.name.toLowerCase()
+
+      return searchTerms.some((keyword) => {
+        return fileName.includes(keyword)
+      })
+    })
+
+    const orderedForms = ObjectUtil.sort(matchedForms, "createdAt", "desc")
+
+    return orderedForms[0]?.file?.url ?? ""
+  }
+
+  getBankDocumentUrl(keywords: string): string {
+    const documents = this.uploadedDocumentChecker.value.documentsAndForms.documents
+
+    const searchTerms = keywords
+      .toLowerCase()
+      .split(",")
+      .map((keyword) => keyword.trim())
+      .filter(Boolean)
+
+    const matchedDocuments = documents.filter((document) => {
+      if (!document.documentName || !document.fileUrl) {
+        return false
+      }
+
+      const documentName = document.documentName.toLowerCase()
+
+      return searchTerms.some((keyword) => {
+        return documentName.includes(keyword)
+      })
+    })
+
+    const orderedDocuments = ObjectUtil.sort(matchedDocuments, "documentDate", "desc")
+
+    return orderedDocuments[0]?.fileUrl ?? ""
+  }
+
   onPaymentStepClicked(): void {
     this.isShowReceipt.value = true
     this.isShowResolutions.value = false
@@ -87,6 +148,110 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     this.emitEvents("download")
 
     // we need to also download other documents
+  }
+
+  async onItemToPrepareDownloadClick(item: ItemToPrepare): Promise<void> {
+    if (this.downloadingUrls.value.has(item.url) || StringUtil.isNullOrEmpty(item.url)) {
+      return
+    }
+
+    this.downloadingUrls.value.add(item.url)
+
+    try {
+      const response = await fetch(item.url)
+
+      if (!response.ok) {
+        throw new globalThis.Error(`Download failed: ${response.status}`)
+      }
+
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `${item.name || "Document"}.pdf`
+
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+
+      this.downloadedUrls.value.add(item.url)
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 1000)
+    } catch (e) {
+      console.error(e)
+
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        const error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.downloadingUrls.value.delete(item.url)
+    }
+  }
+
+  onEditDocumentDateClicked(): void {
+    const documentDate = this.application.value?.documentDate
+    this.editableDocumentDate.value = documentDate ? this.dayjs(documentDate).format("YYYY-MM-DD") : ""
+    this.isEditDocumentDate.value = true
+  }
+
+  async onSaveDocumentDateClicked(): Promise<void> {
+    if (this.isUpdating.value || !this.application.value) {
+      return
+    }
+
+    if (StringUtil.isNullOrEmpty(this.editableDocumentDate.value)) {
+      const error = new Error()
+      error.isMalay = this.language.isMalay()
+      error.setForIncompleteData()
+      error.handle()
+      return
+    }
+
+    this.isUpdating.value = true
+
+    try {
+      const application = new CompanyBankAccountOpening(this.application.value)
+
+      application.documentDate = this.editableDocumentDate.value
+
+      await application.update(useCompanyBankAccountOpeningStore())
+
+      this.application.value = application
+      this.isEditDocumentDate.value = false
+
+      const toastTitle = this.language.isMalay()
+        ? "Tarikh dokumen berjaya dikemas kini."
+        : "Document date updated successfully."
+
+      const toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      console.error(e)
+
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        const error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdating.value = false
+    }
+  }
+
+  onCancelEditDocumentDateClicked(): void {
+    this.editableDocumentDate.value = ""
+    this.isEditDocumentDate.value = false
   }
 
   async onPrintClicked(): Promise<void> {
@@ -155,6 +320,20 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     return this.application.value?.bankBranch.address ?? "-"
   }
 
+  get resolutionDateLabel(): string {
+    return this.language.isMalay() ? "Resolution Date" : "Resolution Date"
+  }
+
+  get resolutionDate(): string {
+    const documentDate = this.application.value?.documentDate
+
+    if (!documentDate) {
+      return "-"
+    }
+
+    return this.dayjs(documentDate).format("D MMMM YYYY")
+  }
+
   get signatoryList(): any {
     let signatoryList: any = []
     if (this.application.value?.signatories) {
@@ -168,7 +347,6 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     if (this.application.value?.metaData?.online_banking) {
       onlineBanking = this.application.value?.metaData?.online_banking ?? []
     }
-    console.log(this.application.value?.metaData)
     return onlineBanking
   }
 
@@ -184,8 +362,8 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     return this.language.isMalay() ? "Perkara perlu disediakan" : "Items to Prepare"
   }
 
-  get itemsToPrepare(): string[] {
-    let paymentOrderItem = this.paymentOrder.value.items.find((poi: PaymentOrderItem) => {
+  get itemsToPrepare(): ItemToPrepare[] {
+    const paymentOrderItem = this.paymentOrder.value.items.find((poi: PaymentOrderItem) => {
       return poi.targetType === this.target.value && poi.targetId === this.applicationId.value
     })
 
@@ -193,22 +371,59 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
       return []
     }
 
-    let items: string[] = []
+    const items: ItemToPrepare[] = []
+
     paymentOrderItem.mandatories.forEach((poim: PaymentOrderItemMandatory) => {
-      if (StringUtil.contains(poim.serviceName, "bundle of documents")) {
-        items.push("Section 14 - Superform")
-        items.push("Section 15 - Notification of Incorporation")
-        items.push("Section 51 - Register of Members")
-        items.push("Section 58 - Register of Directors")
+      if (
+        StringUtil.contains(poim.serviceName, "bundle of documents") ||
+        StringUtil.contains(poim.serviceName, "statutory documents")
+      ) {
+        const isPurchaseSuperform = paymentOrderItem.optionals.some((poio: PaymentOrderItemOptional) => {
+          return StringUtil.contains(poio.serviceName, "Superform")
+        })
+
+        const statutoryDocuments: ItemToPrepare[] = [
+          new ItemToPrepare({
+            name: "Section 14 - Superform",
+            badges: isPurchaseSuperform ? ["Must Purchase"] : [],
+            url: this.getBankFormUrl(StatutoryFormKeywords.S14),
+            actionId: isPurchaseSuperform ? "ssm-purchase" : "",
+          }),
+          new ItemToPrepare({
+            name: "Section 15 - Notification of Incorporation",
+            url: this.getBankFormUrl(StatutoryFormKeywords.S15),
+          }),
+          new ItemToPrepare({
+            name: "Section 51 - Register of Members",
+            url: this.getBankDocumentUrl(StatutoryFormKeywords.S51),
+          }),
+          new ItemToPrepare({
+            name: "Section 58 - Register of Directors",
+            url: this.getBankDocumentUrl(StatutoryFormKeywords.S58ForBanks),
+          }),
+        ]
+
+        statutoryDocuments.forEach((item) => {
+          if (StringUtil.isNullOrEmpty(item.url)) {
+            item.badges.push("Missing")
+          }
+        })
+
+        items.push(...statutoryDocuments)
       } else {
-        items.push(StringUtil.capitalize(poim.serviceName))
+        items.push(new ItemToPrepare({ name: StringUtil.capitalize(poim.serviceName) }))
       }
     })
 
     paymentOrderItem.optionals.forEach((poio: PaymentOrderItemOptional) => {
-      if (!StringUtil.contains(poio.serviceName, "printed")) {
-        items.push(StringUtil.capitalize(poio.serviceName))
+      if (!StringUtil.contains(poio.serviceName, "printed") && !StringUtil.contains(poio.serviceName, "Superform")) {
+        items.push(new ItemToPrepare({ name: StringUtil.capitalize(poio.serviceName) }))
       }
+    })
+
+    items.forEach((item) => {
+      item.isLoading = this.downloadingUrls.value.has(item.url)
+      item.downloadedOnce = this.downloadedUrls.value.has(item.url)
     })
 
     return items

@@ -17,6 +17,8 @@
       ref="wrapperRef"
       v-if="!controller.isLoading.value"
       v-bind="controller.serviceWrapperProps"
+      :pdf-url="props.pdfUrl"
+      :filename="props.filename"
       @go-to-page="controller.goToPage($event)"
       @back="controller.onBackButtonClicked()"
       @proceed="controller.onProceedClicked()"
@@ -81,6 +83,14 @@
     bankId: {
       type: String,
       required: true,
+    },
+    pdfUrl: {
+      type: String,
+      default: "",
+    },
+    filename: {
+      type: String,
+      default: "",
     },
   })
 

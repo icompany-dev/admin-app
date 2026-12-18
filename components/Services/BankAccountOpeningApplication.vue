@@ -34,6 +34,55 @@
               <br />
               <br />
 
+              <div>
+                <b>{{ controller.resolutionDateLabel }}</b>
+                :
+                <span v-if="!controller.isEditDocumentDate.value">
+                  {{ controller.resolutionDate }}
+                  <span @click="controller.onEditDocumentDateClicked()">
+                    <i class="action-icon fa-solid fa-edit" />
+                  </span>
+                </span>
+                <div
+                  v-if="controller.isEditDocumentDate.value"
+                  class="editable"
+                >
+                  <div class="document-date">
+                    <input
+                      v-model="controller.editableDocumentDate.value"
+                      type="date"
+                      class="form-control"
+                      :disabled="controller.isUpdating.value"
+                    />
+                  </div>
+
+                  <div class="actions">
+                    <span
+                      class="clickable save"
+                      @click="controller.onSaveDocumentDateClicked()"
+                      v-if="!controller.isUpdating.value"
+                    >
+                      <i class="fa-regular fa-save" />
+                    </span>
+                    <span
+                      class="clickable cancel"
+                      @click="controller.onCancelEditDocumentDateClicked()"
+                      v-if="!controller.isUpdating.value"
+                    >
+                      <i class="fa-solid fa-xmark" />
+                    </span>
+                    <span
+                      class="clickable progress"
+                      v-if="controller.isUpdating.value"
+                    >
+                      <i class="fa-solid fa-spinner fa-spin" />
+                    </span>
+                  </div>
+                </div>
+                <br />
+                <br />
+              </div>
+
               <b>{{ controller.bankSignatoriesLabel }}</b>
               <ol>
                 <li v-for="person in controller.signatoryList">
@@ -79,7 +128,7 @@
                     :front="person.identificationFileUrl ?? ''"
                     :back="person.identificationFileAltUrl ?? ''"
                     :file-id="person.identificationFileId ?? null"
-                    :user-id="person.personKey.includes('external') ? '' : person.personKey"
+                    :user-id="person.personKey?.includes('external') ? '' : person.personKey"
                   />
 
                   <br />
@@ -98,7 +147,42 @@
                   v-for="(item, i) in controller.itemsToPrepare"
                   :key="i"
                 >
-                  {{ item }}
+                  <span :class="{ 'text-gray': item.downloadedOnce }">
+                    {{ item.name }}
+                  </span>
+
+                  <span
+                    v-for="badge in item.badges"
+                    class="detail-badge"
+                    :class="{ danger: badge.includes('Missing') }"
+                  >
+                    {{ badge }}
+                  </span>
+
+                  <span
+                    v-if="!StringUtil.isNullOrEmpty(item.url)"
+                    @click="controller.onItemToPrepareDownloadClick(item)"
+                  >
+                    <i
+                      v-if="!item.isLoading"
+                      class="action-icon fa-solid fa-download"
+                    />
+                    <i
+                      v-if="item.isLoading"
+                      class="action-icon fa-duotone fa-loader fa-spin-pulse"
+                    />
+                  </span>
+
+                  <a
+                    v-if="item.actionId === 'ssm-purchase'"
+                    :href="StaticWebsitePath.LITE_SSM_MYDATA"
+                    target="_blank"
+                  >
+                    <i
+                      v-if="!item.isLoading"
+                      class="action-icon fa-solid fa-link"
+                    />
+                  </a>
                 </li>
               </ol>
 
@@ -228,6 +312,7 @@
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
   import type { IPropsApplication } from "~/scripts/props/PropsApplication"
   import { StringUtil } from "~/scripts/utils/String.js"
+  import { StaticWebsitePath } from "~/scripts/constants/StaticWebsitePaths.js"
 
   const props = defineProps<IPropsApplication>()
 
