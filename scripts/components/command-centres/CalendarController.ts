@@ -17,6 +17,7 @@ import type {
   FinancialPeriodDisplayStatus,
   FinancialPeriodEventType,
   FinancialPeriodFilter,
+  FyeDateClassification,
   PaymentFilter,
 } from "~/scripts/types/calendars/CalendarTypes"
 import {
@@ -620,6 +621,8 @@ export class CalendarController {
       const cfg = FINANCIAL_PERIOD_CONFIG[record.displayStatus]
       const key = `fp-${record.displayStatus}-${record.company.id}-${record.date}`
 
+      const firstFyeMeta = this.classifyFirstFye(record.company.incorporatedAt || null, record.fyeDate)
+
       events.push({
         id: key,
         groupId: cfg.groupId,
@@ -649,6 +652,9 @@ export class CalendarController {
           paidAt: record.paidAt,
           circulateDeadline: record.circulateDeadline,
           lastDateToLodge: record.lastDateToLodge,
+          fyeClassification: firstFyeMeta.fyeClassification,
+          fyeClassificationLabel: firstFyeMeta.fyeClassificationLabel,
+          monthsFromIncorporation: firstFyeMeta.monthsFromIncorporation,
         },
       })
     })
@@ -725,6 +731,9 @@ export class CalendarController {
       circulateDeadline: formatOrNull(event.extendedProps.circulateDeadline),
       lastDateToLodge: formatOrNull(event.extendedProps.lastDateToLodge),
       position: this.getPopoverPosition(jsEvent),
+      fyeClassification: event.extendedProps.fyeClassification ?? null,
+      fyeClassificationLabel: event.extendedProps.fyeClassificationLabel ?? null,
+      monthsFromIncorporation: event.extendedProps.monthsFromIncorporation ?? null,
     }
   }
 
@@ -1204,5 +1213,63 @@ export class CalendarController {
   onMonthYearChanged(month: number, year: number): void {
     const paddedMonth = String(month).padStart(2, "0")
     this.jumpToDate(`${year}-${paddedMonth}-01`)
+  }
+
+  private classifyFirstFye(
+    incorporatedAt: string | null | undefined,
+    fyeDate: string
+  ): {
+    fyeClassification: FyeDateClassification | null
+    fyeClassificationLabel: string | null
+    monthsFromIncorporation: number | null
+  } {
+    if (!incorporatedAt) {
+      return {
+        fyeClassification: null,
+        fyeClassificationLabel: null,
+        monthsFromIncorporation: null,
+      }
+    }
+
+    const incorp = this.dayjs(incorporatedAt).startOf("day")
+    const fye = this.dayjs(fyeDate).startOf("day")
+
+    if (!incorp.isValid() || !fye.isValid()) {
+      return {
+        fyeClassification: null,
+        fyeClassificationLabel: null,
+        monthsFromIncorporation: null,
+      }
+    }
+
+    const exactMonths = fye.diff(incorp, "month", true)
+    const displayMonths = Number(exactMonths.toFixed(1))
+    const isMalay = this.language.isMalay()
+
+    if (exactMonths < 17) {
+      return {
+        fyeClassification: "director_set",
+        fyeClassificationLabel: isMalay
+          ? `Ditetapkan oleh Syarikat (< 18 bulan dari tarikh penubuhan)`
+          : `Set by Company (< 18 months from incorp date)`,
+        monthsFromIncorporation: displayMonths,
+      }
+    }
+
+    if (exactMonths >= 17 && exactMonths <= 18) {
+      return {
+        fyeClassification: "statutory_18m",
+        fyeClassificationLabel: isMalay
+          ? `Statutori 18 bulan dari tarikh penubuhan (FYE Pertama)`
+          : `Statutory 18 months from incorp date (First FYE)`,
+        monthsFromIncorporation: displayMonths,
+      }
+    }
+
+    return {
+      fyeClassification: null,
+      fyeClassificationLabel: null,
+      monthsFromIncorporation: displayMonths,
+    }
   }
 }

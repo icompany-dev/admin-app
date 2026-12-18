@@ -1,5 +1,10 @@
 import type { AnnualReturnCalendarItemCompany } from "~/scripts/models/AnnualReturnCalendar"
-import type { CalendarRecordStatus, FinancialPeriodDisplayStatus, FinancialPeriodEventType } from "./CalendarTypes"
+import type {
+  CalendarRecordStatus,
+  FinancialPeriodDisplayStatus,
+  FinancialPeriodEventType,
+  FyeDateClassification,
+} from "./CalendarTypes"
 import type { FinancialPeriodCalendarItemCompany } from "~/scripts/models/FinancialPeriodCalendar"
 
 export interface StatusVisualConfig {
@@ -134,6 +139,9 @@ export interface FinancialPeriodDetail {
     left: number
     placement: "top" | "bottom"
   }
+  fyeClassification: FyeDateClassification | null
+  fyeClassificationLabel: string | null
+  monthsFromIncorporation: number | null
 }
 
 export interface NormalizedFinancialPeriodEvent {

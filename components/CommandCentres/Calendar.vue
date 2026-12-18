@@ -336,6 +336,20 @@
               <dt>{{ controller.financialPeriodDetailLabels.lastDateToLodge }}</dt>
               <dd class="deadline-text">{{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}</dd>
             </div>
+            <div
+              v-if="controller.activeFinancialPeriodDetail.value.fyeClassificationLabel"
+              class="detail-row"
+            >
+              <dt>{{ controller.language.isMalay() ? "Catatan FYE" : "FYE Basis" }}</dt>
+              <dd>
+                <span
+                  class="status-badge"
+                  :class="`status-badge--${controller.activeFinancialPeriodDetail.value.fyeClassification}`"
+                >
+                  {{ controller.activeFinancialPeriodDetail.value.fyeClassificationLabel }}
+                </span>
+              </dd>
+            </div>
           </dl>
         </div>
 
