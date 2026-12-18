@@ -5,6 +5,7 @@ import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import type { IRepositoryStore } from "~/scripts/models/IRepositoryStore"
 import { Invitation } from "~/scripts/models/Invitation"
+import { User } from "~/scripts/models/User"
 import { PropsIdentificationDocumentWatermark } from "~/scripts/props/PropsIdentificationDocumentWatermark"
 import type { PropsInvitationDetail } from "~/scripts/props/PropsInvitationDetail"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
@@ -30,20 +31,32 @@ export abstract class InvitationController {
 
   removeConfirmationRef: any | null = null
   identificationRef: any | null = null
+  userProfileDrawerRef: any | null = null
 
   repository: IRepositoryStore
 
+  isEditName: Ref<boolean> = ref<boolean>(false)
+  newName: Ref<string> = ref<string>("")
+  isUpdatingName: Ref<boolean> = ref<boolean>(false)
+
+  isUpdatingUser: Ref<boolean> = ref<boolean>(false)
+
   language = useLanguage()
+  eventManager = useEventManagerStore()
 
   constructor(props: PropsInvitationDetail, repository: IRepositoryStore, emitEvents: any) {
     this.emitEvents = emitEvents
     this.repository = repository
 
-    this.setDataFromProps(props)
+    // this.setDataFromProps(props)
   }
 
   setIdentificationRef(identificationRef: any | null): void {
     this.identificationRef = identificationRef
+  }
+
+  setUserProfileDrawerRef(userProfileDrawerRef: any): void {
+    this.userProfileDrawerRef = userProfileDrawerRef
   }
 
   abstract setDataFromProps(props: PropsInvitationDetail): Promise<void>
@@ -191,6 +204,96 @@ export abstract class InvitationController {
     }, 500)
   }
 
+  onEditUserClicked(): void {
+    if (!this.userProfileDrawerRef) {
+      return
+    }
+
+    this.userProfileDrawerRef.open()
+  }
+
+  onEditNameClicked(): void {
+    this.newName.value = this.user.name
+
+    this.isEditName.value = true
+  }
+
+  onCancelEditNameClicked(): void {
+    this.isEditName.value = false
+  }
+
+  async onSaveNameClicked(): Promise<void> {
+    if (this.isUpdatingName.value) {
+      return
+    }
+
+    this.isUpdatingName.value = true
+    try {
+      await this.updateUser()
+
+      setTimeout(() => {
+        this.isEditName.value = false
+
+        let toastTitle = this.language.isMalay() ? "Nama telah dikemaskini" : "Name is updated"
+        let toast = new Toast(toastTitle, "")
+        toast.success()
+      }, 500)
+    } finally {
+      this.isUpdatingName.value = false
+    }
+  }
+
+  async updateUser(): Promise<void> {
+    if (this.isUpdatingUser.value) {
+      return
+    }
+
+    this.isUpdatingUser.value = true
+    try {
+      if (StringUtil.isNullOrEmpty(this.user.id)) {
+        // create new???
+        return
+      }
+
+      let user = new User(this.user)
+      user.name = this.newName.value
+
+      let repository = useUserStore()
+      await user.update(repository)
+
+      this.invitation.value.user = new User(user)
+      this.eventManager.setIsUserEdited(true)
+      this.eventManager.setUserInEdit(user)
+
+      // Set timeout
+      setTimeout(() => {
+        this.eventManager.setIsUserEdited(false)
+        this.eventManager.setUserInEdit(null)
+      }, 1000)
+    } catch (e) {
+      //console.error(e) ??
+    } finally {
+      this.isUpdatingUser.value = false
+    }
+  }
+
+  onUserUpdated(): void {
+    let updatedUser = this.eventManager.userInEdit
+
+    if (!updatedUser) {
+      return
+    }
+
+    if (this.invitation.value.user.id === updatedUser.id) {
+      // We only allow update this details for now.
+      if (this.invitation.value.user.name === updatedUser.name) {
+        return
+      }
+
+      this.invitation.value.user = new User(updatedUser)
+    }
+  }
+
   //getters
   get name(): string {
     if (!this.invitation.value.user) {
@@ -206,6 +309,14 @@ export abstract class InvitationController {
       this.invitation.value.user.detail !== null &&
       !StringUtil.isNullOrEmpty(this.invitation.value.user.detail.identification)
     )
+  }
+
+  get user(): User {
+    if (!this.isRegisteredUser) {
+      return new User()
+    }
+
+    return this.invitation.value.user
   }
 
   get email(): string {
