@@ -3,6 +3,14 @@
     position: relative;
     padding-bottom: 50px;
 
+    .generated-document-preview {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      cursor: pointer;
+    }
+
     .service-option-buttons-container {
       &.is-hidden {
         display: none;
@@ -141,7 +149,6 @@
         color: rgba(255, 255, 255, 0.8);
         text-shadow: 0px 0px 8px rgba(255, 255, 255, 0.5);
       }
-
 
       .loader-container {
         color: rgba(255, 255, 255, 0.4);

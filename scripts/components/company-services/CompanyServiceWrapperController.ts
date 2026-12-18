@@ -5,6 +5,7 @@ import { DocumentScaler } from "~/scripts/library/DocumentScaler"
 import { StringUtil } from "~/scripts/utils/String"
 import { PropsServiceWrapper } from "~/scripts/props/PropsServiceWrapper"
 import { CompanyConstants } from "~/scripts/constants/Company"
+import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
 
 export class CompanyServiceWrapperController {
   isDocumentEnlarged = ref<boolean>(false)
@@ -49,6 +50,8 @@ export class CompanyServiceWrapperController {
   eventManager = useEventManagerStore()
 
   resolutionContainerStyle: Ref<string> = ref<string>("")
+
+  isEditingDocument: Ref<boolean> = ref<boolean>(false)
 
   constructor(
     application: any | null,
@@ -206,6 +209,7 @@ export class CompanyServiceWrapperController {
   minimize(applicationData: any): void {
     this.documentViewMode.value = ViewMode.Edit
     this.isDocumentEnlarged.value = false
+    this.isEditingDocument.value = false
     this.serviceWrapperConfig.value.isShowing = false
     this.emitEvents("minimized", applicationData)
   }
@@ -557,5 +561,32 @@ export class CompanyServiceWrapperController {
       this.isDocumentEnlarged.value,
       this.serviceWrapperConfig.value.isInPreviewMode
     )
+  }
+
+  get actionTrayElements(): ActionTrayElement[] {
+    return [
+      new ActionTrayElement("edit-application", this.onEditDocumentClicked.bind(this), {
+        label: new ActionTrayLabel("Edit", "Edit"),
+      }),
+      new ActionTrayElement("download-application", this.onEditDocumentClicked.bind(this), {
+        label: new ActionTrayLabel("Download", "Download"),
+      }),
+      // new ActionTrayElement("download-resolution", this.onEditDocumentClicked.bind(this), {
+      //   label: new ActionTrayLabel("Assign", "Serah"),
+      //   isDisabled: !this.canAssignCosec,
+      // }),
+    ]
+  }
+
+  onEditDocumentClicked(): void {
+    this.isEditingDocument.value = true
+  }
+
+  showGeneratedDocument(pdfUrl?: string): boolean {
+    return !StringUtil.isNullOrEmpty(pdfUrl ?? "") && !this.isEditingDocument.value
+  }
+
+  get editDocumentLabel(): string {
+    return this.language.isMalay() ? "Ubah" : "Edit"
   }
 }

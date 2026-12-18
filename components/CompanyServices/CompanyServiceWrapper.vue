@@ -3,7 +3,23 @@
     class="service-wrapper"
     ref="serviceWrapperRef"
   >
-    <div class="resolution-steps">
+    <div
+      v-if="props.pdfUrl"
+      class="generated-document-preview"
+      @click="controller.handleDocumentClicked()"
+    >
+      <PdfViewer
+        :company-id="props.companyId"
+        :pdf-url="props.pdfUrl"
+        :filename="props.filename ?? ''"
+        :can-zoom="false"
+      />
+    </div>
+
+    <div
+      v-else
+      class="resolution-steps"
+    >
       <div
         v-if="controller.showResolution()"
         ref="resolutionRef"
@@ -97,7 +113,37 @@
         class="document-view"
         :class="{ show: controller.isDocumentEnlarged.value }"
       >
+        <template v-if="controller.showGeneratedDocument(props.pdfUrl)">
+          <div
+            v-if="controller.isDocumentEnlarged.value"
+            class="cosec-service-wrapper show"
+            @click.self="controller.minimize(null)"
+          >
+            <div
+              class="service-wrapper-document"
+              @click.self="controller.minimize(null)"
+            >
+              <div @click.capture.stop>
+                <PdfViewer
+                  :company-id="props.companyId"
+                  :pdf-url="props.pdfUrl ?? ''"
+                  :filename="props.filename ?? ''"
+                  :zoom-level="1"
+                  :can-zoom="false"
+                />
+              </div>
+            </div>
+
+            <ActionTray
+              v-if="controller.showGeneratedDocument(props.pdfUrl)"
+              :is-lock-position="true"
+              :actions="controller.actionTrayElements"
+            />
+          </div>
+        </template>
+
         <ServiceWrapper
+          v-else
           v-bind="controller.serviceWrapperConfig.value"
           @minimize="controller.minimize($event)"
           @make-payment="controller.onMakePayment()"
@@ -109,7 +155,9 @@
 </template>
 
 <script setup lang="ts">
+  import ActionTray from "../ActionTrays/ActionTray.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
+  import PdfViewer from "../DocumentViewers/PdfViewer.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import ServiceWrapper from "@/components/ServiceWrappers/ServiceWrapper.vue"
   import { CompanyServiceWrapperController } from "~/scripts/components/company-services/CompanyServiceWrapperController"
