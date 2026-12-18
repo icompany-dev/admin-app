@@ -11,22 +11,42 @@ import {
 import FullCalendar from "@fullcalendar/vue3"
 import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
 import { SelectOption } from "~/scripts/types/SelectOption"
-import type { CalendarRecordStatus, PaymentFilter } from "~/scripts/types/calendars/CalendarTypes"
+import type {
+  CalendarMode,
+  CalendarRecordStatus,
+  FinancialPeriodEventType,
+  FinancialPeriodFilter,
+  PaymentFilter,
+} from "~/scripts/types/calendars/CalendarTypes"
 import {
-  type StatusVisualConfig,
   STATUS_CONFIG,
+  FINANCIAL_PERIOD_CONFIG,
   type NormalizedCalendarCompany,
   type AnnualReturnDetail,
+  type FinancialPeriodDetail,
   type DateContextMenu,
 } from "~/scripts/types/calendars/Configs"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
 import { StringUtil } from "~/scripts/utils/String"
-import { FinancialPeriodCalendar } from "~/scripts/models/FinancialPeriodCalendar"
+import {
+  FinancialPeriodCalendar,
+  FinancialPeriodCalendarItem,
+  FinancialPeriodCalendarItemCompany,
+} from "~/scripts/models/FinancialPeriodCalendar"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
 type EventHoverArg = Parameters<NonNullable<CalendarOptions["eventMouseEnter"]>>[0]
+
+interface NormalizedFinancialPeriodEvent {
+  company: FinancialPeriodCalendarItemCompany
+  eventType: FinancialPeriodEventType
+  date: string // YYYY-MM-DD
+  fyeDate: string
+  circulateDeadline: string
+  lastDateToLodge: string
+}
 
 export class CalendarController {
   dayjs = useDayjs()
@@ -38,11 +58,16 @@ export class CalendarController {
   endDate: Ref<string> = ref<string>("")
   visibleStartDate: Ref<string> = ref<string>("") // Inclusive FullCalendar grid start (YYYY-MM-DD)
   visibleEndDate: Ref<string> = ref<string>("") // Exclusive FullCalendar grid end (YYYY-MM-DD)
+
+  calendarMode: Ref<CalendarMode> = ref<CalendarMode>("annual_return")
   selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
+  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("all")
+
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
 
   activeDetail: Ref<AnnualReturnDetail | null> = ref<AnnualReturnDetail | null>(null)
+  activeFinancialPeriodDetail: Ref<FinancialPeriodDetail | null> = ref<FinancialPeriodDetail | null>(null)
   isPinned: Ref<boolean> = ref<boolean>(false)
   private closeTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -56,6 +81,7 @@ export class CalendarController {
 
   isFetchingPaidAnnualReturnRequests: Ref<boolean> = ref<boolean>(false)
   paidAnnualReturnRequests = ref<CompanyAnnualReturnRequest[]>([])
+  private hasLoadedPaidRequests = false
 
   dateContextMenu: Ref<DateContextMenu | null> = ref<DateContextMenu | null>(null)
   selectedLodgementDate: Ref<string> = ref<string>("")
@@ -71,12 +97,7 @@ export class CalendarController {
     this.isLoading.value = true
 
     try {
-      // await this.fetchAnnualReturnCalendar()
-      await Promise.all([
-        this.fetchAnnualReturnCalendar(),
-        this.fetchFinancialPeriodCalendar(),
-        // this.fetchPaidAnnualReturnRequests(),
-      ])
+      await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar()])
       await this.fetchMydataDocuments()
     } catch (e) {
       console.error("Failed to fetch calendar data:", e)
@@ -99,12 +120,9 @@ export class CalendarController {
     this.financialPeriodCalendar.value = new FinancialPeriodCalendar(this.startDate.value, this.endDate.value, response)
   }
 
-  async fetchPaidAnnualReturnRequests(): Promise<void> {
-    if (this.paidAnnualReturnRequests.value.length > 0) {
-      return
-    }
-
+  async fetchPaidAnnualReturnRequests(force = false): Promise<void> {
     if (this.isFetchingPaidAnnualReturnRequests.value) return
+    if (this.hasLoadedPaidRequests && !force) return
 
     this.isFetchingPaidAnnualReturnRequests.value = true
     try {
@@ -123,6 +141,7 @@ export class CalendarController {
         "paidAt",
         "asc"
       )
+      this.hasLoadedPaidRequests = true
     } catch (e) {
       this.paidAnnualReturnRequests.value = []
     } finally {
@@ -154,14 +173,16 @@ export class CalendarController {
   async onDatesSet(dateInfo: DatesSetArg): Promise<void> {
     this.closeDetail()
 
-    // Exact rendered date cells on the active FullCalendar grid [start, end)
     this.visibleStartDate.value = this.dayjs(dateInfo.start).format("YYYY-MM-DD")
     this.visibleEndDate.value = this.dayjs(dateInfo.end).format("YYYY-MM-DD")
 
     const activeMonth = this.dayjs(dateInfo.start).add(15, "days")
     const monthKey = activeMonth.format("YYYY-MM")
 
-    if (monthKey === this.activeMonthKey.value && this.annualReturnCalendar.value.items.length > 0) {
+    if (
+      monthKey === this.activeMonthKey.value &&
+      (this.annualReturnCalendar.value.items.length > 0 || this.financialPeriodCalendar.value.items.length > 0)
+    ) {
       return
     }
 
@@ -172,16 +193,25 @@ export class CalendarController {
     await this.fetchData()
   }
 
+  onCalendarModeChanged(mode: CalendarMode): void {
+    this.closeDetail()
+    this.calendarMode.value = mode
+  }
+
   onPaymentFilterChanged(filter: PaymentFilter): void {
     this.closeDetail()
     this.selectedPaymentFilter.value = filter
+  }
+
+  onFinancialPeriodFilterChanged(filter: FinancialPeriodFilter): void {
+    this.closeDetail()
+    this.selectedFinancialPeriodFilter.value = filter
   }
 
   private parseDocumentDate(rawDate: string): ReturnType<typeof this.dayjs> | null {
     if (!rawDate) return null
     const cleaned = rawDate.trim()
 
-    // Explicit "13 December 2026" or "28 Dec 2025" parser (works without dayjs customParseFormat plugin)
     const monthMap: Record<string, string> = {
       jan: "01",
       january: "01",
@@ -233,7 +263,6 @@ export class CalendarController {
     if (!record) return undefined
 
     const cycleStart = this.dayjs(annualReturnDate).startOf("day")
-    // Allow up to 60 days past deadline for late SSM lodgements, never before the AR anniversary
     const cycleMaxEnd = this.dayjs(lastLodgementDate).add(60, "days").endOf("day")
 
     return record.documents.find((d: MyDataDocument) => {
@@ -280,13 +309,11 @@ export class CalendarController {
     bucket: "paid" | "unpaid",
     matchedMyDataDoc?: MyDataDocument
   ): CalendarRecordStatus {
-    // Lodgement status takes precedence regardless of payment bucket
     if (matchedMyDataDoc) {
       return "lodged"
     }
 
     const rawStatus = (company.status ?? "").trim().toLowerCase()
-    // if (rawStatus === "lodged") return "lodged"
     if (rawStatus === "unpaid" || bucket === "unpaid") return "unpaid"
     return "paid"
   }
@@ -318,6 +345,58 @@ export class CalendarController {
     return isMalay ? "Bayaran Diterima" : "Payment Received"
   }
 
+  private formatFinancialPeriodEventLabel(eventType: FinancialPeriodEventType): string {
+    const isMalay = this.language.isMalay()
+    switch (eventType) {
+      case "fye_end":
+        return isMalay ? "Tamat Tahun Kewangan (FYE)" : "Financial Year End (FYE)"
+      case "circulate_due":
+        return isMalay ? "Tarikh Akhir Edaran" : "Circulate Due"
+      case "lodge_due":
+        return isMalay ? "Tarikh Akhir Serah Simpan" : "Lodge Due"
+    }
+  }
+
+  private deduceFinancialPeriodDates(
+    eventType: FinancialPeriodEventType,
+    dateStr: string
+  ): { fyeDate: string; circulateDeadline: string; lastDateToLodge: string } {
+    const d = this.dayjs(dateStr)
+
+    switch (eventType) {
+      case "fye_end": {
+        const fyeDate = d
+        const circulateDeadline = fyeDate.add(6, "month")
+        const lastDateToLodge = circulateDeadline.add(30, "day")
+        return {
+          fyeDate: fyeDate.format("YYYY-MM-DD"),
+          circulateDeadline: circulateDeadline.format("YYYY-MM-DD"),
+          lastDateToLodge: lastDateToLodge.format("YYYY-MM-DD"),
+        }
+      }
+      case "circulate_due": {
+        const circulateDeadline = d
+        const fyeDate = circulateDeadline.subtract(6, "month")
+        const lastDateToLodge = circulateDeadline.add(30, "day")
+        return {
+          fyeDate: fyeDate.format("YYYY-MM-DD"),
+          circulateDeadline: circulateDeadline.format("YYYY-MM-DD"),
+          lastDateToLodge: lastDateToLodge.format("YYYY-MM-DD"),
+        }
+      }
+      case "lodge_due": {
+        const lastDateToLodge = d
+        const circulateDeadline = lastDateToLodge.subtract(30, "day")
+        const fyeDate = circulateDeadline.subtract(6, "month")
+        return {
+          fyeDate: fyeDate.format("YYYY-MM-DD"),
+          circulateDeadline: circulateDeadline.format("YYYY-MM-DD"),
+          lastDateToLodge: lastDateToLodge.format("YYYY-MM-DD"),
+        }
+      }
+    }
+  }
+
   private normalizedRecords = computed<NormalizedCalendarCompany[]>(() => {
     const records: NormalizedCalendarCompany[] = []
 
@@ -336,9 +415,8 @@ export class CalendarController {
         const parsedLodgedDate = matchedMyDataDoc ? this.parseDocumentDate(matchedMyDataDoc.documentDate) : null
         const lodgedOn = c.lodgedOn || (parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null)
 
-        const paidAt = c.paymentReceivedAt
-        // const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
-        // const paidAt = (paidRequest as any)?.paidAt ?? null
+        const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
+        const paidAt = (paidRequest as any)?.paidAt ?? null
 
         records.push({
           company: c,
@@ -356,6 +434,33 @@ export class CalendarController {
     })
 
     return records
+  })
+
+  private normalizedFinancialPeriodRecords = computed<NormalizedFinancialPeriodEvent[]>(() => {
+    const events: NormalizedFinancialPeriodEvent[] = []
+
+    this.financialPeriodCalendar.value.items.forEach((item: FinancialPeriodCalendarItem) => {
+      const dateStr = this.dayjs(item.date).format("YYYY-MM-DD")
+
+      const pushEvent = (company: FinancialPeriodCalendarItemCompany, eventType: FinancialPeriodEventType) => {
+        const { fyeDate, circulateDeadline, lastDateToLodge } = this.deduceFinancialPeriodDates(eventType, dateStr)
+
+        events.push({
+          company,
+          eventType,
+          date: dateStr,
+          fyeDate,
+          circulateDeadline,
+          lastDateToLodge,
+        })
+      }
+
+      item.fyeEnds.forEach((c) => pushEvent(c, "fye_end"))
+      item.circulateDue.forEach((c) => pushEvent(c, "circulate_due"))
+      item.lodgeDue.forEach((c) => pushEvent(c, "lodge_due"))
+    })
+
+    return events
   })
 
   private get activeMonthRange(): { start: string; endExclusive: string } {
@@ -396,13 +501,14 @@ export class CalendarController {
         const isFocused = focusedKey === key
 
         const sharedExtendedProps = {
+          mode: "annual_return" as CalendarMode,
           companyId: c.id,
           companyName: c.name,
           annualReturnDate,
           lastLodgementDate,
           lodgedOn,
           paidAt,
-          paymentStatus: bucket,
+          paymentStatus: status,
           paymentLabel: this.formatPaymentStatusLabel(bucket, paidAt),
           lodgementStatus: this.formatLodgementStatusLabel(status),
         }
@@ -459,9 +565,47 @@ export class CalendarController {
     return events
   }
 
-  private buildDetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): AnnualReturnDetail {
+  private buildFinancialPeriodEventsForFilter(filter: FinancialPeriodFilter): EventInput[] {
+    const events: EventInput[] = []
+
+    this.normalizedFinancialPeriodRecords.value.forEach((record) => {
+      if (filter !== "all" && filter !== record.eventType) return
+      if (!this.matchesSearch(record.company.name)) return
+      if (!this.isDateInActiveMonth(record.date)) return
+
+      const cfg = FINANCIAL_PERIOD_CONFIG[record.eventType]
+      const key = `fp-${record.eventType}-${record.company.id}-${record.date}`
+
+      events.push({
+        id: key,
+        groupId: cfg.groupId,
+        title: `${cfg.prefix} ${record.company.name} SDN BHD`,
+        start: record.date,
+        allDay: true,
+        color: cfg.color,
+        contrastColor: cfg.contrastColor,
+        className: `fp-event ${cfg.className}`,
+        extendedProps: {
+          mode: "financial_period" as CalendarMode,
+          companyId: record.company.id,
+          companyName: record.company.name,
+          eventType: record.eventType,
+          eventLabel: this.formatFinancialPeriodEventLabel(record.eventType),
+          isFirst: record.company.isFirst,
+          incorporatedAt: record.company.incorporatedAt || null,
+          fyeDate: record.fyeDate,
+          circulateDeadline: record.circulateDeadline,
+          lastDateToLodge: record.lastDateToLodge,
+        },
+      })
+    })
+
+    return events
+  }
+
+  private getPopoverPosition(jsEvent: MouseEvent): { top: number; left: number; placement: "top" | "bottom" } {
     const popoverWidth = 300
-    const popoverHeight = 210
+    const popoverHeight = 220
     const offset = 12
 
     const maxLeft = window.innerWidth - popoverWidth - 16
@@ -470,6 +614,14 @@ export class CalendarController {
     const showAbove = jsEvent.clientY + popoverHeight + offset > window.innerHeight
     const top = showAbove ? Math.max(16, jsEvent.clientY - popoverHeight - offset) : jsEvent.clientY + offset
 
+    return {
+      top,
+      left,
+      placement: showAbove ? "top" : "bottom",
+    }
+  }
+
+  private buildDetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): AnnualReturnDetail {
     const rawLodgedOn = event.extendedProps.lodgedOn
     const rawPaidAt = event.extendedProps.paidAt
 
@@ -483,17 +635,38 @@ export class CalendarController {
       paymentStatus: event.extendedProps.paymentStatus,
       paymentLabel: event.extendedProps.paymentLabel,
       lodgementStatus: event.extendedProps.lodgementStatus,
-      position: {
-        top,
-        left,
-        placement: showAbove ? "top" : "bottom",
-      },
+      position: this.getPopoverPosition(jsEvent),
+    }
+  }
+
+  private buildFinancialPeriodDetailFromEvent(
+    event: EventClickArg["event"],
+    jsEvent: MouseEvent
+  ): FinancialPeriodDetail {
+    const formatOrNull = (val: string | null) =>
+      val && this.dayjs(val).isValid() ? this.dayjs(val).format("D MMM YYYY") : null
+
+    return {
+      id: event.extendedProps.companyId,
+      companyName: event.extendedProps.companyName,
+      eventType: event.extendedProps.eventType,
+      eventLabel: event.extendedProps.eventLabel,
+      isFirst: Boolean(event.extendedProps.isFirst),
+      incorporatedAt: formatOrNull(event.extendedProps.incorporatedAt),
+      fyeDate: formatOrNull(event.extendedProps.fyeDate),
+      circulateDeadline: formatOrNull(event.extendedProps.circulateDeadline),
+      lastDateToLodge: formatOrNull(event.extendedProps.lastDateToLodge),
+      position: this.getPopoverPosition(jsEvent),
     }
   }
 
   onEventClicked(info: EventClickArg): void {
     this.clearCloseTimer()
     this.closeDateContextMenu()
+
+    if (info.event.extendedProps.mode === "financial_period") {
+      return
+    }
 
     const eventKey = `${info.event.extendedProps.paymentStatus}-${info.event.extendedProps.companyId}-${info.event.extendedProps.annualReturnDate}`
     this.focusedEventKey.value = this.focusedEventKey.value === eventKey ? null : eventKey
@@ -503,6 +676,13 @@ export class CalendarController {
     if (this.isPinned.value) return
 
     this.clearCloseTimer()
+    if (info.event.extendedProps.mode === "financial_period") {
+      this.activeDetail.value = null
+      this.activeFinancialPeriodDetail.value = this.buildFinancialPeriodDetailFromEvent(info.event, info.jsEvent)
+      return
+    }
+
+    this.activeFinancialPeriodDetail.value = null
     this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
   }
 
@@ -511,6 +691,7 @@ export class CalendarController {
 
     this.closeTimer = setTimeout(() => {
       this.activeDetail.value = null
+      this.activeFinancialPeriodDetail.value = null
     }, 150)
   }
 
@@ -521,12 +702,14 @@ export class CalendarController {
   onPopoverMouseLeave(): void {
     if (this.isPinned.value) return
     this.activeDetail.value = null
+    this.activeFinancialPeriodDetail.value = null
   }
 
   closeDetail(): void {
     this.clearCloseTimer()
     this.isPinned.value = false
     this.activeDetail.value = null
+    this.activeFinancialPeriodDetail.value = null
     this.focusedEventKey.value = null
   }
 
@@ -565,6 +748,7 @@ export class CalendarController {
     return filter
   }
 
+  // Annual Return Counts
   get lodgedCount(): number {
     return this.buildEventsForStatus("lodged").length
   }
@@ -579,6 +763,37 @@ export class CalendarController {
 
   get totalCount(): number {
     return this.lodgedCount + this.paidCount + this.unpaidCount
+  }
+
+  // Financial Period Counts
+  get fyeEndCount(): number {
+    return this.buildFinancialPeriodEventsForFilter("fye_end").length
+  }
+
+  get circulateDueCount(): number {
+    return this.buildFinancialPeriodEventsForFilter("circulate_due").length
+  }
+
+  get lodgeDueCount(): number {
+    return this.buildFinancialPeriodEventsForFilter("lodge_due").length
+  }
+
+  get financialPeriodTotalCount(): number {
+    return this.fyeEndCount + this.circulateDueCount + this.lodgeDueCount
+  }
+
+  get calendarModeOptions(): Array<{ key: CalendarMode; label: string }> {
+    const isMalay = this.language.isMalay()
+    return [
+      {
+        key: "annual_return",
+        label: isMalay ? "Penyata Tahunan" : "Annual Return",
+      },
+      {
+        key: "financial_period",
+        label: isMalay ? "Tempoh Kewangan" : "Financial Period",
+      },
+    ]
   }
 
   get paymentFilterOptions(): Array<{ key: PaymentFilter; label: string; count: number }> {
@@ -607,6 +822,32 @@ export class CalendarController {
     ]
   }
 
+  get financialPeriodFilterOptions(): Array<{ key: FinancialPeriodFilter; label: string; count: number }> {
+    const isMalay = this.language.isMalay()
+    return [
+      {
+        key: "all",
+        label: isMalay ? "Semua" : "All",
+        count: this.financialPeriodTotalCount,
+      },
+      {
+        key: "fye_end",
+        label: isMalay ? "Tamat Tahun Kewangan" : "FYE End",
+        count: this.fyeEndCount,
+      },
+      {
+        key: "circulate_due",
+        label: isMalay ? "Tarikh Akhir Edaran" : "Circulate Due",
+        count: this.circulateDueCount,
+      },
+      {
+        key: "lodge_due",
+        label: isMalay ? "Tarikh Akhir Serah Simpan" : "Lodge Due",
+        count: this.lodgeDueCount,
+      },
+    ]
+  }
+
   calendarOptions = computed<CalendarOptions>(() => ({
     plugins: [dayGridPlugin, classicTheme],
     initialView: "dayGridMonth",
@@ -619,7 +860,7 @@ export class CalendarController {
     editable: false,
     selectable: false,
     eventDisplay: "block",
-    events: this.annualReturnEvents,
+    events: this.activeCalendarEvents,
     // dayCellDidMount: (arg) => {
     //   arg.el.addEventListener("contextmenu", (e: MouseEvent) => {
     //     this.onDayCellContextMenu(arg.date, e)
@@ -631,8 +872,19 @@ export class CalendarController {
     eventMouseLeave: this.onEventMouseLeave.bind(this),
   }))
 
+  get activeCalendarEvents(): EventInput[] {
+    if (this.calendarMode.value === "financial_period") {
+      return this.financialPeriodEvents
+    }
+    return this.annualReturnEvents
+  }
+
   get annualReturnEvents(): EventInput[] {
     return this.buildEventsForStatus(this.selectedPaymentFilter.value)
+  }
+
+  get financialPeriodEvents(): EventInput[] {
+    return this.buildFinancialPeriodEventsForFilter(this.selectedFinancialPeriodFilter.value)
   }
 
   get detailLabels() {
@@ -646,6 +898,17 @@ export class CalendarController {
       lodged: isMalay ? "Telah Diserah Simpan" : "Lodged",
       paid: isMalay ? "Bayaran Diterima" : "Payment Received",
       unpaid: isMalay ? "Menunggu Bayaran" : "Pending Payment",
+    }
+  }
+
+  get financialPeriodDetailLabels() {
+    const isMalay = this.language.isMalay()
+    return {
+      firstFye: isMalay ? "Tahun Kewangan Pertama" : "First FYE",
+      incorporatedAt: isMalay ? "Tarikh Penubuhan" : "Incorporated Date",
+      fyeDate: isMalay ? "Tarikh FYE" : "FYE Date",
+      circulateDeadline: isMalay ? "Tarikh Akhir Edaran" : "Circulate Deadline",
+      lastDateToLodge: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Lodge",
     }
   }
 

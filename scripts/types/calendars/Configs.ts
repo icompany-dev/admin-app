@@ -1,5 +1,5 @@
 import type { AnnualReturnCalendarItemCompany } from "~/scripts/models/AnnualReturnCalendar"
-import type { CalendarRecordStatus } from "./CalendarTypes"
+import type { CalendarRecordStatus, FinancialPeriodEventType } from "./CalendarTypes"
 
 export interface StatusVisualConfig {
   groupId: string
@@ -70,5 +70,56 @@ export interface DateContextMenu {
   position: {
     top: number
     left: number
+  }
+}
+
+// Configs.ts
+export const FINANCIAL_PERIOD_CONFIG: Record<
+  FinancialPeriodEventType,
+  {
+    groupId: string
+    color: string
+    contrastColor: string
+    className: string
+    prefix: string
+  }
+> = {
+  fye_end: {
+    groupId: "fye-end",
+    color: "#7C3AED", // Violet - stands apart from AR green/amber/blue
+    contrastColor: "#FFFFFF",
+    className: "fp-fye-end",
+    prefix: "FYE:",
+  },
+  circulate_due: {
+    groupId: "fye-circulate-due",
+    color: "#D97706", // Amber
+    contrastColor: "#FFFFFF",
+    className: "fp-circulate-due",
+    prefix: "CIRCULATE DUE:",
+  },
+  lodge_due: {
+    groupId: "fye-lodge-due",
+    color: "#DC2626", // Red
+    contrastColor: "#FFFFFF",
+    className: "fp-lodge-due",
+    prefix: "LODGE DUE:",
+  },
+}
+
+export interface FinancialPeriodDetail {
+  id: string
+  companyName: string
+  eventType: FinancialPeriodEventType
+  eventLabel: string
+  isFirst: boolean
+  incorporatedAt: string | null
+  fyeDate: string | null
+  circulateDeadline: string | null
+  lastDateToLodge: string | null
+  position: {
+    top: number
+    left: number
+    placement: "top" | "bottom"
   }
 }

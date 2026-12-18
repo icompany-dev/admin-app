@@ -14,25 +14,75 @@
     </div>
 
     <div class="calendar-toolbar-controls">
-      <div class="calendar-filter-bar">
-        <button
-          v-for="option in controller.paymentFilterOptions"
-          :key="option.key"
-          type="button"
-          class="filter-pill"
-          :class="[
-            `filter-pill--${option.key}`,
-            { 'is-active': controller.selectedPaymentFilter.value === option.key },
-          ]"
-          @click="controller.onPaymentFilterChanged(option.key)"
+      <div class="calendar-controls-left">
+        <!-- Mode Toggle -->
+        <div
+          class="calendar-mode-toggle"
+          role="tablist"
         >
-          <span
-            v-if="option.key !== 'all'"
-            class="status-dot"
-          />
-          <span class="filter-label">{{ option.label }}</span>
-          <span class="filter-count">{{ option.count }}</span>
-        </button>
+          <button
+            v-for="mode in controller.calendarModeOptions"
+            :key="mode.key"
+            type="button"
+            role="tab"
+            class="mode-btn"
+            :aria-selected="controller.calendarMode.value === mode.key"
+            :class="{ 'is-active': controller.calendarMode.value === mode.key }"
+            @click="controller.onCalendarModeChanged(mode.key)"
+          >
+            {{ mode.label }}
+          </button>
+        </div>
+
+        <!-- Annual Return Filter Bar -->
+        <div
+          v-if="controller.calendarMode.value === 'annual_return'"
+          class="calendar-filter-bar"
+        >
+          <button
+            v-for="option in controller.paymentFilterOptions"
+            :key="option.key"
+            type="button"
+            class="filter-pill"
+            :class="[
+              `filter-pill--${option.key}`,
+              { 'is-active': controller.selectedPaymentFilter.value === option.key },
+            ]"
+            @click="controller.onPaymentFilterChanged(option.key)"
+          >
+            <span
+              v-if="option.key !== 'all'"
+              class="status-dot"
+            />
+            <span class="filter-label">{{ option.label }}</span>
+            <span class="filter-count">{{ option.count }}</span>
+          </button>
+        </div>
+
+        <!-- Financial Period Filter Bar -->
+        <div
+          v-else
+          class="calendar-filter-bar"
+        >
+          <button
+            v-for="option in controller.financialPeriodFilterOptions"
+            :key="option.key"
+            type="button"
+            class="filter-pill"
+            :class="[
+              `filter-pill--${option.key}`,
+              { 'is-active': controller.selectedFinancialPeriodFilter.value === option.key },
+            ]"
+            @click="controller.onFinancialPeriodFilterChanged(option.key)"
+          >
+            <span
+              v-if="option.key !== 'all'"
+              class="status-dot"
+            />
+            <span class="filter-label">{{ option.label }}</span>
+            <span class="filter-count">{{ option.count }}</span>
+          </button>
+        </div>
       </div>
 
       <div class="calendar-search-box">
@@ -43,6 +93,7 @@
           :placeholder="controller.searchPlaceholder"
           @input="controller.onSearchChanged(($event.target as HTMLInputElement).value)"
           @keydown.enter="
+            controller.calendarMode.value === 'annual_return' &&
             controller.matchedCompanies.length > 0 &&
             controller.jumpToDate(controller.matchedCompanies[0].annualReturnDate)
           "
@@ -60,7 +111,7 @@
     </div>
 
     <div
-      v-if="controller.searchQuery.value && controller.annualReturnEvents.length === 0 && !controller.isLoading.value"
+      v-if="controller.searchQuery.value && controller.activeCalendarEvents.length === 0 && !controller.isLoading.value"
       class="search-empty-banner"
     >
       {{ controller.noSearchResultsLabel }}
@@ -81,6 +132,7 @@
           @click="controller.closeDetail()"
         />
 
+        <!-- Annual Return Detail Popover -->
         <div
           v-if="controller.activeDetail.value"
           class="ar-detail-popover"
@@ -133,7 +185,11 @@
                       ? controller.detailLabels.unpaid
                       : controller.detailLabels.paid
                   }}
-                  <template v-if="controller.activeDetail.value.paymentStatus !== 'unpaid'">
+                  <template
+                    v-if="
+                      controller.activeDetail.value.paymentStatus !== 'unpaid' && controller.activeDetail.value.paidAt
+                    "
+                  >
                     {{ controller.language.isMalay() ? "pada" : "at" }}
                     {{ controller.activeDetail.value.paidAt }}
                   </template>
@@ -148,6 +204,86 @@
                   {{ controller.activeDetail.value.lodgementStatus }}
                 </span>
               </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Financial Period Detail Popover -->
+        <div
+          v-if="controller.activeFinancialPeriodDetail.value"
+          class="ar-detail-popover fp-detail-popover"
+          :style="{
+            top: `${controller.activeFinancialPeriodDetail.value.position.top}px`,
+            left: `${controller.activeFinancialPeriodDetail.value.position.left}px`,
+          }"
+          @mouseenter="controller.onPopoverMouseEnter()"
+          @mouseleave="controller.onPopoverMouseLeave()"
+        >
+          <div class="popover-header">
+            <h4 class="company-name">
+              {{ controller.activeFinancialPeriodDetail.value.companyName }}
+              &nbsp;
+              <NuxtLink :to="`/sdnbhds/${controller.activeFinancialPeriodDetail.value.id}`">
+                <i class="fa-regular fa-arrow-up-right-from-square"></i>
+              </NuxtLink>
+            </h4>
+            <button
+              v-if="controller.isPinned.value"
+              type="button"
+              class="close-btn"
+              aria-label="Close details"
+              @click="controller.closeDetail()"
+            >
+              &times;
+            </button>
+          </div>
+
+          <div class="fp-popover-badges">
+            <span
+              class="status-badge"
+              :class="`status-badge--${controller.activeFinancialPeriodDetail.value.eventType}`"
+            >
+              {{ controller.activeFinancialPeriodDetail.value.eventLabel }}
+            </span>
+            <span
+              v-if="controller.activeFinancialPeriodDetail.value.isFirst"
+              class="first-fye-badge"
+            >
+              {{ controller.financialPeriodDetailLabels.firstFye }}
+            </span>
+          </div>
+
+          <dl class="detail-list">
+            <div
+              v-if="controller.activeFinancialPeriodDetail.value.fyeDate"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.fyeDate }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.fyeDate }}</dd>
+            </div>
+
+            <div
+              v-if="controller.activeFinancialPeriodDetail.value.circulateDeadline"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.circulateDeadline }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.circulateDeadline }}</dd>
+            </div>
+
+            <div
+              v-if="controller.activeFinancialPeriodDetail.value.lastDateToLodge"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.lastDateToLodge }}</dt>
+              <dd class="deadline-text">{{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}</dd>
+            </div>
+
+            <div
+              v-if="controller.activeFinancialPeriodDetail.value.incorporatedAt"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.incorporatedAt }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.incorporatedAt }}</dd>
             </div>
           </dl>
         </div>
