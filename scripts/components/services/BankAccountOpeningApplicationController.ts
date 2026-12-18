@@ -382,34 +382,34 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
           return StringUtil.contains(poio.serviceName, "Superform")
         })
 
-        items.push(
+        const statutoryDocuments: ItemToPrepare[] = [
           new ItemToPrepare({
             name: "Section 14 - Superform",
             badges: isPurchaseSuperform ? ["Must Purchase"] : [],
             url: this.getBankFormUrl(StatutoryFormKeywords.S14),
-          })
-        )
-
-        items.push(
+            actionId: isPurchaseSuperform ? "ssm-purchase" : "",
+          }),
           new ItemToPrepare({
             name: "Section 15 - Notification of Incorporation",
             url: this.getBankFormUrl(StatutoryFormKeywords.S15),
-          })
-        )
-
-        items.push(
+          }),
           new ItemToPrepare({
             name: "Section 51 - Register of Members",
             url: this.getBankDocumentUrl(StatutoryFormKeywords.S51),
-          })
-        )
-
-        items.push(
+          }),
           new ItemToPrepare({
             name: "Section 58 - Register of Directors",
             url: this.getBankDocumentUrl(StatutoryFormKeywords.S58ForBanks),
-          })
-        )
+          }),
+        ]
+
+        statutoryDocuments.forEach((item) => {
+          if (StringUtil.isNullOrEmpty(item.url)) {
+            item.badges.push("Missing")
+          }
+        })
+
+        items.push(...statutoryDocuments)
       } else {
         items.push(new ItemToPrepare({ name: StringUtil.capitalize(poim.serviceName) }))
       }
@@ -425,8 +425,6 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
       item.isLoading = this.downloadingUrls.value.has(item.url)
       item.downloadedOnce = this.downloadedUrls.value.has(item.url)
     })
-
-    return items
 
     return items
   }

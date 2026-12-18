@@ -154,6 +154,7 @@
                   <span
                     v-for="badge in item.badges"
                     class="detail-badge"
+                    :class="{ danger: badge.includes('Missing') }"
                   >
                     {{ badge }}
                   </span>
@@ -169,8 +170,19 @@
                     <i
                       v-if="item.isLoading"
                       class="action-icon fa-duotone fa-loader fa-spin-pulse"
-                    ></i>
+                    />
                   </span>
+
+                  <a
+                    v-if="item.actionId === 'ssm-purchase'"
+                    :href="StaticWebsitePath.LITE_SSM_MYDATA"
+                    target="_blank"
+                  >
+                    <i
+                      v-if="!item.isLoading"
+                      class="action-icon fa-solid fa-link"
+                    />
+                  </a>
                 </li>
               </ol>
 
@@ -300,6 +312,7 @@
   import { EmitMessages } from "~/scripts/constants/EmitMessages"
   import type { IPropsApplication } from "~/scripts/props/PropsApplication"
   import { StringUtil } from "~/scripts/utils/String.js"
+  import { StaticWebsitePath } from "~/scripts/constants/StaticWebsitePaths.js"
 
   const props = defineProps<IPropsApplication>()
 
