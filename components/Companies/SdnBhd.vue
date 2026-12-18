@@ -1,10 +1,21 @@
 <template>
-  <div class="company-sdn-bhd">
+  <div
+    class="company-sdn-bhd"
+    :class="{ hide: props.isHidden }"
+  >
     <div
       class="logo"
       :class="{ 'no-logo': !controller.hasCompanyLogo }"
     >
       <img :src="controller.companyLogo" />
+      <span
+        v-if="!props.isHidden"
+        class="favourite-container"
+        :class="{ selected: props.isFavourite }"
+        @click="emit('starClicked')"
+      >
+        <i class="fa-solid fa-star" />
+      </span>
     </div>
     <div class="company-details">
       <div class="company-name">
@@ -12,6 +23,17 @@
           <div class="name">
             <NuxtLink :to="controller.link">{{ controller.company.value.getFullName() }}</NuxtLink>
           </div>
+          <span
+            v-if="!props.isFavourite"
+            class="hide-container"
+            :class="{ selected: props.isHidden }"
+            @click="emit('hideClicked')"
+          >
+            <i
+              class="fa-solid"
+              :class="!props.isHidden ? 'fa-eye' : 'fa-eye-closed'"
+            />
+          </span>
           <Tags v-bind="controller.tagsProps" />
         </div>
         <Transition name="fade">
@@ -128,8 +150,16 @@
       type: Company,
       required: true,
     },
+    isFavourite: {
+      type: Boolean,
+      default: false,
+    },
+    isHidden: {
+      type: Boolean,
+      default: false,
+    },
   })
-  const emit = defineEmits(["selected"])
+  const emit = defineEmits(["selected", "starClicked", "hideClicked"])
 
   const controller = new SdnBhdController(props.company, emit)
 
