@@ -27,6 +27,10 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
   isShowResolutions: Ref<boolean> = ref<boolean>(false)
   isShowCompleted: Ref<boolean> = ref<boolean>(false)
 
+  editableDocumentDate: Ref<string> = ref<string>("")
+  isEditDocumentDate: Ref<boolean> = ref<boolean>(false)
+  isUpdating: Ref<boolean> = ref<boolean>(false)
+
   downloadingUrls: Ref<Set<string>> = ref(new Set<string>())
   downloadedUrls: Ref<Set<string>> = ref(new Set<string>())
 
@@ -192,6 +196,64 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     }
   }
 
+  onEditDocumentDateClicked(): void {
+    const documentDate = this.application.value?.documentDate
+    this.editableDocumentDate.value = documentDate ? this.dayjs(documentDate).format("YYYY-MM-DD") : ""
+    this.isEditDocumentDate.value = true
+  }
+
+  async onSaveDocumentDateClicked(): Promise<void> {
+    if (this.isUpdating.value || !this.application.value) {
+      return
+    }
+
+    if (StringUtil.isNullOrEmpty(this.editableDocumentDate.value)) {
+      const error = new Error()
+      error.isMalay = this.language.isMalay()
+      error.setForIncompleteData()
+      error.handle()
+      return
+    }
+
+    this.isUpdating.value = true
+
+    try {
+      const application = new CompanyBankAccountOpening(this.application.value)
+
+      application.documentDate = this.editableDocumentDate.value
+
+      await application.update(useCompanyBankAccountOpeningStore())
+
+      this.application.value = application
+      this.isEditDocumentDate.value = false
+
+      const toastTitle = this.language.isMalay()
+        ? "Tarikh dokumen berjaya dikemas kini."
+        : "Document date updated successfully."
+
+      const toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      console.error(e)
+
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        const error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdating.value = false
+    }
+  }
+
+  onCancelEditDocumentDateClicked(): void {
+    this.editableDocumentDate.value = ""
+    this.isEditDocumentDate.value = false
+  }
+
   async onPrintClicked(): Promise<void> {
     //
   }
@@ -263,9 +325,13 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
   }
 
   get resolutionDate(): string {
-    return StringUtil.isNullOrEmpty(this.application.value?.resolutionDate ?? "")
-      ? this.dayjs(this.application.value?.documentDate).format("D MMMM YYYY")
-      : "-"
+    const documentDate = this.application.value?.documentDate
+
+    if (!documentDate) {
+      return "-"
+    }
+
+    return this.dayjs(documentDate).format("D MMMM YYYY")
   }
 
   get signatoryList(): any {

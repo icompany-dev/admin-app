@@ -150,6 +150,8 @@ export class CompanyBankAccountOpening
       },
       requirements: this.requirements,
       status: this.status,
+      document_date: this.documentDate,
+      location_id: this.locationId,
     }
   }
 
