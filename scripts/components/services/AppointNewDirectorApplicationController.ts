@@ -87,7 +87,7 @@ export class AppointNewDirectorApplicationController extends ApplicationControll
   }
 
   async onDownloadGeneratedDcr(): Promise<void> {
-    if (!this.isDownloadingDcr.value || !this.isDcrGenerated) {
+    if (this.isDownloadingDcr.value || !this.isDcrGenerated) {
       return
     }
 
