@@ -52,6 +52,22 @@ export const useFormStore = defineStore("form", () => {
     }
   }
 
+  async function fetchAllByApplication(target: string, targetId: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response: any = await $repositories.forms.fetchAllByApplication(target, targetId)
+      return response.data
+    } catch (e: any) {
+      error.value = e.message || `Failed to fetch forms for company`
+      console.error(`Error to fetch forms by company id`, e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   async function formDownload(id: string, fileId: string | null = null): Promise<void> {
     isLoading.value = true
     error.value = null
@@ -78,6 +94,7 @@ export const useFormStore = defineStore("form", () => {
     ...crudActions,
     searchFetchAll,
     fetchByApplication,
+    fetchAllByApplication,
     formDownload,
   }
 })

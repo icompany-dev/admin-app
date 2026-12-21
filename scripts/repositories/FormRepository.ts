@@ -43,4 +43,15 @@ export class FormRepository extends Repository<Form> {
       throw error
     }
   }
+
+  async fetchAllByApplication(target: string, targetId: string): Promise<any> {
+    try {
+      const response = this.get<ApiRecord<Form>>(
+        `${this.singleResourceUrl}/all-by-application?target=${target}&target_id=${targetId}`
+      )
+      return response
+    } catch (error) {
+      throw error
+    }
+  }
 }
