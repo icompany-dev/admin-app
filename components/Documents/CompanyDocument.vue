@@ -1,7 +1,13 @@
 <template>
   <div
     class="company-documents-document"
-    :class="{ enlarged: props.isShowEnlarged, 'is-stacked': props.isStacked, 'is-selected': props.isSelected }"
+    :class="{
+      enlarged: props.isShowEnlarged,
+      'is-stacked': props.isStacked,
+      'is-selected': props.isSelected,
+      'is-grid': props.isGrid,
+      'is-list': props.isList,
+    }"
   >
     <div class="checkbox">
       <input
@@ -13,39 +19,50 @@
         @click="controller.onIsSelectedClicked()"
       />
     </div>
-    <div
-      class="pdf-canvas"
-      v-keyboard-click
-      @click="controller.onDocumentClicked()"
-    >
-      <div class="overlay-title">
-        {{ controller.overlayCopywriting }}
-      </div>
-      <canvas
-        :ref="(el) => setCanvasRef(el)"
-        v-if="controller.companyDocument.value.fileUrl"
-      />
+    <template v-if="props.isGrid">
       <div
-        class="placeholder"
-        v-if="controller.isPreviewNotAvailable()"
-        :class="{ purchase: controller.companyDocument.value.isFromMyData }"
+        class="pdf-canvas"
+        v-keyboard-click
+        @click="controller.onDocumentClicked()"
       >
-        {{ controller.previewNotAvailable() }}
+        <div class="overlay-title">
+          {{ controller.overlayCopywriting }}
+        </div>
+        <canvas
+          :ref="(el) => setCanvasRef(el)"
+          v-if="controller.companyDocument.value.fileUrl"
+        />
+        <div
+          class="placeholder"
+          v-if="controller.isPreviewNotAvailable()"
+          :class="{ purchase: controller.companyDocument.value.isFromMyData }"
+        >
+          {{ controller.previewNotAvailable() }}
+        </div>
       </div>
-    </div>
-    <div
-      class="name"
-      v-if="props.isShowName"
-    >
-      {{ controller.companyDocument.value.documentName }}
-      <!-- <br />
+      <div
+        class="name"
+        v-if="props.isShowName"
+      >
+        {{ controller.companyDocument.value.documentName }}
+        <!-- <br />
       <span
         v-if="props.isShowDate"
         class="document-date"
       >
         {{ controller.documentDate() }}
       </span> -->
-    </div>
+      </div>
+    </template>
+    <template v-if="props.isList">
+      <div
+        class="document-name"
+        @click="controller.onDocumentClicked()"
+      >
+        {{ controller.companyDocument.value.documentName }}
+      </div>
+      <div class="document-date">{{ controller.formattedDate }}</div>
+    </template>
   </div>
 </template>
 

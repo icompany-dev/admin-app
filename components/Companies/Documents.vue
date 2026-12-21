@@ -16,7 +16,10 @@
       <div class="container-header">
         {{ controller.resolutionsLabel }}
       </div>
-      <div class="documents is-grid-mode">
+      <div
+        class="documents"
+        :class="{ 'is-grid-mode': controller.isGridMode, 'is-list-mode': controller.isListMode }"
+      >
         <div
           v-for="(companyDocument, index) in controller.resolutions"
           class="document is-visible"
@@ -37,7 +40,10 @@
       <div class="container-header">
         {{ controller.statutoryFormsLabel }}
       </div>
-      <div class="documents is-grid-mode">
+      <div
+        class="documents"
+        :class="{ 'is-grid-mode': controller.isGridMode, 'is-list-mode': controller.isListMode }"
+      >
         <div
           v-for="(companyDocument, index) in controller.statutoryForms"
           class="document is-visible"
@@ -58,7 +64,10 @@
       <div class="container-header">
         {{ controller.otherDocumentsLabel }}
       </div>
-      <div class="documents is-grid-mode">
+      <div
+        class="documents"
+        :class="{ 'is-grid-mode': controller.isGridMode, 'is-list-mode': controller.isListMode }"
+      >
         <div
           v-for="(companyDocument, index) in controller.others"
           class="document is-visible"
@@ -80,7 +89,10 @@
         <div class="container-header">
           {{ controller.vouchersCertsLabel }}
         </div>
-        <div class="documents is-grid-mode landscape">
+        <div
+          class="documents landscape"
+          :class="{ 'is-grid-mode': controller.isGridMode, 'is-list-mode': controller.isListMode }"
+        >
           <div
             v-for="(companyDocument, index) in controller.vouchersAndCerts"
             class="document is-visible"

@@ -215,4 +215,8 @@ export class CompanyDocumentController {
   get overlayCopywriting(): string {
     return this.companyDocument.value.documentName ?? "Click to View"
   }
+
+  get formattedDate(): string {
+    return this.time.formatDateTimeFull(this.companyDocument.value.documentDate.toString() ?? "", true)
+  }
 }

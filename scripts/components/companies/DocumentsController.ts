@@ -47,6 +47,9 @@ export class DocumentsController {
 
   isSelectAll: Ref<boolean> = ref<boolean>(false)
 
+  isShowDocumentsByYear: Ref<boolean> = ref<boolean>(false)
+  documentDisplayType: Ref<string> = ref<string>("grid")
+
   isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(true)
   isSortByAlphabetDesc: Ref<boolean> = ref<boolean>(false)
   isSortByDocumentDateAsc: Ref<boolean> = ref<boolean>(true)
@@ -125,6 +128,8 @@ export class DocumentsController {
     )
 
     props.isShowName = true
+    props.isGrid = this.documentDisplayType.value === "grid"
+    props.isList = this.documentDisplayType.value === "list"
     props.canvasScale = 0.25
 
     return props
@@ -646,6 +651,14 @@ export class DocumentsController {
     return documents
   }
 
+  onShowGrid(): void {
+    this.documentDisplayType.value = "grid"
+  }
+
+  onShowList(): void {
+    this.documentDisplayType.value = "list"
+  }
+
   get isLoadingPage(): boolean {
     return this.isLoading.value || this.documentsAndForms.value.isFetchingDocuments
   }
@@ -868,6 +881,20 @@ export class DocumentsController {
             iconClass: this.isDeleting.value ? "fa-regular fa-spin fa-spinner" : "",
             isIconStart: this.isDeleting.value,
           }),
+          new ActionTrayElement("show-grid", this.onShowGrid.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.documentDisplayType.value === "grid" ? "ing" : ""} Grid`,
+              "Tunjuk Grid"
+            ),
+            isDisabled: this.documentDisplayType.value === "grid",
+          }),
+          new ActionTrayElement("show-list", this.onShowList.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.documentDisplayType.value === "list" ? "ing" : ""} List`,
+              "Tunjuk Senarai"
+            ),
+            isDisabled: this.documentDisplayType.value === "list",
+          }),
         ]
       ),
     ]
@@ -921,5 +948,13 @@ export class DocumentsController {
     }
 
     return this.selectedDocuments.value.length > 1 ? "these Documents" : "this Document"
+  }
+
+  get isGridMode(): boolean {
+    return this.documentDisplayType.value === "grid"
+  }
+
+  get isListMode(): boolean {
+    return this.documentDisplayType.value === "list"
   }
 }
