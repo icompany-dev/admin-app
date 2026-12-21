@@ -19,7 +19,11 @@
         </div>
         <div
           class="documents"
-          :class="{ 'is-grid-mode': controller.isGridMode, 'is-list-mode': controller.isListMode }"
+          :class="{
+            'is-grid-mode': controller.isGridMode,
+            'is-list-mode': controller.isListMode,
+            landscape: controller.isVoucherContainer(docList.header),
+          }"
         >
           <div
             v-for="(companyDocument, index) in docList.documents"
@@ -27,6 +31,9 @@
           >
             <CompanyDocument
               v-bind="controller.getPropsDocument(companyDocument)"
+              :paper-orientation="
+                controller.isVoucherContainer(docList.header) ? PaperOrientation.Landscape : PaperOrientation.Portrait
+              "
               @is-selected-changed="controller.onSelectionChanged($event, companyDocument)"
               @is-viewing-document="controller.onDocumentClicked(companyDocument)"
             />
@@ -87,6 +94,7 @@
   import { DocumentsController } from "~/scripts/components/companies/DocumentsController"
   import type { IPropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
   import { PaperOrientation } from "~/scripts/constants/Paper"
+  import { control } from "leaflet"
 
   const props = defineProps<IPropsCompanyDocument>()
 

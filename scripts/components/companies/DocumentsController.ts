@@ -666,6 +666,12 @@ export class DocumentsController {
     return documents
   }
 
+  isVoucherContainer(header: string): boolean {
+    console.log("header", header)
+    console.log("label", this.vouchersCertsLabel)
+    return header === this.vouchersCertsLabel
+  }
+
   onShowGrid(): void {
     this.documentDisplayType.value = "grid"
   }
