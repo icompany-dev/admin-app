@@ -255,7 +255,7 @@ export abstract class SecretarialServicesController<T> {
     filter.take = 20
     filter.takeAll = false
     filter.sortOrder = "desc"
-    filter.orderBy = "created_at"
+    filter.orderBy = "paid_at"
     filter.includeTestAccount = this.isIncludeDemo.value
     filter.statuses = [
       StatusConstants.READY,
