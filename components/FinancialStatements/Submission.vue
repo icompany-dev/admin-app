@@ -78,7 +78,7 @@
           Send Reminder
         </button>
         <button
-          v-if="!controller.isArchivedData"
+          v-if="!controller.isArchivedData && !controller.isLodgedWithSSM"
           class="btn btn-pill btn-primary"
           @click="emit('applyEot')"
         >

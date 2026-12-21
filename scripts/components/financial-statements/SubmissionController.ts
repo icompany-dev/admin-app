@@ -473,7 +473,11 @@ export class SubmissionController {
   }
 
   get isLodgedWithSSM(): boolean {
-    return this.mydataDocument.value !== null
+    return (
+      this.mydataDocument.value !== null ||
+      (!StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementStatus) &&
+        this.companyFinancialPeriod.value.financialStatementStatus === "lodged")
+    )
   }
 
   get statusOfSubmission(): string {
