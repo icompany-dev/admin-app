@@ -19,6 +19,7 @@ import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { ActionTrayDropdown } from "~/scripts/types/action-trays/ActionTrayDropdown"
 import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
 import { FileZipper } from "~/scripts/utils/FileZipper"
+import { ObjectUtil } from "~/scripts/utils/Object"
 import { StringUtil } from "~/scripts/utils/String"
 
 export class DocumentsController {
@@ -45,6 +46,11 @@ export class DocumentsController {
   isEmailing: Ref<boolean> = ref<boolean>(false)
 
   isSelectAll: Ref<boolean> = ref<boolean>(false)
+
+  isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(true)
+  isSortByAlphabetDesc: Ref<boolean> = ref<boolean>(false)
+  isSortByDocumentDateAsc: Ref<boolean> = ref<boolean>(true)
+  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(false)
 
   pdfUrlToView: Ref<string> = ref<string>("")
   pdfFileNameToView: Ref<string> = ref<string>("")
@@ -562,6 +568,84 @@ export class DocumentsController {
     }
   }
 
+  onSortByAlphabetically(): void {
+    if (!this.isSortByAlphabetAsc.value && !this.isSortByAlphabetDesc.value) {
+      this.isSortByAlphabetAsc.value = true
+      return
+    }
+
+    if (this.isSortByAlphabetAsc.value && !this.isSortByAlphabetDesc.value) {
+      this.isSortByAlphabetAsc.value = false
+      this.isSortByAlphabetDesc.value = true
+      return
+    }
+
+    this.isSortByAlphabetAsc.value = false
+    this.isSortByAlphabetDesc.value = false
+  }
+
+  onSortByDocumentDates(): void {
+    if (!this.isSortByDocumentDateAsc.value && !this.isSortByDocumentDateDesc.value) {
+      this.isSortByDocumentDateAsc.value = true
+      return
+    }
+
+    if (this.isSortByDocumentDateAsc.value && !this.isSortByDocumentDateDesc.value) {
+      this.isSortByDocumentDateAsc.value = false
+      this.isSortByDocumentDateDesc.value = true
+      return
+    }
+
+    this.isSortByDocumentDateAsc.value = false
+    this.isSortByDocumentDateDesc.value = false
+  }
+
+  sortDocuments(documents: CompanyDocument[]): CompanyDocument[] {
+    if (!this.isSortAlphabetically && !this.isSortByDocumentDates) {
+      return documents
+    }
+
+    if (this.isSortAlphabetically && this.isSortByDocumentDates) {
+      const alphaDir = this.isSortByAlphabetAsc.value ? 1 : -1
+      const dateDir = this.isSortByDocumentDateAsc.value ? 1 : -1
+
+      return [...documents].sort((a: CompanyDocument, b: CompanyDocument) => {
+        const nameA = (a.documentName || "").toLowerCase()
+        const nameB = (b.documentName || "").toLowerCase()
+        const nameComparison = nameA.localeCompare(nameB) * alphaDir
+
+        if (nameComparison !== 0) {
+          return nameComparison
+        }
+
+        const dateA = a.documentDate ? new Date(a.documentDate).getTime() : 0
+        const dateB = b.documentDate ? new Date(b.documentDate).getTime() : 0
+
+        return (dateA - dateB) * dateDir
+      })
+    }
+
+    if (this.isSortAlphabetically) {
+      let sortDocuments = ObjectUtil.sort<CompanyDocument>(
+        documents,
+        "documentName",
+        this.isSortByAlphabetAsc.value ? "asc" : "desc"
+      )
+      return sortDocuments
+    }
+
+    if (this.isSortByDocumentDates) {
+      let sortDocuments = ObjectUtil.sort<CompanyDocument>(
+        documents,
+        "documentDate",
+        this.isSortByDocumentDateAsc.value ? "asc" : "desc"
+      )
+      return sortDocuments
+    }
+
+    return documents
+  }
+
   get isLoadingPage(): boolean {
     return this.isLoading.value || this.documentsAndForms.value.isFetchingDocuments
   }
@@ -576,7 +660,7 @@ export class DocumentsController {
       cd.isSelected = this.isSelectAll.value
     })
 
-    return documents
+    return this.sortDocuments(documents)
   }
 
   get statutoryForms(): CompanyDocument[] {
@@ -585,7 +669,7 @@ export class DocumentsController {
       cd.isSelected = this.isSelectAll.value
     })
 
-    return documents
+    return this.sortDocuments(documents)
   }
 
   get others(): CompanyDocument[] {
@@ -594,7 +678,7 @@ export class DocumentsController {
       cd.isSelected = this.isSelectAll.value
     })
 
-    return documents
+    return this.sortDocuments(documents)
   }
 
   get vouchersAndCerts(): CompanyDocument[] {
@@ -603,7 +687,7 @@ export class DocumentsController {
       cd.isSelected = this.isSelectAll.value
     })
 
-    return documents
+    return this.sortDocuments(documents)
   }
 
   get hasVouchersOrCerts(): boolean {
@@ -692,6 +776,28 @@ export class DocumentsController {
       )
     }
 
+    let enSortAlphabetTitle = this.isSortAlphabetically
+      ? this.isSortByAlphabetAsc.value
+        ? "By A / Z"
+        : "By Z / A"
+      : "Alphabetically"
+    let bmSortAlphabetTitle = this.isSortAlphabetically
+      ? this.isSortByAlphabetAsc.value
+        ? "Dari A / Z"
+        : "Dari Z / A"
+      : "Ikut Nama"
+
+    let enSortDateTitle = this.isSortByDocumentDates
+      ? this.isSortByDocumentDateAsc.value
+        ? "Recent"
+        : "Earliest"
+      : "By Document Dates"
+    let bmSortDateTitle = this.isSortByDocumentDates
+      ? this.isSortByDocumentDateAsc.value
+        ? "Terkini"
+        : "Paling Lama"
+      : "IKut Tarikh"
+
     return [
       ...prependElements,
       new ActionTrayElement("download", this.onDownloadClicked.bind(this), {
@@ -730,6 +836,20 @@ export class DocumentsController {
         ]
       ),
       new ActionTrayDropdown(
+        "sort",
+        {
+          label: new ActionTrayLabel("Sort", "Susun"),
+        },
+        [
+          new ActionTrayElement("alphabet", this.onSortByAlphabetically.bind(this), {
+            label: new ActionTrayLabel(enSortAlphabetTitle, bmSortAlphabetTitle),
+          }),
+          new ActionTrayElement("document-dates", this.onSortByDocumentDates.bind(this), {
+            label: new ActionTrayLabel(enSortDateTitle, bmSortDateTitle),
+          }),
+        ]
+      ),
+      new ActionTrayDropdown(
         "more",
         {
           iconClass: this.isAnyMoreActionsOngoing ? "fa-regular fa-spin fa-spinner" : "fa-solid fa-ellipsis",
@@ -751,6 +871,14 @@ export class DocumentsController {
         ]
       ),
     ]
+  }
+
+  get isSortAlphabetically(): boolean {
+    return this.isSortByAlphabetAsc.value || this.isSortByAlphabetDesc.value
+  }
+
+  get isSortByDocumentDates(): boolean {
+    return this.isSortByDocumentDateAsc.value || this.isSortByDocumentDateDesc.value
   }
 
   get isAnyMoreActionsOngoing(): boolean {

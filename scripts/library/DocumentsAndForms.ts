@@ -163,8 +163,8 @@ export class DocumentsAndForms {
     selectedDocuments = selectedDocuments.concat(this.getAllSection58s(false, false))
     selectedDocuments = selectedDocuments.concat(this.getAllSection78s(false, false))
     selectedDocuments = selectedDocuments.concat(this.getAllSection51s(false, false))
-    selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAnnualReturns(false, false))
-    selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAuditReports(false, false))
+    // selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAnnualReturns(false, false))
+    // selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAuditReports(false, false))
 
     // selectedDocuments = selectedDocuments.filter((sd: CompanyDocument) => {
     //   return !sd.isFromMyData
