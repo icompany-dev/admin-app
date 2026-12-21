@@ -223,6 +223,7 @@
             padding: 5px;
             cursor: pointer;
             transition: all 0.7s ease;
+            background-color: var(--bs-white);
 
             .checkbox {
               position: static;
@@ -231,23 +232,26 @@
               z-index: 1;
               background-color: var(--bs-white);
               border: none;
+              padding-left: 5px;
             }
 
             .document-name {
               width: 60%;
               font-size: 14px;
+              line-height: 14px;
               transition: all 0.7s ease;
             }
 
             .document-date {
               text-align: right;
               font-size: 14px;
+              line-height: 14px;
               transition: all 0.7s ease;
               width: calc(40% - 70px);
             }
 
             &:hover {
-              background-color: rgba(255, 255, 255, 0.5);
+              background-color: rgba(0, 0, 0, 0.05);
               border-radius: 5px;
 
               .document-name,

@@ -15,6 +15,7 @@ import { PropsEditFilenames } from "~/scripts/props/PropsEditFilenames"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyDocument } from "~/scripts/types/CompanyDocument"
+import { CompanyDocumentList } from "~/scripts/types/CompanyDocumentList"
 import { DownloadFileData } from "~/scripts/types/DownloadFileData"
 import { ActionTrayDropdown } from "~/scripts/types/action-trays/ActionTrayDropdown"
 import { ActionTrayElement, ActionTrayLabel } from "~/scripts/types/action-trays/ActionTrayElement"
@@ -49,6 +50,8 @@ export class DocumentsController {
 
   isShowDocumentsByYear: Ref<boolean> = ref<boolean>(false)
   documentDisplayType: Ref<string> = ref<string>("grid")
+
+  groupByType: Ref<string> = ref<string>("doc-type")
 
   isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(false)
   isSortByAlphabetDesc: Ref<boolean> = ref<boolean>(false)
@@ -970,5 +973,23 @@ export class DocumentsController {
 
   get isListMode(): boolean {
     return this.documentDisplayType.value === "list"
+  }
+
+  get groupedDocumentsDisplay(): CompanyDocumentList[] {
+    if (this.groupByType.value === "doc-type") {
+      let docList = [
+        new CompanyDocumentList(this.resolutionsLabel, this.resolutions),
+        new CompanyDocumentList(this.statutoryFormsLabel, this.statutoryForms),
+        new CompanyDocumentList(this.otherDocumentsLabel, this.others),
+      ]
+
+      if (this.vouchersAndCerts.length > 0) {
+        docList.push(new CompanyDocumentList(this.vouchersCertsLabel, this.vouchersAndCerts))
+      }
+
+      return docList
+    }
+
+    return []
   }
 }

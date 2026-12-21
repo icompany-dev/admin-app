@@ -13,7 +13,33 @@
       v-if="!controller.isLoadingPage"
       class="company-documents-container"
     >
-      <div class="container-header">
+      <template v-for="(docList, index) in controller.groupedDocumentsDisplay">
+        <div class="container-header">
+          {{ docList.header }}
+        </div>
+        <div
+          class="documents"
+          :class="{ 'is-grid-mode': controller.isGridMode, 'is-list-mode': controller.isListMode }"
+        >
+          <div
+            v-for="(companyDocument, index) in docList.documents"
+            class="document is-visible"
+          >
+            <CompanyDocument
+              v-bind="controller.getPropsDocument(companyDocument)"
+              @is-selected-changed="controller.onSelectionChanged($event, companyDocument)"
+              @is-viewing-document="controller.onDocumentClicked(companyDocument)"
+            />
+          </div>
+          <div
+            class="document is-visible empty-to-add"
+            @click="controller.onUploadDocumentClicked()"
+          >
+            <i class="fa-solid fa-plus" />
+          </div>
+        </div>
+      </template>
+      <!-- <div class="container-header">
         {{ controller.resolutionsLabel }}
       </div>
       <div
@@ -111,7 +137,7 @@
             <i class="fa-solid fa-plus" />
           </div>
         </div>
-      </template>
+      </template> -->
     </div>
     <Teleport to="body">
       <ViewDocument

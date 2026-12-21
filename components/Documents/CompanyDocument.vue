@@ -19,7 +19,7 @@
         @click="controller.onIsSelectedClicked()"
       />
     </div>
-    <template v-if="props.isGrid">
+    <template v-if="controller.isGrid.value">
       <div
         class="pdf-canvas"
         v-keyboard-click
@@ -54,7 +54,7 @@
       </span> -->
       </div>
     </template>
-    <template v-if="props.isList">
+    <template v-if="controller.isList.value">
       <div
         class="document-name"
         @click="controller.onDocumentClicked()"
@@ -137,6 +137,20 @@
     () => props.canvasScale,
     (newVal) => {
       controller.setCanvasScale(newVal)
+    }
+  )
+
+  watch(
+    () => props.isGrid,
+    (newVal) => {
+      controller.setIsGrid(newVal)
+    }
+  )
+
+  watch(
+    () => props.isList,
+    (newVal) => {
+      controller.setIsList(newVal)
     }
   )
 
