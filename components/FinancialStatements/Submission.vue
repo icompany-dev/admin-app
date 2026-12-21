@@ -60,7 +60,7 @@
       </span>
       <div class="action-buttons">
         <button
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           :class="{ invert: controller.isShowingDetails.value }"
           @click="controller.onFinancialPeriodClicked()"
         >
@@ -71,7 +71,7 @@
           View Documents
         </button>
         <button
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           @click="emit('sendReminder')"
         >
           <i class="fa-regular fa-envelope" />
@@ -79,21 +79,21 @@
         </button>
         <button
           v-if="!controller.isArchivedData && !controller.isLodgedWithSSM"
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           @click="emit('applyEot')"
         >
           <i class="fa-regular fa-clock" />
           Apply EOT
         </button>
         <button
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           @click="emit('notifyLodged')"
         >
           <i class="fa-regular fa-envelope" />
           Notify Lodged
         </button>
         <button
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           :class="{ 'is-loading': controller.isUploadingFinancialStatement.value }"
           :disabled="controller.isUploadingFinancialStatement.value"
           @click="controller.onUploadFinancialStatement()"
@@ -103,7 +103,7 @@
         </button>
         <template v-if="!controller.isPaid">
           <button
-            class="btn btn-pill btn-submit invert"
+            class="btn btn-submit invert"
             @click="emit('paymentOrder')"
           >
             + Payment Order
