@@ -15,6 +15,8 @@ import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument
 import { Toast } from "~/scripts/library/Toast"
 import { MyDataDocument } from "~/scripts/models/MyDataDocuments"
 import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementAccountDocument"
+import type { Props } from "nuxt/dist/head/runtime/types"
+import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
@@ -40,6 +42,8 @@ export class SubmissionController {
   isUploadingManagementAccount: Ref<boolean> = ref<boolean>(false)
   isDownloadingPreparedManagementAccount: Ref<boolean> = ref<boolean>(false)
 
+  isUploadingFinancialStatement: Ref<boolean> = ref<boolean>(false)
+
   ocr = ref<Ocr>(new Ocr())
   isOcrRunning: Ref<boolean> = ref<boolean>(false)
   isOcrCompleted: Ref<boolean> = ref<boolean>(false)
@@ -48,6 +52,7 @@ export class SubmissionController {
   ufsRef: any | null = null
   managementAccountRef: any | null = null
   fileInputRef: any | null = null
+  uploadDocumentRef: any | null = null
 
   emitEvents: any | null = null
 
@@ -79,6 +84,10 @@ export class SubmissionController {
 
   setManagementAccountRef(managementAccountRef: any): void {
     this.managementAccountRef = managementAccountRef
+  }
+
+  setUploadDocumentRef(uploadDocumentRef: any): void {
+    this.uploadDocumentRef = uploadDocumentRef
   }
 
   hideDetails(): void {
@@ -456,6 +465,53 @@ export class SubmissionController {
     }
   }
 
+  onUploadFinancialStatement(): void {
+    if (!this.uploadDocumentRef || this.isUploadingFinancialStatement.value) {
+      return
+    }
+
+    this.uploadDocumentRef.show()
+    this.isUploadingFinancialStatement.value
+  }
+
+  async onUploadedFinancialStatement(uploadedFiles: UploadedFile[]): Promise<void> {
+    try {
+      if (uploadedFiles.length <= 0) {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForFailedUpload()
+        throw error
+      }
+      this.companyFinancialPeriod.value.financialStatement = uploadedFiles[0]
+      this.companyFinancialPeriod.value.financialStatementId = uploadedFiles[0].id
+      if (!StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+      } else {
+        await this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore())
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Penyata Kewangan telah dimuat naik."
+        : "Financial Statement for the year is uploaded."
+      let toastMessage = this.language.isMalay()
+        ? "Dokumen ini boleh didapati di Dokumen Syarikat."
+        : "The Document is also available in the Company Documents."
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForFailedUpload()
+        error.handle()
+      }
+    } finally {
+      this.isUploadingFinancialStatement.value = false
+    }
+  }
+
   get startDate(): string {
     return this.time.formatDateOnlyFull(this.companyFinancialPeriod.value.startDate)
   }
@@ -714,5 +770,15 @@ export class SubmissionController {
         isDisabled: this.isDownloadingPreparedManagementAccount.value,
       }),
     ]
+  }
+
+  get uploadDocumentProps(): PropsUploadDocument {
+    let props = new PropsUploadDocument(this.companyId)
+
+    props.canUploadImage = false
+    props.canUploadOnlyOne = true
+    props.canUploadPdf = true
+
+    return props
   }
 }

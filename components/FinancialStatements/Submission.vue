@@ -92,6 +92,15 @@
           <i class="fa-regular fa-envelope" />
           Notify Lodged
         </button>
+        <button
+          class="btn btn-pill btn-primary"
+          :class="{ 'is-loading': controller.isUploadingFinancialStatement.value }"
+          :disabled="controller.isUploadingFinancialStatement.value"
+          @click="controller.onUploadFinancialStatement()"
+        >
+          <i class="fa-regular fa-cloud-arrow-up" />
+          Upload Financial Statement
+        </button>
         <template v-if="!controller.isPaid">
           <button
             class="btn btn-pill btn-submit invert"
@@ -257,6 +266,11 @@
         </div>
       </TransitionGroup>
     </Teleport>
+    <UploadDocument
+      ref="uploadDocumentRef"
+      v-bind="controller.uploadDocumentProps"
+      @proceed="controller.onUploadedFinancialStatement($event)"
+    />
   </div>
 </template>
 
@@ -266,6 +280,7 @@
   import NoRecord from "../Placeholders/NoRecord.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
   import UnauditedFinancialStatement from "../LegalDocuments/UnauditedFinancialStatement.vue"
+  import UploadDocument from "../Popups/UploadDocument.vue"
   import { SubmissionController } from "~/scripts/components/financial-statements/SubmissionController"
   import type { IPropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 
@@ -275,6 +290,7 @@
 
   const managementAccountRef = ref(null)
   const fileInputRef = ref(null)
+  const uploadDocumentRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
 
@@ -298,6 +314,14 @@
     fileInputRef,
     (newVal) => {
       controller.setFileInputRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    uploadDocumentRef,
+    (newVal) => {
+      controller.setUploadDocumentRef(newVal)
     },
     { immediate: true }
   )
