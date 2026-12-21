@@ -491,9 +491,15 @@ export class SubmissionController {
       return StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.statementId) ? "Pending" : "Uploaded"
     }
 
-    return !StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementStatus)
-      ? StringUtil.capitalize(this.companyFinancialPeriod.value.financialStatementStatus ?? "")
-      : "Pending"
+    if (!StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementStatus)) {
+      if (this.companyFinancialPeriod.value.financialStatementStatus === "lodged") {
+        return "Lodged with SSM"
+      }
+
+      return StringUtil.capitalize(this.companyFinancialPeriod.value.financialStatementStatus ?? "")
+    }
+
+    return "Pending"
   }
 
   get lodgementPaymentStatus(): string {
