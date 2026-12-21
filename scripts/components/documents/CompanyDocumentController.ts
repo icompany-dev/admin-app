@@ -217,6 +217,6 @@ export class CompanyDocumentController {
   }
 
   get formattedDate(): string {
-    return this.time.formatDateTimeFull(this.companyDocument.value.documentDate.toString() ?? "", true)
+    return this.time.formatDateOnlyFull(this.companyDocument.value.documentDate.toString() ?? "", true)
   }
 }

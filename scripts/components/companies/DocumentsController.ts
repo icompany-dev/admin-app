@@ -50,10 +50,10 @@ export class DocumentsController {
   isShowDocumentsByYear: Ref<boolean> = ref<boolean>(false)
   documentDisplayType: Ref<string> = ref<string>("grid")
 
-  isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(true)
+  isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(false)
   isSortByAlphabetDesc: Ref<boolean> = ref<boolean>(false)
-  isSortByDocumentDateAsc: Ref<boolean> = ref<boolean>(true)
-  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(false)
+  isSortByDocumentDateAsc: Ref<boolean> = ref<boolean>(false)
+  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(true)
 
   pdfUrlToView: Ref<string> = ref<string>("")
   pdfFileNameToView: Ref<string> = ref<string>("")
@@ -574,6 +574,9 @@ export class DocumentsController {
   }
 
   onSortByAlphabetically(): void {
+    this.isSortByDocumentDateAsc.value = false
+    this.isSortByDocumentDateDesc.value = false
+
     if (!this.isSortByAlphabetAsc.value && !this.isSortByAlphabetDesc.value) {
       this.isSortByAlphabetAsc.value = true
       return
@@ -590,6 +593,9 @@ export class DocumentsController {
   }
 
   onSortByDocumentDates(): void {
+    this.isSortByAlphabetAsc.value = false
+    this.isSortByAlphabetDesc.value = false
+
     if (!this.isSortByDocumentDateAsc.value && !this.isSortByDocumentDateDesc.value) {
       this.isSortByDocumentDateAsc.value = true
       return
@@ -640,12 +646,20 @@ export class DocumentsController {
     }
 
     if (this.isSortByDocumentDates) {
-      let sortDocuments = ObjectUtil.sort<CompanyDocument>(
-        documents,
-        "documentDate",
-        this.isSortByDocumentDateAsc.value ? "asc" : "desc"
-      )
-      return sortDocuments
+      const dateDir = this.isSortByDocumentDateAsc.value ? 1 : -1
+
+      return [...documents].sort((a: CompanyDocument, b: CompanyDocument) => {
+        const dateA = a.documentDate ? new Date(a.documentDate).getTime() : 0
+        const dateB = b.documentDate ? new Date(b.documentDate).getTime() : 0
+
+        return (dateA - dateB) * dateDir
+      })
+      // let sortDocuments = ObjectUtil.sort<CompanyDocument>(
+      //   documents,
+      //   "documentDate",
+      //   this.isSortByDocumentDateAsc.value ? "asc" : "desc"
+      // )
+      // return sortDocuments
     }
 
     return documents
