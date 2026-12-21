@@ -39,8 +39,11 @@ export class SelectedSdnBhdController {
 
   eventManager = useEventManagerStore()
 
-  isLoading: Ref<boolean> = ref<boolean>(false)
   isShowOptions: Ref<boolean> = ref<boolean>(false)
+  isShowEmailOptions: Ref<boolean> = ref<boolean>(false)
+  isShowDocumentOptions: Ref<boolean> = ref<boolean>(false)
+
+  isLoading: Ref<boolean> = ref<boolean>(false)
   isUpdatingDetails: Ref<boolean> = ref<boolean>(false)
   isShowApplicationDocuments: Ref<boolean> = ref<boolean>(false)
 
@@ -84,6 +87,7 @@ export class SelectedSdnBhdController {
   applicationRefs: any[] = []
 
   isSendingTaxAgentDetails: Ref<boolean> = ref<boolean>(false)
+  isSendingStrikingOffEmail: Ref<boolean> = ref<boolean>(false)
 
   servicePricingForPage: Ref<ServicePricing> = ref<ServicePricing>(new ServicePricing())
   searchTextForServicePricingPage: Ref<string> = ref<string>("")
@@ -376,6 +380,20 @@ export class SelectedSdnBhdController {
 
   onOptionsClicked(): void {
     this.isShowOptions.value = !this.isShowOptions.value
+    this.isShowEmailOptions.value = false
+    this.isShowDocumentOptions.value = false
+  }
+
+  onEmailOptionsClicked(): void {
+    this.isShowOptions.value = false
+    this.isShowEmailOptions.value = !this.isShowEmailOptions.value
+    this.isShowDocumentOptions.value = false
+  }
+
+  onDocumentOptionsClicked(): void {
+    this.isShowOptions.value = false
+    this.isShowEmailOptions.value = false
+    this.isShowDocumentOptions.value = !this.isShowDocumentOptions.value
   }
 
   onEditClicked(): void {
@@ -640,8 +658,19 @@ export class SelectedSdnBhdController {
     this.sendEmailRef.show()
   }
 
+  onSendStrikingOff(): void {
+    this.isSendingStrikingOffEmail.value = true
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
   onEmailClosed(): void {
     this.isSendingTaxAgentDetails.value = false
+    this.isSendingStrikingOffEmail.value = false
   }
 
   onManageSubscriptionClicked(): void {
@@ -954,6 +983,12 @@ export class SelectedSdnBhdController {
       props.content = this.taxAgentEmailContent
     }
 
+    if (this.isSendingStrikingOffEmail.value) {
+      props.recipients = this.directorEmails.value
+      props.subject = this.strikingOffTitle
+      props.content = this.strikingOffEmailContent
+    }
+
     props.directorEmails = this.directorEmails.value
     props.shareholderEmails = this.shareholderEmails.value
 
@@ -962,20 +997,46 @@ export class SelectedSdnBhdController {
 
   get taxAgentEmailContent(): string {
     let paragraphs = [
-      `Hello ${this.directorEmails.value.length <= 1 ? "Director" : "Directors"},`,
-      `We have just received this from HASIL and thought it may warrant your attention.`,
-      `We note that there is no Directors’ Circular Resolution (DCR) for the Appointment of the Tax Agent on record. While this appears to be a procedural irregularity, it may be regularised by clicking <a href="https://cosec.icompany.my/sdnbhd/${this.companyId.value}/compliance/appointment-of-tax-agent">here</a>.`,
-      `We are bringing this to your attention for your information and consideration.`,
-      `Thank you.`,
-      "",
-      `Best Wishes<br><b>iCompany Systems</b>`,
-      `------------------------------------------------`,
+      `<p>Hello ${this.directorEmails.value.length <= 1 ? "Director" : "Directors"},</p>`,
+      `<p></p>`,
+      `<p>We have just received this from HASIL and thought it may warrant your attention.</p>`,
+      `<p>We note that there is no Directors’ Circular Resolution (DCR) for the Appointment of the Tax Agent on record. While this appears to be a procedural irregularity, it may be regularised by clicking <a href="https://cosec.icompany.my/sdnbhd/${this.companyId.value}/compliance/appointment-of-tax-agent">here</a>.</p>`,
+      `<p>We are bringing this to your attention for your information and consideration.</p>`,
+      `<p></p>`,
+      `<p>Thank you.</p>`,
+      "<p></p>",
+      `<p>Best Wishes<br><b>iCompany Systems</b></p>`,
+      `<p>------------------------------------------------</p>`,
     ]
-    return paragraphs.join("<br>")
+    return paragraphs.join("")
   }
 
   get taxAgentEmailTitle(): string {
     return "[FORWARDING] - TAJUK : TAWARAN PELANTIKAN DAN PEMBERIAN KUASA MEMFAIL SECARA ELEKTRONIK KEPADA EJEN CUKAI"
+  }
+
+  get strikingOffEmailContent(): string {
+    let paragraphs = [
+      `<p>Dear ${this.directorEmails.value.length <= 1 ? "Director" : "Directors"},</p>`,
+      "<p></p>",
+      `<p>Please be informed that the application for Striking Off for:</p>`,
+      `<p><b>${this.companyName} ${this.company.value.registrationNumberNew} (${this.company.value.registrationNumberOld})</b> is submitted and accepted by SSM and is pending approval. SSM will notify you directly via email on the progress and outcome of your application in due course. The process typically takes approximately three (3) months, subject to SSM’s processing time, gazette notice and/or if there is any objection from any third party.</p>`,
+      `<p></p>`,
+      `<p style="font-size: 11px; font-weight: bold;">Important Reminder</p>`,
+      `<ul>`,
+      `<li style='font-size: 11px;'>The submission of this application does not automatically constitute the dissolution of the Company.</li>`,
+      `<li style='font-size: 11px;'>Please ensure that all outstanding liabilities, statutory obligations and tax matters are separately addressed.</li>`,
+      `<li style='font-size: 11px;'>Striking off does not automatically extinguish existing liabilities or responsibilities</li>`,
+      `</ul>`,
+      `<p></p>`,
+      `<p>Thank You.</p>`,
+    ]
+
+    return paragraphs.join("")
+  }
+
+  get strikingOffTitle(): string {
+    return `[STRIKING OFF} - APPLICATION SUBMITTED AND ACCEPTED BY SSM FOR ${this.companyName}`
   }
 
   get attachedNotesProps(): PropsAttachedNotes {

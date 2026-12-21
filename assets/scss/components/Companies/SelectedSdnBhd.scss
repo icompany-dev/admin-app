@@ -102,6 +102,25 @@
         }
       }
 
+      .options-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 5px;
+
+        .btn-submit {
+          &.invert {
+            background-color: var(--bs-white);
+          }
+
+          &:hover {
+            background-color: var(--btn-submit-bg-color);
+            color: var(--bs-white);
+          }
+        }
+      }
+
       .actions-button-options {
         position: relative;
 
