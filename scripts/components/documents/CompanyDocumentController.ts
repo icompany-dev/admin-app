@@ -112,7 +112,6 @@ export class CompanyDocumentController {
   }
 
   async setPdfCanvasRef(pdfCanvasRef: HTMLCanvasElement | null): Promise<void> {
-    console.log("this happen?")
     if (this.pdfCanvasRef) {
       return
     }

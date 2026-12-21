@@ -524,8 +524,6 @@ export class DocumentsController {
       let propsSendEmail = new PropsSendEmail([], "", "", [], files)
       this.eventManager.setPropsSendEmail(propsSendEmail)
       this.eventManager.setIsSendingEmail(true)
-
-      console.log(this.eventManager.propsSendEmail)
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -674,6 +672,14 @@ export class DocumentsController {
 
   onShowList(): void {
     this.documentDisplayType.value = "list"
+  }
+
+  onShowByType(): void {
+    this.groupByType.value = "doc-type"
+  }
+
+  onShowByYear(): void {
+    this.groupByType.value = "doc-year"
   }
 
   get isLoadingPage(): boolean {
@@ -880,6 +886,42 @@ export class DocumentsController {
         ]
       ),
       new ActionTrayDropdown(
+        "display",
+        {
+          label: new ActionTrayLabel("Display", "Display"),
+        },
+        [
+          new ActionTrayElement("show-grid", this.onShowGrid.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.documentDisplayType.value === "grid" ? "ing" : ""} Grid`,
+              "Tunjuk Grid"
+            ),
+            isDisabled: this.documentDisplayType.value === "grid",
+          }),
+          new ActionTrayElement("show-list", this.onShowList.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.documentDisplayType.value === "list" ? "ing" : ""} List`,
+              "Tunjuk Senarai"
+            ),
+            isDisabled: this.documentDisplayType.value === "list",
+          }),
+          new ActionTrayElement("show-type", this.onShowByType.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.groupByType.value === "doc-type" ? "ing" : ""} by Type`,
+              "Tunjuk melalui Jenis"
+            ),
+            isDisabled: this.groupByType.value === "doc-type",
+          }),
+          new ActionTrayElement("show-year", this.onShowByYear.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.groupByType.value === "doc-year" ? "ing" : ""} by Year`,
+              "Tunjuk melalui Tahun"
+            ),
+            isDisabled: this.groupByType.value === "doc-year",
+          }),
+        ]
+      ),
+      new ActionTrayDropdown(
         "more",
         {
           iconClass: this.isAnyMoreActionsOngoing ? "fa-regular fa-spin fa-spinner" : "fa-solid fa-ellipsis",
@@ -897,20 +939,6 @@ export class DocumentsController {
             isDisabled: !this.canCarryOutActions,
             iconClass: this.isDeleting.value ? "fa-regular fa-spin fa-spinner" : "",
             isIconStart: this.isDeleting.value,
-          }),
-          new ActionTrayElement("show-grid", this.onShowGrid.bind(this), {
-            label: new ActionTrayLabel(
-              `Show${this.documentDisplayType.value === "grid" ? "ing" : ""} Grid`,
-              "Tunjuk Grid"
-            ),
-            isDisabled: this.documentDisplayType.value === "grid",
-          }),
-          new ActionTrayElement("show-list", this.onShowList.bind(this), {
-            label: new ActionTrayLabel(
-              `Show${this.documentDisplayType.value === "list" ? "ing" : ""} List`,
-              "Tunjuk Senarai"
-            ),
-            isDisabled: this.documentDisplayType.value === "list",
           }),
         ]
       ),
@@ -990,6 +1018,40 @@ export class DocumentsController {
       return docList
     }
 
+    if (this.groupByType.value === "doc-year") {
+      return this.displayListByYear
+    }
+
     return []
+  }
+
+  get displayListByYear(): CompanyDocumentList[] {
+    let sortedDocuments = ObjectUtil.sort<CompanyDocument>(
+      this.documentsAndForms.value.documents,
+      "documentDate",
+      this.isSortByDocumentDateDesc.value ? "desc" : "asc"
+    )
+
+    let dayjs = useDayjs()
+    let years = sortedDocuments.map((cd: CompanyDocument) => {
+      return dayjs(cd.documentDate).year()
+    })
+
+    let uniqueYears = [...new Set(years)]
+    let orderedUniqueYears = uniqueYears.sort((a, b) => {
+      if (this.isSortByDocumentDateDesc.value) {
+        return b - a
+      }
+
+      return a - b
+    })
+
+    return orderedUniqueYears.map((year: number) => {
+      let documents = sortedDocuments.filter((cd: CompanyDocument) => {
+        return dayjs(cd.documentDate).year() === year
+      })
+
+      return new CompanyDocumentList(year.toString(), documents)
+    })
   }
 }
