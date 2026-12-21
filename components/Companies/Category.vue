@@ -33,7 +33,7 @@
             class="name"
             @click="controller.onCompanyClicked(company.id)"
           >
-            {{ company.getFullName() }}
+            {{ company.name }}
           </span>
           <span
             v-if="!controller.isHidden(company.id)"
