@@ -408,7 +408,7 @@ export abstract class ResolutionAppointmentOfDirectorController extends Resoluti
       return "NRIC / PASSPORT NO"
     }
 
-    return this.application.value?.directorIdentification ?? ""
+    return `${this.identificationType()} No. `
   }
 
   directorEmailValue(): string {
