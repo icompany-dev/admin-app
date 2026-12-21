@@ -86,6 +86,16 @@
           Apply EOT
         </button>
         <button
+          v-if="!controller.isLodgedWithSSM"
+          class="btn btn-primary"
+          :class="{ 'is-loading': controller.isUpdatingStatus.value }"
+          :disabled="controller.isUpdatingStatus.value"
+          @click="controller.updateStatus('lodged')"
+        >
+          <i class="fa-regular fa-circle-check" />
+          Mark Lodged
+        </button>
+        <button
           class="btn btn-primary"
           @click="emit('notifyLodged')"
         >
@@ -103,7 +113,7 @@
         </button>
         <template v-if="!controller.isPaid">
           <button
-            class="btn btn-submit invert"
+            class="btn btn-submit"
             @click="emit('paymentOrder')"
           >
             + Payment Order
@@ -286,7 +296,7 @@
 
   const props = defineProps<IPropsFinancialStatementSubmission>()
 
-  const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide"])
+  const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide", "updated"])
 
   const managementAccountRef = ref(null)
   const fileInputRef = ref(null)

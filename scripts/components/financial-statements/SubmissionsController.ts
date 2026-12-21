@@ -831,6 +831,25 @@ export class SubmissionsController {
     this.applyEotRef.show()
   }
 
+  onCompanyFinancialPeriodUpdated(
+    companyFinancialPeriod: CompanyFinancialPeriod,
+    updatedFinancialPeriod: CompanyFinancialPeriod
+  ): void {
+    const index = this.companyFinancialPeriods.value.findIndex((fp: CompanyFinancialPeriod) => {
+      // Match by ID first if it exists, otherwise fall back to date range (for unsaved "past" periods)
+      if (fp.id && companyFinancialPeriod.id) {
+        return fp.id === companyFinancialPeriod.id
+      }
+
+      return fp.startDate === companyFinancialPeriod.startDate && fp.endDate === companyFinancialPeriod.endDate
+    })
+
+    if (index !== -1) {
+      // Replace with a new instance at the found index to guarantee Vue reactivity
+      this.companyFinancialPeriods.value[index] = new CompanyFinancialPeriod(updatedFinancialPeriod)
+    }
+  }
+
   get selectedFinancialPeriod(): CompanyFinancialPeriod {
     return new CompanyFinancialPeriod(
       this.companyFinancialPeriods.value.find((fp: CompanyFinancialPeriod) => {
@@ -1093,10 +1112,13 @@ export class SubmissionsController {
   get currentOngoingFinancialPeriods(): CompanyFinancialPeriod[] {
     let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
 
+    console.log("data", this.companyFinancialPeriods.value)
+
     return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
       return (
-        this.dayjs(fp.endDate).startOf("day").isAfter(oneYearAgo) ||
-        this.dayjs(fp.endDate).startOf("day").isSame(oneYearAgo)
+        (this.dayjs(fp.endDate).startOf("day").isAfter(oneYearAgo) ||
+          this.dayjs(fp.endDate).startOf("day").isSame(oneYearAgo)) &&
+        fp.status !== "lodged"
       )
     })
   }
@@ -1105,7 +1127,7 @@ export class SubmissionsController {
     let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
 
     return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
-      return this.dayjs(fp.endDate).startOf("day").isBefore(oneYearAgo)
+      return this.dayjs(fp.endDate).startOf("day").isBefore(oneYearAgo) || fp.status === "lodged"
     })
   }
 

@@ -43,6 +43,7 @@ export class SubmissionController {
   isDownloadingPreparedManagementAccount: Ref<boolean> = ref<boolean>(false)
 
   isUploadingFinancialStatement: Ref<boolean> = ref<boolean>(false)
+  isUpdatingStatus: Ref<boolean> = ref<boolean>(false)
 
   ocr = ref<Ocr>(new Ocr())
   isOcrRunning: Ref<boolean> = ref<boolean>(false)
@@ -512,6 +513,44 @@ export class SubmissionController {
     }
   }
 
+  async updateStatus(status: string): Promise<void> {
+    if (this.isUpdatingStatus.value) {
+      return
+    }
+
+    this.isUpdatingStatus.value = true
+    try {
+      this.companyFinancialPeriod.value.status = status
+      if (status === "lodged") {
+        this.companyFinancialPeriod.value.financialStatementStatus = status
+      }
+      if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        await this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore())
+      } else {
+        await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+      }
+
+      this.emitEvents("updated", this.companyFinancialPeriod.value)
+
+      let toastTitle = this.language.isMalay()
+        ? `Status telah dikemaskini.`
+        : `The Status is updated to ${StringUtil.capitalize(status)}.`
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdatingStatus.value = false
+    }
+  }
+
   get startDate(): string {
     return this.time.formatDateOnlyFull(this.companyFinancialPeriod.value.startDate)
   }
@@ -548,7 +587,9 @@ export class SubmissionController {
     }
 
     if (this.companyFinancialPeriod.value.financialStatementStatus === "pending") {
-      return StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.statementId) ? "Pending" : "Uploaded"
+      return StringUtil.isNullOrEmpty(this.companyFinancialStatement.value.statementId)
+        ? "Pending"
+        : "Uploaded Financial Statement"
     }
 
     if (!StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.financialStatementStatus)) {
