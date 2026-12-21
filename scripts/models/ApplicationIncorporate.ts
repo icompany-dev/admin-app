@@ -37,6 +37,9 @@ export class ApplicationIncorporate implements IApplication {
   nameReservationApplications: ApplicationNameReservation[] = []
   status: string = ""
   metaData: any = null
+  businessUrl: string | null = null
+  businessEmail: string | null = null
+  businessPhone: string | null = null
   paidAt: string | null = null
   submittedAt: string | null = null
   completedAt: string | null = null
@@ -132,6 +135,9 @@ export class ApplicationIncorporate implements IApplication {
         : []
     this.status = data.status ?? ""
     this.metaData = data.meta_data ? _.cloneDeep(data.meta_data) : null
+    this.businessUrl = data.business_url ?? null
+    this.businessEmail = data.business_email ?? null
+    this.businessPhone = data.business_phone ?? null
     this.paidAt = data.paid_at ?? null
     this.submittedAt = data.submitted_at ?? null
     this.completedAt = data.completed_at ?? null
@@ -196,6 +202,9 @@ export class ApplicationIncorporate implements IApplication {
     })
     this.status = data.status
     this.metaData = _.cloneDeep(data.metaData)
+    this.businessUrl = data.businessUrl
+    this.businessEmail = data.businessEmail
+    this.businessPhone = data.businessPhone
     this.paidAt = data.paidAt
     this.submittedAt = data.submittedAt
     this.completedAt = data.completedAt
@@ -372,6 +381,29 @@ export class ApplicationIncorporate implements IApplication {
     }
 
     this.convertFromResponse(response)
+  }
+
+  getRequestBodyForOthers(): object {
+    return {
+      business_url: this.businessUrl,
+      business_email: this.businessEmail,
+      business_phone: this.businessPhone,
+    }
+  }
+
+  async updateOthers(repository: ReturnType<typeof useApplicationIncorporateStore>): Promise<void> {
+    let data = this.getRequestBodyForOthers()
+    let response = await repository.update(this.id, data)
+
+    if (repository.error !== null) {
+      let error: Error = new Error()
+      error.setForCUD()
+      throw error
+    }
+
+    if (response) {
+      // this.clone(response)
+    }
   }
 
   async delete(repository: ReturnType<typeof useApplicationIncorporateStore>): Promise<void> {

@@ -1697,6 +1697,54 @@ export class ApplicationController {
     return this.application.value.businessAddressLocation?.country?.name?.toUpperCase() ?? "-"
   }
 
+  get businessUrlLabel(): string {
+    return this.language.isMalay() ? "URL Laman Web Perniagaan" : "Business Website URL"
+  }
+
+  get hasBusinessUrl(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value.businessUrl)
+  }
+
+  get businessUrl(): string {
+    if (!this.hasBusinessUrl) {
+      return this.language.isMalay() ? "Tiada URL Laman Web Perniagaan" : "No Business Website URL"
+    }
+
+    return this.application.value.businessUrl ?? ""
+  }
+
+  get businessEmailLabel(): string {
+    return this.language.isMalay() ? "Alamat Emel Perniagaan" : "Business Email"
+  }
+
+  get hasBusinessEmail(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value.businessEmail)
+  }
+
+  get businessEmail(): string {
+    if (!this.hasBusinessEmail) {
+      return this.language.isMalay() ? "Tiada Alamat Emel Perniagaan" : "No Business Email"
+    }
+
+    return this.application.value.businessEmail ?? ""
+  }
+
+  get businessPhoneLabel(): string {
+    return this.language.isMalay() ? "No Telefon Perniagaan" : "Business Phone No"
+  }
+
+  get hasBusinessPhone(): boolean {
+    return !StringUtil.isNullOrEmpty(this.application.value.businessPhone)
+  }
+
+  get businessPhone(): string {
+    if (!this.hasBusinessPhone) {
+      return this.language.isMalay() ? "Tiada No Telefon Perniagaan" : "No Business Phone Number"
+    }
+
+    return this.application.value.businessPhone ?? ""
+  }
+
   get hasPaid(): boolean {
     return (
       this.application.value.status !== StatusConstants.DRAFT &&
