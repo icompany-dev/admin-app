@@ -97,6 +97,25 @@
             color: var(--bs-danger);
           }
         }
+
+        &.demo {
+          .name {
+            color: var(--bs-icompany-purple-lighter);
+
+            a {
+              color: var(--bs-icompany-purple-light);
+            }
+          }
+
+          .demo-badge {
+            background-color: var(--bs-icompany-purple-light);
+            color: var(--bs-white);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+            text-align: center;
+          }
+        }
       }
 
       .previous-name {
