@@ -56,6 +56,15 @@
           &:hover {
             color: var(--bs-icompany-blue);
           }
+
+          a {
+            text-decoration: none;
+            color: var(--color-text-primary);
+
+            &:hover {
+              color: var(--bs-icompany-blue);
+            }
+          }
         }
 
         .favourite-container {

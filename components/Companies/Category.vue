@@ -29,11 +29,8 @@
         :class="{ hidden: controller.isHidden(company.id) }"
       >
         <div class="company-name">
-          <span
-            class="name"
-            @click="controller.onCompanyClicked(company.id)"
-          >
-            {{ company.name }}
+          <span class="name">
+            <NuxtLink :to="`/sdnbhds/${company.id}`">{{ company.name }}</NuxtLink>
           </span>
           <span
             v-if="!controller.isHidden(company.id)"
