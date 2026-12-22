@@ -60,6 +60,7 @@ export class DcrAppointmentOfNewCompanySecretaryController {
 
   setApplication(application: ApplicationSwitch): void {
     this.application.value = new ApplicationSwitch(application)
+    this.application.value.secretaryIdNo = this.previousCompanySecretaryNRIC()
     nextTick(() => {
       this.setSignatureItems()
     })

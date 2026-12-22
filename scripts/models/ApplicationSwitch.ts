@@ -37,6 +37,9 @@ export class ApplicationSwitch implements IApplication {
   secretaryCompanyName: string = ""
   secretaryCompanyAddress: string = ""
   secretaryName: string = ""
+  secretaryIdNo: string = ""
+  secretaryLicenseNo: string = ""
+  secretarySSMPCNo: string = ""
   directorInvitations: DirectorInvitation[] = []
   shareholderInvitations: ShareholderInvitation[] = []
   msicCodeAssigns: MsicCodeAssign[] = []
@@ -120,6 +123,19 @@ export class ApplicationSwitch implements IApplication {
     this.paidAt = data.created_at
 
     this.switchType = data.switch_type ?? SwitchConstants.TYPE_SETTLE
+
+    if (StringUtil.isNullOrEmpty(this.secretaryName) && this.metadata !== null) {
+      let jsonData = this.getCorporateProfileData()
+      if (!jsonData) {
+        return
+      }
+      let secretary = jsonData.officerInfos.find((oi: CorporateProfileJsonOfficerInfo) => {
+        return oi.designationCode.toLowerCase() === "s"
+      })
+
+      this.secretaryName = secretary?.name ?? ""
+      this.secretaryIdNo = secretary?.idNo ?? ""
+    }
   }
 
   clone(data: ApplicationSwitch): void {
@@ -164,6 +180,19 @@ export class ApplicationSwitch implements IApplication {
     this.paidAt = data.paidAt
     this.submittedAt = data.submittedAt
     this.completedAt = data.completedAt
+
+    if (StringUtil.isNullOrEmpty(this.secretaryName) && this.metadata !== null) {
+      let jsonData = this.getCorporateProfileData()
+      if (!jsonData) {
+        return
+      }
+      let secretary = jsonData.officerInfos.find((oi: CorporateProfileJsonOfficerInfo) => {
+        return oi.designationCode.toLowerCase() === "s"
+      })
+
+      this.secretaryName = secretary?.name ?? ""
+      this.secretaryIdNo = secretary?.idNo ?? ""
+    }
   }
 
   getCorporateProfileData(): CorporateProfileJsonData | null {
