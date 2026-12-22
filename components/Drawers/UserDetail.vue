@@ -247,12 +247,36 @@
                                   </Teleport>
                                 </template>
                                 <template v-if="controller.isIdentificationFileUrlPdf">
-                                  <!-- <PdfViewer
-                                    :company-id="''"
-                                    :pdf-url="controller.identificationFileUrl"
-                                    :filename="controller.identificationDocFrontLabel"
-                                    :show-action-tray="false"
-                                  /> -->
+                                  <Teleport
+                                    to="body"
+                                    :disabled="!controller.isIdentificationFileEnlarged.value"
+                                  >
+                                    <div
+                                      class="image-wrapper pdf-wrapper"
+                                      :class="{ enlarged: controller.isIdentificationFileEnlarged.value }"
+                                      @click.self="controller.onMinimizeIdentificationFileClicked()"
+                                    >
+                                      <div
+                                        class="pdf-pages"
+                                        @click="
+                                          !controller.isIdentificationFileEnlarged.value &&
+                                          controller.onEnlargeIdentificationFileClicked()
+                                        "
+                                      >
+                                        <canvas
+                                          v-for="pageNum in controller.identificationFileNumberOfPages.value"
+                                          :key="`front-pdf-${pageNum}`"
+                                          :ref="
+                                            (el) =>
+                                              controller.setIdentificationFilePageCanvas(
+                                                pageNum,
+                                                el as HTMLCanvasElement | null
+                                              )
+                                          "
+                                        />
+                                      </div>
+                                    </div>
+                                  </Teleport>
                                 </template>
                               </template>
                             </div>
@@ -325,12 +349,36 @@
                                   </Teleport>
                                 </template>
                                 <template v-if="controller.isAltIdentificationFileUrlPdf">
-                                  <PdfViewer
-                                    :company-id="''"
-                                    :pdf-url="controller.altIdentificationFileUrl"
-                                    :filename="controller.identificationDocBackLabel"
-                                    :show-action-tray="false"
-                                  />
+                                  <Teleport
+                                    to="body"
+                                    :disabled="!controller.isAltIdentificationFileEnlarged.value"
+                                  >
+                                    <div
+                                      class="image-wrapper pdf-wrapper"
+                                      :class="{ enlarged: controller.isAltIdentificationFileEnlarged.value }"
+                                      @click.self="controller.onMinimizeAltIdentificationFileClicked()"
+                                    >
+                                      <div
+                                        class="pdf-pages"
+                                        @click="
+                                          !controller.isAltIdentificationFileEnlarged.value &&
+                                          controller.onEnlargeAltIdentificationFileClicked()
+                                        "
+                                      >
+                                        <canvas
+                                          v-for="pageNum in controller.altIdentificationFileNumberOfPages.value"
+                                          :key="`back-pdf-${pageNum}`"
+                                          :ref="
+                                            (el) =>
+                                              controller.setAltIdentificationFilePageCanvas(
+                                                pageNum,
+                                                el as HTMLCanvasElement | null
+                                              )
+                                          "
+                                        />
+                                      </div>
+                                    </div>
+                                  </Teleport>
                                 </template>
                               </template>
                             </div>
@@ -399,6 +447,16 @@
       controller.setDataFromProps(newVal)
     },
     { deep: true }
+  )
+
+  watch(
+    () => controller.isShowing.value,
+    async (isShowing) => {
+      if (isShowing) {
+        await nextTick()
+        await controller.renderExistingPdfs()
+      }
+    }
   )
 
   defineExpose({

@@ -183,6 +183,7 @@
                     img {
                       width: 100%;
                       height: auto;
+                      max-height: 310px;
                     }
                   }
 
@@ -239,24 +240,120 @@
   }
 }
 
+// .image-wrapper {
+//   width: fit-content;
+//   height: fit-content;
+//   transition: all 0.7s ease;
+
+//   &.enlarged {
+//     position: fixed;
+//     top: 0;
+//     left: 0;
+//     width: 100dvw;
+//     height: 100dvh;
+//     background-color: rgba(0, 0, 0, 0.5);
+//     display: flex;
+//     flex-direction: column;
+//     justify-content: center;
+//     align-items: center;
+//     cursor: pointer;
+//     z-index: 1100;
+
+//     img {
+//       width: auto;
+//       max-width: 90dvw;
+//       max-height: 90dvh;
+//       object-fit: contain;
+//     }
+//   }
+// }
+
+.identification-file {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+
+  img {
+    max-width: 100%;
+    max-height: 310px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+
+  .pdf-wrapper {
+    width: 100%;
+    cursor: pointer;
+
+    .pdf-pages {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      width: 100%;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 310px;
+      width: auto !important;
+      height: auto !important;
+      border-radius: 4px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
 .image-wrapper {
   width: fit-content;
   height: fit-content;
-  transition: all 0.7s ease;
+  transition: all 0.3s ease;
 
   &.enlarged {
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100dvw;
     height: 100dvh;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: rgba(0, 0, 0, 0.65);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     cursor: pointer;
-    z-index: 40;
+    z-index: 1100;
 
     img {
       width: auto;
+      max-width: 90dvw;
+      max-height: 90dvh;
+      object-fit: contain;
+    }
+
+    &.pdf-wrapper {
+      justify-content: flex-start;
+      overflow-y: auto;
+      padding: 24px;
+      box-sizing: border-box;
+
+      .pdf-pages {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        width: fit-content;
+        cursor: default;
+        padding: 50px 0;
+      }
+
+      canvas {
+        width: auto !important;
+        max-width: 95dvw;
+        height: auto !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      }
     }
   }
 }
