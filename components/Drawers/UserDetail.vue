@@ -172,6 +172,18 @@
                           </div>
                         </td>
                       </tr>
+                      <tr v-if="!controller.isIdentificationMyKad">
+                        <td>
+                          <div class="form-group">
+                            <div class="label">{{ controller.passportExpiryLabel }}</div>
+                            <input
+                              type="date"
+                              class="form-control"
+                              v-model="controller.userDetail.value.passportExpiryDate"
+                            />
+                          </div>
+                        </td>
+                      </tr>
                       <tr>
                         <td>
                           <div class="form-group">

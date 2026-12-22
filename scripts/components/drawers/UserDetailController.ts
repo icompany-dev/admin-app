@@ -424,6 +424,10 @@ export class UserDetailController extends BaseDrawerController {
     return this.language.isMalay() ? "eKYC Tidak Lengkap" : "eKYC is not Completed"
   }
 
+  get passportExpiryLabel(): string {
+    return this.language.isMalay() ? "Tarikh Luput Paspot" : "Passport Expiry Date"
+  }
+
   get isIdentificationMyKad(): boolean {
     return this.userDetail.value.identificationType === "ic"
   }

@@ -22,7 +22,7 @@ export class UserDetail {
   phoneAlt: string | null = null
   salutation: string | null = null
   dateOfBirth: string | null = null
-  passportExpiry: string | null = null
+  // passportExpiry: string | null = null
   altIdentification: string | null = null
   altIdentificationType: string | null = null
 
@@ -57,7 +57,7 @@ export class UserDetail {
     this.phoneAlt = data.phone_alt ?? null
     this.salutation = data.salutation ?? null
     this.dateOfBirth = data.date_of_birth ?? null
-    this.passportExpiry = data.passport_expiry ?? null
+    this.passportExpiryDate = data.passport_expiry ?? ""
     this.altIdentification = data.alt_identification ?? null
     this.altIdentificationType = data.alt_identification_type ?? null
     this.createdAt = data.created_at
@@ -85,7 +85,7 @@ export class UserDetail {
     this.phoneAlt = data.phoneAlt
     this.salutation = data.salutation
     this.dateOfBirth = data.dateOfBirth
-    this.passportExpiry = data.passportExpiry
+    this.passportExpiryDate = data.passportExpiryDate
     this.altIdentification = data.altIdentification
     this.altIdentificationType = data.altIdentificationType
     this.createdAt = data.createdAt
@@ -106,7 +106,7 @@ export class UserDetail {
       phone_alt: this.phoneAlt,
       salutation: this.salutation,
       date_of_birth: this.dateOfBirth,
-      passport_expiry: this.passportExpiry,
+      passport_expiry: this.passportExpiryDate,
       alt_identification: this.altIdentification,
       alt_identification_type: this.altIdentificationType,
     }
