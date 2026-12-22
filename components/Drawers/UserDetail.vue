@@ -244,6 +244,66 @@
                           </div>
                         </td>
                       </tr>
+                      <tr>
+                        <td>
+                          <div class="form-group">
+                            <div class="label required">{{ controller.raceLabel }}</div>
+                            <select
+                              class="form-control"
+                              v-model="controller.userDetail.value.race"
+                            >
+                              <option disabled></option>
+                              <option
+                                v-for="(race, i) in controller.raceOptions"
+                                :value="race.value"
+                              >
+                                {{ race.label }}
+                              </option>
+                            </select>
+                            <template v-if="controller.isShowOtherRace">
+                              <input
+                                type="text"
+                                class="form-control"
+                                v-model="controller.userDetail.value.customRace"
+                                placeholder="Please Specify"
+                              />
+                            </template>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-group">
+                            <div class="label required">{{ controller.genderLabel }}</div>
+                            <div class="multi-checkboxes">
+                              <div class="form-check">
+                                <input
+                                  type="checkbox"
+                                  :checked="controller.isMale"
+                                  @click="controller.onGenderClicked('male')"
+                                />
+                                <span
+                                  class="gender-label"
+                                  :class="{ selected: controller.isMale }"
+                                >
+                                  {{ controller.maleLabel }}
+                                </span>
+                              </div>
+                              <div class="form-check">
+                                <input
+                                  type="checkbox"
+                                  :checked="controller.isFemale"
+                                  @click="controller.onGenderClicked('female')"
+                                />
+                                <span
+                                  class="gender-label"
+                                  :class="{ selected: controller.isFemale }"
+                                >
+                                  {{ controller.femaleLabel }}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>

@@ -326,6 +326,10 @@ export class UserDetailController extends BaseDrawerController {
     }
   }
 
+  onGenderClicked(gender: string): void {
+    this.userDetail.value.gender = gender
+  }
+
   get drawerTitle(): string {
     return this.language.isMalay()
       ? `Kemas Kini Maklumat ${this.user.value.name}`
@@ -462,5 +466,42 @@ export class UserDetailController extends BaseDrawerController {
 
   get isAltIdentificationFileUrlPdf(): boolean {
     return StringUtil.contains(this.altIdentificationFileUrl, "pdf")
+  }
+
+  get raceLabel(): string {
+    return this.language.isMalay() ? "Bangsa" : "Race"
+  }
+
+  get raceOptions(): SelectOption[] {
+    return [
+      new SelectOption("malay", "malay", this.language.isMalay() ? "Melayu" : "Malay"),
+      new SelectOption("chinese", "chinese", this.language.isMalay() ? "Cina" : "Chinese"),
+      new SelectOption("indian", "indian", this.language.isMalay() ? "India" : "Indian"),
+      new SelectOption("others", "others", this.language.isMalay() ? "Others" : "Others"),
+    ]
+  }
+
+  get isShowOtherRace(): boolean {
+    return this.userDetail.value.race === "others" || !StringUtil.isNullOrEmpty(this.userDetail.value.customRace)
+  }
+
+  get genderLabel(): string {
+    return this.language.isMalay() ? "Jantina" : "Gender"
+  }
+
+  get maleLabel(): string {
+    return this.language.isMalay() ? "Lelaki" : "Male"
+  }
+
+  get femaleLabel(): string {
+    return this.language.isMalay() ? "Perempuan" : "Female"
+  }
+
+  get isMale(): boolean {
+    return this.userDetail.value.gender === "male"
+  }
+
+  get isFemale(): boolean {
+    return this.userDetail.value.gender === "female"
   }
 }
