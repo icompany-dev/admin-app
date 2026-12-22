@@ -1,3 +1,243 @@
-#drawers-user-detail {
-  // Styles go here
+// #drawers-user-detail {
+//   // Styles go here
+// }
+
+.drawer-user-details {
+  .drawer-wrapper {
+    .drawer-content {
+      .user-detail-container {
+        max-height: 95%;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+
+        &::-webkit-scrollbar {
+          width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+          background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+          background: transparent;
+          border-radius: 10px;
+          transition: background 0.3s ease;
+        }
+
+        &:hover {
+          &::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2); // Visible thumb
+          }
+
+          scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+        }
+
+        .user-profile-image {
+          position: relative;
+          height: 150px;
+          width: 150px;
+          border-radius: 50%;
+          cursor: pointer;
+
+          .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            height: 100%;
+            width: 100%;
+            opacity: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--bs-white);
+            border-radius: 50%;
+            transition: all 0.7s ease;
+
+            i {
+              font-size: 40px;
+              opacity: 0.5;
+            }
+          }
+
+          img {
+            width: 150px;
+            height: auto;
+            border-radius: 50%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+          }
+
+          .no-profile-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--bs-gray-500);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            i {
+              font-size: 40px;
+            }
+          }
+
+          &:hover {
+            .overlay {
+              opacity: 1;
+            }
+          }
+        }
+
+        .user-details {
+          width: 100%;
+
+          table {
+            width: 100%;
+            table-layout: fixed;
+
+            tbody {
+              tr {
+                td {
+                  vertical-align: top;
+                  padding: 10px 15px;
+
+                  &:first-child {
+                    padding-left: 0px;
+                  }
+
+                  &:last-child {
+                    padding-right: 0px;
+                  }
+
+                  .form-group {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: flex-start;
+                    align-items: flex-start;
+                    gap: 3px;
+
+                    .label {
+                      font-weight: 600;
+                    }
+
+                    .form-control {
+                      padding: 5px 10px;
+                      border-radius: 5px;
+                      text-align: left;
+                      width: calc(100% - 24px);
+                    }
+                  }
+
+                  .name-salutation {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: flex-start;
+                    align-items: center;
+                    gap: 5px;
+
+                    .salutation {
+                      width: 100px;
+                      min-width: unset;
+                    }
+
+                    .user-name {
+                      width: calc(100% - 110px);
+                    }
+                  }
+
+                  .identification-input-group {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: flex-start;
+                    align-items: center;
+                    gap: 5px;
+
+                    .type {
+                      width: 100px;
+                      min-width: unset;
+                    }
+
+                    .identification {
+                      width: calc(100% - 110px);
+                    }
+                  }
+
+                  .identification-file {
+                    width: 100%;
+
+                    img {
+                      width: 100%;
+                      height: auto;
+                    }
+                  }
+
+                  .multi-checkboxes {
+                    display: flex;
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    justify-content: flex-start;
+                    align-items: flex-start;
+                    gap: 15px;
+                  }
+
+                  .verified-field {
+                    display: flex;
+                    flex-direction: row;
+                    justify-content: flex-start;
+                    align-items: center;
+                    gap: 5px;
+
+                    .verified-label {
+                      font-weight: 600;
+
+                      &.verified {
+                        color: var(--bs-icompany-green);
+                      }
+
+                      &.unverified {
+                        color: var(--bs-danger);
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.image-wrapper {
+  width: fit-content;
+  height: fit-content;
+  transition: all 0.7s ease;
+
+  &.enlarged {
+    width: 100dvw;
+    height: 100dvh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    z-index: 40;
+
+    img {
+      width: auto;
+    }
+  }
 }

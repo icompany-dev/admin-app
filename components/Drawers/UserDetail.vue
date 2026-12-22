@@ -37,19 +37,21 @@
                     </Teleport>
                   </template>
                   <template v-if="!controller.hasProfileImage">
-                    <i class="fa-solid fa-user" />
+                    <div class="no-profile-image">
+                      <i class="fa-solid fa-user" />
+                    </div>
                   </template>
                 </div>
                 <div class="user-details">
                   <table>
                     <tbody>
                       <tr>
-                        <td colspan="2">
+                        <td>
                           <div class="form-group">
                             <div class="label required">{{ controller.nameLabel }}</div>
                             <div class="name-salutation">
                               <select
-                                class="form-control"
+                                class="form-control salutation"
                                 v-model="controller.userDetail.value.salutation"
                               >
                                 <option disabled></option>
@@ -62,15 +64,13 @@
                               </select>
                               <input
                                 type="text"
-                                class="form-control"
+                                class="form-control user-name"
                                 v-model="controller.user.value.name"
                               />
                             </div>
                           </div>
                         </td>
-                      </tr>
-                      <tr>
-                        <td colspan="2">
+                        <td>
                           <div class="form-group">
                             <div class="label">{{ controller.displayNameLabel }}</div>
                             <input
@@ -84,56 +84,32 @@
                       <tr>
                         <td>
                           <div class="form-group">
-                            <div class="label">{{ controller.emailLabel }}</div>
+                            <div class="label required">{{ controller.emailLabel }}</div>
                             <input
                               type="text"
                               class="form-control email"
                               v-model="controller.user.value.email"
                             />
-                            <div class="verified-field">
-                              <label class="switch switch-sm">
-                                <input
-                                  type="checkbox"
-                                  v-model="controller.isVerifiedEmail.value"
-                                  :disabled="controller.isUpdatingEmailVerifiedAt.value"
-                                  @change="controller.updateEmailVerified()"
-                                />
-                                <span class="slider round" />
-                              </label>
-                              <span>{{ controller.emailVerifiedLabel }}</span>
-                            </div>
                           </div>
                         </td>
                         <td>
                           <div class="form-group">
-                            <div class="label">{{ controller.phoneLabel }}</div>
+                            <div class="label required">{{ controller.phoneLabel }}</div>
                             <input
                               type="text"
                               class="form-control"
                               v-model="controller.user.value.phone"
                             />
-                            <div class="verified-field">
-                              <label class="switch switch-sm">
-                                <input
-                                  type="checkbox"
-                                  v-model="controller.isVerifiedPhone.value"
-                                  :disabled="controller.isUpdatingPhoneVerifiedAt.value"
-                                  @change="controller.updatePhoneVerified()"
-                                />
-                                <span class="slider round" />
-                              </label>
-                              <span>{{ controller.phoneVerifiedLabel }}</span>
-                            </div>
                           </div>
                         </td>
                       </tr>
                       <tr>
                         <td>
                           <div class="form-group">
-                            <div class="label">{{ controller.identificationLabel }}</div>
-                            <div class="input-group">
+                            <div class="label required">{{ controller.identificationLabel }}</div>
+                            <div class="identification-input-group">
                               <select
-                                class="form-control"
+                                class="form-control type"
                                 v-model="controller.userDetail.value.identificationType"
                               >
                                 <option
@@ -145,7 +121,7 @@
                               </select>
                               <input
                                 type="text"
-                                class="form-control"
+                                class="form-control identification"
                                 v-model="controller.userDetail.value.identification"
                               />
                             </div>
@@ -153,11 +129,20 @@
                               <label class="switch switch-sm">
                                 <input
                                   type="checkbox"
-                                  v-model="controller.userDetail.value.identificationVerified"
+                                  :checked="controller.userDetail.value.identificationVerified"
+                                  @click="
+                                    controller.userDetail.value.identificationVerified =
+                                      !controller.userDetail.value.identificationVerified
+                                  "
                                 />
                                 <span class="slider round" />
                               </label>
-                              <span>{{ controller.identificationVerifiedLabel }}</span>
+                              <span
+                                class="verified-label"
+                                :class="controller.userDetail.value.identificationVerified ? 'verified' : 'unverified'"
+                              >
+                                {{ controller.identificationVerifiedLabel }}
+                              </span>
                             </div>
                           </div>
                         </td>
@@ -175,7 +160,7 @@
                       <tr v-if="!controller.isIdentificationMyKad">
                         <td>
                           <div class="form-group">
-                            <div class="label">{{ controller.passportExpiryLabel }}</div>
+                            <div class="label required">{{ controller.passportExpiryLabel }}</div>
                             <input
                               type="date"
                               class="form-control"
@@ -187,8 +172,8 @@
                       <tr>
                         <td>
                           <div class="form-group">
-                            <div class="label">{{ controller.identificationDocFrontLabel }}</div>
-                            <div class="input-group">
+                            <div class="label required">{{ controller.identificationDocFrontLabel }}</div>
+                            <div class="identification-file">
                               <template v-if="controller.hasIdentificationFront">
                                 <template v-if="!controller.isIdentificationFileUrlPdf">
                                   <Teleport
@@ -209,21 +194,24 @@
                                   </Teleport>
                                 </template>
                                 <template v-if="controller.isIdentificationFileUrlPdf">
-                                  <PdfViewer
+                                  <!-- <PdfViewer
                                     :company-id="''"
                                     :pdf-url="controller.identificationFileUrl"
                                     :filename="controller.identificationDocFrontLabel"
                                     :show-action-tray="false"
-                                  />
+                                  /> -->
                                 </template>
                               </template>
                             </div>
                           </div>
                         </td>
                         <td>
-                          <div class="form-group">
-                            <div class="label">{{ controller.identificationDocBackLabel }}</div>
-                            <div class="input-group">
+                          <div
+                            class="form-group"
+                            v-if="controller.isIdentificationMyKad"
+                          >
+                            <div class="label required">{{ controller.identificationDocBackLabel }}</div>
+                            <div class="identification-file">
                               <template v-if="controller.hasIdentificationBack">
                                 <template v-if="!controller.isAltIdentificationFileUrlPdf">
                                   <Teleport
@@ -367,6 +355,10 @@
     },
     { deep: true }
   )
+
+  defineExpose({
+    show: controller.show.bind(controller),
+  })
 </script>
 
 <style lang="scss">

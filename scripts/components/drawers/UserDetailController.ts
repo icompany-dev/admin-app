@@ -45,6 +45,7 @@ export class UserDetailController extends BaseDrawerController {
     this.userDetail.value = new UserDetail(props.user.detail)
 
     this.isVerifiedEmail.value = !StringUtil.isNullOrEmpty(this.user.value.emailVerifiedAt)
+    this.isVerifiedPhone.value = !StringUtil.isNullOrEmpty(this.user.value.phoneVerifiedAt)
   }
 
   setIdentificationFilePageCanvas(pageNumber: number, canvas: HTMLCanvasElement | null): void {
@@ -70,6 +71,10 @@ export class UserDetailController extends BaseDrawerController {
     this.isVerifiedEmail.value = false
     this.identificationFileCanvases = {}
     this.altIdentificationFileCanvases = {}
+
+    this.isProfileImageEnlarged.value = false
+    this.isIdentificationFileEnlarged.value = false
+    this.isAltIdentificationFileEnlarged.value = false
   }
 
   async onProceedClicked(): Promise<void> {
@@ -164,6 +169,8 @@ export class UserDetailController extends BaseDrawerController {
       return
     }
 
+    this.isVerifiedEmail.value = !this.isVerifiedEmail.value
+
     this.isUpdatingEmailVerifiedAt.value = true
 
     try {
@@ -202,6 +209,8 @@ export class UserDetailController extends BaseDrawerController {
     if (StringUtil.isNullOrEmpty(this.user.value.id) || this.isUpdatingPhoneVerifiedAt.value) {
       return
     }
+
+    this.isVerifiedPhone.value = !this.isVerifiedPhone.value
 
     this.isUpdatingPhoneVerifiedAt.value = true
 
@@ -453,7 +462,7 @@ export class UserDetailController extends BaseDrawerController {
       return ""
     }
 
-    return this.language.isMalay() ? "Muka Belakang MyKad" : "back of MyKad"
+    return this.language.isMalay() ? "Muka Belakang MyKad" : "Back of MyKad"
   }
 
   get identificationFileUrl(): string {

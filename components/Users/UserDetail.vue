@@ -142,6 +142,15 @@
       </span>
       <CopyValue :value="controller.email" />
     </div>
+    <div class="human-detail">
+      <button
+        class="btn btn-primary"
+        @click="controller.onEditClicked()"
+      >
+        <i class="fa-regular fa-edit" />
+        &nbsp;Edit Details
+      </button>
+    </div>
 
     <Teleport to="body">
       <Transition name="nric-drawer">
@@ -203,12 +212,17 @@
         </div>
       </Transition>
     </Teleport>
+    <DrawerUserDetail
+      ref="userDetailDrawerRef"
+      v-bind="controller.drawerUserDetailProps"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import CopyValue from "../Buttons/CopyValue.vue"
   import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
+  import DrawerUserDetail from "@/components/Drawers/UserDetail.vue"
   import { UserDetailController } from "~/scripts/components/users/UserDetailController"
   import type { IPropsUserDetail } from "~/scripts/props/PropsUserDetail"
 
@@ -217,6 +231,7 @@
   const emit = defineEmits(["updateDateOfBirth", "updateCitizenship", "updatePassportExpiry"])
 
   const identificationRef = ref(null)
+  const userDetailDrawerRef = ref(null)
 
   const controller = new UserDetailController(props, emit)
 
@@ -232,6 +247,14 @@
     identificationRef,
     (newVal) => {
       controller.setIdentificationRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    userDetailDrawerRef,
+    (newVal) => {
+      controller.setUserDetailDrawerRef(newVal)
     },
     { immediate: true }
   )

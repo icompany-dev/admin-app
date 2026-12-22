@@ -4,6 +4,7 @@ import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import { User } from "~/scripts/models/User"
 import { UserDetail } from "~/scripts/models/UserDetail"
+import { PropsDrawerUserDetail } from "~/scripts/props/PropsDrawerUserDetail"
 import { PropsIdentificationDocumentWatermark } from "~/scripts/props/PropsIdentificationDocumentWatermark"
 import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
@@ -24,6 +25,8 @@ export class UserDetailController {
   nricDownloadTitle: Ref<string> = ref<string>("")
   nricDownloadSubtitle: Ref<string> = ref<string>("")
 
+  userDetailDrawerRef: any | null = null
+
   constructor(props: PropsUserDetail, emitEvents: any) {
     this.setDataFromProps(props)
     this.emitEvents = emitEvents
@@ -36,6 +39,10 @@ export class UserDetailController {
 
   setIdentificationRef(identificationRef: any | null): void {
     this.identificationRef = identificationRef
+  }
+
+  setUserDetailDrawerRef(userDetailDrawerRef: any): void {
+    this.userDetailDrawerRef = userDetailDrawerRef
   }
 
   onEmailClicked(): void {
@@ -122,6 +129,14 @@ export class UserDetailController {
       error.setForCUD()
       error.handle()
     }
+  }
+
+  onEditClicked(): void {
+    if (!this.userDetailDrawerRef) {
+      return
+    }
+
+    this.userDetailDrawerRef.show()
   }
 
   get name(): string {
@@ -233,5 +248,9 @@ export class UserDetailController {
 
   get isForeigner(): boolean {
     return this.userDetail.value.identificationType !== "ic"
+  }
+
+  get drawerUserDetailProps(): PropsDrawerUserDetail {
+    return new PropsDrawerUserDetail(this.user.value)
   }
 }
