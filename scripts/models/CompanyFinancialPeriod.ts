@@ -81,6 +81,8 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
       start_date: this.startDate,
       end_date: this.endDate,
       status: this.status,
+      financial_statement_status: this.financialStatementStatus,
+      financial_statement_id: this.financialStatementId,
     }
   }
 

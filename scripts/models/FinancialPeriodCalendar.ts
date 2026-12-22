@@ -98,6 +98,12 @@ export class FinancialPeriodCalendarItemCompany {
   name: string = ""
   isFirst: boolean = false
   incorporatedAt: string = ""
+  paidAt: string = ""
+  statutoryFyeDate: string = ""
+  directorFyeDate: string = ""
+  eot: any | null = null
+  hasEot: boolean = false
+  isEotDate: boolean = false
 
   constructor(data: any | null = null) {
     if (!data) {
@@ -114,8 +120,14 @@ export class FinancialPeriodCalendarItemCompany {
   convertFromResponse(data: any): void {
     this.id = data.id ?? ""
     this.name = data.name ?? ""
-    this.isFirst = data.is_first ? data.is_first === "1" : false
+    this.isFirst = data.is_first ?? false
     this.incorporatedAt = data.incorporated_at ?? ""
+    this.paidAt = data.paid_at ?? ""
+    this.statutoryFyeDate = data.statutory_fye_date ?? ""
+    this.directorFyeDate = data.director_fye_date ?? ""
+    this.eot = data.eot ?? null
+    this.hasEot = data.has_eot ?? false
+    this.isEotDate = data.is_eot_date ?? false
   }
 
   clone(data: FinancialPeriodCalendarItemCompany): void {
@@ -123,5 +135,11 @@ export class FinancialPeriodCalendarItemCompany {
     this.name = data.name
     this.isFirst = data.isFirst
     this.incorporatedAt = data.incorporatedAt
+    this.paidAt = data.paidAt
+    this.statutoryFyeDate = data.statutoryFyeDate
+    this.directorFyeDate = data.directorFyeDate
+    this.eot = data.eot
+    this.hasEot = data.hasEot
+    this.isEotDate = data.isEotDate
   }
 }

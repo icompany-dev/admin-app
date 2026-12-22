@@ -289,6 +289,13 @@
             >
               {{ controller.financialPeriodDetailLabels.firstFye }}
             </span>
+            <span
+              v-if="controller.activeFinancialPeriodDetail.value.paymentStatus === 'paid'"
+              class="status-badge"
+              :class="`status-badge--${controller.activeFinancialPeriodDetail.value.paymentStatus}`"
+            >
+              {{ controller.detailLabels.paid }} {{ controller.activeFinancialPeriodDetail.value.paidAt }}
+            </span>
           </div>
 
           <dl class="detail-list">
@@ -300,11 +307,63 @@
               <dd>{{ controller.activeFinancialPeriodDetail.value.lodgedOn }}</dd>
             </div> -->
             <div
+              v-if="controller.activeFinancialPeriodDetail.value.incorporatedAt"
+              class="detail-row"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.incorporatedAt }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.incorporatedAt }}</dd>
+            </div>
+            <div
               v-if="controller.activeFinancialPeriodDetail.value.fyeDate"
               class="detail-row"
             >
               <dt>{{ controller.financialPeriodDetailLabels.fyeDate }}</dt>
-              <dd>{{ controller.activeFinancialPeriodDetail.value.fyeDate }}</dd>
+              <dd class="fye-date-cell">
+                <span
+                  v-if="
+                    controller.activeFinancialPeriodDetail.value.isFirst &&
+                    controller.activeFinancialPeriodDetail.value.fyeClassification
+                  "
+                  class="fye-marker"
+                  :class="`fye-marker--${controller.activeFinancialPeriodDetail.value.fyeClassification}`"
+                >
+                  {{
+                    controller.activeFinancialPeriodDetail.value.fyeClassification === "director_set"
+                      ? controller.financialPeriodDetailLabels.directorSet
+                      : controller.financialPeriodDetailLabels.statutory
+                  }}
+                </span>
+                <span>{{ controller.activeFinancialPeriodDetail.value.fyeDate }}</span>
+              </dd>
+            </div>
+
+            <div
+              v-if="
+                controller.activeFinancialPeriodDetail.value.isFirst &&
+                controller.activeFinancialPeriodDetail.value.fyeClassification === 'director_set' &&
+                controller.activeFinancialPeriodDetail.value.statutoryFyeDate &&
+                controller.activeFinancialPeriodDetail.value.statutoryFyeDate !==
+                  controller.activeFinancialPeriodDetail.value.fyeDate
+              "
+              class="detail-row detail-row--sub"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.statutoryFyeDate }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.statutoryFyeDate }}</dd>
+            </div>
+
+            <!-- Show Director FYE directly underneath if current FYE is Statutory -->
+            <div
+              v-else-if="
+                controller.activeFinancialPeriodDetail.value.isFirst &&
+                controller.activeFinancialPeriodDetail.value.fyeClassification === 'statutory_18m' &&
+                controller.activeFinancialPeriodDetail.value.directorFyeDate &&
+                controller.activeFinancialPeriodDetail.value.directorFyeDate !==
+                  controller.activeFinancialPeriodDetail.value.fyeDate
+              "
+              class="detail-row detail-row--sub"
+            >
+              <dt>{{ controller.financialPeriodDetailLabels.directorFyeDate }}</dt>
+              <dd>{{ controller.activeFinancialPeriodDetail.value.directorFyeDate }}</dd>
             </div>
 
             <div
@@ -322,14 +381,42 @@
               <dt>{{ controller.financialPeriodDetailLabels.lastDateToLodge }}</dt>
               <dd class="deadline-text">{{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}</dd>
             </div>
+            <!-- <template v-if="controller.activeFinancialPeriodDetail.value.isFirst">
+              <div
+                v-if="controller.activeFinancialPeriodDetail.value.fyeClassificationLabel"
+                class="detail-row"
+              >
+                <dt>{{ controller.financialPeriodDetailLabels.fyeBasis }}</dt>
+                <dd>
+                  <span
+                    class="status-badge"
+                    :class="`status-badge--${controller.activeFinancialPeriodDetail.value.fyeClassification}`"
+                  >
+                    {{ controller.activeFinancialPeriodDetail.value.fyeClassificationLabel }}
+                  </span>
+                </dd>
+              </div>
 
-            <div
-              v-if="controller.activeFinancialPeriodDetail.value.incorporatedAt"
-              class="detail-row"
-            >
-              <dt>{{ controller.financialPeriodDetailLabels.incorporatedAt }}</dt>
-              <dd>{{ controller.activeFinancialPeriodDetail.value.incorporatedAt }}</dd>
-            </div>
+              <div class="detail-row">
+                <dt>{{ controller.financialPeriodDetailLabels.directorFyeDate }}</dt>
+                <dd>
+                  {{
+                    controller.activeFinancialPeriodDetail.value.directorFyeDate ??
+                    controller.financialPeriodDetailLabels.notSet
+                  }}
+                </dd>
+              </div>
+
+              <div class="detail-row">
+                <dt>{{ controller.financialPeriodDetailLabels.statutoryFyeDate }}</dt>
+                <dd>
+                  {{
+                    controller.activeFinancialPeriodDetail.value.statutoryFyeDate ??
+                    controller.financialPeriodDetailLabels.notSet
+                  }}
+                </dd>
+              </div>
+            </template> -->
           </dl>
         </div>
 

@@ -18,9 +18,10 @@ export class DcrAppointmentOfDirectorController extends ResolutionAppointmentOfD
     this.isGettingPdfPages.value = true
 
     let originalResolutionContent = this.dcrResolutionContent.value
-    this.setContent()
+    await this.setContent()
 
     await nextTick()
+
     let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
 
     this.dcrResolutionContent.value = originalResolutionContent

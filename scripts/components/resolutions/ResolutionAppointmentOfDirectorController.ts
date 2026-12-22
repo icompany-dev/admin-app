@@ -214,7 +214,6 @@ export abstract class ResolutionAppointmentOfDirectorController extends Resoluti
           `<span class='placeholder'>${this.directorEmailValue()}</span>`
         )
       } else {
-        console.log("cannot edit")
         documentTemplate.content = documentTemplate.content.replace(
           "$text.&lt;name=directorIdentificationType&gt;$",
           this.directorIdentificationTypeValue()
@@ -409,7 +408,7 @@ export abstract class ResolutionAppointmentOfDirectorController extends Resoluti
       return "NRIC / PASSPORT NO"
     }
 
-    return this.application.value?.directorIdentification ?? ""
+    return `${this.identificationType()} No. `
   }
 
   directorEmailValue(): string {

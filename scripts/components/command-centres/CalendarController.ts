@@ -17,6 +17,7 @@ import type {
   FinancialPeriodDisplayStatus,
   FinancialPeriodEventType,
   FinancialPeriodFilter,
+  FyeDateClassification,
   PaymentFilter,
 } from "~/scripts/types/calendars/CalendarTypes"
 import {
@@ -54,7 +55,7 @@ export class CalendarController {
 
   calendarMode: Ref<CalendarMode> = ref<CalendarMode>("annual_return")
   selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
-  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("lodge_due")
+  selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("paid")
 
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
@@ -476,17 +477,21 @@ export class CalendarController {
         const matchedDoc = this.findMyDataFinancialStatementDoc(company.id, fyeDate, lastDateToLodge)
         const parsedLodgedDate = matchedDoc ? this.parseDocumentDate(matchedDoc.documentDate) : null
         const isLodged = Boolean(matchedDoc)
+        const paidAt = company.paidAt
+        const paymentStatus = !StringUtil.isNullOrEmpty(company.paidAt) ? "paid" : "unpaid"
 
         events.push({
           company,
           eventType,
           displayStatus: isLodged ? "lodged" : eventType,
+          paymentStatus: paymentStatus,
           date: dateStr,
           fyeDate,
           circulateDeadline,
           lastDateToLodge,
           isLodged,
           lodgedOn: parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null,
+          paidAt,
         })
       }
 
@@ -604,12 +609,23 @@ export class CalendarController {
     const events: EventInput[] = []
 
     this.normalizedFinancialPeriodRecords.value.forEach((record) => {
-      if (filter !== "all" && filter !== record.displayStatus) return
+      if (filter === "paid") {
+        if (record.paymentStatus !== "paid") return
+      } else if (filter !== "all" && filter !== record.displayStatus) {
+        return
+      }
+
       if (!this.matchesSearch(record.company.name)) return
       if (!this.isDateInActiveMonth(record.date)) return
 
       const cfg = FINANCIAL_PERIOD_CONFIG[record.displayStatus]
       const key = `fp-${record.displayStatus}-${record.company.id}-${record.date}`
+
+      const firstFyeMeta = this.classifyFirstFye(
+        record.company.incorporatedAt || null,
+        record.fyeDate,
+        record.company.isFirst
+      )
 
       events.push({
         id: key,
@@ -626,6 +642,7 @@ export class CalendarController {
           companyName: record.company.name,
           eventType: record.eventType,
           displayStatus: record.displayStatus,
+          paymentStatus: record.paymentStatus,
           eventLabel: record.isLodged
             ? this.language.isMalay()
               ? "Telah Diserah Simpan"
@@ -636,8 +653,14 @@ export class CalendarController {
           lodgedOn: record.lodgedOn,
           incorporatedAt: record.company.incorporatedAt || null,
           fyeDate: record.fyeDate,
+          statutoryFyeDate: record.company.statutoryFyeDate || null,
+          directorFyeDate: record.company.directorFyeDate || null,
+          paidAt: record.paidAt,
           circulateDeadline: record.circulateDeadline,
           lastDateToLodge: record.lastDateToLodge,
+          fyeClassification: firstFyeMeta.fyeClassification,
+          fyeClassificationLabel: firstFyeMeta.fyeClassificationLabel,
+          monthsFromIncorporation: firstFyeMeta.monthsFromIncorporation,
         },
       })
     })
@@ -703,14 +726,21 @@ export class CalendarController {
       companyName: event.extendedProps.companyName,
       eventType: event.extendedProps.eventType,
       displayStatus: event.extendedProps.displayStatus,
+      paymentStatus: event.extendedProps.paymentStatus,
       eventLabel: event.extendedProps.eventLabel,
       isFirst: Boolean(event.extendedProps.isFirst),
       isLodged: Boolean(event.extendedProps.isLodged),
       lodgedOn: formatOrNull(event.extendedProps.lodgedOn),
       incorporatedAt: formatOrNull(event.extendedProps.incorporatedAt),
       fyeDate: formatOrNull(event.extendedProps.fyeDate),
+      statutoryFyeDate: formatOrNull(event.extendedProps.statutoryFyeDate),
+      directorFyeDate: formatOrNull(event.extendedProps.directorFyeDate),
+      paidAt: formatOrNull(event.extendedProps.paidAt),
       circulateDeadline: formatOrNull(event.extendedProps.circulateDeadline),
       lastDateToLodge: formatOrNull(event.extendedProps.lastDateToLodge),
+      fyeClassification: event.extendedProps.fyeClassification ?? null,
+      fyeClassificationLabel: event.extendedProps.fyeClassificationLabel ?? null,
+      monthsFromIncorporation: event.extendedProps.monthsFromIncorporation ?? null,
       position: this.getPopoverPosition(jsEvent),
     }
   }
@@ -825,6 +855,10 @@ export class CalendarController {
     return this.buildFinancialPeriodEventsForFilter("lodged").length
   }
 
+  get fpPaidCount(): number {
+    return this.buildFinancialPeriodEventsForFilter("paid").length
+  }
+
   get fyeEndCount(): number {
     return this.buildFinancialPeriodEventsForFilter("fye_end").length
   }
@@ -893,6 +927,11 @@ export class CalendarController {
         key: "lodged",
         label: isMalay ? "Telah Diserah Simpan" : "Lodged",
         count: this.fpLodgedCount,
+      },
+      {
+        key: "paid",
+        label: isMalay ? "Bayaran Diterima" : "Payment Received",
+        count: this.fpPaidCount,
       },
       {
         key: "fye_end",
@@ -969,11 +1008,16 @@ export class CalendarController {
     const isMalay = this.language.isMalay()
     return {
       firstFye: isMalay ? "Tahun Kewangan Pertama" : "First FYE",
+      directorSet: isMalay ? "Tetapan Syarikat" : "Company-Set",
+      statutory: isMalay ? "Statutori" : "Statutory",
+      statutoryFyeDate: isMalay ? "FYE Statutori" : "Statutory FYE",
+      directorFyeDate: isMalay ? "FYE Pengarah" : "Director FYE",
       lodgedOn: isMalay ? "Tarikh Diserah Simpan" : "Lodged On",
       incorporatedAt: isMalay ? "Tarikh Penubuhan" : "Incorporated Date",
       fyeDate: isMalay ? "Tarikh FYE" : "FYE Date",
       circulateDeadline: isMalay ? "Tarikh Akhir Edaran" : "Circulate Deadline",
       lastDateToLodge: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Lodge",
+      paymentDate: isMalay ? "Status Bayaran" : "Payment Status",
     }
   }
 
@@ -1181,5 +1225,64 @@ export class CalendarController {
   onMonthYearChanged(month: number, year: number): void {
     const paddedMonth = String(month).padStart(2, "0")
     this.jumpToDate(`${year}-${paddedMonth}-01`)
+  }
+
+  private classifyFirstFye(
+    incorporatedAt: string | null | undefined,
+    fyeDate: string,
+    isFirst: boolean
+  ): {
+    fyeClassification: FyeDateClassification | null
+    fyeClassificationLabel: string | null
+    monthsFromIncorporation: number | null
+  } {
+    if (!isFirst || !incorporatedAt) {
+      return {
+        fyeClassification: null,
+        fyeClassificationLabel: null,
+        monthsFromIncorporation: null,
+      }
+    }
+
+    const incorp = this.dayjs(incorporatedAt).startOf("day")
+    const fye = this.dayjs(fyeDate).startOf("day")
+
+    if (!incorp.isValid() || !fye.isValid()) {
+      return {
+        fyeClassification: null,
+        fyeClassificationLabel: null,
+        monthsFromIncorporation: null,
+      }
+    }
+
+    const exactMonths = fye.diff(incorp, "month", true)
+    const displayMonths = Number(exactMonths.toFixed(1))
+    const isMalay = this.language.isMalay()
+
+    if (exactMonths < 17) {
+      return {
+        fyeClassification: "director_set",
+        fyeClassificationLabel: isMalay
+          ? "Ditetapkan oleh Pengarah (< 17 bulan dari tarikh penubuhan)"
+          : "Director-set (< 17 months from incorp date)",
+        monthsFromIncorporation: displayMonths,
+      }
+    }
+
+    if (exactMonths >= 17 && exactMonths <= 18) {
+      return {
+        fyeClassification: "statutory_18m",
+        fyeClassificationLabel: isMalay
+          ? "Statutori 18 bulan dari tarikh penubuhan (FYE Pertama)"
+          : "Statutory 18 months from incorp date (First FYE)",
+        monthsFromIncorporation: displayMonths,
+      }
+    }
+
+    return {
+      fyeClassification: null,
+      fyeClassificationLabel: null,
+      monthsFromIncorporation: displayMonths,
+    }
   }
 }

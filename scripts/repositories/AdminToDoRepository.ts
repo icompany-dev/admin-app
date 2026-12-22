@@ -75,4 +75,22 @@ export class AdminToDoRepository extends Repository<AdminToDo> {
       throw e
     }
   }
+
+  async fetchActivityCalendar(filter: Filter): Promise<any> {
+    try {
+      let response = this.get(`api/admin/activity-calendar?${filter.getSlug()}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async fetchPendingCounts(): Promise<any> {
+    try {
+      const response = this.get(`api/admin/pending-counts`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }

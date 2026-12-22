@@ -13,16 +13,16 @@ export class CompanyDirectorAppointmentRepository extends Repository<CompanyDire
     super(resourceUrl, singleResourceUrl, baseUrl, getAuthToken, CompanyDirectorAppointment)
   }
 
-  override async fetchAll<CompanyDirectorAppointment>(filter: Filter): Promise<ApiRecord<CompanyDirectorAppointment>> {
-    try {
-      const slug = filter.getSlug()
-      const rawResponse: any = await this.get(`/api/company/director/all-appointments${slug ? "?" + slug : ""}`)
-      const apiRecord = new ApiRecord<CompanyDirectorAppointment>(rawResponse, this.itemClassType as any)
-      return apiRecord
-    } catch (error) {
-      throw error
-    }
-  }
+  // override async fetchAll<CompanyDirectorAppointment>(filter: Filter): Promise<ApiRecord<CompanyDirectorAppointment>> {
+  //   try {
+  //     const slug = filter.getSlug()
+  //     const rawResponse: any = await this.get(`/api/company/director/all-appointments${slug ? "?" + slug : ""}`)
+  //     const apiRecord = new ApiRecord<CompanyDirectorAppointment>(rawResponse, this.itemClassType as any)
+  //     return apiRecord
+  //   } catch (error) {
+  //     throw error
+  //   }
+  // }
 
   override async ongoing<CompanyDirectorAppointment>(companyId: string): Promise<CompanyDirectorAppointment> {
     try {

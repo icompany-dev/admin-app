@@ -63,7 +63,11 @@ export class CategoryController {
     this.filter.value.startsWith = this.startsWith.value
     this.filter.value.isStrikedOffSwitchOuts = this.isStrikedOffSwitchOuts.value
     if (this.isStrikedOffSwitchOuts.value) {
-      this.filter.value.startsWith = null
+      this.filter.value.startsWith = ""
+    }
+
+    if (this.startsWith.value === "" && !this.isStrikedOffSwitchOuts.value) {
+      this.filter.value.startsWith = "#"
     }
 
     this.isLoading.value = true

@@ -163,8 +163,8 @@ export class DocumentsAndForms {
     selectedDocuments = selectedDocuments.concat(this.getAllSection58s(false, false))
     selectedDocuments = selectedDocuments.concat(this.getAllSection78s(false, false))
     selectedDocuments = selectedDocuments.concat(this.getAllSection51s(false, false))
-    selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAnnualReturns(false, false))
-    selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAuditReports(false, false))
+    // selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAnnualReturns(false, false))
+    // selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAuditReports(false, false))
 
     // selectedDocuments = selectedDocuments.filter((sd: CompanyDocument) => {
     //   return !sd.isFromMyData
@@ -194,6 +194,7 @@ export class DocumentsAndForms {
         !StringUtil.contains(cd.documentName, "incorporation") &&
         !StringUtil.contains(cd.documentName, "dcr") &&
         !StringUtil.contains(cd.documentName, "mcr") &&
+        !StringUtil.contains(cd.documentName, "mwr") &&
         !statutoryForms.some((sf: CompanyDocument) => {
           return cd.documentName === sf.documentName
         })
@@ -214,6 +215,7 @@ export class DocumentsAndForms {
         !(
           StringUtil.contains(cd.documentName, "resolution") ||
           StringUtil.contains(cd.documentName, "dcr") ||
+          StringUtil.contains(cd.documentName, "mwr") ||
           StringUtil.contains(cd.documentName, "mcr")
         ) &&
         !statutoryForms.some((sf: CompanyDocument) => {

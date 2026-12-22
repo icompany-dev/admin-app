@@ -126,4 +126,9 @@ export default defineNuxtConfig({
       hashMode: false,
     },
   },
+
+  experimental: {
+    appManifest: true,
+    checkOutdatedBuildInterval: 1000 * 60 * 5,
+  },
 })

@@ -13,81 +13,27 @@
       v-if="!controller.isLoadingPage"
       class="company-documents-container"
     >
-      <div class="container-header">
-        {{ controller.resolutionsLabel }}
-      </div>
-      <div class="documents is-grid-mode">
-        <div
-          v-for="(companyDocument, index) in controller.resolutions"
-          class="document is-visible"
-        >
-          <CompanyDocument
-            v-bind="controller.getPropsDocument(companyDocument)"
-            @is-selected-changed="controller.onSelectionChanged($event, companyDocument)"
-            @is-viewing-document="controller.onDocumentClicked(companyDocument)"
-          />
-        </div>
-        <div
-          class="document is-visible empty-to-add"
-          @click="controller.onUploadDocumentClicked()"
-        >
-          <i class="fa-solid fa-plus" />
-        </div>
-      </div>
-      <div class="container-header">
-        {{ controller.statutoryFormsLabel }}
-      </div>
-      <div class="documents is-grid-mode">
-        <div
-          v-for="(companyDocument, index) in controller.statutoryForms"
-          class="document is-visible"
-        >
-          <CompanyDocument
-            v-bind="controller.getPropsDocument(companyDocument)"
-            @is-selected-changed="controller.onSelectionChanged($event, companyDocument)"
-            @is-viewing-document="controller.onDocumentClicked(companyDocument)"
-          />
-        </div>
-        <div
-          class="document is-visible empty-to-add"
-          @click="controller.onUploadDocumentClicked()"
-        >
-          <i class="fa-solid fa-plus" />
-        </div>
-      </div>
-      <div class="container-header">
-        {{ controller.otherDocumentsLabel }}
-      </div>
-      <div class="documents is-grid-mode">
-        <div
-          v-for="(companyDocument, index) in controller.others"
-          class="document is-visible"
-        >
-          <CompanyDocument
-            v-bind="controller.getPropsDocument(companyDocument)"
-            @is-selected-changed="controller.onSelectionChanged($event, companyDocument)"
-            @is-viewing-document="controller.onDocumentClicked(companyDocument)"
-          />
-        </div>
-        <div
-          class="document is-visible empty-to-add"
-          @click="controller.onUploadDocumentClicked()"
-        >
-          <i class="fa-solid fa-plus" />
-        </div>
-      </div>
-      <template v-if="controller.hasVouchersOrCerts">
+      <template v-for="(docList, index) in controller.groupedDocumentsDisplay">
         <div class="container-header">
-          {{ controller.vouchersCertsLabel }}
+          {{ docList.header }}
         </div>
-        <div class="documents is-grid-mode landscape">
+        <div
+          class="documents"
+          :class="{
+            'is-grid-mode': controller.isGridMode,
+            'is-list-mode': controller.isListMode,
+            landscape: controller.isVoucherContainer(docList.header),
+          }"
+        >
           <div
-            v-for="(companyDocument, index) in controller.vouchersAndCerts"
+            v-for="(companyDocument, index) in docList.documents"
             class="document is-visible"
           >
             <CompanyDocument
               v-bind="controller.getPropsDocument(companyDocument)"
-              :paper-orientation="PaperOrientation.Landscape"
+              :paper-orientation="
+                controller.isVoucherContainer(docList.header) ? PaperOrientation.Landscape : PaperOrientation.Portrait
+              "
               @is-selected-changed="controller.onSelectionChanged($event, companyDocument)"
               @is-viewing-document="controller.onDocumentClicked(companyDocument)"
             />
@@ -148,6 +94,7 @@
   import { DocumentsController } from "~/scripts/components/companies/DocumentsController"
   import type { IPropsCompanyDocument } from "~/scripts/props/PropsCompanyDocument"
   import { PaperOrientation } from "~/scripts/constants/Paper"
+  import { control } from "leaflet"
 
   const props = defineProps<IPropsCompanyDocument>()
 

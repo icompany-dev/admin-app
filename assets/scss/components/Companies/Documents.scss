@@ -170,16 +170,19 @@
       }
 
       &.landscape {
-        max-width: calc(230px * 7);
+        width: calc(224px * 7);
+        max-width: calc(224px * 7);
 
         .document {
+          height: 160px;
+          width: 214px;
 
           .company-documents-document {
             .pdf-canvas {
               &::after {
                 left: -2px;
-                width: calc(100% - 26px);
-                height: calc(100% - 50px);
+                width: calc(100% - 26px) !important;
+                height: calc(100% - 50px) !important;
               }
             }
 
@@ -194,6 +197,78 @@
 
       .action-buttons {
         display: none;
+      }
+    }
+
+    &.is-list-mode {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 5px;
+      width: 100%;
+      perspective: unset;
+      height: auto;
+
+      .document {
+        opacity: 1;
+        height: fit-content;
+        position: static;
+
+        .company-documents-document {
+          &.is-list {
+            box-shadow: none;
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 15px;
+            padding: 5px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.7s ease;
+            background-color: var(--bs-white);
+            width: calc(100% - 14px);
+
+            .checkbox {
+              position: static;
+              top: unset;
+              left: unset;
+              z-index: 1;
+              border: none;
+              padding-left: 5px;
+            }
+
+            .document-name {
+              width: 60%;
+              font-size: 14px;
+              line-height: 14px;
+              transition: all 0.7s ease;
+            }
+
+            .document-date {
+              text-align: right;
+              font-size: 14px;
+              line-height: 14px;
+              transition: all 0.7s ease;
+              width: calc(40% - 90px);
+            }
+
+            &:hover {
+              border-color: var(--bs-icompany-orange);
+              border-radius: 5px;
+
+              .document-name,
+              .document-date {
+                font-weight: 600;
+              }
+            }
+          }
+        }
+
+        &.empty-to-add {
+          display: none;
+        }
       }
     }
   }

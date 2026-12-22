@@ -19,13 +19,17 @@
         :subtitle="controller.noRecordSublabel"
       />
       <template v-if="controller.companyFinancialPeriods.value.length > 0">
-        <template v-for="(financialPeriod, index) in controller.currentOngoingFinancialPeriods">
+        <template
+          v-for="(financialPeriod, index) in controller.currentOngoingFinancialPeriods"
+          :key="financialPeriod.id || `${financialPeriod.startDate}-${financialPeriod.endDate}`"
+        >
           <Submission
             v-bind="controller.getSubmissionProps(financialPeriod)"
             @paymentOrder="controller.onPaymentOrderClicked(financialPeriod)"
             @sendReminder="controller.onSendReminderClicked()"
             @applyEot="controller.onApplyEotClicked(financialPeriod)"
             @notifyLodged="controller.onSendEmailClicked(financialPeriod)"
+            @updated="controller.onCompanyFinancialPeriodUpdated(financialPeriod, $event)"
           />
         </template>
         <div

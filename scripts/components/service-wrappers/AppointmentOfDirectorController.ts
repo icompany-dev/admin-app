@@ -13,6 +13,8 @@ import { InvitationTarget } from "~/scripts/models/Invitation"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
+import { Form } from "~/scripts/models/Form"
+import { File as UploadedFile } from "~/scripts/models/File"
 
 export class AppointmentOfDirectorController
   extends ServiceController
@@ -214,18 +216,63 @@ export class AppointmentOfDirectorController
 
     this.isDownloading.value = true
     this.setActionTrayElements()
+
+    let formRepository = useFormStore()
+    let response = await formRepository.fetchAllByApplication(this.target, this.applicationId ?? "")
+    let existingForms: Form[] = response.map((d: any) => {
+      return new Form(d)
+    })
+
+    let dcrFilename = "DCR - Appointment of New Director.pdf"
+    let mcrFilename = "MWR - Appointment of New Director.pdf"
+
     try {
       let promises = []
 
       if (this.dcrRef) {
         let dcrPages = await this.dcrRef.getPdfPages()
         promises.push(
-          PdfPaperUtil.generatePdfFile(
-            dcrPages,
-            20,
-            "DCR - Appointment of Director.pdf",
-            PaperSize.A4,
-            PaperOrientation.Portrait
+          PdfPaperUtil.getPdfBlob(dcrPages, 19, dcrFilename, PaperSize.A4, PaperOrientation.Portrait).then(
+            async (blob) => {
+              let existingDcrForm = existingForms.find((f: Form) => {
+                return f.file !== null && f.file.name === dcrFilename
+              })
+
+              let uploadedFile = new UploadedFile()
+              uploadedFile.name = dcrFilename
+              await uploadedFile.uploadFile(new File([blob], dcrFilename, { type: "application/json" }), useFileStore())
+
+              if (existingDcrForm) {
+                existingDcrForm.fileId = uploadedFile.id
+                await existingDcrForm.update(useFormStore())
+              } else {
+                let newForm = new Form()
+                newForm.applicationTargetId = this.applicationId ?? ""
+                newForm.applicationTargetType = this.target
+                newForm.fileId = uploadedFile.id
+                newForm.formTypeId = "2a9ccbb3-ab5e-11f1-a76b-42010a8c0003" //resolution
+                newForm.documentDate = this.application.documentDate
+                newForm.companyId = this.application.companyId
+                newForm.noOfPages = dcrPages.length
+
+                await newForm.create(useFormStore())
+              }
+
+              let response = await fetch(uploadedFile.url)
+              if (!response.ok) {
+                return
+              }
+
+              let uploadedBlob = await response.blob()
+              const blobUrl = window.URL.createObjectURL(uploadedBlob)
+              const link = document.createElement("a")
+              link.href = blobUrl
+              link.setAttribute("download", dcrFilename)
+              document.body.appendChild(link)
+              link.click()
+              document.body.removeChild(link)
+              window.URL.revokeObjectURL(blobUrl)
+            }
           )
         )
       }
@@ -233,12 +280,47 @@ export class AppointmentOfDirectorController
       if (this.mcrRef) {
         let mcrPages = await this.mcrRef.getPdfPages()
         promises.push(
-          PdfPaperUtil.generatePdfFile(
-            mcrPages,
-            20,
-            "MCR - Appointment of Director.pdf",
-            PaperSize.A4,
-            PaperOrientation.Portrait
+          PdfPaperUtil.getPdfBlob(mcrPages, 19, mcrFilename, PaperSize.A4, PaperOrientation.Portrait).then(
+            async (blob) => {
+              let existingDcrForm = existingForms.find((f: Form) => {
+                return f.file !== null && f.file.name === mcrFilename
+              })
+
+              let uploadedFile = new UploadedFile()
+              uploadedFile.name = mcrFilename
+              await uploadedFile.uploadFile(new File([blob], mcrFilename, { type: "application/json" }), useFileStore())
+
+              if (existingDcrForm) {
+                existingDcrForm.fileId = uploadedFile.id
+                await existingDcrForm.update(useFormStore())
+              } else {
+                let newForm = new Form()
+                newForm.applicationTargetId = this.applicationId ?? ""
+                newForm.applicationTargetType = this.target
+                newForm.fileId = uploadedFile.id
+                newForm.formTypeId = "2a9ccbb3-ab5e-11f1-a76b-42010a8c0003" //resolution
+                newForm.documentDate = this.application.documentDate
+                newForm.companyId = this.application.companyId
+                newForm.noOfPages = mcrPages.length
+
+                await newForm.create(useFormStore())
+              }
+
+              let response = await fetch(uploadedFile.url)
+              if (!response.ok) {
+                return
+              }
+
+              let uploadedBlob = await response.blob()
+              const blobUrl = window.URL.createObjectURL(uploadedBlob)
+              const link = document.createElement("a")
+              link.href = blobUrl
+              link.setAttribute("download", mcrFilename)
+              document.body.appendChild(link)
+              link.click()
+              document.body.removeChild(link)
+              window.URL.revokeObjectURL(blobUrl)
+            }
           )
         )
       }
@@ -247,7 +329,7 @@ export class AppointmentOfDirectorController
         return
       }
 
-      await Promise.allSettled(promises)
+      await Promise.all(promises)
     } catch (e) {
       console.error(e)
     } finally {
