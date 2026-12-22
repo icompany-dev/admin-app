@@ -391,7 +391,7 @@
                             <input
                               type="date"
                               class="form-control date"
-                              v-model="controller.userDetail.value.passportExpiryDate"
+                              v-model="controller.passportExpiryDate.value"
                             />
                           </div>
                         </td>

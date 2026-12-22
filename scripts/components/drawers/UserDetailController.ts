@@ -38,6 +38,7 @@ export class UserDetailController extends BaseDrawerController {
   addressRef: any | null = null
 
   dateOfBirth: Ref<string | null> = ref<string | null>(null)
+  passportExpiryDate: Ref<string | null> = ref<string | null>(null)
 
   dayjs = useDayjs()
 
@@ -52,6 +53,9 @@ export class UserDetailController extends BaseDrawerController {
     this.userDetail.value = new UserDetail(props.user.detail)
 
     this.dateOfBirth.value = this.dayjs(this.userDetail.value.dateOfBirth).format("YYYY-MM-DD")
+    this.passportExpiryDate.value = StringUtil.isNullOrEmpty(this.userDetail.value.passportExpiryDate)
+      ? null
+      : this.dayjs(this.userDetail.value.passportExpiryDate).format("YYYY-MM-DD")
 
     this.isVerifiedEmail.value = !StringUtil.isNullOrEmpty(this.user.value.emailVerifiedAt)
     this.isVerifiedPhone.value = !StringUtil.isNullOrEmpty(this.user.value.phoneVerifiedAt)
@@ -99,6 +103,7 @@ export class UserDetailController extends BaseDrawerController {
 
     this.isUpdating.value = true
     this.userDetail.value.dateOfBirth = this.dateOfBirth.value
+    this.userDetail.value.passportExpiryDate = this.passportExpiryDate.value ?? ""
     this.user.value.detail = new UserDetail(this.userDetail.value)
 
     try {
