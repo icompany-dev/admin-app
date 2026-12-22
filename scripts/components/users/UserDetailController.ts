@@ -157,7 +157,7 @@ export class UserDetailController {
   }
 
   get identificationType(): string {
-    let type = "MYKAD"
+    let type = this.userDetail.value.identificationType === "ic" ? "MYKAD" : "Passport"
     return this.language.isMalay() ? `No. ${type}` : `${type} No.`
   }
 
