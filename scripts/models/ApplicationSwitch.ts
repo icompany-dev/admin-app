@@ -38,6 +38,8 @@ export class ApplicationSwitch implements IApplication {
   secretaryCompanyAddress: string = ""
   secretaryName: string = ""
   secretaryIdNo: string = ""
+  secretaryLicenseNo: string = ""
+  secretarySSMPCNo: string = ""
   directorInvitations: DirectorInvitation[] = []
   shareholderInvitations: ShareholderInvitation[] = []
   msicCodeAssigns: MsicCodeAssign[] = []

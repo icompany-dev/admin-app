@@ -57,12 +57,19 @@
                 v-model="controller.application.value.secretaryName"
                 placeholder="Secretary Name"
               />
-              (NRIC No.
+              NRIC No.
               <input
                 type="text"
                 class="form-control in-resolution"
                 v-model="controller.application.value.secretaryIdNo"
                 :placeholder="controller.previousCompanySecretaryNRIC()"
+              />
+              (SSM PC No.
+              <input
+                type="text"
+                class="form-control in-resolution"
+                v-model="controller.application.value.secretarySSMPCNo"
+                placeholder="SSM PC No."
               />
               )
             </b>
