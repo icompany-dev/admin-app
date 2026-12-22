@@ -306,7 +306,7 @@
                             <input
                               type="date"
                               class="form-control date"
-                              v-model="controller.userDetail.value.dateOfBirth"
+                              v-model="controller.dateOfBirth.value"
                             />
                           </div>
                         </td>

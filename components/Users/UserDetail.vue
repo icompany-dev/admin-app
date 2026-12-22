@@ -48,20 +48,9 @@
       </span>
       <CopyValue :value="controller.passportExpiryDate" />
     </div>
-    <div
-      class="human-detail date-of-birth"
-      v-if="props.isEditable"
-    >
+    <div class="human-detail date-of-birth">
       <i class="fa-regular fa-calendar" />
-      <span class="human-detail-content">
-        Date of Birth
-        <input
-          type="date"
-          class="form-control"
-          v-model="controller.userDetail.value.birthdate"
-          @change="emit('updateDateOfBirth', controller.dateOfBirth)"
-        />
-      </span>
+      <span class="human-detail-content">Date of Birth: {{ controller.formattedDateOfBirth }}</span>
       <CopyValue :value="controller.dateOfBirth" />
     </div>
     <div class="human-detail">
@@ -71,17 +60,21 @@
       </span>
       <CopyValue :value="controller.race" />
     </div>
-    <div
-      class="human-detail"
-      v-if="!props.isEditable"
-    >
+    <div class="human-detail">
       <i class="fa-regular fa-globe" />
       <span class="human-detail-content">
         {{ controller.nationality }}
       </span>
       <CopyValue :value="controller.nationality" />
     </div>
-    <div
+    <div class="human-detail">
+      <i class="fa-solid fa-venus-mars"></i>
+      <span class="human-detail-content">
+        {{ controller.gender.toUpperCase() }}
+      </span>
+      <CopyValue :value="controller.gender" />
+    </div>
+    <!-- <div
       class="human-detail"
       v-if="props.isEditable"
     >
@@ -95,7 +88,7 @@
         />
       </span>
       <CopyValue :value="controller.nationality" />
-    </div>
+    </div> -->
     <div class="human-detail align-start">
       <i class="fa-regular fa-home" />
       <span class="human-detail-content">
@@ -215,6 +208,7 @@
     <DrawerUserDetail
       ref="userDetailDrawerRef"
       v-bind="controller.drawerUserDetailProps"
+      @updated="controller.onDetailsUpdated($event)"
     />
   </div>
 </template>

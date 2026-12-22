@@ -37,6 +37,10 @@ export class UserDetailController extends BaseDrawerController {
 
   addressRef: any | null = null
 
+  dateOfBirth: Ref<string | null> = ref<string | null>(null)
+
+  dayjs = useDayjs()
+
   constructor(props: PropsDrawerUserDetail, emitEvents: any) {
     super(emitEvents)
 
@@ -46,6 +50,8 @@ export class UserDetailController extends BaseDrawerController {
   setDataFromProps(props: PropsDrawerUserDetail): void {
     this.user.value = new User(props.user)
     this.userDetail.value = new UserDetail(props.user.detail)
+
+    this.dateOfBirth.value = this.dayjs(this.userDetail.value.dateOfBirth).format("YYYY-MM-DD")
 
     this.isVerifiedEmail.value = !StringUtil.isNullOrEmpty(this.user.value.emailVerifiedAt)
     this.isVerifiedPhone.value = !StringUtil.isNullOrEmpty(this.user.value.phoneVerifiedAt)
@@ -92,6 +98,7 @@ export class UserDetailController extends BaseDrawerController {
     }
 
     this.isUpdating.value = true
+    this.userDetail.value.dateOfBirth = this.dateOfBirth.value
     this.user.value.detail = new UserDetail(this.userDetail.value)
 
     try {
@@ -103,6 +110,8 @@ export class UserDetailController extends BaseDrawerController {
       toast.success()
 
       this.emitEvents("updated", this.user.value)
+
+      this.hide()
     } catch (e) {
       if (e instanceof Error) {
         e.handle()

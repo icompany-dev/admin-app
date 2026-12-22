@@ -139,6 +139,11 @@ export class UserDetailController {
     this.userDetailDrawerRef.show()
   }
 
+  onDetailsUpdated(updatedUser: User): void {
+    this.user.value = new User(updatedUser)
+    this.userDetail.value = new UserDetail(updatedUser.detail)
+  }
+
   get name(): string {
     return this.user.value.name
   }
@@ -166,6 +171,18 @@ export class UserDetailController {
 
   get nationality(): string {
     return this.userDetail.value.citizenship?.toUpperCase() ?? "(Unknown)"
+  }
+
+  get genderLabel(): string {
+    return this.language.isMalay() ? "Jantina" : "Gender"
+  }
+
+  get gender(): string {
+    if (this.language.isMalay()) {
+      return this.userDetail.value.gender === "male" ? "Lelaki" : "Perempuan"
+    }
+
+    return this.userDetail.value.gender === "male" ? "Male" : "Female"
   }
 
   get raceLabel(): string {
@@ -238,6 +255,11 @@ export class UserDetailController {
     let dayjs = useDayjs()
 
     return dayjs(this.userDetail.value.birthdate).format("YYYY-MM-DD")
+  }
+
+  get formattedDateOfBirth(): string {
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(this.userDetail.value.birthdate)
   }
 
   get passportExpiryDate(): string {
