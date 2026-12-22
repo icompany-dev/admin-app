@@ -335,6 +335,8 @@
             <TransactionHistory
               :company-id="controller.companyId.value"
               :company-name="controller.company.value.name"
+              :application-incorporate-id="controller.company.value.applicationIncorporationId ?? ''"
+              :application-switch-id="controller.company.value.applicationSwitchId ?? ''"
             />
           </div>
         </TransitionGroup>
