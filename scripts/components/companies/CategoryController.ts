@@ -260,11 +260,20 @@ export class CategoryController {
     }
   }
 
-  // --- Computed / Getters ---
+  isDemoCompany(company: Company): boolean {
+    return StringUtil.contains(company.name, "bahtera kelola") || StringUtil.contains(company.name, "neraca dunia")
+  }
+
   private getSortRank(code: string): number {
-    if (this.isFavourited(code)) return 0 // Always first
-    if (this.isHidden(code)) return 2 // Always last
-    return 1 // Normal
+    if (this.isFavourited(code)) {
+      return 0
+    }
+
+    if (this.isHidden(code)) {
+      return 2
+    }
+
+    return 1
   }
 
   get totalRecords(): number {

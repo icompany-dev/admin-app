@@ -28,9 +28,18 @@
         v-for="(company, id) in controller.filteredCompanies"
         :class="{ hidden: controller.isHidden(company.id) }"
       >
-        <div class="company-name">
+        <div
+          class="company-name"
+          :class="{ demo: controller.isDemoCompany(company) }"
+        >
           <span class="name">
             <NuxtLink :to="`/sdnbhds/${company.id}`">{{ company.name }}</NuxtLink>
+          </span>
+          <span
+            v-if="controller.isDemoCompany(company)"
+            class="demo-badge"
+          >
+            Demo
           </span>
           <span
             v-if="!controller.isHidden(company.id)"
