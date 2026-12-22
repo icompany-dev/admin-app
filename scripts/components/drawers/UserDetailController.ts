@@ -10,6 +10,7 @@ import { Salutations } from "~/scripts/constants/UserProfile"
 import * as pdfjsLib from "pdfjs-dist"
 import { PDFCanvasItem } from "~/scripts/types/PDFCanvasItem"
 import type { PDFPageProxy } from "pdfjs-dist"
+import { Location } from "~/scripts/models/Location"
 
 export class UserDetailController extends BaseDrawerController {
   user: Ref<User> = ref<User>(new User())
@@ -33,6 +34,8 @@ export class UserDetailController extends BaseDrawerController {
 
   altIdentificationFileNumberOfPages = ref<number>(1)
   altIdentificationFileCanvases: Record<number, HTMLCanvasElement | null> = {}
+
+  addressRef: any | null = null
 
   constructor(props: PropsDrawerUserDetail, emitEvents: any) {
     super(emitEvents)
@@ -62,6 +65,10 @@ export class UserDetailController extends BaseDrawerController {
     } else {
       delete this.altIdentificationFileCanvases[pageNumber]
     }
+  }
+
+  setAddressRef(addressRef: any): void {
+    this.addressRef = addressRef
   }
 
   resetValues(): void {
@@ -339,6 +346,61 @@ export class UserDetailController extends BaseDrawerController {
     this.userDetail.value.gender = gender
   }
 
+  onUpdateAddressLine1(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+    this.userDetail.value.location.addressLine1 = data
+  }
+
+  onUpdateAddressLine2(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+
+    this.userDetail.value.location.addressLine2 = data
+  }
+
+  onUpdateAddressLine3(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+
+    this.userDetail.value.location.addressLine3 = data
+  }
+
+  onUpdateState(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+
+    this.userDetail.value.location.state = data
+  }
+
+  onUpdateCity(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+
+    this.userDetail.value.location.city = data
+  }
+
+  onUpdatePostcode(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+
+    this.userDetail.value.location.postcode = data
+  }
+
+  onUpdateCountry(data: any): void {
+    if (!this.userDetail.value.location) {
+      this.userDetail.value.location = new Location()
+    }
+
+    this.userDetail.value.location.country = data
+  }
+
   get drawerTitle(): string {
     return this.language.isMalay()
       ? `Kemas Kini Maklumat ${this.user.value.name}`
@@ -516,5 +578,17 @@ export class UserDetailController extends BaseDrawerController {
 
   get isFemale(): boolean {
     return this.userDetail.value.gender === "female"
+  }
+
+  get dateOfBirthLabel(): string {
+    return this.language.isMalay() ? "Tarikh Lahir" : "Date of Birth"
+  }
+
+  get addressLabel(): string {
+    return this.language.isMalay() ? "Alamat Tempat Tinggal" : "Residential Address"
+  }
+
+  get userAddress(): Location {
+    return this.userDetail.value.location ?? new Location()
   }
 }

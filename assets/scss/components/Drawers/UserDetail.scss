@@ -134,6 +134,10 @@
                       border-radius: 5px;
                       text-align: left;
                       width: calc(100% - 24px);
+
+                      &.date {
+                        width: fit-content;
+                      }
                     }
                   }
 
@@ -189,6 +193,21 @@
                     justify-content: flex-start;
                     align-items: flex-start;
                     gap: 15px;
+                  }
+
+                  .searchable-dropdown {
+                    border: 1px solid var(--bs-gray-500);
+                    border-radius: 5px;
+                  }
+
+                  .address-inputs {
+                    width: 100%;
+
+                    .form-row {
+                      .form-group {
+                        width: calc(50% - 10px) !important;
+                      }
+                    }
                   }
 
                   .verified-field {

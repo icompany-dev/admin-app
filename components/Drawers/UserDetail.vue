@@ -148,6 +148,34 @@
                         </td>
                         <td>
                           <div class="form-group">
+                            <div class="label required">{{ controller.raceLabel }}</div>
+                            <select
+                              class="form-control"
+                              v-model="controller.userDetail.value.race"
+                            >
+                              <option disabled></option>
+                              <option
+                                v-for="(race, i) in controller.raceOptions"
+                                :value="race.value"
+                              >
+                                {{ race.label }}
+                              </option>
+                            </select>
+                            <template v-if="controller.isShowOtherRace">
+                              <input
+                                type="text"
+                                class="form-control"
+                                v-model="controller.userDetail.value.customRace"
+                                placeholder="Please Specify"
+                              />
+                            </template>
+                          </div>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td>
+                          <div class="form-group">
                             <div class="label">{{ controller.altIdentificationLabel }}</div>
                             <input
                               type="text"
@@ -156,19 +184,41 @@
                             />
                           </div>
                         </td>
-                      </tr>
-                      <tr v-if="!controller.isIdentificationMyKad">
                         <td>
                           <div class="form-group">
-                            <div class="label required">{{ controller.passportExpiryLabel }}</div>
-                            <input
-                              type="date"
-                              class="form-control"
-                              v-model="controller.userDetail.value.passportExpiryDate"
-                            />
+                            <div class="label required">{{ controller.genderLabel }}</div>
+                            <div class="multi-checkboxes">
+                              <div class="form-check">
+                                <input
+                                  type="checkbox"
+                                  :checked="controller.isMale"
+                                  @click="controller.onGenderClicked('male')"
+                                />
+                                <span
+                                  class="gender-label"
+                                  :class="{ selected: controller.isMale }"
+                                >
+                                  {{ controller.maleLabel }}
+                                </span>
+                              </div>
+                              <div class="form-check">
+                                <input
+                                  type="checkbox"
+                                  :checked="controller.isFemale"
+                                  @click="controller.onGenderClicked('female')"
+                                />
+                                <span
+                                  class="gender-label"
+                                  :class="{ selected: controller.isFemale }"
+                                >
+                                  {{ controller.femaleLabel }}
+                                </span>
+                              </div>
+                            </div>
                           </div>
                         </td>
                       </tr>
+
                       <tr>
                         <td>
                           <div class="form-group">
@@ -206,6 +256,24 @@
                           </div>
                         </td>
                         <td>
+                          <div class="form-group">
+                            <span class="label required">{{ controller.addressLabel }}</span>
+                            <AddressInput
+                              ref="businessAddressRef"
+                              :location="controller.userAddress"
+                              @updateAddressLine1="controller.onUpdateAddressLine1($event)"
+                              @updateAddressLine2="controller.onUpdateAddressLine2($event)"
+                              @updateAddressLine3="controller.onUpdateAddressLine3($event)"
+                              @updateState="controller.onUpdateState($event)"
+                              @updateCity="controller.onUpdateCity($event)"
+                              @updatePostcode="controller.onUpdatePostcode($event)"
+                              @updateCountry="controller.onUpdateCountry($event)"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>
                           <div
                             class="form-group"
                             v-if="controller.isIdentificationMyKad"
@@ -242,65 +310,26 @@
                               </template>
                             </div>
                           </div>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <div class="form-group">
-                            <div class="label required">{{ controller.raceLabel }}</div>
-                            <select
+                          <div
+                            class="form-group"
+                            v-if="!controller.isIdentificationMyKad"
+                          >
+                            <div class="label required">{{ controller.passportExpiryLabel }}</div>
+                            <input
+                              type="date"
                               class="form-control"
-                              v-model="controller.userDetail.value.race"
-                            >
-                              <option disabled></option>
-                              <option
-                                v-for="(race, i) in controller.raceOptions"
-                                :value="race.value"
-                              >
-                                {{ race.label }}
-                              </option>
-                            </select>
-                            <template v-if="controller.isShowOtherRace">
-                              <input
-                                type="text"
-                                class="form-control"
-                                v-model="controller.userDetail.value.customRace"
-                                placeholder="Please Specify"
-                              />
-                            </template>
+                              v-model="controller.userDetail.value.passportExpiryDate"
+                            />
                           </div>
                         </td>
                         <td>
                           <div class="form-group">
-                            <div class="label required">{{ controller.genderLabel }}</div>
-                            <div class="multi-checkboxes">
-                              <div class="form-check">
-                                <input
-                                  type="checkbox"
-                                  :checked="controller.isMale"
-                                  @click="controller.onGenderClicked('male')"
-                                />
-                                <span
-                                  class="gender-label"
-                                  :class="{ selected: controller.isMale }"
-                                >
-                                  {{ controller.maleLabel }}
-                                </span>
-                              </div>
-                              <div class="form-check">
-                                <input
-                                  type="checkbox"
-                                  :checked="controller.isFemale"
-                                  @click="controller.onGenderClicked('female')"
-                                />
-                                <span
-                                  class="gender-label"
-                                  :class="{ selected: controller.isFemale }"
-                                >
-                                  {{ controller.femaleLabel }}
-                                </span>
-                              </div>
-                            </div>
+                            <span class="label">{{ controller.dateOfBirthLabel }}</span>
+                            <input
+                              type="date"
+                              class="form-control date"
+                              v-model="controller.userDetail.value.dateOfBirth"
+                            />
                           </div>
                         </td>
                       </tr>
@@ -338,6 +367,7 @@
 </template>
 
 <script lang="ts" setup>
+  import AddressInput from "../Forms/AddressInput.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
   import { UserDetailController } from "~/scripts/components/drawers/UserDetailController"
   import type { IPropsDrawerUserDetail } from "~/scripts/props/PropsDrawerUserDetail"
