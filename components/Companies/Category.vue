@@ -16,7 +16,12 @@
       ></i>
     </div>
     <div class="starts-with-header">
-      {{ controller.startsWith.value }}
+      <span class="alphabet">{{ controller.startsWith.value }}</span>
+      <span
+        class="count"
+        v-html="controller.totalRecords"
+        :title="controller.numberOfCompanies"
+      />
     </div>
     <div
       class="companies-list"

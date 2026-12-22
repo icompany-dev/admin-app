@@ -346,4 +346,9 @@ export class CategoryController {
   get expandForMoreLabel(): string {
     return this.language.isMalay() ? "Papar Semua" : "View All"
   }
+
+  get numberOfCompanies(): string {
+    let pluralOrSingular = this.totalRecords > 1 ? "Companies" : "Company"
+    return `${this.totalRecords} ${this.language.isMalay() ? "Syarikat" : pluralOrSingular}`
+  }
 }

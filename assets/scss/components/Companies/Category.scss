@@ -12,11 +12,26 @@
   position: relative;
 
   .starts-with-header {
-    font-size: 2rem;
-    font-weight: 600;
-    opacity: 0.5;
-    color: var(--bs-icompany-purple);
-    transition: all 0.7s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    .alphabet {
+      font-size: 2rem;
+      font-weight: 600;
+      opacity: 0.5;
+      color: var(--bs-icompany-purple);
+      transition: all 0.7s ease;
+    }
+
+    .count {
+      padding: 10px;
+      background-color: var(--bs-icompany-purple);
+      color: var(--bs-white);
+      border-radius: 10px;
+    }
   }
 
   .companies-list {
