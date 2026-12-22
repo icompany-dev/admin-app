@@ -14,25 +14,34 @@
         :class="{ selected: props.isFavourite }"
         @click="emit('starClicked')"
       >
-        <i class="fa-solid fa-star" />
+        <i
+          class="fa-star"
+          :class="props.isFavourite ? 'fa-solid' : 'fa-regular'"
+        />
       </span>
     </div>
     <div class="company-details">
       <div class="company-name">
-        <div class="name-wrapper">
+        <div
+          class="name-wrapper"
+          :class="{ demo: props.isDemo }"
+        >
           <div class="name">
             <NuxtLink :to="controller.link">{{ controller.company.value.getFullName() }}</NuxtLink>
           </div>
+          <span
+            v-if="props.isDemo"
+            class="demo-badge"
+          >
+            Demo
+          </span>
           <span
             v-if="!props.isFavourite"
             class="hide-container"
             :class="{ selected: props.isHidden }"
             @click="emit('hideClicked')"
           >
-            <i
-              class="fa-solid"
-              :class="!props.isHidden ? 'fa-eye' : 'fa-eye-closed'"
-            />
+            <i :class="!props.isHidden ? 'fa-regular fa-eye' : 'fa-solid fa-eye-closed'" />
           </span>
           <Tags v-bind="controller.tagsProps" />
         </div>
@@ -155,6 +164,10 @@
       default: false,
     },
     isHidden: {
+      type: Boolean,
+      default: false,
+    },
+    isDemo: {
       type: Boolean,
       default: false,
     },
