@@ -591,4 +591,8 @@ export class UserDetailController extends BaseDrawerController {
   get userAddress(): Location {
     return this.userDetail.value.location ?? new Location()
   }
+
+  get citizenshipLabel(): string {
+    return this.language.isMalay() ? "Kewarganegaraan" : "Nationality"
+  }
 }

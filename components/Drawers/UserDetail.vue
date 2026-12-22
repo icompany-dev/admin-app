@@ -46,7 +46,7 @@
                   <table>
                     <tbody>
                       <tr>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label required">{{ controller.nameLabel }}</div>
                             <div class="name-salutation">
@@ -70,7 +70,7 @@
                             </div>
                           </div>
                         </td>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label">{{ controller.displayNameLabel }}</div>
                             <input
@@ -82,7 +82,7 @@
                         </td>
                       </tr>
                       <tr>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label required">{{ controller.emailLabel }}</div>
                             <input
@@ -92,7 +92,7 @@
                             />
                           </div>
                         </td>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label required">{{ controller.phoneLabel }}</div>
                             <input
@@ -104,7 +104,7 @@
                         </td>
                       </tr>
                       <tr>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label required">{{ controller.identificationLabel }}</div>
                             <div class="identification-input-group">
@@ -146,7 +146,7 @@
                             </div>
                           </div>
                         </td>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label required">{{ controller.raceLabel }}</div>
                             <select
@@ -174,7 +174,7 @@
                       </tr>
 
                       <tr>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label">{{ controller.altIdentificationLabel }}</div>
                             <input
@@ -184,7 +184,7 @@
                             />
                           </div>
                         </td>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <div class="label required">{{ controller.genderLabel }}</div>
                             <div class="multi-checkboxes">
@@ -220,7 +220,10 @@
                       </tr>
 
                       <tr>
-                        <td>
+                        <td
+                          colspan="2"
+                          rowspan="2"
+                        >
                           <div class="form-group">
                             <div class="label required">{{ controller.identificationDocFrontLabel }}</div>
                             <div class="identification-file">
@@ -255,7 +258,7 @@
                             </div>
                           </div>
                         </td>
-                        <td>
+                        <td colspan="2">
                           <div class="form-group">
                             <span class="label required">{{ controller.addressLabel }}</span>
                             <AddressInput
@@ -274,6 +277,28 @@
                       </tr>
                       <tr>
                         <td>
+                          <div class="form-group">
+                            <span class="label">{{ controller.dateOfBirthLabel }}</span>
+                            <input
+                              type="date"
+                              class="form-control date"
+                              v-model="controller.userDetail.value.dateOfBirth"
+                            />
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-group">
+                            <span class="label required">{{ controller.citizenshipLabel }}</span>
+                            <input
+                              type="text"
+                              class="form-control citizenship"
+                              v-model="controller.userDetail.value.citizenship"
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td colspan="2">
                           <div
                             class="form-group"
                             v-if="controller.isIdentificationMyKad"
@@ -317,18 +342,8 @@
                             <div class="label required">{{ controller.passportExpiryLabel }}</div>
                             <input
                               type="date"
-                              class="form-control"
-                              v-model="controller.userDetail.value.passportExpiryDate"
-                            />
-                          </div>
-                        </td>
-                        <td>
-                          <div class="form-group">
-                            <span class="label">{{ controller.dateOfBirthLabel }}</span>
-                            <input
-                              type="date"
                               class="form-control date"
-                              v-model="controller.userDetail.value.dateOfBirth"
+                              v-model="controller.userDetail.value.passportExpiryDate"
                             />
                           </div>
                         </td>
