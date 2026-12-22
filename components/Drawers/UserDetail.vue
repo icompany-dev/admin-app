@@ -18,6 +18,7 @@
                   <template v-if="controller.hasProfileImage">
                     <div
                       class="overlay"
+                      :class="{ hidden: controller.isProfileImageEnlarged.value }"
                       @click="controller.onEnlargeProfileImageClicked()"
                     >
                       <i class="fa-regular fa-magnifying-glass-plus" />
@@ -29,6 +30,7 @@
                       <div
                         class="image-wrapper"
                         :class="{ enlarged: controller.isProfileImageEnlarged.value }"
+                        @click.self="controller.onMinimizeProfileImageClicked()"
                       >
                         <img :src="controller.profileImage" />
                       </div>
@@ -170,6 +172,78 @@
                           </div>
                         </td>
                       </tr>
+                      <tr>
+                        <td>
+                          <div class="form-group">
+                            <div class="label">{{ controller.identificationDocFrontLabel }}</div>
+                            <div class="input-group">
+                              <template v-if="controller.hasIdentificationFront">
+                                <template v-if="!controller.isIdentificationFileUrlPdf">
+                                  <Teleport
+                                    to="body"
+                                    :disabled="!controller.isIdentificationFileEnlarged.value"
+                                  >
+                                    <div
+                                      :class="
+                                        controller.isIdentificationFileEnlarged.value ? 'image-wrapper enlarged' : ''
+                                      "
+                                      @click.self="controller.onMinimizeIdentificationFileClicked()"
+                                    >
+                                      <img
+                                        :src="controller.identificationFileUrl"
+                                        @click="controller.onEnlargeIdentificationFileClicked()"
+                                      />
+                                    </div>
+                                  </Teleport>
+                                </template>
+                                <template v-if="controller.isIdentificationFileUrlPdf">
+                                  <PdfViewer
+                                    :company-id="''"
+                                    :pdf-url="controller.identificationFileUrl"
+                                    :filename="controller.identificationDocFrontLabel"
+                                    :show-action-tray="false"
+                                  />
+                                </template>
+                              </template>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-group">
+                            <div class="label">{{ controller.identificationDocBackLabel }}</div>
+                            <div class="input-group">
+                              <template v-if="controller.hasIdentificationBack">
+                                <template v-if="!controller.isAltIdentificationFileUrlPdf">
+                                  <Teleport
+                                    to="body"
+                                    :disabled="!controller.isAltIdentificationFileEnlarged.value"
+                                  >
+                                    <div
+                                      :class="
+                                        controller.isAltIdentificationFileEnlarged.value ? 'image-wrapper enlarged' : ''
+                                      "
+                                      @click.self="controller.onMinimizeAltIdentificationFileClicked()"
+                                    >
+                                      <img
+                                        :src="controller.altIdentificationFileUrl"
+                                        @click="controller.onEnlargeAltIdentificationFileClicked()"
+                                      />
+                                    </div>
+                                  </Teleport>
+                                </template>
+                                <template v-if="controller.isAltIdentificationFileUrlPdf">
+                                  <PdfViewer
+                                    :company-id="''"
+                                    :pdf-url="controller.altIdentificationFileUrl"
+                                    :filename="controller.identificationDocBackLabel"
+                                    :show-action-tray="false"
+                                  />
+                                </template>
+                              </template>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>
@@ -204,6 +278,7 @@
 </template>
 
 <script lang="ts" setup>
+  import PdfViewer from "../DocumentViewers/PdfViewer.vue"
   import { UserDetailController } from "~/scripts/components/drawers/UserDetailController"
   import type { IPropsDrawerUserDetail } from "~/scripts/props/PropsDrawerUserDetail"
 

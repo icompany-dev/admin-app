@@ -7,12 +7,17 @@ import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import { SelectOption } from "~/scripts/types/SelectOption"
 import { Salutations } from "~/scripts/constants/UserProfile"
+import * as pdfjsLib from "pdfjs-dist"
+import { PDFCanvasItem } from "~/scripts/types/PDFCanvasItem"
+import type { PDFPageProxy } from "pdfjs-dist"
 
 export class UserDetailController extends BaseDrawerController {
   user: Ref<User> = ref<User>(new User())
   userDetail: Ref<UserDetail> = ref<UserDetail>(new UserDetail())
 
   isProfileImageEnlarged: Ref<boolean> = ref<boolean>(false)
+  isIdentificationFileEnlarged: Ref<boolean> = ref<boolean>(false)
+  isAltIdentificationFileEnlarged: Ref<boolean> = ref<boolean>(false)
 
   isVerifiedEmail: Ref<boolean> = ref<boolean>(false)
   isVerifiedPhone: Ref<boolean> = ref<boolean>(false)
@@ -22,6 +27,12 @@ export class UserDetailController extends BaseDrawerController {
   isUpdating: Ref<boolean> = ref<boolean>(false)
   isUpdatingEmailVerifiedAt: Ref<boolean> = ref<boolean>(false)
   isUpdatingPhoneVerifiedAt: Ref<boolean> = ref<boolean>(false)
+
+  identificationFileNumberOfPages = ref<number>(1)
+  identificationFileCanvases: Record<number, HTMLCanvasElement | null> = {}
+
+  altIdentificationFileNumberOfPages = ref<number>(1)
+  altIdentificationFileCanvases: Record<number, HTMLCanvasElement | null> = {}
 
   constructor(props: PropsDrawerUserDetail, emitEvents: any) {
     super(emitEvents)
@@ -36,11 +47,29 @@ export class UserDetailController extends BaseDrawerController {
     this.isVerifiedEmail.value = !StringUtil.isNullOrEmpty(this.user.value.emailVerifiedAt)
   }
 
+  setIdentificationFilePageCanvas(pageNumber: number, canvas: HTMLCanvasElement | null): void {
+    if (canvas) {
+      this.identificationFileCanvases[pageNumber] = canvas
+    } else {
+      delete this.identificationFileCanvases[pageNumber]
+    }
+  }
+
+  setAltIdentificationFilePageCanvas(pageNumber: number, canvas: HTMLCanvasElement | null): void {
+    if (canvas) {
+      this.altIdentificationFileCanvases[pageNumber] = canvas
+    } else {
+      delete this.altIdentificationFileCanvases[pageNumber]
+    }
+  }
+
   resetValues(): void {
     this.user.value = new User()
     this.userDetail.value = new UserDetail()
 
     this.isVerifiedEmail.value = false
+    this.identificationFileCanvases = {}
+    this.altIdentificationFileCanvases = {}
   }
 
   async onProceedClicked(): Promise<void> {
@@ -83,7 +112,51 @@ export class UserDetailController extends BaseDrawerController {
   }
 
   onMinimizeProfileImageClicked(): void {
+    if (!this.isProfileImageEnlarged.value) {
+      return
+    }
+
     this.isProfileImageEnlarged.value = false
+  }
+
+  async onEnlargeIdentificationFileClicked(): Promise<void> {
+    if (!this.hasIdentificationFront) {
+      return
+    }
+
+    this.isIdentificationFileEnlarged.value = true
+    if (this.isIdentificationFileUrlPdf) {
+      await this.renderIdentificationFilePdf()
+    }
+  }
+
+  onMinimizeIdentificationFileClicked(): void {
+    if (!this.isIdentificationFileEnlarged.value) {
+      return
+    }
+
+    this.isIdentificationFileEnlarged.value = false
+    this.identificationFileCanvases = {}
+  }
+
+  async onEnlargeAltIdentificationFileClicked(): Promise<void> {
+    if (!this.hasIdentificationBack) {
+      return
+    }
+
+    this.isAltIdentificationFileEnlarged.value = true
+    if (this.isAltIdentificationFileUrlPdf) {
+      await this.renderAltIdentificationFilePdf()
+    }
+  }
+
+  onMinimizeAltIdentificationFileClicked(): void {
+    if (!this.isAltIdentificationFileEnlarged.value) {
+      return
+    }
+
+    this.isAltIdentificationFileEnlarged.value = false
+    this.altIdentificationFileCanvases = {}
   }
 
   async updateEmailVerified(): Promise<void> {
@@ -161,6 +234,95 @@ export class UserDetailController extends BaseDrawerController {
       }
     } finally {
       this.isUpdatingPhoneVerifiedAt.value = false
+    }
+  }
+
+  // Render Identification files
+  async renderIdentificationFilePdf(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.identificationFileUrl)) {
+      return
+    }
+
+    await this.renderAllPages(this.identificationFileUrl, this.identificationFileCanvases, this.loadIdentificationPdf)
+  }
+
+  async renderAltIdentificationFilePdf(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.altIdentificationFileUrl)) {
+      return
+    }
+
+    await this.renderAllPages(
+      this.altIdentificationFileUrl,
+      this.altIdentificationFileCanvases,
+      this.loadAltIdentificationPdf
+    )
+  }
+
+  async loadIdentificationPdf() {
+    const loadingTask = pdfjsLib.getDocument(this.identificationFileUrl)
+    const pdf = await loadingTask.promise
+    this.identificationFileNumberOfPages.value = pdf.numPages
+    return pdf
+  }
+
+  async loadAltIdentificationPdf() {
+    const loadingTask = pdfjsLib.getDocument(this.altIdentificationFileUrl)
+    const pdf = await loadingTask.promise
+    this.identificationFileNumberOfPages.value = pdf.numPages
+    return pdf
+  }
+
+  async renderPdf(
+    pdfUrl: string,
+    pageCanvases: Record<number, HTMLCanvasElement | null>,
+    loadPdf: Function
+  ): Promise<void> {
+    if (StringUtil.isNullOrEmpty(pdfUrl)) {
+      return
+    }
+
+    await this.renderAllPages(pdfUrl, pageCanvases, loadPdf)
+  }
+
+  async renderPage(page: PDFPageProxy, canvas: HTMLCanvasElement): Promise<void> {
+    const defaultViewport = page.getViewport({ scale: 1 })
+    const viewportWidth = defaultViewport.width
+    const viewportHeight = defaultViewport.height
+
+    const viewport = page.getViewport({ scale: 1 })
+
+    const context = canvas.getContext("2d")
+
+    if (!context) {
+      return
+    }
+
+    canvas.width = viewport.width
+    canvas.height = viewport.height
+
+    await page.render({ canvas: canvas, canvasContext: context, viewport }).promise
+  }
+
+  async renderAllPages(
+    pdfUrl: string,
+    pageCanvases: Record<number, HTMLCanvasElement | null>,
+    loadPdf: Function
+  ): Promise<void> {
+    if (StringUtil.isNullOrEmpty(pdfUrl)) {
+      return
+    }
+
+    const pdf = await loadPdf()
+    await nextTick()
+
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const canvas = pageCanvases[pageNumber]
+      if (!canvas) {
+        continue
+      }
+
+      const page = await pdf.getPage(pageNumber)
+      await this.renderPage(page, canvas)
     }
   }
 
@@ -256,5 +418,49 @@ export class UserDetailController extends BaseDrawerController {
     }
 
     return this.language.isMalay() ? "eKYC Tidak Lengkap" : "eKYC is not Completed"
+  }
+
+  get isIdentificationMyKad(): boolean {
+    return this.userDetail.value.identificationType === "ic"
+  }
+
+  get hasIdentificationFront(): boolean {
+    return !StringUtil.isNullOrEmpty(this.userDetail.value.verificationFile?.id ?? "")
+  }
+
+  get hasIdentificationBack(): boolean {
+    return !StringUtil.isNullOrEmpty(this.userDetail.value.verificationFileAlt?.id ?? "")
+  }
+
+  get identificationDocFrontLabel(): string {
+    if (this.isIdentificationMyKad) {
+      return this.language.isMalay() ? "Muka Hadapan MyKad" : "Front of MyKad"
+    }
+
+    return this.language.isMalay() ? "Salinan Passport" : "Scanned Passport"
+  }
+
+  get identificationDocBackLabel(): string {
+    if (!this.isIdentificationMyKad) {
+      return ""
+    }
+
+    return this.language.isMalay() ? "Muka Belakang MyKad" : "back of MyKad"
+  }
+
+  get identificationFileUrl(): string {
+    return this.userDetail.value.verificationFile?.url ?? ""
+  }
+
+  get isIdentificationFileUrlPdf(): boolean {
+    return StringUtil.contains(this.identificationFileUrl, "pdf")
+  }
+
+  get altIdentificationFileUrl(): string {
+    return this.userDetail.value.verificationFileAlt?.url ?? ""
+  }
+
+  get isAltIdentificationFileUrlPdf(): boolean {
+    return StringUtil.contains(this.altIdentificationFileUrl, "pdf")
   }
 }
