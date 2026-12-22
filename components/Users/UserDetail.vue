@@ -34,34 +34,23 @@
     </div>
     <div
       class="human-detail"
-      v-if="props.isEditable && controller.isForeigner"
+      v-if="controller.isForeigner"
     >
       <i class="fa-regular fa-calendar" />
       <span class="human-detail-content">
-        Passport Expires On:
-        <input
+        Passport Expires On: {{ controller.formattedPassportExpiryDate }}
+        <!-- <input
           type="date"
           class="form-control"
           v-model="controller.userDetail.value.passportExpiryDate"
           @change="emit('updatePassportExpiry', controller.passportExpiryDate)"
-        />
+        /> -->
       </span>
       <CopyValue :value="controller.passportExpiryDate" />
     </div>
-    <div
-      class="human-detail date-of-birth"
-      v-if="props.isEditable"
-    >
+    <div class="human-detail date-of-birth">
       <i class="fa-regular fa-calendar" />
-      <span class="human-detail-content">
-        Date of Birth
-        <input
-          type="date"
-          class="form-control"
-          v-model="controller.userDetail.value.birthdate"
-          @change="emit('updateDateOfBirth', controller.dateOfBirth)"
-        />
-      </span>
+      <span class="human-detail-content">Date of Birth: {{ controller.formattedDateOfBirth }}</span>
       <CopyValue :value="controller.dateOfBirth" />
     </div>
     <div class="human-detail">
@@ -71,17 +60,21 @@
       </span>
       <CopyValue :value="controller.race" />
     </div>
-    <div
-      class="human-detail"
-      v-if="!props.isEditable"
-    >
+    <div class="human-detail">
       <i class="fa-regular fa-globe" />
       <span class="human-detail-content">
         {{ controller.nationality }}
       </span>
       <CopyValue :value="controller.nationality" />
     </div>
-    <div
+    <div class="human-detail">
+      <i class="fa-solid fa-venus-mars"></i>
+      <span class="human-detail-content">
+        {{ controller.gender.toUpperCase() }}
+      </span>
+      <CopyValue :value="controller.gender" />
+    </div>
+    <!-- <div
       class="human-detail"
       v-if="props.isEditable"
     >
@@ -95,7 +88,7 @@
         />
       </span>
       <CopyValue :value="controller.nationality" />
-    </div>
+    </div> -->
     <div class="human-detail align-start">
       <i class="fa-regular fa-home" />
       <span class="human-detail-content">
@@ -141,6 +134,15 @@
         {{ controller.email }}
       </span>
       <CopyValue :value="controller.email" />
+    </div>
+    <div class="human-detail">
+      <button
+        class="btn btn-primary"
+        @click="controller.onEditClicked()"
+      >
+        <i class="fa-regular fa-edit" />
+        &nbsp;Edit Details
+      </button>
     </div>
 
     <Teleport to="body">
@@ -203,12 +205,18 @@
         </div>
       </Transition>
     </Teleport>
+    <DrawerUserDetail
+      ref="userDetailDrawerRef"
+      v-bind="controller.drawerUserDetailProps"
+      @updated="controller.onDetailsUpdated($event)"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import CopyValue from "../Buttons/CopyValue.vue"
   import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
+  import DrawerUserDetail from "@/components/Drawers/UserDetail.vue"
   import { UserDetailController } from "~/scripts/components/users/UserDetailController"
   import type { IPropsUserDetail } from "~/scripts/props/PropsUserDetail"
 
@@ -217,6 +225,7 @@
   const emit = defineEmits(["updateDateOfBirth", "updateCitizenship", "updatePassportExpiry"])
 
   const identificationRef = ref(null)
+  const userDetailDrawerRef = ref(null)
 
   const controller = new UserDetailController(props, emit)
 
@@ -232,6 +241,14 @@
     identificationRef,
     (newVal) => {
       controller.setIdentificationRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    userDetailDrawerRef,
+    (newVal) => {
+      controller.setUserDetailDrawerRef(newVal)
     },
     { immediate: true }
   )

@@ -101,12 +101,12 @@
                   <!-- <td class="ekyc">{{ controller.getEkycStatusLabel(user) }}</td> -->
                   <td class="actions">
                     <div class="action-icons">
-                      <!-- <span
+                      <span
                         class="clickable edit"
                         @click="controller.onViewProfileClicked(user)"
                       >
                         <i class="fa-regular fa-edit"></i>
-                      </span> -->
+                      </span>
                       <span
                         class="clickable edit"
                         @click="controller.generateMagicLink(user)"
@@ -138,6 +138,11 @@
       ref="userProfileDrawerRef"
       :user="controller.userForProfileDrawer"
     /> -->
+    <DrawerUserDetail
+      ref="userDetailDrawerRef"
+      v-bind="controller.drawerUserDetailsProps"
+      @updated="controller.onUserUpdated($event)"
+    />
   </div>
 </template>
 
@@ -146,7 +151,7 @@
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import SendEmail from "../Drawers/SendEmail.vue"
-  import UserProfileDrawer from "../Drawers/UserProfile.vue"
+  import DrawerUserDetail from "../Drawers/UserDetail.vue"
   import TablePagination from "~/components/Paginations/TablePagination.vue"
   import { AllController } from "~/scripts/components/users/AllController"
 
@@ -172,6 +177,7 @@
   const emit = defineEmits([])
 
   const sendEmailRef = ref(null)
+  const userDetailDrawerRef = ref(null)
 
   const controller = new AllController(emit)
 
@@ -194,6 +200,14 @@
     (newVal) => {
       controller.setSelectedStartWith(newVal)
     }
+  )
+
+  watch(
+    userDetailDrawerRef,
+    (newVal) => {
+      controller.setUserDetailDrawerRef(newVal)
+    },
+    { immediate: true }
   )
 
   watch(

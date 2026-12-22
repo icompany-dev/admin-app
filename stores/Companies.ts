@@ -172,6 +172,21 @@ export const useCompanyStore = defineStore("company", () => {
     }
   }
 
+  async function setToVacated(id: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response = await $repositories.companies.setToVacated(id)
+      return response
+    } catch (e: any) {
+      console.error(`Error to mark as switched out`, e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   async function fetchSingleCompact(id: string): Promise<any> {
     isLoading.value = true
     error.value = null
@@ -235,6 +250,7 @@ export const useCompanyStore = defineStore("company", () => {
     notifyRegularise,
     setToStrikedOff,
     setToSwitchedOut,
+    setToVacated,
     fetchSingleCompact,
     fetchBeforeAfter,
     fetchForSdnbhdPages,

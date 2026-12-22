@@ -45,6 +45,8 @@ export class Company implements IModel<Company> {
   companySecretaryId: string | null = null
   hasSwitchedOut: boolean = false
   hasStrikedOut: boolean = false
+  hasVacated: boolean = false
+  shareholdingCategory: string | null = null
   createdAt: string | null = null
   updatedAt: string | null = null
   isDemo: boolean = false
@@ -106,6 +108,8 @@ export class Company implements IModel<Company> {
     this.isDemo = data.is_demo ?? false
     this.hasSwitchedOut = data.has_switched_out ?? false
     this.hasStrikedOut = data.has_striked_out ?? false
+    this.hasVacated = data.has_vacated ?? false
+    this.shareholdingCategory = data.shareholding_category ?? null
     this.tags =
       data.tags && Array.isArray(data.tags)
         ? data.tags.map((t: any) => {
@@ -153,6 +157,8 @@ export class Company implements IModel<Company> {
     this.isDemo = data.isDemo
     this.hasSwitchedOut = data.hasSwitchedOut
     this.hasStrikedOut = data.hasStrikedOut
+    this.hasVacated = data.hasVacated
+    this.shareholdingCategory = data.shareholdingCategory
     this.tags = data.tags.map((t: any) => {
       return new Tag(t)
     })

@@ -5,6 +5,8 @@ import { TableDataFetcher } from "~/scripts/library/TableDataFetcher"
 import { StringUtil } from "~/scripts/utils/String"
 import { User } from "~/scripts/models/User"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
+import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
+import { UserDetail } from "~/scripts/models/UserDetail"
 
 export class AllController {
   tableDataFetcher = ref<TableDataFetcher<User>>(new TableDataFetcher(User, useUserStore()))
@@ -21,6 +23,7 @@ export class AllController {
 
   sendEmailRef: any | null = null
   userProfileDrawerRef: any | null = null
+  userDetailDrawerRef: any | null = null
 
   constructor(emitEvents: any) {
     this.emitEvents = emitEvents
@@ -39,6 +42,10 @@ export class AllController {
 
   setUserProfileDrawerRef(userProfileDrawerRef: any | null): void {
     this.userProfileDrawerRef = userProfileDrawerRef
+  }
+
+  setUserDetailDrawerRef(userDetailDrawerRef: any | null): void {
+    this.userDetailDrawerRef = userDetailDrawerRef
   }
 
   async setSearch(searchText: string): Promise<void> {
@@ -154,9 +161,21 @@ export class AllController {
   onViewProfileClicked(user: User): void {
     this.selectedUser.value = user
 
-    if (this.userProfileDrawerRef) {
-      this.userProfileDrawerRef.show()
+    if (this.userDetailDrawerRef) {
+      this.userDetailDrawerRef.show()
     }
+  }
+
+  onUserUpdated(user: User): void {
+    let matchedUserIndex = this.tableDataFetcher.value.data.findIndex((u: User) => {
+      return u.id === user.id
+    })
+
+    if (matchedUserIndex < 0) {
+      return
+    }
+
+    this.tableDataFetcher.value.data[matchedUserIndex] = new User(user)
   }
 
   // getters
@@ -196,5 +215,12 @@ export class AllController {
 
   get userForProfileDrawer(): User {
     return this.selectedUser.value ?? new User()
+  }
+
+  get drawerUserDetailsProps(): PropsUserDetail {
+    return new PropsUserDetail(
+      this.selectedUser.value ?? new User(),
+      this.selectedUser.value?.detail ?? new UserDetail()
+    )
   }
 }

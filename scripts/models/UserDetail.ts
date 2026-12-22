@@ -21,6 +21,10 @@ export class UserDetail {
   emailAlt: string | null = null
   phoneAlt: string | null = null
   salutation: string | null = null
+  dateOfBirth: string | null = null
+  // passportExpiry: string | null = null
+  altIdentification: string | null = null
+  altIdentificationType: string | null = null
 
   createdAt: string | null = null
   updatedAt: string | null = null
@@ -36,6 +40,7 @@ export class UserDetail {
   }
 
   convertFromResponse(data: any) {
+    let dayjs = useDayjs()
     this.identification = data.identification
     this.identificationType = data.identification_type
     this.race = data.race
@@ -52,6 +57,12 @@ export class UserDetail {
     this.emailAlt = data.email_alt ?? null
     this.phoneAlt = data.phone_alt ?? null
     this.salutation = data.salutation ?? null
+    this.dateOfBirth = !StringUtil.isNullOrEmpty(data.date_of_birth)
+      ? dayjs(data.date_of_birth).format("YYYY-MM-DD")
+      : null
+    this.passportExpiryDate = data.passport_expiry ?? ""
+    this.altIdentification = data.alt_identification ?? null
+    this.altIdentificationType = data.alt_identification_type ?? null
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
 
@@ -76,6 +87,10 @@ export class UserDetail {
     this.emailAlt = data.emailAlt
     this.phoneAlt = data.phoneAlt
     this.salutation = data.salutation
+    this.dateOfBirth = data.dateOfBirth
+    this.passportExpiryDate = data.passportExpiryDate
+    this.altIdentification = data.altIdentification
+    this.altIdentificationType = data.altIdentificationType
     this.createdAt = data.createdAt
     this.updatedAt = data.updatedAt
   }
@@ -93,6 +108,10 @@ export class UserDetail {
       email_alt: this.emailAlt,
       phone_alt: this.phoneAlt,
       salutation: this.salutation,
+      date_of_birth: this.dateOfBirth,
+      passport_expiry: this.passportExpiryDate,
+      alt_identification: this.altIdentification,
+      alt_identification_type: this.altIdentificationType,
     }
 
     if (this.image && this.image.id) {
@@ -123,6 +142,10 @@ export class UserDetail {
   }
 
   setBirthdate(): void {
+    if (!StringUtil.isNullOrEmpty(this.dateOfBirth)) {
+      return
+    }
+
     if (this.identificationType !== "ic" || StringUtil.isNullOrEmpty(this.identification)) {
       return
     }
