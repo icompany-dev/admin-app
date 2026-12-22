@@ -34,17 +34,17 @@
     </div>
     <div
       class="human-detail"
-      v-if="props.isEditable && controller.isForeigner"
+      v-if="controller.isForeigner"
     >
       <i class="fa-regular fa-calendar" />
       <span class="human-detail-content">
-        Passport Expires On:
-        <input
+        Passport Expires On: {{ controller.formattedPassportExpiryDate }}
+        <!-- <input
           type="date"
           class="form-control"
           v-model="controller.userDetail.value.passportExpiryDate"
           @change="emit('updatePassportExpiry', controller.passportExpiryDate)"
-        />
+        /> -->
       </span>
       <CopyValue :value="controller.passportExpiryDate" />
     </div>

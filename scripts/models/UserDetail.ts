@@ -40,6 +40,7 @@ export class UserDetail {
   }
 
   convertFromResponse(data: any) {
+    let dayjs = useDayjs()
     this.identification = data.identification
     this.identificationType = data.identification_type
     this.race = data.race
@@ -56,12 +57,16 @@ export class UserDetail {
     this.emailAlt = data.email_alt ?? null
     this.phoneAlt = data.phone_alt ?? null
     this.salutation = data.salutation ?? null
-    this.dateOfBirth = data.date_of_birth ?? null
+    this.dateOfBirth = !StringUtil.isNullOrEmpty(data.date_of_birth)
+      ? dayjs(data.date_of_birth).format("YYYY-MM-DD")
+      : null
     this.passportExpiryDate = data.passport_expiry ?? ""
     this.altIdentification = data.alt_identification ?? null
     this.altIdentificationType = data.alt_identification_type ?? null
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
+
+    console.log("dob", this.dateOfBirth)
 
     this.setBirthdate()
   }
@@ -139,6 +144,10 @@ export class UserDetail {
   }
 
   setBirthdate(): void {
+    if (!StringUtil.isNullOrEmpty(this.dateOfBirth)) {
+      return
+    }
+
     if (this.identificationType !== "ic" || StringUtil.isNullOrEmpty(this.identification)) {
       return
     }

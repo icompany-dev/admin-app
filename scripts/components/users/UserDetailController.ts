@@ -254,18 +254,31 @@ export class UserDetailController {
   get dateOfBirth(): string {
     let dayjs = useDayjs()
 
-    return dayjs(this.userDetail.value.birthdate).format("YYYY-MM-DD")
+    return dayjs(this.userDetail.value.dateOfBirth).format("YYYY-MM-DD")
   }
 
   get formattedDateOfBirth(): string {
+    if (StringUtil.isNullOrEmpty(this.userDetail.value.dateOfBirth)) {
+      return this.language.isMalay() ? "(TIDAK DIKETAHUI)" : "(UNKNOWN)"
+    }
+
     let time = useLocalTime()
-    return time.formatDateOnlyFull(this.userDetail.value.birthdate)
+    return time.formatDateOnlyFull(this.userDetail.value.dateOfBirth ?? "")
   }
 
   get passportExpiryDate(): string {
     let dayjs = useDayjs()
 
     return dayjs(this.userDetail.value.passportExpiryDate).format("YYYY-MM-DD")
+  }
+
+  get formattedPassportExpiryDate(): string {
+    if (StringUtil.isNullOrEmpty(this.userDetail.value.passportExpiryDate)) {
+      return this.language.isMalay() ? "(TIDAK DIKETAHUI)" : "(UNKNOWN)"
+    }
+
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(this.userDetail.value.passportExpiryDate ?? "")
   }
 
   get isForeigner(): boolean {
