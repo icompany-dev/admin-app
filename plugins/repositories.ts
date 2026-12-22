@@ -35,6 +35,7 @@ import { CompanyAnnualReturnRequestRepository } from "~/scripts/repositories/Com
 import { CompanyAnnualReturnRepository } from "~/scripts/repositories/CompanyAnnualReturnRepository"
 import { CompanyAppointmentOfTaxAgentRepository } from "~/scripts/repositories/CompanyAppointmentOfTaxAgentRepository"
 import { CompanyAssetPurchaseRepository } from "~/scripts/repositories/CompanyAssetPurchaseRepository"
+import { CompanyAssignedSecretaryRepository } from "~/scripts/repositories/CompanyAssignedSecretaryRepository"
 import { CompanyAuditCirculationRepository } from "~/scripts/repositories/CompanyAuditCirculationRepository"
 import { CompanyAuditCycleRepository } from "~/scripts/repositories/CompanyAuditCycleRepository"
 import { CompanyAuditExtensionOfTimeRepository } from "~/scripts/repositories/CompanyAuditExtensionOfTimeRepository"
@@ -237,6 +238,7 @@ interface Repositories {
   companyAnnualReturns: CompanyAnnualReturnRepository
   companyAppointmentOfTaxAgents: CompanyAppointmentOfTaxAgentRepository
   companyAssetPurchases: CompanyAssetPurchaseRepository
+  companyAssignedSecretaries: CompanyAssignedSecretaryRepository
   companyAuditCirculations: CompanyAuditCirculationRepository
   companyAuditCycles: CompanyAuditCycleRepository
   companyAuditExtensionOfTimes: CompanyAuditExtensionOfTimeRepository
@@ -558,6 +560,12 @@ export default defineNuxtPlugin((nuxtApp) => {
       "company/asset-purchase",
       config.public.apiBaseUrl,
       getAuthToken),
+    companyAssignedSecretaries: new CompanyAssignedSecretaryRepository(
+      "company/assigned-secretaries",
+      "company/assigned-secretary",
+      config.public.apiBaseUrl,
+      getAuthToken
+    ),
     companyAuditCirculations: new CompanyAuditCirculationRepository("company/audit/circulations",
       "company/audit/circulation",
       config.public.apiBaseUrl,
@@ -1196,12 +1204,10 @@ export default defineNuxtPlugin((nuxtApp) => {
       "access/user-invite",
       config.public.apiBaseUrl,
       getAuthToken),
-    userPaymentTokens: new UserPaymentTokenRepository(
-      "user/tokens",
+    userPaymentTokens: new UserPaymentTokenRepository("user/tokens",
       "user/token",
       config.public.apiBaseUrl,
-      getAuthToken
-    ),
+      getAuthToken),
     users: new UserRepository("users",
       "user",
       config.public.apiBaseUrl,
@@ -1255,6 +1261,7 @@ declare module "#app" {
       companyAnnualReturns: import("~/scripts/repositories/CompanyAnnualReturnRepository").CompanyAnnualReturnRepository
       companyAppointmentOfTaxAgents: import("~/scripts/repositories/CompanyAppointmentOfTaxAgentRepository").CompanyAppointmentOfTaxAgentRepository
       companyAssetPurchases: import("~/scripts/repositories/CompanyAssetPurchaseRepository").CompanyAssetPurchaseRepository
+      companyAssignedSecretaries: import("~/scripts/repositories/CompanyAssignedSecretaryRepository").CompanyAssignedSecretaryRepository
       companyAuditCirculations: import("~/scripts/repositories/CompanyAuditCirculationRepository").CompanyAuditCirculationRepository
       companyAuditCycles: import("~/scripts/repositories/CompanyAuditCycleRepository").CompanyAuditCycleRepository
       companyAuditExtensionOfTimes: import("~/scripts/repositories/CompanyAuditExtensionOfTimeRepository").CompanyAuditExtensionOfTimeRepository
@@ -1461,6 +1468,7 @@ declare module "pinia" {
       companyAnnualReturns: import("~/scripts/repositories/CompanyAnnualReturnRepository").CompanyAnnualReturnRepository
       companyAppointmentOfTaxAgents: import("~/scripts/repositories/CompanyAppointmentOfTaxAgentRepository").CompanyAppointmentOfTaxAgentRepository
       companyAssetPurchases: import("~/scripts/repositories/CompanyAssetPurchaseRepository").CompanyAssetPurchaseRepository
+      companyAssignedSecretaries: import("~/scripts/repositories/CompanyAssignedSecretaryRepository").CompanyAssignedSecretaryRepository
       companyAuditCirculations: import("~/scripts/repositories/CompanyAuditCirculationRepository").CompanyAuditCirculationRepository
       companyAuditCycles: import("~/scripts/repositories/CompanyAuditCycleRepository").CompanyAuditCycleRepository
       companyAuditExtensionOfTimes: import("~/scripts/repositories/CompanyAuditExtensionOfTimeRepository").CompanyAuditExtensionOfTimeRepository
