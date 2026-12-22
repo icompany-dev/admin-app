@@ -60,7 +60,7 @@
       </span>
       <div class="action-buttons">
         <button
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           :class="{ invert: controller.isShowingDetails.value }"
           @click="controller.onFinancialPeriodClicked()"
         >
@@ -71,30 +71,49 @@
           View Documents
         </button>
         <button
-          class="btn btn-pill btn-primary"
+          class="btn btn-primary"
           @click="emit('sendReminder')"
         >
           <i class="fa-regular fa-envelope" />
           Send Reminder
         </button>
         <button
-          v-if="!controller.isArchivedData"
-          class="btn btn-pill btn-primary"
+          v-if="!controller.isArchivedData && !controller.isLodgedWithSSM"
+          class="btn btn-primary"
           @click="emit('applyEot')"
         >
           <i class="fa-regular fa-clock" />
           Apply EOT
         </button>
         <button
-          class="btn btn-pill btn-primary"
+          v-if="!controller.isLodgedWithSSM"
+          class="btn btn-primary"
+          :class="{ 'is-loading': controller.isUpdatingStatus.value }"
+          :disabled="controller.isUpdatingStatus.value"
+          @click="controller.updateStatus('lodged')"
+        >
+          <i class="fa-regular fa-circle-check" />
+          Mark Lodged
+        </button>
+        <button
+          class="btn btn-primary"
           @click="emit('notifyLodged')"
         >
           <i class="fa-regular fa-envelope" />
           Notify Lodged
         </button>
+        <button
+          class="btn btn-primary"
+          :class="{ 'is-loading': controller.isUploadingFinancialStatement.value }"
+          :disabled="controller.isUploadingFinancialStatement.value"
+          @click="controller.onUploadFinancialStatement()"
+        >
+          <i class="fa-regular fa-cloud-arrow-up" />
+          Upload Financial Statement
+        </button>
         <template v-if="!controller.isPaid">
           <button
-            class="btn btn-pill btn-submit invert"
+            class="btn btn-submit"
             @click="emit('paymentOrder')"
           >
             + Payment Order
@@ -257,6 +276,11 @@
         </div>
       </TransitionGroup>
     </Teleport>
+    <UploadDocument
+      ref="uploadDocumentRef"
+      v-bind="controller.uploadDocumentProps"
+      @proceed="controller.onUploadedFinancialStatement($event)"
+    />
   </div>
 </template>
 
@@ -266,15 +290,17 @@
   import NoRecord from "../Placeholders/NoRecord.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
   import UnauditedFinancialStatement from "../LegalDocuments/UnauditedFinancialStatement.vue"
+  import UploadDocument from "../Popups/UploadDocument.vue"
   import { SubmissionController } from "~/scripts/components/financial-statements/SubmissionController"
   import type { IPropsFinancialStatementSubmission } from "~/scripts/props/PropsFinancialStatementSubmission"
 
   const props = defineProps<IPropsFinancialStatementSubmission>()
 
-  const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide"])
+  const emit = defineEmits(["paymentOrder", "sendReminder", "applyEot", "notifyLodged", "show", "hide", "updated"])
 
   const managementAccountRef = ref(null)
   const fileInputRef = ref(null)
+  const uploadDocumentRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
 
@@ -298,6 +324,14 @@
     fileInputRef,
     (newVal) => {
       controller.setFileInputRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    uploadDocumentRef,
+    (newVal) => {
+      controller.setUploadDocumentRef(newVal)
     },
     { immediate: true }
   )

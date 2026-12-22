@@ -11,8 +11,18 @@
   }
 
   .name {
+    font-size: 16px;
     font-weight: 600;
     text-transform: uppercase;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px !important;
+
+    .form-control {
+      min-width: 300px;
+    }
   }
 
   .human-detail {
@@ -26,8 +36,17 @@
       cursor: pointer;
       color: var(--bs-icompany-blue);
 
-      &.remove {
+      &.remove,
+      &.cancel {
         color: var(--bs-danger);
+      }
+
+      &.save {
+        color: var(--bs-icompany-green);
+      }
+
+      &.process {
+        color: var(--bs-black);
       }
     }
 

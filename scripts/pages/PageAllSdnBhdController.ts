@@ -69,7 +69,7 @@ export class PageAllSdnBhdController extends PageController {
     return [
       new PropsDataOrders(this.sortOrderLabel, "asc"),
       new PropsDataOrders("Show Demo", "false"),
-      new PropsDataOrders("Pending Annual Returns", "false"),
+      // new PropsDataOrders("Pending Annual Returns", "false"),
     ]
   }
 

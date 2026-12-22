@@ -222,7 +222,8 @@
       if (newVal) {
         controller.onShow()
       }
-    }
+    },
+    { immediate: true }
   )
 
   onMounted(() => {

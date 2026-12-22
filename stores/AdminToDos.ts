@@ -96,6 +96,51 @@ export const useAdminToDoStore = defineStore("adminToDo", () => {
     }
   }
 
+  async function fetchFyeCalendar(filter: Filter): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminToDos.fetchFyeCalendar(filter)
+      return response
+    } catch (e) {
+      console.error(e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchActivityCalendar(filter: Filter): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminToDos.fetchActivityCalendar(filter)
+      return response
+    } catch (e) {
+      console.error(e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function fetchPendingCounts(): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminToDos.fetchPendingCounts()
+      return response
+    } catch (e) {
+      console.error(e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   return {
     adminToDos,
     adminToDo,
@@ -108,5 +153,8 @@ export const useAdminToDoStore = defineStore("adminToDo", () => {
     fetchSignatureReceivedToDate,
     fetchAnnualReturnCalendar,
     fetchAnnualReturnCompleteCalendar,
+    fetchFyeCalendar,
+    fetchActivityCalendar,
+    fetchPendingCounts,
   }
 })

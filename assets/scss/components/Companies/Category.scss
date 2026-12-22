@@ -1,0 +1,196 @@
+.companies-category {
+  width: calc(100%/3 - 60px);
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 20px;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  gap: 20px;
+  transition: all 0.7s ease;
+  position: relative;
+
+  .starts-with-header {
+    font-size: 2rem;
+    font-weight: 600;
+    opacity: 0.5;
+    color: var(--bs-icompany-purple);
+    transition: all 0.7s ease;
+  }
+
+  .companies-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    height: 100%;
+    max-height: 250px;
+    overflow: hidden;
+    width: 100%;
+
+    .company {
+      width: 100%;
+
+      .company-name {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 10px;
+
+        .name {
+          cursor: pointer;
+          max-width: 99%;
+          text-transform: uppercase;
+          font-weight: 600;
+          font-size: 1.1rem;
+          line-height: 1.3rem;
+          text-overflow: ellipsis;
+          text-wrap: nowrap;
+          overflow: hidden;
+          transition: all 0.7s ease;
+
+          &:hover {
+            color: var(--bs-icompany-blue);
+          }
+        }
+
+        .favourite-container {
+          cursor: pointer;
+          font-size: 18px;
+          color: var(--bs-gray-500);
+          transition: all 0.7s ease;
+
+          &:hover,
+          &.selected {
+            color: var(--bs-icompany-yellow);
+            transform: rotate(-45deg);
+          }
+        }
+
+        .hide-container {
+          cursor: pointer;
+          font-size: 16px;
+          color: var(--bs-gray-500);
+          transition: all 0.7s ease;
+
+          &:hover,
+          &.selected {
+            color: var(--bs-danger);
+          }
+        }
+      }
+
+      &.hidden {
+        opacity: 0.4;
+      }
+    }
+
+    &.is-loading {
+      position: relative;
+      overflow: hidden;
+
+      background-color: var(--btn-disabled-bg-color);
+      border-color: var(--btn-disabled-border-color);
+      color: transparent !important;
+      pointer-events: none;
+
+      &>* {
+        visibility: hidden;
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 6px;
+        height: 6px;
+        border-radius: 2px;
+        background-color: rgba(0, 0, 0, 1);
+        box-shadow:
+          -14px 0 0 rgba(0, 0, 0, 0.2),
+          14px 0 0 rgba(0, 0, 0, 0.2);
+
+        transform: translate(-50%, -50%);
+        animation: button-submit-loading-animation 0.9s infinite ease-in-out;
+      }
+    }
+  }
+
+  .expanded-companies-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+    height: 100%;
+    max-height: 80dvh;
+    overflow-x: visible !important;
+    overflow-y: auto;
+    padding-bottom: 30px;
+  }
+
+  .expand-collapse {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.7s ease;
+    z-index: 2;
+
+    &:hover {
+      color: var(--bs-icompany-blue);
+    }
+  }
+
+  .more-indicator {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border-radius: 0 0 10px 10px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: var(--bs-white);
+    text-align: center;
+    padding: 5px;
+    width: calc(100% - 10px);
+    cursor: pointer;
+  }
+
+  // &.has-more {
+  //   mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+  //   -webkit-mask-image: linear-gradient(to bottom, black 90%, transparent 100%);
+  // }
+
+  &:hover {
+    .starts-with-header {
+      opacity: 1;
+    }
+  }
+
+  &.expanded {
+    width: 100%;
+    background-color: transparent;
+
+    .starts-with-header {
+      display: none;
+    }
+
+    .expand-collapse {
+      background-color: rgba(0, 0, 0, 0.5);
+      color: var(--bs-white);
+      font-size: 20px;
+      padding: 10px;
+      border-radius: 10px;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.8);
+      }
+    }
+  }
+}

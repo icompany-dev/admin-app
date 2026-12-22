@@ -6,6 +6,7 @@
 // 5. The messages are specific to their purpose. Should never be used for other things.
 import { defineStore } from "pinia"
 import { PaymentCart } from "~/scripts/models/PaymentCart"
+import { User } from "~/scripts/models/User"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
 
 export const useEventManagerStore = defineStore("eventManager", () => {
@@ -65,6 +66,9 @@ export const useEventManagerStore = defineStore("eventManager", () => {
 
   const isSendingEmail = ref<boolean>(false)
   const propsSendEmail = ref<PropsSendEmail | null>(null)
+
+  const userInEdit = ref<User | null>(null)
+  const isUserEdited = ref<boolean>(false)
 
   function setMakePayment(value: boolean): void {
     makePayment.value = value
@@ -241,6 +245,14 @@ export const useEventManagerStore = defineStore("eventManager", () => {
     propsSendEmail.value = value
   }
 
+  function setUserInEdit(value: User | null): void {
+    userInEdit.value = value
+  }
+
+  function setIsUserEdited(value: boolean): void {
+    isUserEdited.value = value
+  }
+
   return {
     makePayment,
     entityTypeToMakePayment,
@@ -282,6 +294,8 @@ export const useEventManagerStore = defineStore("eventManager", () => {
     isCentreStageLoaded,
     isSendingEmail,
     propsSendEmail,
+    userInEdit,
+    isUserEdited,
     setMakePayment,
     setEntityTypeToMakePayment,
     setEntityIdToMakePayment,
@@ -324,5 +338,7 @@ export const useEventManagerStore = defineStore("eventManager", () => {
     setIsCentreStageLoaded,
     setIsSendingEmail,
     setPropsSendEmail,
+    setUserInEdit,
+    setIsUserEdited,
   }
 })

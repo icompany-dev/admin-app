@@ -6,13 +6,16 @@
       :sublabel="controller.loaderSublabel"
     />
     <div v-if="!controller.tableDataFetcher.value.isLoading">
-      <NoRecord
-        v-if="controller.tableDataFetcher.value.data.length === 0"
-        :title="controller.noRecordTitle"
-        :subtitle="controller.noRecordSubtitle"
-      />
       <div class="sdn-bhd-container">
-        <TransitionGroup name="fade">
+        <Category
+          v-for="(startsWith, i) in controller.alphabetsList"
+          :ref="(el) => controller.setSdnbhdRef(startsWith, el)"
+          :starts-with="startsWith"
+          :filter="controller.filter.value"
+          :is-striked-off-switch-outs="startsWith === 'SO'"
+          @expanded="controller.onExpanded(startsWith)"
+        />
+        <!-- <TransitionGroup name="fade">
           <template v-if="!controller.isShowSelectedSdnBhd">
             <SdnBhd
               v-for="(sdnbhd, index) in controller.tableDataFetcher.value.data"
@@ -24,13 +27,14 @@
               @go-to-page="controller.tableDataFetcher.value.goToPage($event)"
             />
           </template>
-        </TransitionGroup>
+        </TransitionGroup> -->
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
+  import Category from "./Category.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import SelectedSdnBhd from "@/components/Companies/SelectedSdnBhd.vue"

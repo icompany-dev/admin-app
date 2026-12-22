@@ -338,6 +338,48 @@
                           <template v-if="!controller.hasBusinessAddress">(No Business Address)</template>
                         </div>
                       </div>
+                      <div class="application-item">
+                        <div class="application-item-title">
+                          {{ controller.businessUrlLabel }}
+                        </div>
+                        <div class="application-item-content">
+                          <span :class="{ placeholder: !controller.hasBusinessUrl }">{{ controller.businessUrl }}</span>
+                          <CopyValue
+                            :value="controller.businessUrl"
+                            v-if="controller.hasBusinessUrl"
+                          />
+                        </div>
+                      </div>
+                      <div class="application-item">
+                        <div class="application-item-title">
+                          {{ controller.businessEmailLabel }}
+                        </div>
+                        <div class="application-item-content">
+                          <span :class="{ placeholder: !controller.hasBusinessEmail }">
+                            {{ controller.businessEmail }}
+                          </span>
+                          <CopyValue
+                            :value="controller.businessEmail"
+                            v-if="controller.hasBusinessEmail"
+                          />
+                        </div>
+                      </div>
+                      <div class="application-item">
+                        <div class="application-item-title">
+                          {{ controller.businessPhoneLabel }}
+                        </div>
+                        <div class="application-item-content">
+                          <span :class="{ placeholder: !controller.hasBusinessPhone }">
+                            {{ controller.businessPhone }}
+                          </span>
+                          <CopyValue
+                            :value="controller.businessPhone"
+                            v-if="controller.hasBusinessPhone"
+                          />
+                          <br />
+                          <br />
+                        </div>
+                      </div>
                     </div>
                     <b>{{ controller.directorLabel }}</b>
                     <br />

@@ -180,11 +180,21 @@ export class AnnualReturnController {
 
     this.annualReturnDataForYear.value = new AnnualReturnLodgementData(response)
     this.directors.value = this.annualReturnDataForYear.value.directors.map((d: Director) => {
-      return new Director(d)
+      let director = new Director(d)
+      director.birthdate = director.user?.detail?.birthdate ?? ""
+      director.citizenship = director.user?.detail?.citizenship ?? ""
+      director.race = director.user?.detail?.race ?? ""
+      director.gender = director.user?.detail?.gender ?? ""
+      return director
     })
 
     this.shareholders.value = this.annualReturnDataForYear.value.shareholders.map((s: AnnualReturnShareholder) => {
-      return new Shareholder(s.shareholder)
+      let shareholder = new Shareholder(s.shareholder)
+      shareholder.birthdate = shareholder.user?.detail?.birthdate ?? ""
+      shareholder.citizenship = shareholder.user?.detail?.citizenship ?? ""
+      shareholder.race = shareholder.user?.detail?.race ?? ""
+      shareholder.gender = shareholder.user?.detail?.gender ?? ""
+      return shareholder
     })
   }
 
@@ -205,7 +215,12 @@ export class AnnualReturnController {
     this.directors.value.forEach((d: Director) => {
       promises.push(
         d.getRegisteredUser(useUserStore()).then((r) => {
+          let dayjs = useDayjs()
           d.user = new User(r)
+          d.birthdate = dayjs(d.user?.detail?.birthdate ?? "").format("YYYY-MM-DD")
+          d.citizenship = d.user?.detail?.citizenship ?? ""
+          d.race = d.user?.detail?.race ?? ""
+          d.gender = d.user?.detail?.gender ?? ""
         })
       )
     })
@@ -227,7 +242,14 @@ export class AnnualReturnController {
 
     let promises = this.shareholders.value.map((d: Shareholder) => {
       return d.getRegisteredUser(useUserStore()).then((r) => {
+        let dayjs = useDayjs()
         d.user = new User(r)
+        d.birthdate = dayjs(d.user?.detail?.birthdate ?? "").format("YYYY-MM-DD")
+        d.citizenship = d.user?.detail?.citizenship ?? ""
+        d.race = d.user?.detail?.race ?? ""
+        d.gender = d.user?.detail?.gender ?? ""
+
+        console.log("directors", d)
       })
     })
 
@@ -306,7 +328,7 @@ export class AnnualReturnController {
     if (!director) {
       return
     }
-
+    console.log("date changed?", date)
     director.birthdate = date
   }
 

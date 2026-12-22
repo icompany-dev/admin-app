@@ -60,10 +60,13 @@ export class PdfViewerController {
     this.overlaySubtext.value = overlaySubtext
   }
 
-  setPdfUrl(pdfUrl: string) {
+  setPdfUrl(pdfUrl: string): void {
     this.pdfUrl.value = pdfUrl
-    this.zoomLevel.value = 0
-    this.currentPage.value = 1
+
+    if (this.canZoom.value) {
+      this.zoomLevel.value = 0
+      this.currentPage.value = 1
+    }
   }
 
   setPdfCanvas(pdfCanvas: HTMLCanvasElement): void {
@@ -149,6 +152,11 @@ export class PdfViewerController {
       return
     }
 
+    if (!this.canZoom.value) {
+      this.emitEvents("zoom", this.zoomLevel.value)
+      return
+    }
+
     if (window.innerWidth > 500) {
       this.zoomLevel.value = (this.zoomLevel.value + 1) % 3
     } else {
@@ -156,10 +164,6 @@ export class PdfViewerController {
     }
 
     this.emitEvents("zoom", this.zoomLevel.value)
-
-    if (!this.canZoom.value) {
-      this.zoomLevel.value = 0
-    }
   }
 
   getDocumentWrapperStyle(): string {

@@ -63,121 +63,171 @@
               </div>
             </div>
           </div>
-          <div
-            class="actions-button-options"
-            :class="{ active: controller.isShowOptions.value }"
-          >
+          <div class="options-container">
             <div
-              class="btn btn-pill btn-submit selected"
-              :class="{ 'is-loading': controller.isUpdatingDetails.value }"
-              :disabled="controller.isUpdatingDetails.value"
-              @click="controller.onOptionsClicked()"
+              class="actions-button-options"
+              :class="{ active: controller.isShowEmailOptions.value }"
             >
-              <span class="label">{{ controller.more }}</span>
-              <i
-                class="fa-solid fa-caret-down"
-                :class="{ rotate: controller.isShowOptions.value }"
-              ></i>
+              <div
+                class="btn btn-submit selected"
+                :class="{
+                  'is-loading': controller.isUpdatingDetails.value,
+                  invert: !controller.isShowEmailOptions.value,
+                }"
+                :disabled="controller.isUpdatingDetails.value"
+                @click="controller.onEmailOptionsClicked()"
+              >
+                <span class="label">&nbsp; Emails</span>
+                <i
+                  class="fa-solid fa-caret-down"
+                  :class="{ rotate: controller.isShowEmailOptions.value }"
+                ></i>
+              </div>
+              <div
+                class="options"
+                :class="{ show: controller.isShowEmailOptions.value }"
+              >
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendEmailClicked()"
+                >
+                  Send General Email
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendTaxAgentNotice()"
+                >
+                  Forward Notice from HASIL
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendStrikingOff()"
+                >
+                  Send Striking Off Email
+                </button>
+              </div>
             </div>
             <div
-              class="options"
-              :class="{ show: controller.isShowOptions.value }"
+              class="actions-button-options"
+              :class="{ active: controller.isShowDocumentOptions.value }"
             >
-              <button
-                class="btn btn-pill btn-submit invert"
-                :class="{ 'is-loading': controller.isPrintingSpine.value }"
-                :disabled="controller.isPrintingSpine.value"
-                @click="controller.onPrintSpineClicked()"
+              <div
+                class="btn btn-submit selected"
+                :class="{
+                  'is-loading': controller.isUpdatingDetails.value,
+                  invert: !controller.isShowDocumentOptions.value,
+                }"
+                :disabled="controller.isUpdatingDetails.value"
+                @click="controller.onDocumentOptionsClicked()"
               >
-                {{ controller.printSpine }}
-              </button>
-              <button
-                class="btn btn-pill btn-submit invert"
-                :class="{ 'is-loading': controller.isNotifyingRegularise.value }"
-                :disabled="controller.isNotifyingRegularise.value"
-                @click="controller.notifyDocumentRegularised()"
+                <span class="label">&nbsp; Quick Documents</span>
+                <i
+                  class="fa-solid fa-caret-down"
+                  :class="{ rotate: controller.isShowDocumentOptions.value }"
+                ></i>
+              </div>
+              <div
+                class="options"
+                :class="{ show: controller.isShowDocumentOptions.value }"
               >
-                {{ controller.notifyRegularise }}
-              </button>
-              <button
-                class="btn btn-pill btn-submit invert"
-                disabled
-                @click="controller.onEditClicked()"
-              >
-                {{ controller.edit }}
-              </button>
-              <button
-                class="btn btn-pill btn-submit invert"
-                :class="{ 'is-loading': controller.isSettingToStrikedOff.value }"
-                :disabled="controller.isSettingToStrikedOff.value"
-                @click="controller.onStrikeOffClicked()"
-              >
-                {{ controller.strikeOff }}
-              </button>
-              <button
-                class="btn btn-pill btn-submit invert"
-                :class="{ 'is-loading': controller.isSettingToSwitchedOut.value }"
-                :disabled="controller.isSettingToSwitchedOut.value"
-                @click="controller.onSwitchOutClicked()"
-              >
-                {{ controller.switchOut }}
-              </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onGenerateAppointCosecClicked()"
+                >
+                  Generate Appointment of Company Secretary
+                </button>
 
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onGenerateAppointCosecClicked()"
-              >
-                Generate Appointment of Company Secretary
-              </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onGenerateLetterCosecResignClicked()"
+                >
+                  Generate Resignation of Company Secretary
+                </button>
 
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onGenerateLetterCosecResignClicked()"
-              >
-                Generate Resignation of Company Secretary
-              </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onOpenGenerateResignationAndAppointmentOfCosec()"
+                >
+                  Resign & Appoint Cosec
+                </button>
 
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onOpenGenerateResignationAndAppointmentOfCosec()"
-              >
-                Resign & Appoint Cosec
-              </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onGenerateSection236Clicked()"
+                >
+                  Generate Consent to Act as Company Secretary
+                </button>
 
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onGenerateSection236Clicked()"
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onOpenGenerateAuditExemptionCertificate()"
+                >
+                  Generate Audit Exemption Certificate
+                </button>
+              </div>
+            </div>
+            <div
+              class="actions-button-options"
+              :class="{ active: controller.isShowOptions.value }"
+            >
+              <div
+                class="btn btn-submit selected"
+                :class="{ 'is-loading': controller.isUpdatingDetails.value, invert: !controller.isShowOptions.value }"
+                :disabled="controller.isUpdatingDetails.value"
+                @click="controller.onOptionsClicked()"
               >
-                Generate Consent to Act as Company Secretary
-              </button>
+                <span class="label">
+                  {{ controller.more }}
+                </span>
+                <i
+                  class="fa-solid fa-caret-down"
+                  :class="{ rotate: controller.isShowOptions.value }"
+                ></i>
+              </div>
+              <div
+                class="options"
+                :class="{ show: controller.isShowOptions.value }"
+              >
+                <button
+                  class="btn btn-submit invert"
+                  :class="{ 'is-loading': controller.isPrintingSpine.value }"
+                  :disabled="controller.isPrintingSpine.value"
+                  @click="controller.onPrintSpineClicked()"
+                >
+                  {{ controller.printSpine }}
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  :class="{ 'is-loading': controller.isNotifyingRegularise.value }"
+                  :disabled="controller.isNotifyingRegularise.value"
+                  @click="controller.notifyDocumentRegularised()"
+                >
+                  {{ controller.notifyRegularise }}
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  :class="{ 'is-loading': controller.isSettingToStrikedOff.value }"
+                  :disabled="controller.isSettingToStrikedOff.value"
+                  @click="controller.onStrikeOffClicked()"
+                >
+                  {{ controller.strikeOff }}
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  :class="{ 'is-loading': controller.isSettingToSwitchedOut.value }"
+                  :disabled="controller.isSettingToSwitchedOut.value"
+                  @click="controller.onSwitchOutClicked()"
+                >
+                  {{ controller.switchOut }}
+                </button>
 
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onOpenGenerateAuditExemptionCertificate()"
-              >
-                Generate Audit Exemption Certificate
-              </button>
-
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onAskPaymentClicked()"
-              >
-                {{ controller.paymentOrder }}
-              </button>
-
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onSendEmailClicked()"
-              >
-                Send Email
-              </button>
-
-              <button
-                class="btn btn-pill btn-submit invert"
-                @click="controller.onSendTaxAgentNotice()"
-              >
-                Forward Notice from HASIL
-              </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onAskPaymentClicked()"
+                >
+                  {{ controller.paymentOrder }}
+                </button>
+              </div>
             </div>
           </div>
         </div>

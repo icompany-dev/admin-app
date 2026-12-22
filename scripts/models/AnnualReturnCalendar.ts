@@ -130,6 +130,7 @@ export class AnnualReturnCalendarItemCompany {
   lodgedOn: string = ""
   lodgementDate: string = ""
   lodgementDeadline: string = ""
+  paymentReceivedAt: string = ""
   status: string = ""
 
   constructor(data: any | null = null) {
@@ -150,6 +151,7 @@ export class AnnualReturnCalendarItemCompany {
     this.lodgedOn = data.lodged_on ?? ""
     this.lodgementDate = data.lodgement_date ?? ""
     this.lodgementDeadline = data.lodgement_deadline ?? ""
+    this.paymentReceivedAt = data.payment_received_at ?? ""
     this.status = data.status ?? ""
   }
 
@@ -159,6 +161,7 @@ export class AnnualReturnCalendarItemCompany {
     this.lodgedOn = data.lodgedOn
     this.lodgementDate = data.lodgementDate
     this.lodgementDeadline = data.lodgementDeadline
+    this.paymentReceivedAt = data.paymentReceivedAt
     this.status = data.status
   }
 }

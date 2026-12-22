@@ -14,7 +14,7 @@
     </div>
     <div class="sidebar-container">
       <div
-        v-for="(group, index) in controller.sidebarGroups.value"
+        v-for="(group, index) in controller.liveSidebarGroups"
         class="sidebar-group"
         :key="index"
       >
@@ -23,6 +23,12 @@
           @click="controller.onGroupClicked(group)"
         >
           {{ group.labelEn }}
+          <Transition name="fade">
+            <div
+              v-if="group.hasPendings"
+              class="pulsate"
+            ></div>
+          </Transition>
         </div>
         <template v-if="group.isShowChildren">
           <div
@@ -32,6 +38,12 @@
             @click="item.onClick()"
             :class="{ selected: item.isShowing, disabled: item.isDisabled }"
           >
+            <Transition name="fade">
+              <div
+                v-if="item.hasPending"
+                class="pulsate"
+              ></div>
+            </Transition>
             <NuxtLink :to="item.path">{{ item.labelEn }}</NuxtLink>
           </div>
         </template>

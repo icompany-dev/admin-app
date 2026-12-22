@@ -13,6 +13,8 @@ export interface IPropsDocument {
   isShowName: boolean
   canvasScale: number
   isStacked: boolean
+  isGrid: boolean
+  isList: boolean
   paperOrientation: PaperOrientation
 }
 
@@ -29,6 +31,8 @@ export class PropsDocument implements IPropsDocument {
   isShowName: boolean = true
   canvasScale: number = 1
   isStacked: boolean = false
+  isGrid: boolean = true
+  isList: boolean = false
   paperOrientation: PaperOrientation = PaperOrientation.Portrait
 
   constructor(

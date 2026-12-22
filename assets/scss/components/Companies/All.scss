@@ -1,11 +1,23 @@
 #companies-all {
   margin-top: 40px;
+  width: 100%;
 
   .sdn-bhd-container {
+    width: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     justify-content: flex-start;
-    align-items: flex-start;
-    gap: 20px;
+    align-items: stretch;
+    gap: 30px;
+
+    &:has(.expanded) {
+
+      .companies-category {
+        &:not(.expanded) {
+          display: none;
+        }
+      }
+    }
   }
 }

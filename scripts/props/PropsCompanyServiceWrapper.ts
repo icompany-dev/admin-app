@@ -27,6 +27,9 @@ export interface IPropsCompanyServiceWrapper {
   documentSlipCaseProps: IPropsDocumentSlipCase
   serviceWrapperProps: IPropsServiceWrapper
   pastApplicationProps: IPropsPastApplications
+
+  pdfUrl?: string
+  filename?: string
 }
 
 export class PropsCompanyServiceWrapper implements IPropsCompanyServiceWrapper {
@@ -47,6 +50,9 @@ export class PropsCompanyServiceWrapper implements IPropsCompanyServiceWrapper {
   documentSlipCaseProps: PropsDocumentSlipCase
   serviceWrapperProps: PropsServiceWrapper
   pastApplicationProps: PropsPastApplications
+
+  pdfUrl: string = ""
+  filename: string = ""
 
   constructor(
     application: IApplication,

@@ -99,6 +99,31 @@
         color: var(--sidebar-group-color);
         border-radius: 5px;
         cursor: pointer;
+        position: relative;
+
+        .pulsate {
+          user-select: none;
+          pointer-events: none;
+          position: absolute;
+          right: 10px;
+          top: 50%;
+          transform: translate(0, -50%);
+          width: 10px;
+          height: 10px;
+          background-color: var(--bs-orange);
+          border-radius: 50%;
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--bs-orange);
+            opacity: 0.7;
+            transform: scale(0.6);
+            animation: pulse-ring 1.6s ease-out infinite;
+          }
+        }
       }
 
       .sidebar-item {
@@ -110,6 +135,7 @@
         cursor: pointer;
         transition: all 0.7s ease;
         border-radius: 5px;
+        position: relative;
 
         &:hover {
           background-color: var(--sidebar-item-hover-bg-color);
@@ -130,6 +156,30 @@
         a {
           color: var(--sidebar-item-color);
           text-decoration: none;
+        }
+
+        .pulsate {
+          user-select: none;
+          pointer-events: none;
+          position: absolute;
+          right: 10px;
+          top: 50%;
+          transform: translate(0, -50%);
+          width: 10px;
+          height: 10px;
+          background-color: var(--bs-orange);
+          border-radius: 50%;
+
+          &::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--bs-orange);
+            opacity: 0.7;
+            transform: scale(0.6);
+            animation: pulse-ring 1.6s ease-out infinite;
+          }
         }
       }
     }

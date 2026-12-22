@@ -11,6 +11,8 @@ export class CompanyDocumentController {
   language = useLanguage()
   emitEvents: any | null = null
 
+  isGrid: Ref<boolean> = ref<boolean>(true)
+  isList: Ref<boolean> = ref<boolean>(false)
   isEnlarged = ref<boolean>(false)
   pdfCanvasRef: HTMLCanvasElement | null = null
 
@@ -40,6 +42,9 @@ export class CompanyDocumentController {
     this.emitEvents = emitEvents
     this.paperOrientation.value = props.paperOrientation
 
+    this.isGrid.value = props.isGrid
+    this.isList.value = props.isList
+
     this.addToUrlsToRender(props.fileUrl ?? "")
 
     this.setIsEnlarged(props.isShowEnlarged)
@@ -58,6 +63,22 @@ export class CompanyDocumentController {
 
   setDocumentName(documentName: string): void {
     this.companyDocument.value.documentName = documentName
+  }
+
+  async setIsGrid(isGrid: boolean): Promise<void> {
+    this.isGrid.value = isGrid
+
+    if (this.isGrid.value) {
+      this.addToUrlsToRender(this.companyDocument.value.fileUrl ?? "")
+    }
+  }
+
+  setIsList(isList: boolean): void {
+    this.isList.value = isList
+
+    if (this.isList.value) {
+      this.pdfCanvasRef = null
+    }
   }
 
   async setIsEnlarged(isEnlarged: boolean): Promise<void> {
@@ -214,5 +235,9 @@ export class CompanyDocumentController {
 
   get overlayCopywriting(): string {
     return this.companyDocument.value.documentName ?? "Click to View"
+  }
+
+  get formattedDate(): string {
+    return this.time.formatDateOnlyFull(this.companyDocument.value.documentDate.toString() ?? "", true)
   }
 }

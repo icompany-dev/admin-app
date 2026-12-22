@@ -1,14 +1,19 @@
+import { CompanyConstants } from "./Company"
+
 export class Sidebar {
   labelEn: string = ""
   labelBm: string = ""
   route: string = ""
+  target: string = ""
   isDisabled: boolean = false
+  hasPending: boolean = false
 
-  constructor(labelEn: string, labelBm: string, route: string, isDisabled: boolean) {
+  constructor(labelEn: string, labelBm: string, route: string, isDisabled: boolean, target: string = "") {
     this.labelEn = labelEn
     this.labelBm = labelBm
     this.route = route
     this.isDisabled = isDisabled
+    this.target = target
   }
 
   onClick(): void {
@@ -36,6 +41,7 @@ export class SidebarGroup {
   labelBm: string = ""
   items: Sidebar[] = []
   isExpanded: boolean = false
+  hasPendings: boolean = false
 
   constructor(labelEn: string, labelBm: string, items: Sidebar[], isExpanded: boolean = false) {
     this.labelEn = labelEn
@@ -71,7 +77,8 @@ export class PageSidebar {
     "Ongoing Applications",
     "Permohonan Dalam Proses",
     "incorporations/ongoings",
-    false
+    false,
+    "application_incorporate"
   )
   static incorpGroup: SidebarGroup = new SidebarGroup("New Incorporation", "Permerbadanan Baharu", [this.incorpDrafts])
 
@@ -79,7 +86,8 @@ export class PageSidebar {
     "Ongoing Applications",
     "Permohonan Dalam Proses",
     "switches/ongoings",
-    false
+    false,
+    "application_switch"
   )
   static switchNew: Sidebar = new Sidebar(
     "Reassignment Process Tracker",
@@ -117,106 +125,135 @@ export class PageSidebar {
     "Change of Name",
     "Penukaran Nama",
     "services/change-business-name",
-    false
+    false,
+    CompanyConstants.TARGET_AMENDMENT_NAME
   )
   static changeBusinessDescription: Sidebar = new Sidebar(
     "Change of Nature",
     "Penukaran Perihal",
     "services/change-business-description",
-    false
+    false,
+    CompanyConstants.TARGET_AMENDMENT_DESCRIPTION
   )
   static changeBusinessBranch: Sidebar = new Sidebar(
     "Change of Branch",
     "Penukaran Cawangan",
     "services/change-business-branch",
-    false
+    false,
+    CompanyConstants.TARGET_AMENDMENT_BRANCH
   )
   static openBankAccount: Sidebar = new Sidebar(
     "Open Bank Account",
     "Buka Akaun Bank",
     "services/open-bank-account",
-    false
+    false,
+    CompanyConstants.TARGET_OPEN_BANK_ACCOUNT
   )
-  static purchaseAssets: Sidebar = new Sidebar("Purchase Asset", "Beli Aset", "services/asset-purchase", false)
+  static purchaseAssets: Sidebar = new Sidebar(
+    "Purchase Asset",
+    "Beli Aset",
+    "services/asset-purchase",
+    false,
+    CompanyConstants.TARGET_PURCHASE_ASSET
+  )
   static appointDirector: Sidebar = new Sidebar(
     "Appoint New Director",
     "Lantik Pengarah",
     "services/appoint-director-new",
-    false
+    false,
+    CompanyConstants.TARGET_DIRECTOR_APPOINTMENT
   )
   static resignDirector: Sidebar = new Sidebar(
     "Resignation of Director",
     "Perletakan Jawatan Pengarah",
     "services/resign-director",
-    false
+    false,
+    CompanyConstants.TARGET_DIRECTOR_RESIGNATION
   )
   static transferOfShares: Sidebar = new Sidebar(
     "Transfer of Shares",
     "Pindah Saham",
     "services/transfer-of-shares",
-    false
+    false,
+    CompanyConstants.TARGET_SHAREHOLDER_TRANSFER_OF_SHARES
   )
   static allotNewShares: Sidebar = new Sidebar(
     "Allot New Shares",
     "Peruntuk Saham Baharu",
     "services/allotment-of-shares",
-    false
+    false,
+    CompanyConstants.TARGET_SHAREHOLDER_ALLOTMENT_OF_SHARES
   )
   static declareDividends: Sidebar = new Sidebar(
     "Declare Dividends",
     "Isytihar Dividen",
     "services/declare-dividends",
-    false
+    false,
+    CompanyConstants.TARGET_DIVIDEND_DECLARATION
   )
   static changeBankSignatories: Sidebar = new Sidebar(
     "Change Bank Signatories",
     "Tukar Penandatangan",
     "services/change-signatories",
-    false
+    false,
+    CompanyConstants.TARGET_CHANGE_BANK_SIGNATORY
   )
   static changeAddress: Sidebar = new Sidebar(
     "Change of Address",
     "Penukaran Alamat",
     "services/change-business-address",
-    false
+    false,
+    CompanyConstants.TARGET_AMENDMENT_ADDRESS
   )
   static changeRegisteredAddress: Sidebar = new Sidebar(
     "Change of Registered Address",
     "Penukaran Alamat Berdaftar",
     "services/change-registered-address",
-    false
+    false,
+    CompanyConstants.TARGET_AMENDMENT_REGISTERED_ADDRESS
   )
   static auditorAppointment: Sidebar = new Sidebar(
     "Appointment of Auditor",
     "Perlantikan Juruaudit",
     "services/appointment-of-auditor",
-    false
+    false,
+    CompanyConstants.TARGET_AUDITOR_APPOINTMENT
   )
   static taxAgentAppointment: Sidebar = new Sidebar(
     "Appointment of Tax Agent",
     "Perlantikan Tax Agent",
     "services/appointment-of-tax-agent",
-    false
+    false,
+    CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT
   )
   static paymentToDirectors: Sidebar = new Sidebar(
     "Payment to Directors",
     "Bayaran ke Pengarah",
     "services/payment-to-directors",
-    false
+    false,
+    CompanyConstants.TARGET_DIRECTOR_PAYMENT
   )
-  static strikingOff: Sidebar = new Sidebar("Striking Offs", "Striking Offs", "services/striking-off", false)
+  static strikingOff: Sidebar = new Sidebar(
+    "Striking Offs",
+    "Striking Offs",
+    "services/striking-off",
+    false,
+    CompanyConstants.TARGET_STRIKING_OFF_RESOLUTION
+  )
 
   static documentRequests: Sidebar = new Sidebar(
     "Document Requests",
     "Permintaan Dokumen",
     "services/document-requests",
-    false
+    false,
+    CompanyConstants.TARGET_DOCUMENT_REQUEST
   )
   static tekunApplications: Sidebar = new Sidebar(
     "TEKUN Applications",
     "Permohonan TEKUN",
     "services/tekun-applications",
-    false
+    false,
+    CompanyConstants.TARGET_LOAN_APPLICATION
   )
   static newManagementAccount: Sidebar = new Sidebar(
     "Create Management Account",

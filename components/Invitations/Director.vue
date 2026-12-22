@@ -4,22 +4,58 @@
     class="human-details"
   >
     <div class="name human-detail">
-      {{ controller.name }}
-      <span
-        @click="controller.onOpenNricClicked()"
-        class="action-clickable"
-        title="Identification"
-      >
-        <i
-          class="fa-solid"
-          :class="
-            controller.invitation.value.user.detail?.identificationType === 'passport'
-              ? 'fa-passport'
-              : 'fa-address-card'
-          "
+      <template v-if="!controller.isEditName.value">
+        {{ controller.name }}
+        <span
+          @click="controller.onOpenNricClicked()"
+          class="action-clickable"
+          title="Identification"
+        >
+          <i
+            class="fa-solid"
+            :class="
+              controller.invitation.value.user.detail?.identificationType === 'passport'
+                ? 'fa-passport'
+                : 'fa-address-card'
+            "
+          />
+        </span>
+        <span
+          class="action-clickable"
+          @click="controller.onEditNameClicked()"
+        >
+          <i class="fa-regular fa-edit" />
+        </span>
+        <CopyValue :value="controller.name" />
+      </template>
+      <template v-if="controller.isEditName.value">
+        <input
+          type="text"
+          class="form-control"
+          v-model="controller.newName.value"
+          :readonly="controller.isUpdatingName.value"
         />
-      </span>
-      <CopyValue :value="controller.name" />
+        <span
+          v-if="!controller.isUpdatingName.value"
+          class="action-clickable cancel"
+          @click="controller.onCancelEditNameClicked()"
+        >
+          <i class="fa-regular fa-xmark" />
+        </span>
+        <span
+          v-if="!controller.isUpdatingName.value"
+          class="action-clickable save"
+          @click="controller.onSaveNameClicked()"
+        >
+          <i class="fa-regular fa-save" />
+        </span>
+        <span
+          class="action-clickable process"
+          v-if="controller.isUpdatingName.value"
+        >
+          <i class="fa-regular fa-spin fa-spinner" />
+        </span>
+      </template>
     </div>
     <div class="human-detail">
       <i class="fa-regular fa-id-card" />
@@ -186,6 +222,7 @@
 
   const removeConfirmationRef = ref(null)
   const identificationRef = ref(null)
+  const userProfileDrawerRef = ref(null)
 
   const controller = new DirectorController(props, emit)
 
@@ -211,6 +248,21 @@
       controller.setIdentificationRef(newVal)
     },
     { immediate: true }
+  )
+
+  watch(
+    userProfileDrawerRef,
+    (newVal) => {
+      controller.setUserProfileDrawerRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    () => controller.eventManager.isUserEdited,
+    (newVal) => {
+      controller.onUserUpdated()
+    }
   )
 </script>
 
