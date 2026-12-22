@@ -125,6 +125,51 @@
                           </div>
                         </td>
                       </tr>
+                      <tr>
+                        <td>
+                          <div class="form-group">
+                            <div class="label">{{ controller.identificationLabel }}</div>
+                            <div class="input-group">
+                              <select
+                                class="form-control"
+                                v-model="controller.userDetail.value.identificationType"
+                              >
+                                <option
+                                  value=""
+                                  disabled
+                                ></option>
+                                <option value="ic">MyKad</option>
+                                <option value="passport">Passport</option>
+                              </select>
+                              <input
+                                type="text"
+                                class="form-control"
+                                v-model="controller.userDetail.value.identification"
+                              />
+                            </div>
+                            <div class="verified-field">
+                              <label class="switch switch-sm">
+                                <input
+                                  type="checkbox"
+                                  v-model="controller.userDetail.value.identificationVerified"
+                                />
+                                <span class="slider round" />
+                              </label>
+                              <span>{{ controller.identificationVerifiedLabel }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-group">
+                            <div class="label">{{ controller.altIdentificationLabel }}</div>
+                            <input
+                              type="text"
+                              class="form-control"
+                              v-model="controller.userDetail.value.altIdentification"
+                            />
+                          </div>
+                        </td>
+                      </tr>
                     </tbody>
                   </table>
                 </div>

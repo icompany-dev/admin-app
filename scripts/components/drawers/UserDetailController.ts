@@ -239,4 +239,22 @@ export class UserDetailController extends BaseDrawerController {
 
     return this.language.isMalay() ? "No Tel Bimbit belum disahkan." : "Mobile No is not verified."
   }
+
+  get identificationLabel(): string {
+    return this.language.isMalay() ? "No MyKad / Passport" : "MyKad / Passport No"
+  }
+
+  get altIdentificationLabel(): string {
+    return this.language.isMalay()
+      ? "No. Kad Pengenalan Luar Negara (bagi bukan warganegara Malaysia)"
+      : "Foreign NRIC (for non-Malaysian, if any)"
+  }
+
+  get identificationVerifiedLabel(): string {
+    if (this.userDetail.value.identificationVerified) {
+      return this.language.isMalay() ? "Telah lengkapkan eKYC!" : "eKYC Completed!"
+    }
+
+    return this.language.isMalay() ? "eKYC Tidak Lengkap" : "eKYC is not Completed"
+  }
 }
