@@ -66,8 +66,6 @@ export class UserDetail {
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
 
-    console.log("dob", this.dateOfBirth)
-
     this.setBirthdate()
   }
 
