@@ -63,6 +63,16 @@
       required: false,
       default: "",
     },
+    applicationIncorporateId: {
+      type: String,
+      required: false,
+      default: "",
+    },
+    applicationSwitchId: {
+      type: String,
+      required: false,
+      default: "",
+    },
   })
 
   const emit = defineEmits(["makePayment"])
@@ -71,7 +81,12 @@
   const actionTrayRef: any = ref(null)
   const receiptRef = ref(null)
 
-  const controller: TransactionHistoryController = new TransactionHistoryController(props.companyId, props.companyName)
+  const controller: TransactionHistoryController = new TransactionHistoryController(
+    props.companyId,
+    props.companyName,
+    props.applicationIncorporateId,
+    props.applicationSwitchId
+  )
 
   watch(
     transactionYearRefs,
@@ -110,6 +125,20 @@
     () => props.companyName,
     (newVal) => {
       controller.setCompanyName(newVal)
+    }
+  )
+
+  watch(
+    () => props.applicationIncorporateId,
+    (newVal) => {
+      controller.setApplicationIncorporateId(newVal)
+    }
+  )
+
+  watch(
+    () => props.applicationSwitchId,
+    (newVal) => {
+      controller.setApplicationSwitchId(newVal)
     }
   )
 </script>
