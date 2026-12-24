@@ -339,6 +339,7 @@
                         <AssignedSecretary
                           :company-id="controller.companyId.value"
                           :assigned-secretary="secretary"
+                          @updated="controller.onSecretaryUpdated($event)"
                         />
                         <!-- <b>{{ secretary.name }}</b>
                         <CopyValue :value="secretary.name" />

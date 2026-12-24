@@ -1,3 +1,4 @@
+import { CompanyAssignedSecretary } from "./CompanyAssignedSecretary"
 import { CompanyBranch } from "./CompanyBranch"
 import { Director } from "./Director"
 import { Location } from "./Location"
@@ -19,6 +20,7 @@ export class AnnualReturnLodgementData {
   msicCodes: MsicCode[] = []
   directors: Director[] = []
   shareholders: AnnualReturnShareholder[] = []
+  secretaries: CompanyAssignedSecretary[] = []
   totalOrdinaryShares: number = 0
   totalPreferenceShares: number = 0
   totalShares: number = 0
@@ -69,6 +71,12 @@ export class AnnualReturnLodgementData {
             return new AnnualReturnShareholder(d)
           })
         : []
+    this.secretaries =
+      data.secretaries && Array.isArray(data.secretaries)
+        ? data.secretaries.map((d: any) => {
+            return new CompanyAssignedSecretary(d)
+          })
+        : []
     this.totalOrdinaryShares = data.total_ordinary_shares ?? 0
     this.totalPreferenceShares = data.total_preference_shares ?? 0
     this.totalShares = data.total_shares ?? 0
@@ -95,6 +103,9 @@ export class AnnualReturnLodgementData {
     })
     this.shareholders = data.shareholders.map((d: any) => {
       return new AnnualReturnShareholder(d)
+    })
+    this.secretaries = data.secretaries.map((d: any) => {
+      return new CompanyAssignedSecretary(d)
     })
     this.totalOrdinaryShares = data.totalOrdinaryShares
     this.totalPreferenceShares = data.totalPreferenceShares
