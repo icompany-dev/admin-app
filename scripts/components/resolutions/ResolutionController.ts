@@ -281,8 +281,8 @@ export abstract class ResolutionController<T> {
       await this.shareholderRepository.fetchAllForCompany(this.companyId.value)
       this.signatureItems.value = this.shareholderRepository.shareholders.map((s: Shareholder) => {
         let role = "Member"
-        if (s.type === "representative" && s.company !== null) {
-          let shareholderCompany = new Company(s.company)
+        if (s.type === "representative" && s.representingCompany !== null) {
+          let shareholderCompany = new Company(s.representingCompany)
           let companyDetails = shareholderCompany.getFullName()
           if (!StringUtil.isNullOrEmpty(shareholderCompany.registrationNumberOld)) {
             companyDetails = `${shareholderCompany.getFullName() ?? ""} (${shareholderCompany.registrationNumberOld})`

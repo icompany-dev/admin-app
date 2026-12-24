@@ -111,8 +111,8 @@ export class McrTekunApplicationController extends ResolutionController<CompanyT
       let idType = s.user?.detail?.identificationType === "passport" ? "Passport" : "K.P"
       let role = `No ${idType}: ${s.user?.detail?.identification ?? ""}`
 
-      if (s.type === "representative" && s.company !== null) {
-        let shareholderCompany = new Company(s.company)
+      if (s.type === "representative" && s.representingCompany !== null) {
+        let shareholderCompany = new Company(s.representingCompany)
         let companyDetails = shareholderCompany.getFullName()
         if (!StringUtil.isNullOrEmpty(shareholderCompany.registrationNumberOld)) {
           companyDetails = `${shareholderCompany.getFullName() ?? ""} (${shareholderCompany.registrationNumberOld})`

@@ -23,7 +23,7 @@ export class AllotTo {
   name(): string {
     if (this.allotee.shareholder) {
       return this.allotee.shareholder.type === ShareholdingType.Representative
-        ? (this.allotee.shareholder.company?.getFullName() ?? "")
+        ? (this.allotee.shareholder.representingCompany?.getFullName() ?? "")
         : (this.allotee.shareholder.user?.name ?? this.allotee.shareholder.name)
     }
 
