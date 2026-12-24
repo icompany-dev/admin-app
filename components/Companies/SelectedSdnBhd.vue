@@ -105,6 +105,18 @@
                 >
                   Send Striking Off Email
                 </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendSubscriptionEmail()"
+                >
+                  Send Subscription Reminder (EN)
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendSubscriptionEmailBm()"
+                >
+                  Send Subscription Reminder (BM)
+                </button>
               </div>
             </div>
             <div

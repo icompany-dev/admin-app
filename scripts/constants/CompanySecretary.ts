@@ -6,3 +6,11 @@ export class CompanySecretaryConstants {
   static ADDRESS: string =
     "UNIT 48B 10 2, SRI IXORA APARTMENT JALAN PERIMBUN 27/11 SEKSYEN 27 40400 SHAH ALAM SELANGOR MALAYSIA"
 }
+
+export enum CompanySecretaryLicenseType {
+  License = "SSM Company Secretary Licence",
+  Maicsa = "MAICSA",
+  Mia = "MIA",
+  Bar = "The Malaysian Bar",
+  Others = "Other Prescribed/Approved Professional Body",
+}

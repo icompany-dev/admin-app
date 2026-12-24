@@ -1,7 +1,9 @@
+import { CompanySecretaryLicenseType } from "~/scripts/constants/CompanySecretary"
 import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import { CompanyAssignedSecretary } from "~/scripts/models/CompanyAssignedSecretary"
 import type { PropsCompanyAssignedSecretary } from "~/scripts/props/PropsCompanyAssignedSecretary"
+import { SelectOption } from "~/scripts/types/SelectOption"
 import { StringUtil } from "~/scripts/utils/String"
 
 export class AssignedSecretaryController {
@@ -82,5 +84,25 @@ export class AssignedSecretaryController {
   get identificationType(): string {
     let type = this.assignedSecretary.value.identificationType === "ic" ? "MYKAD" : "Passport"
     return this.language.isMalay() ? `No. ${type}` : `${type} No.`
+  }
+
+  get licenseOptions(): SelectOption[] {
+    let keys: Array<keyof typeof CompanySecretaryLicenseType> = Object.keys(CompanySecretaryLicenseType) as Array<
+      keyof typeof CompanySecretaryLicenseType
+    >
+
+    return keys.map((k: keyof typeof CompanySecretaryLicenseType) => {
+      return new SelectOption(k.toLowerCase(), k.toLowerCase(), CompanySecretaryLicenseType[k])
+    })
+  }
+
+  get licenseType(): string {
+    if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.licenseType)) {
+      return this.language.isMalay() ? "TIDAK DIETAPKAN" : "NOT SET"
+    }
+
+    let key = this.assignedSecretary.value.licenseType as keyof typeof CompanySecretaryLicenseType
+
+    return CompanySecretaryLicenseType[key] ?? CompanySecretaryLicenseType.Others
   }
 }
