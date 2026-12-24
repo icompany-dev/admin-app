@@ -17,7 +17,7 @@
         />
         <AddApplicationDocumentRequest
           v-if="pageController.isDocumentRequestPage"
-          companyId=""
+          v-bind="pageController.createNewDocumentRequestProps"
           @proceed="pageController.onProceedCreateApplication()"
         />
       </div>
