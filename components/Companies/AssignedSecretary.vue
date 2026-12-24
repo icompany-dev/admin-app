@@ -2,10 +2,18 @@
   <div
     id="companies-assigned-secretary"
     class="human-details"
+    :class="{ 'edit-mode': controller.isEditingData.value }"
   >
     <div class="human-detail name">
       <template v-if="!controller.isEditingData.value">
         {{ controller.assignedSecretary.value.name }}
+        <CopyValue :value="controller.assignedSecretary.value.name" />
+        <span
+          class="action-clickable edit"
+          @click="controller.onEditClicked()"
+        >
+          <i class="fa-regular fa-edit" />
+        </span>
       </template>
       <template v-if="controller.isEditingData.value">
         <input
@@ -14,13 +22,33 @@
           v-model="controller.assignedSecretary.value.name"
           placeholder="Secretary Name"
         />
+        <span
+          class="action-clickable cancel"
+          v-if="!controller.isUpdating.value"
+          @click="controller.onCancelEdit()"
+        >
+          <i class="fa-regular fa-xmark" />
+        </span>
+        <span
+          class="action-clickable save"
+          v-if="!controller.isUpdating.value"
+          @click="controller.onSaveClicked()"
+        >
+          <i class="fa-regular fa-save" />
+        </span>
+        <span
+          class="action-clickable process"
+          v-if="controller.isUpdating.value"
+        >
+          <i class="fa-regular fa-spin fa-spinner" />
+        </span>
       </template>
     </div>
     <div class="human-detail">
       <i class="fa-regular fa-id-card" />
       <div class="identification-group">
         <template v-if="!controller.isEditingData.value">
-          <b>{{ controller.identificationType }}</b>
+          {{ controller.identificationType }}
           {{ controller.assignedSecretary.value.identificationNumber }}
           <CopyValue :value="controller.assignedSecretary.value.identificationNumber" />
         </template>
@@ -81,68 +109,60 @@
     </div>
     <div class="human-detail">
       <i class="fa-regular fa-envelope-ribbon" />
-      <div class="identification-group">
+      <template v-if="!controller.isEditingData.value">
         SSM PC No: &nbsp;
-        <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.ssmPccNumber }}
-          <CopyValue :value="controller.assignedSecretary.value.ssmPccNumber" />
-        </template>
-        <template v-if="controller.isEditingData.value">
-          <input
-            type="text"
-            class="form-control"
-            v-model="controller.assignedSecretary.value.ssmPccNumber"
-          />
-        </template>
-      </div>
+        {{ controller.assignedSecretary.value.ssmPccNumber }}
+        <CopyValue :value="controller.assignedSecretary.value.ssmPccNumber" />
+      </template>
+      <template v-if="controller.isEditingData.value">
+        <input
+          type="text"
+          class="form-control"
+          v-model="controller.assignedSecretary.value.ssmPccNumber"
+        />
+      </template>
     </div>
     <div class="human-detail">
       <i class="fa-regular fa-briefcase" />
-      <div class="identification-group">
-        <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.firmName.toUpperCase() }}
-          <CopyValue :value="controller.assignedSecretary.value.firmName.toUpperCase()" />
-        </template>
-        <template v-if="controller.isEditingData.value">
-          <input
-            type="text"
-            class="form-control"
-            v-model="controller.assignedSecretary.value.firmName"
-          />
-        </template>
-      </div>
+      <template v-if="!controller.isEditingData.value">
+        {{ controller.assignedSecretary.value.firmName.toUpperCase() }}
+        <CopyValue :value="controller.assignedSecretary.value.firmName.toUpperCase()" />
+      </template>
+      <template v-if="controller.isEditingData.value">
+        <input
+          type="text"
+          class="form-control text-capitalize"
+          v-model="controller.assignedSecretary.value.firmName"
+        />
+      </template>
     </div>
     <div class="human-detail">
       <i class="fa-regular fa-user" />
-      <div class="identification-group">
-        <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.race.toUpperCase() }}
-          <CopyValue :value="controller.assignedSecretary.value.race.toUpperCase()" />
-        </template>
-        <template v-if="controller.isEditingData.value">
-          <input
-            type="text"
-            class="form-control"
-            v-model="controller.assignedSecretary.value.race"
-          />
-        </template>
-      </div>
+      <template v-if="!controller.isEditingData.value">
+        {{ controller.assignedSecretary.value.race.toUpperCase() }}
+        <CopyValue :value="controller.assignedSecretary.value.race.toUpperCase()" />
+      </template>
+      <template v-if="controller.isEditingData.value">
+        <input
+          type="text"
+          class="form-control"
+          v-model="controller.assignedSecretary.value.race"
+        />
+      </template>
     </div>
     <div class="human-detail">
       <i class="fa-regular fa-venus-mars" />
-      <div class="identification-group">
-        <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.gender.toUpperCase() }}
-          <CopyValue :value="controller.assignedSecretary.value.gender.toUpperCase()" />
-        </template>
-        <template v-if="controller.isEditingData.value">
-          <input
-            type="text"
-            class="form-control"
-            v-model="controller.assignedSecretary.value.gender"
-          />
-        </template>
-      </div>
+      <template v-if="!controller.isEditingData.value">
+        {{ controller.assignedSecretary.value.gender.toUpperCase() }}
+        <CopyValue :value="controller.assignedSecretary.value.gender.toUpperCase()" />
+      </template>
+      <template v-if="controller.isEditingData.value">
+        <input
+          type="text"
+          class="form-control"
+          v-model="controller.assignedSecretary.value.gender"
+        />
+      </template>
     </div>
     <div class="human-detail align-start">
       <i class="fa-regular fa-home" />
