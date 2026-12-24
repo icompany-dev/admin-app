@@ -11,6 +11,7 @@ import { UploadedDocumentChecker } from "~/scripts/library/UploadedDocumentCheck
 import { AnnualReturnLodgementData, AnnualReturnShareholder } from "~/scripts/models/AnnualReturnLodgementData"
 import { Company } from "~/scripts/models/Company"
 import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
+import { CompanyAssignedSecretary } from "~/scripts/models/CompanyAssignedSecretary"
 import type { CompanyBranch } from "~/scripts/models/CompanyBranch"
 import { Director } from "~/scripts/models/Director"
 import { City, Country, State } from "~/scripts/models/Location"
@@ -56,6 +57,8 @@ export class AnnualReturnController {
   language = useLanguage()
 
   companySecretaries: Ref<Secretary[]> = ref<Secretary[]>([])
+
+  assignedSecretaries: Ref<CompanyAssignedSecretary[]> = ref<CompanyAssignedSecretary[]>([])
 
   annualReturnDataForYear: Ref<AnnualReturnLodgementData> = ref<AnnualReturnLodgementData>(
     new AnnualReturnLodgementData()
@@ -1282,6 +1285,37 @@ ${detailsOfBO.join("\n")}
   get corpNonCitizensCount(): number {
     return this.sumShareholderShares((s) => {
       return s.type === "representative" && s.shareholdingCategory === "Bodies corporate controlled by Non-Citizens"
+    })
+  }
+
+  get companyAssignedSecretaries(): CompanyAssignedSecretary[] {
+    if (this.assignedSecretaries.value.length > 0) {
+      return this.assignedSecretaries.value
+    }
+
+    return this.secretaries.map((s: Secretary) => {
+      let assignedSecretary = new CompanyAssignedSecretary()
+      assignedSecretary.companyId = this.companyId.value
+      assignedSecretary.name = s.name
+      assignedSecretary.identificationType = "ic"
+      assignedSecretary.identificationNumber = s.nric
+      assignedSecretary.licenseType = s.professionalType
+      assignedSecretary.licenseNumber = s.license
+      assignedSecretary.ssmPccNumber = s.certificate
+      assignedSecretary.firmName = s.firmName
+      assignedSecretary.race = s.race
+      assignedSecretary.gender = s.gender
+      assignedSecretary.addressLine1 = s.address.addressLine1
+      assignedSecretary.addressLine2 = s.address.addressLine2 ?? ""
+      assignedSecretary.addressLine3 = s.address.addressLine3 ?? ""
+      assignedSecretary.addressPostcode = s.address.postcode ?? ""
+      assignedSecretary.addressCity = s.address.city?.name ?? ""
+      assignedSecretary.addressState = s.address.state?.name ?? ""
+      assignedSecretary.addressCountry = s.address.country?.name ?? ""
+      assignedSecretary.dateOfBirth = s.birthdate
+      assignedSecretary.dateOfAppointment = s.appointmentDate
+
+      return assignedSecretary
     })
   }
 }

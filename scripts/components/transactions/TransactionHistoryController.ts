@@ -3,7 +3,7 @@ import { TransactionConstants } from "~/scripts/constants/Transactions"
 import { Error } from "~/scripts/library/Error"
 import { Filter } from "~/scripts/library/Filter"
 import { ReceiptInvoiceGenerator } from "~/scripts/library/ReceiptInvoiceGenerator"
-import { TransactionHistory } from "~/scripts/models/TransactionHistory"
+import { TransactionHistory, TransactionHistoryTarget } from "~/scripts/models/TransactionHistory"
 import { ActionTrayDropdown } from "~/scripts/types/action-trays/ActionTrayDropdown"
 import {
   ActionTrayElement,
@@ -65,13 +65,20 @@ export class TransactionHistoryController {
   companyId: Ref<string> = ref<string>("")
   companyName: Ref<string> = ref<string>("")
 
-  constructor(companyId: string, companyName: string) {
+  applicationIncorporateId: Ref<string> = ref<string>("")
+  applicationSwitchId: Ref<string> = ref<string>("")
+
+  constructor(companyId: string, companyName: string, applicationIncorporateId: string, applicationSwitchId: string) {
     this.currentYear.value = this.dayjs().year()
     this.previousYear.value = this.dayjs().year() - 1
     this.twoYearsAgo.value = this.dayjs().year() - 2
 
     this.companyId.value = companyId
     this.companyName.value = companyName
+
+    this.applicationIncorporateId.value = applicationIncorporateId
+    this.applicationSwitchId.value = applicationSwitchId
+
     this.init()
   }
 
@@ -83,6 +90,13 @@ export class TransactionHistoryController {
   async setCompanyName(companyName: string): Promise<void> {
     this.companyName.value = companyName
     this.init()
+  }
+
+  setApplicationIncorporateId(applicationIncorporateId: string): void {
+    this.applicationIncorporateId.value = applicationIncorporateId
+  }
+  setApplicationSwitchId(applicationSwitchId: string): void {
+    this.applicationSwitchId.value = applicationSwitchId
   }
 
   async init(): Promise<void> {
@@ -276,6 +290,30 @@ export class TransactionHistoryController {
       })
       .filter((t: TransactionHistory) => {
         if (!StringUtil.isNullOrEmpty(this.companyName.value)) {
+          if (StringUtil.contains(t.payee, this.companyName.value)) {
+            return true
+          }
+
+          if (!StringUtil.isNullOrEmpty(this.applicationIncorporateId.value)) {
+            let isIncorp = t.targets.some((tt: TransactionHistoryTarget) => {
+              return StringUtil.contains(tt.type, "incorporate") && tt.id === this.applicationIncorporateId.value
+            })
+
+            if (isIncorp) {
+              return true
+            }
+          }
+
+          if (!StringUtil.isNullOrEmpty(this.applicationSwitchId.value)) {
+            let isSwitch = t.targets.some((tt: TransactionHistoryTarget) => {
+              return StringUtil.contains(tt.type, "switch") && tt.id === this.applicationSwitchId.value
+            })
+
+            if (isSwitch) {
+              return true
+            }
+          }
+
           return StringUtil.contains(t.payee, this.companyName.value)
         }
 

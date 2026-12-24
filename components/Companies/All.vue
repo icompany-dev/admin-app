@@ -15,19 +15,6 @@
           :is-striked-off-switch-outs="startsWith === 'SO'"
           @expanded="controller.onExpanded(startsWith)"
         />
-        <!-- <TransitionGroup name="fade">
-          <template v-if="!controller.isShowSelectedSdnBhd">
-            <SdnBhd
-              v-for="(sdnbhd, index) in controller.tableDataFetcher.value.data"
-              :company="sdnbhd"
-              @selected="controller.onCompanySelected(sdnbhd.id)"
-            />
-            <TablePagination
-              v-bind="controller.tablePaginationProps"
-              @go-to-page="controller.tableDataFetcher.value.goToPage($event)"
-            />
-          </template>
-        </TransitionGroup> -->
       </div>
     </div>
   </div>

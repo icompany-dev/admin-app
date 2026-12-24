@@ -12,11 +12,26 @@
   position: relative;
 
   .starts-with-header {
-    font-size: 2rem;
-    font-weight: 600;
-    opacity: 0.5;
-    color: var(--bs-icompany-purple);
-    transition: all 0.7s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    .alphabet {
+      font-size: 2rem;
+      font-weight: 600;
+      opacity: 0.5;
+      color: var(--bs-icompany-purple);
+      transition: all 0.7s ease;
+    }
+
+    .count {
+      padding: 10px;
+      background-color: var(--bs-icompany-purple);
+      color: var(--bs-white);
+      border-radius: 10px;
+    }
   }
 
   .companies-list {
@@ -56,12 +71,21 @@
           &:hover {
             color: var(--bs-icompany-blue);
           }
+
+          a {
+            text-decoration: none;
+            color: var(--color-text-primary);
+
+            &:hover {
+              color: var(--bs-icompany-blue);
+            }
+          }
         }
 
         .favourite-container {
           cursor: pointer;
           font-size: 18px;
-          color: var(--bs-gray-500);
+          color: var(--bs-gray-600);
           transition: all 0.7s ease;
 
           &:hover,
@@ -74,12 +98,31 @@
         .hide-container {
           cursor: pointer;
           font-size: 16px;
-          color: var(--bs-gray-500);
+          color: var(--bs-gray-600);
           transition: all 0.7s ease;
 
           &:hover,
           &.selected {
             color: var(--bs-danger);
+          }
+        }
+
+        &.demo {
+          .name {
+            color: var(--bs-icompany-purple-lighter);
+
+            a {
+              color: var(--bs-icompany-purple-light);
+            }
+          }
+
+          .demo-badge {
+            background-color: var(--bs-icompany-purple-light);
+            color: var(--bs-white);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 11px;
+            text-align: center;
           }
         }
       }

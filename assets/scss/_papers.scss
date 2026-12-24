@@ -338,6 +338,20 @@
         }
       }
     }
+
+    .form-control {
+      text-align: left !important;
+
+      &.in-resolution {
+        width: fit-content;
+        min-width: 150px;
+        margin-right: 0px;
+      }
+    }
+
+    select {
+      padding-right: 35px;
+    }
   }
 
   .signature-section {

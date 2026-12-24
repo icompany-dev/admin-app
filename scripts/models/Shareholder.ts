@@ -39,6 +39,7 @@ export class Shareholder implements IModel<Shareholder> {
   gender: string = ""
   birthdate: string = ""
   shareholdingCategory: string = ""
+  companyShareholdingCategory: string | null = null
 
   constructor(data: any | null = null) {
     if (!data) {
@@ -71,6 +72,8 @@ export class Shareholder implements IModel<Shareholder> {
     this.dateAppointed = data.date_appointed ?? null
     this.representedCompanyId = data.represented_company_id ?? null
     this.companyId = data.company_id ?? null
+    this.shareholdingCategory = data.shareholding_category ?? null
+    this.companyShareholdingCategory = data.company_shareholding_category ?? null
     this.createdAt = data.created_at ?? null
     this.updatedAt = data.updated_at ?? null
 
@@ -80,6 +83,7 @@ export class Shareholder implements IModel<Shareholder> {
       this.company.nameType = data.company_type ?? ""
       this.company.registrationNumberNew = data.company_registration_number_new ?? ""
       this.company.registrationNumberOld = data.company_registration_number_old ?? ""
+      this.company.shareholdingCategory = data.company_shareholding_category ?? ""
     }
 
     this.setShareholdingCategory()
@@ -108,6 +112,7 @@ export class Shareholder implements IModel<Shareholder> {
     this.updatedAt = data.updatedAt
 
     this.shareholdingCategory = data.shareholdingCategory
+    this.companyShareholdingCategory = data.companyShareholdingCategory
   }
 
   getRequestBody(): object {

@@ -105,6 +105,18 @@
                 >
                   Send Striking Off Email
                 </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendSubscriptionEmail()"
+                >
+                  Send Subscription Reminder (EN)
+                </button>
+                <button
+                  class="btn btn-submit invert"
+                  @click="controller.onSendSubscriptionEmailBm()"
+                >
+                  Send Subscription Reminder (BM)
+                </button>
               </div>
             </div>
             <div
@@ -335,6 +347,8 @@
             <TransactionHistory
               :company-id="controller.companyId.value"
               :company-name="controller.company.value.name"
+              :application-incorporate-id="controller.company.value.applicationIncorporationId ?? ''"
+              :application-switch-id="controller.company.value.applicationSwitchId ?? ''"
             />
           </div>
         </TransitionGroup>

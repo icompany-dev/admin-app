@@ -131,6 +131,15 @@ export class CompanyRepository extends Repository<Company> {
     }
   }
 
+  async setToVacated(companyId: string): Promise<any> {
+    try {
+      const response = this.post<any>(`${this.singleResourceUrl}/vacated/${companyId}`, {})
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
   async fetchSingleCompact(id: string): Promise<any> {
     try {
       const response = this.get<any>(`/api/compact-company/${id}`)

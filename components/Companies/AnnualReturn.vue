@@ -20,14 +20,6 @@
                 v-model="controller.submissionDate.value"
                 class="form-control"
               />
-              <!-- <button
-                class="btn btn-submit"
-                :class="{ 'is-loading': controller.isUploadingDocument.value }"
-                :disabled="controller.isUploadingDocument.value"
-                @click="controller.uploadDocumentClicked()"
-              >
-                {{ controller.completeAnnualReturnLabel }}
-              </button> -->
               <button
                 class="btn btn-submit"
                 :class="{ 'is-loading': controller.isMarkingAsSubmitted.value }"

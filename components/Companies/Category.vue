@@ -16,7 +16,12 @@
       ></i>
     </div>
     <div class="starts-with-header">
-      {{ controller.startsWith.value }}
+      <span class="alphabet">{{ controller.startsWith.value }}</span>
+      <span
+        class="count"
+        v-html="controller.totalRecords"
+        :title="controller.numberOfCompanies"
+      />
     </div>
     <div
       class="companies-list"
@@ -28,12 +33,18 @@
         v-for="(company, id) in controller.filteredCompanies"
         :class="{ hidden: controller.isHidden(company.id) }"
       >
-        <div class="company-name">
+        <div
+          class="company-name"
+          :class="{ demo: controller.isDemoCompany(company) }"
+        >
+          <span class="name">
+            <NuxtLink :to="`/sdnbhds/${company.id}`">{{ company.name }}</NuxtLink>
+          </span>
           <span
-            class="name"
-            @click="controller.onCompanyClicked(company.id)"
+            v-if="controller.isDemoCompany(company)"
+            class="demo-badge"
           >
-            {{ company.name }}
+            Demo
           </span>
           <span
             v-if="!controller.isHidden(company.id)"
@@ -41,7 +52,10 @@
             :class="{ selected: controller.isFavourited(company.id) }"
             @click="controller.onStarClicked(company.id)"
           >
-            <i class="fa-solid fa-star" />
+            <i
+              class="fa-star"
+              :class="controller.isFavourited(company.id) ? 'fa-solid' : 'fa-regular'"
+            />
           </span>
           <span
             v-if="!controller.isFavourited(company.id)"
@@ -49,10 +63,7 @@
             :class="{ selected: controller.isHidden(company.id) }"
             @click="controller.onHideClicked(company.id)"
           >
-            <i
-              class="fa-solid"
-              :class="!controller.isHidden(company.id) ? 'fa-eye' : 'fa-eye-closed'"
-            />
+            <i :class="!controller.isHidden(company.id) ? 'fa-regular fa-eye' : 'fa-solid fa-eye-closed'" />
           </span>
         </div>
         <div class="registration-numbers">
@@ -76,6 +87,7 @@
         :company="company"
         :is-favourite="controller.isFavourited(company.id)"
         :is-hidden="controller.isHidden(company.id)"
+        :is-demo="controller.isDemoCompany(company)"
         @starClicked="controller.onStarClicked(company.id)"
         @hideClicked="controller.onHideClicked(company.id)"
       />

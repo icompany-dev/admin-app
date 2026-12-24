@@ -88,6 +88,8 @@ export class SelectedSdnBhdController {
 
   isSendingTaxAgentDetails: Ref<boolean> = ref<boolean>(false)
   isSendingStrikingOffEmail: Ref<boolean> = ref<boolean>(false)
+  isSendingSubscriptionEmail: Ref<boolean> = ref<boolean>(false)
+  isSendingSubscriptionEmailBm: Ref<boolean> = ref<boolean>(false)
 
   servicePricingForPage: Ref<ServicePricing> = ref<ServicePricing>(new ServicePricing())
   searchTextForServicePricingPage: Ref<string> = ref<string>("")
@@ -668,9 +670,31 @@ export class SelectedSdnBhdController {
     this.sendEmailRef.show()
   }
 
+  onSendSubscriptionEmail(): void {
+    this.isSendingSubscriptionEmail.value = true
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
+  onSendSubscriptionEmailBm(): void {
+    this.isSendingSubscriptionEmailBm.value = true
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
   onEmailClosed(): void {
     this.isSendingTaxAgentDetails.value = false
     this.isSendingStrikingOffEmail.value = false
+    this.isSendingSubscriptionEmail.value = false
+    this.isSendingSubscriptionEmailBm.value = false
   }
 
   onManageSubscriptionClicked(): void {
@@ -989,6 +1013,18 @@ export class SelectedSdnBhdController {
       props.content = this.strikingOffEmailContent
     }
 
+    if (this.isSendingSubscriptionEmail.value) {
+      props.recipients = this.directorEmails.value
+      props.subject = this.subscriptionPaymentTitle
+      props.content = this.subscriptionPaymentContent
+    }
+
+    if (this.isSendingSubscriptionEmailBm.value) {
+      props.recipients = this.directorEmails.value
+      props.subject = this.subscriptionPaymentBmTitle
+      props.content = this.subscriptionPaymentBmContent
+    }
+
     props.directorEmails = this.directorEmails.value
     props.shareholderEmails = this.shareholderEmails.value
 
@@ -1037,6 +1073,66 @@ export class SelectedSdnBhdController {
 
   get strikingOffTitle(): string {
     return `[STRIKING OFF} - APPLICATION SUBMITTED AND ACCEPTED BY SSM FOR ${this.companyName}`
+  }
+
+  get subscriptionPaymentContent(): string {
+    let paragraphs: string[] = [
+      `<p>Dear ${this.directorEmails.value.length <= 1 ? "Director" : "Directors"},</p>`,
+      `<p></p>`,
+      `<p>What we call an <b>Annual Subscription</b> is essentially the annual retainer fee for our services as your Company Secretary.</p>`,
+      `<p></p>`,
+      `<p>Unfortunately, your subscription with iCompany Systems has lapsed since <b>${this.company.value.subscriptionExpiryDate()}</b>.</p>`,
+      `<p></p>`,
+      `<p>At <b>RM365 a year, equivalent to just RM1 a day</b>, your subscription helps keep us running.</p>`,
+      `<p></p>`,
+      `<p>By paying your subscription on time, you are helping us to:</p>`,
+      `<ul>`,
+      `<li>Support and retain local Malaysian talent.</li>`,
+      `<li>Develop homegrown Malaysian technology.</li>`,
+      `<li>Keep our services affordable for Malaysian entrepreneurs.</li>`,
+      `<li>Support the livelihoods of the people behind iCompany Systems.</li>`,
+      `</ul>`,
+      `<p></p>`,
+      `<p>We have always believed that running a Sdn Bhd should be simple, accessible and affordable. Your continued support allows us to keep that promise.</p>`,
+      `<p></p>`,
+      `<p><a href="https://cosec.icompany.my"><b>Renew Subscription — RM365</b></a></p>`,
+    ]
+
+    return paragraphs.join("")
+  }
+
+  get subscriptionPaymentTitle(): string {
+    return `[PAYMENT REQUIRED] - ANNUAL SUBSCRIPTION WITH ICOMPANY SYSTEMS`
+  }
+
+  get subscriptionPaymentBmContent(): string {
+    let paragraphs: string[] = [
+      `<p>Pengarah yang dihormati,</p>`,
+      `<p></p>`,
+      `<p>Apa yang kami istilahkan sebagai <b>Langganan Tahunan</b> adalah merupakan (retainer fee) bagi perkhidmatan kami sebagai Setiausaha Syarikat anda.</p>`,
+      `<p></p>`,
+      `<p>Dukacita dimaklumkan bahawa langganan anda bersama iCompany Systems telah tamat tempoh pada <b>${this.company.value.subscriptionExpiryDate()}</b>.</p>`,
+      `<p></p>`,
+      `<p>Dengan hanya <b>RM365 setahun, bersamaan RM1 sehari</b>, langganan anda membantu kami meneruskan operasi.</p>`,
+      `<p></p>`,
+      `<p>Dengan menjelaskan bayaran tepat pada masanya, anda dapat membantu kami untuk:</p>`,
+      `<ul>`,
+      `<li>Menyokong dan mengekalkan bakat tempatan.</li>`,
+      `<li>Membangunkan teknologi hasil anak tempatan.</li>`,
+      `<li>Memastikan perkhidmatan kami kekal mampu milik untuk usahawan Malaysia.</li>`,
+      `<li>Menyokong sumber rezeki warga kerja di sebalik iCompany Systems.</li>`,
+      `</ul>`,
+      `<p></p>`,
+      `<p>Kami yakin dan percaya bahawa menguruskan sebuah Sdn Bhd seharusnya mudah,  tersedia dan mampu milik. Sokongan berterusan anda membolehkan kami menunaikan janji tersebut.</p>`,
+      `<p></p>`,
+      `<p><a href="https://cosec.icompany.my"><b>Perbaharui Langganan — RM365</b></a></p>`,
+    ]
+
+    return paragraphs.join("")
+  }
+
+  get subscriptionPaymentBmTitle(): string {
+    return `[BAYARAN DIPERLUKAN] – LANGGANAN TAHUNAN ICOMPANY SYSTEMS`
   }
 
   get attachedNotesProps(): PropsAttachedNotes {

@@ -4,6 +4,7 @@ import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import { User } from "~/scripts/models/User"
 import { UserDetail } from "~/scripts/models/UserDetail"
+import { PropsDrawerUserDetail } from "~/scripts/props/PropsDrawerUserDetail"
 import { PropsIdentificationDocumentWatermark } from "~/scripts/props/PropsIdentificationDocumentWatermark"
 import { PropsUserDetail } from "~/scripts/props/PropsUserDetail"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
@@ -24,6 +25,8 @@ export class UserDetailController {
   nricDownloadTitle: Ref<string> = ref<string>("")
   nricDownloadSubtitle: Ref<string> = ref<string>("")
 
+  userDetailDrawerRef: any | null = null
+
   constructor(props: PropsUserDetail, emitEvents: any) {
     this.setDataFromProps(props)
     this.emitEvents = emitEvents
@@ -36,6 +39,10 @@ export class UserDetailController {
 
   setIdentificationRef(identificationRef: any | null): void {
     this.identificationRef = identificationRef
+  }
+
+  setUserDetailDrawerRef(userDetailDrawerRef: any): void {
+    this.userDetailDrawerRef = userDetailDrawerRef
   }
 
   onEmailClicked(): void {
@@ -124,6 +131,19 @@ export class UserDetailController {
     }
   }
 
+  onEditClicked(): void {
+    if (!this.userDetailDrawerRef) {
+      return
+    }
+
+    this.userDetailDrawerRef.show()
+  }
+
+  onDetailsUpdated(updatedUser: User): void {
+    this.user.value = new User(updatedUser)
+    this.userDetail.value = new UserDetail(updatedUser.detail)
+  }
+
   get name(): string {
     return this.user.value.name
   }
@@ -137,7 +157,7 @@ export class UserDetailController {
   }
 
   get identificationType(): string {
-    let type = "MYKAD"
+    let type = this.userDetail.value.identificationType === "ic" ? "MYKAD" : "Passport"
     return this.language.isMalay() ? `No. ${type}` : `${type} No.`
   }
 
@@ -151,6 +171,18 @@ export class UserDetailController {
 
   get nationality(): string {
     return this.userDetail.value.citizenship?.toUpperCase() ?? "(Unknown)"
+  }
+
+  get genderLabel(): string {
+    return this.language.isMalay() ? "Jantina" : "Gender"
+  }
+
+  get gender(): string {
+    if (this.language.isMalay()) {
+      return this.userDetail.value.gender === "male" ? "Lelaki" : "Perempuan"
+    }
+
+    return this.userDetail.value.gender === "male" ? "Male" : "Female"
   }
 
   get raceLabel(): string {
@@ -222,7 +254,16 @@ export class UserDetailController {
   get dateOfBirth(): string {
     let dayjs = useDayjs()
 
-    return dayjs(this.userDetail.value.birthdate).format("YYYY-MM-DD")
+    return dayjs(this.userDetail.value.dateOfBirth).format("YYYY-MM-DD")
+  }
+
+  get formattedDateOfBirth(): string {
+    if (StringUtil.isNullOrEmpty(this.userDetail.value.dateOfBirth)) {
+      return this.language.isMalay() ? "(TIDAK DIKETAHUI)" : "(UNKNOWN)"
+    }
+
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(this.userDetail.value.dateOfBirth ?? "")
   }
 
   get passportExpiryDate(): string {
@@ -231,7 +272,20 @@ export class UserDetailController {
     return dayjs(this.userDetail.value.passportExpiryDate).format("YYYY-MM-DD")
   }
 
+  get formattedPassportExpiryDate(): string {
+    if (StringUtil.isNullOrEmpty(this.userDetail.value.passportExpiryDate)) {
+      return this.language.isMalay() ? "(TIDAK DIKETAHUI)" : "(UNKNOWN)"
+    }
+
+    let time = useLocalTime()
+    return time.formatDateOnlyFull(this.userDetail.value.passportExpiryDate ?? "")
+  }
+
   get isForeigner(): boolean {
     return this.userDetail.value.identificationType !== "ic"
+  }
+
+  get drawerUserDetailProps(): PropsDrawerUserDetail {
+    return new PropsDrawerUserDetail(this.user.value)
   }
 }

@@ -48,8 +48,32 @@
             <b>RESIGNATION OF COMPANY SECRETARY</b>
             <br />
             <br />
-            THAT the resignation of
-            <span
+            <b>THAT</b>
+            the resignation of
+            <b>
+              <input
+                type="text"
+                class="form-control in-resolution"
+                v-model="controller.application.value.secretaryName"
+                placeholder="Secretary Name"
+              />
+              NRIC No.
+              <input
+                type="text"
+                class="form-control in-resolution"
+                v-model="controller.application.value.secretaryIdNo"
+                :placeholder="controller.previousCompanySecretaryNRIC()"
+              />
+              (SSM PC No.
+              <input
+                type="text"
+                class="form-control in-resolution"
+                v-model="controller.application.value.secretarySSMPCNo"
+                placeholder="SSM PC No."
+              />
+              )
+            </b>
+            <!-- <span
               class="prev-cosec-details"
               :class="{ placeholder: controller.isPlaceholder() }"
             >
@@ -57,7 +81,7 @@
                 {{ controller.previousCompanySecretaryName().toUpperCase() }}
                 (NRIC No. {{ controller.previousCompanySecretaryNRIC() }})
               </b>
-            </span>
+            </span> -->
             as the Secretary of the Company be and is hereby accepted with immediate effect.
             <br />
             <br />
@@ -66,7 +90,8 @@
             <b>{{ controller.resolutionName().toUpperCase() }}</b>
             <br />
             <br />
-            THAT the appointment of:
+            <b>THAT</b>
+            the appointment of:
           </p>
           <p>
             <select
@@ -90,8 +115,9 @@
           </p>
           <p>as the Secretary of the Company be and is hereby be accepted with immediate effect.</p>
           <p>
-            FURTHER RESOLVED that the Company Secretary be and is hereby authorised to file the relevant documents and
-            take all necessary steps as may be necessary to give effect to this Resolution.
+            <b>FURTHER RESOLVED</b>
+            that the Company Secretary be and is hereby authorised to file the relevant documents and take all necessary
+            steps as may be necessary to give effect to this Resolution.
           </p>
         </div>
         <div
