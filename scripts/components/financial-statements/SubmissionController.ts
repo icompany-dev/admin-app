@@ -17,6 +17,8 @@ import { MyDataDocument } from "~/scripts/models/MyDataDocuments"
 import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementAccountDocument"
 import type { Props } from "nuxt/dist/head/runtime/types"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
+import { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
+import { StatusConstants } from "~/scripts/constants/Status"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
@@ -50,6 +52,8 @@ export class SubmissionController {
   isOcrCompleted: Ref<boolean> = ref<boolean>(false)
   jobStatusResponses: Ref<GeminiAiJobStatusResponse[]> = ref<GeminiAiJobStatusResponse[]>([])
 
+  ongoingEot = ref<CompanyAuditExtensionOfTime>(new CompanyAuditExtensionOfTime())
+
   ufsRef: any | null = null
   managementAccountRef: any | null = null
   fileInputRef: any | null = null
@@ -67,12 +71,17 @@ export class SubmissionController {
   }
 
   setDataFromProps(props: PropsFinancialStatementSubmission): void {
+    let originalId = this.companyFinancialPeriod.value.id
     this.companyFinancialPeriod.value = new CompanyFinancialPeriod(props.companyFinancialPeriod)
     this.companyFinancialStatement.value = new CompanyFinancialStatement(props.companyFinancialStatement)
     this.companyFinancialStatementSetup.value = props.companyFinancialStatementSetup
       ? new CompanyFinancialStatementSetup(props.companyFinancialStatementSetup)
       : null
     this.mydataDocument.value = props.mydataDocument
+
+    if (originalId !== this.companyFinancialPeriod.value.id) {
+      this.fetchOngoingEOT()
+    }
   }
 
   setUfsRef(ufsRef: any): void {
@@ -93,6 +102,30 @@ export class SubmissionController {
 
   hideDetails(): void {
     this.isShowingDetails.value = false
+  }
+
+  async fetchOngoingEOT(): Promise<void> {
+    this.ongoingEot.value = new CompanyAuditExtensionOfTime()
+    if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+      return
+    }
+
+    try {
+      let repository = useCompanyAuditExtensionOfTimeStore()
+      let response = await repository.fetchByFinancialPeriodId(this.companyFinancialPeriod.value.id)
+
+      if (response) {
+        this.ongoingEot.value = new CompanyAuditExtensionOfTime(response)
+      }
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForFetch()
+        error.handle()
+      }
+    }
   }
 
   async onSubmissionTypeChanged(value: boolean): Promise<void> {
@@ -821,5 +854,65 @@ export class SubmissionController {
     props.canUploadPdf = true
 
     return props
+  }
+
+  get hasPaidForEot(): boolean {
+    return (
+      !StringUtil.isNullOrEmpty(this.ongoingEot.value.id) &&
+      this.ongoingEot.value.status !== StatusConstants.DRAFT &&
+      this.ongoingEot.value.status !== StatusConstants.PENDING
+    )
+  }
+
+  get hasEot(): boolean {
+    return !StringUtil.isNullOrEmpty(this.ongoingEot.value.id)
+  }
+
+  get eotPaidAt(): string {
+    if (!this.hasEot) {
+      return ""
+    }
+
+    if (!this.hasPaidForEot) {
+      return this.language.isMalay() ? "Awaiting Payment" : "Pending Payment"
+    }
+
+    return this.time.formatDateTimeFull(this.ongoingEot.value.paidAt ?? "")
+  }
+
+  get eotType(): string {
+    if (!this.hasEot) {
+      return ""
+    }
+
+    if (this.ongoingEot.value.proposedExtensionOfTimePeriod > 0) {
+      return "Circulation"
+    }
+
+    return "Lodgement"
+  }
+
+  get hasEotForCirculation(): boolean {
+    return this.eotType === "Circulation"
+  }
+
+  get newCirculationDate(): string {
+    if (!this.hasEot) {
+      return ""
+    }
+
+    return this.time.formatDateOnlyFull(this.ongoingEot.value.proposedExtensionOfTimeDueDate)
+  }
+
+  get newLodgementDate(): string {
+    if (!this.hasEot) {
+      return ""
+    }
+
+    return this.time.formatDateOnlyFull(this.ongoingEot.value.proposedLodgmentDueDate)
+  }
+
+  get canApplyForEOT(): boolean {
+    return !this.isArchivedData && !this.isLodgedWithSSM && !this.hasEot
   }
 }

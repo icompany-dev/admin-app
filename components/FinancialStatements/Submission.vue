@@ -22,6 +22,33 @@
         <span class="detail-label"><b>Last Permissible Circulation Date:</b></span>
         <span class="detail-content">{{ controller.circulationDeadline }}</span>
       </span>
+
+      <div class="eot">
+        <span
+          class="detail"
+          v-if="controller.hasEot"
+        >
+          <span class="detail-label"><b>Extension of Time Applied for</b></span>
+          <span class="detail-content">{{ controller.eotType }} of Financial Statements</span>
+        </span>
+
+        <span
+          class="detail"
+          v-if="controller.hasEotForCirculation"
+        >
+          <span class="detail-label"><b>New Circulation Date:</b></span>
+          <span class="detail-content">{{ controller.newCirculationDate }}</span>
+        </span>
+
+        <span
+          class="detail"
+          v-if="controller.hasEot"
+        >
+          <span class="detail-label"><b>Lodgement Due Date with EOT:</b></span>
+          <span class="detail-content">{{ controller.newLodgementDate }}</span>
+        </span>
+      </div>
+
       <span class="detail">
         <span class="detail-label"><b>Type of Submission:</b></span>
         <template v-if="!controller.isArchivedData">
@@ -78,7 +105,7 @@
           Send Reminder
         </button>
         <button
-          v-if="!controller.isArchivedData && !controller.isLodgedWithSSM"
+          v-if="controller.canApplyForEOT"
           class="btn btn-primary"
           @click="emit('applyEot')"
         >
