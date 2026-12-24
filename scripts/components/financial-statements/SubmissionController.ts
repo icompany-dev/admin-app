@@ -903,7 +903,10 @@ export class SubmissionController {
       return ""
     }
 
-    return this.time.formatDateOnlyFull(this.ongoingEot.value.proposedExtensionOfTimeDueDate)
+    let dayjs = useDayjs()
+    let newCirculationDate = dayjs(this.circulationDeadline).add(3, "months").format("YYYY-MM-DD")
+
+    return this.time.formatDateOnlyFull(newCirculationDate)
   }
 
   get newLodgementDate(): string {
@@ -911,7 +914,14 @@ export class SubmissionController {
       return ""
     }
 
-    return this.time.formatDateOnlyFull(this.ongoingEot.value.proposedLodgmentDueDate)
+    let dayjs = useDayjs()
+    let newCirculationDate = this.hasEotForCirculation
+      ? dayjs(this.circulationDeadline).add(3, "months").format("YYYY-MM-DD")
+      : this.circulationDeadline
+
+    let newLodgementDate = dayjs(newCirculationDate).add(1, "month").format("YYYY-MM-DD")
+
+    return this.time.formatDateOnlyFull(newLodgementDate)
   }
 
   get canApplyForEOT(): boolean {
