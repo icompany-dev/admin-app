@@ -20,7 +20,9 @@
       <i class="fa-regular fa-id-card" />
       <div class="identification-group">
         <template v-if="!controller.isEditingData.value">
-          {{ controller.identificationType }} {{ controller.assignedSecretary.value.identificationNumber }}
+          <b>{{ controller.identificationType }}</b>
+          {{ controller.assignedSecretary.value.identificationNumber }}
+          <CopyValue :value="controller.assignedSecretary.value.identificationNumber" />
         </template>
         <template v-if="controller.isEditingData.value">
           <div class="identification-input-group">
@@ -42,10 +44,17 @@
       </div>
     </div>
     <div class="human-detail">
-      <i class="fa-regular fa-id-card" />
+      <i class="fa-regular fa-file-certificate" />
       <div class="identification-group">
         <template v-if="!controller.isEditingData.value">
-          {{ controller.licenseType }} {{ controller.assignedSecretary.value.licenseNumber }}
+          {{ controller.assignedSecretary.value.licenseNumber }}
+          <span
+            class="license-badge"
+            :class="controller.assignedSecretary.value.licenseType.toLowerCase()"
+          >
+            {{ controller.licenseType }}
+          </span>
+          <CopyValue :value="controller.assignedSecretary.value.licenseNumber" />
         </template>
         <template v-if="controller.isEditingData.value">
           <div class="identification-input-group">
@@ -71,11 +80,12 @@
       </div>
     </div>
     <div class="human-detail">
-      <i class="fa-regular fa-id-card" />
+      <i class="fa-regular fa-envelope-ribbon" />
       <div class="identification-group">
-        SSM PC No:&nbsp;
+        SSM PC No: &nbsp;
         <template v-if="!controller.isEditingData.value">
           {{ controller.assignedSecretary.value.ssmPccNumber }}
+          <CopyValue :value="controller.assignedSecretary.value.ssmPccNumber" />
         </template>
         <template v-if="controller.isEditingData.value">
           <input
@@ -87,11 +97,11 @@
       </div>
     </div>
     <div class="human-detail">
-      <i class="fa-regular fa-id-card" />
+      <i class="fa-regular fa-briefcase" />
       <div class="identification-group">
-        Firm Name:&nbsp;
         <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.firmName }}
+          {{ controller.assignedSecretary.value.firmName.toUpperCase() }}
+          <CopyValue :value="controller.assignedSecretary.value.firmName.toUpperCase()" />
         </template>
         <template v-if="controller.isEditingData.value">
           <input
@@ -103,11 +113,11 @@
       </div>
     </div>
     <div class="human-detail">
-      <i class="fa-regular fa-id-card" />
+      <i class="fa-regular fa-user" />
       <div class="identification-group">
-        Race:&nbsp;
         <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.race }}
+          {{ controller.assignedSecretary.value.race.toUpperCase() }}
+          <CopyValue :value="controller.assignedSecretary.value.race.toUpperCase()" />
         </template>
         <template v-if="controller.isEditingData.value">
           <input
@@ -119,11 +129,11 @@
       </div>
     </div>
     <div class="human-detail">
-      <i class="fa-regular fa-id-card" />
+      <i class="fa-regular fa-venus-mars" />
       <div class="identification-group">
-        Gender:&nbsp;
         <template v-if="!controller.isEditingData.value">
-          {{ controller.assignedSecretary.value.gender }}
+          {{ controller.assignedSecretary.value.gender.toUpperCase() }}
+          <CopyValue :value="controller.assignedSecretary.value.gender.toUpperCase()" />
         </template>
         <template v-if="controller.isEditingData.value">
           <input
@@ -134,10 +144,36 @@
         </template>
       </div>
     </div>
+    <div class="human-detail align-start">
+      <i class="fa-regular fa-home" />
+      <template v-if="!controller.isEditingData.value">
+        <div class="address-container">
+          <template v-for="addressPart in controller.addressParts">
+            {{ addressPart.toUpperCase() }}
+            <CopyValue :value="addressPart.toUpperCase()" />
+            <br />
+          </template>
+        </div>
+      </template>
+      <AddressInput
+        v-if="controller.isEditingData.value"
+        ref="businessAddressRef"
+        :location="controller.addressLocation"
+        :is-disabled="!controller.isEditingData.value"
+        @updateAddressLine1="controller.onAddressLine1Updated($event)"
+        @updateAddressLine2="controller.onAddressLine2Updated($event)"
+        @updateAddressLine3="controller.onAddressLine3Updated($event)"
+        @updatePostcode="controller.onAddressPostcodeUpdated($event)"
+        @updateCity="controller.onAddressCityUpdated($event)"
+        @updateState="controller.onAddressStateUpdated($event)"
+        @updateCountry="controller.onAddressCountryUpdated($event)"
+      />
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
+  import AddressInput from "../Forms/AddressInput.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
   import { AssignedSecretaryController } from "~/scripts/components/companies/AssignedSecretaryController"
   import type { IPropsCompanyAssignedSecretary } from "~/scripts/props/PropsCompanyAssignedSecretary"

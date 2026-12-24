@@ -327,7 +327,7 @@
                   <td>
                     <div
                       class="form-check"
-                      v-for="secretary in SecretaryInformation.SECRETARY_NAME_LIST"
+                      v-for="secretary in controller.companyAssignedSecretaries"
                     >
                       <input
                         type="checkbox"
@@ -336,7 +336,11 @@
                         @click="controller.onSecretaryClicked(secretary)"
                       />
                       <div class="secretary">
-                        <b>{{ secretary.name }}</b>
+                        <AssignedSecretary
+                          :company-id="controller.companyId.value"
+                          :assigned-secretary="secretary"
+                        />
+                        <!-- <b>{{ secretary.name }}</b>
                         <CopyValue :value="secretary.name" />
                         <br />
                         {{ secretary.nric }}
@@ -351,7 +355,7 @@
                           type="date"
                           class="form-control"
                           v-model="secretary.appointmentDate"
-                        />
+                        /> -->
                       </div>
                     </div>
                   </td>
@@ -408,6 +412,7 @@
 </template>
 
 <script lang="ts" setup>
+  import AssignedSecretary from "./AssignedSecretary.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import SendReminder from "../Drawers/SendReminder.vue"

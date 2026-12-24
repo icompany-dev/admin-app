@@ -2,6 +2,7 @@ import { CompanySecretaryLicenseType } from "~/scripts/constants/CompanySecretar
 import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import { CompanyAssignedSecretary } from "~/scripts/models/CompanyAssignedSecretary"
+import { City, Location, State, Country } from "~/scripts/models/Location"
 import type { PropsCompanyAssignedSecretary } from "~/scripts/props/PropsCompanyAssignedSecretary"
 import { SelectOption } from "~/scripts/types/SelectOption"
 import { StringUtil } from "~/scripts/utils/String"
@@ -16,6 +17,13 @@ export class AssignedSecretaryController {
   isEditingData: Ref<boolean> = ref<boolean>(false)
   isUpdating: Ref<boolean> = ref<boolean>(false)
 
+  selectedCityId: Ref<number> = ref<number>(0)
+  selectedStateId: Ref<number> = ref<number>(0)
+  selectedCountryId: Ref<number> = ref<number>(87)
+
+  allCountries: Ref<Country[]> = ref<Country[]>([])
+  allStates: Ref<State[]> = ref<State[]>([])
+
   language = useLanguage()
   time = useLocalTime()
   dayjs = useDayjs()
@@ -26,11 +34,69 @@ export class AssignedSecretaryController {
     this.setDataFromProps(props)
   }
 
-  setDataFromProps(props: PropsCompanyAssignedSecretary): void {
+  async setDataFromProps(props: PropsCompanyAssignedSecretary): Promise<void> {
     this.companyId.value = props.companyId
     this.assignedSecretary.value = new CompanyAssignedSecretary(props.assignedSecretary)
 
     this.originalData.value = new CompanyAssignedSecretary(this.assignedSecretary.value)
+
+    await this.fetchCountries()
+    await this.fetchStates()
+    await this.fetchCities()
+  }
+
+  async fetchCountries(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.addressCountry)) {
+      return
+    }
+
+    let repository = useCountryStore()
+    await repository.fetchAll()
+
+    this.allCountries.value = repository.countries.map((c: Country) => {
+      return new Country(c)
+    })
+
+    this.selectedCountryId.value =
+      this.allCountries.value.find((c: Country) => {
+        return c.name === this.assignedSecretary.value.addressCountry
+      })?.id ?? 87
+  }
+
+  async fetchStates(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.addressState)) {
+      return
+    }
+
+    let repository = useStateStore()
+    await repository.byCountryId(this.selectedCountryId.value)
+
+    this.allStates.value = repository.states.map((s: State) => {
+      return new State(s)
+    })
+
+    this.selectedStateId.value =
+      this.allStates.value.find((s: State) => {
+        return s.name === this.assignedSecretary.value.addressState
+      })?.id ?? 0
+  }
+
+  async fetchCities(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.addressCity)) {
+      return
+    }
+
+    let repository = useCityStore()
+    await repository.byStateId(this.selectedStateId.value)
+
+    let allCities = repository.cities.map((c: City) => {
+      return new City(c)
+    })
+
+    this.selectedCityId.value =
+      allCities.find((c: City) => {
+        return c.name === this.assignedSecretary.value.addressCity
+      })?.id ?? 0
   }
 
   onEditClicked(): void {
@@ -43,6 +109,37 @@ export class AssignedSecretaryController {
     this.isEditingData.value = false
 
     this.assignedSecretary.value = new CompanyAssignedSecretary(this.originalData.value)
+  }
+
+  onAddressLine1Updated(addressLine1: string): void {
+    this.assignedSecretary.value.addressLine1 = addressLine1
+  }
+
+  onAddressLine2Updated(addressLine2: string): void {
+    this.assignedSecretary.value.addressLine2 = addressLine2
+  }
+
+  onAddressLine3Updated(addressLine3: string): void {
+    this.assignedSecretary.value.addressLine3 = addressLine3
+  }
+
+  onAddressPostcodeUpdated(addressPostcode: string): void {
+    this.assignedSecretary.value.addressPostcode = addressPostcode
+  }
+
+  onAddressCityUpdated(addressCity: City): void {
+    this.selectedCityId.value = addressCity.id
+    this.assignedSecretary.value.addressCity = addressCity.name
+  }
+
+  onAddressStateUpdated(addressState: State): void {
+    this.selectedStateId.value = addressState.id
+    this.assignedSecretary.value.addressState = addressState.name
+  }
+
+  onAddressCountryUpdated(addressCountry: Country): void {
+    this.selectedCountryId.value = addressCountry.id
+    this.assignedSecretary.value.addressCountry = addressCountry.name
   }
 
   async onSaveClicked(): Promise<void> {
@@ -104,5 +201,44 @@ export class AssignedSecretaryController {
     let key = this.assignedSecretary.value.licenseType as keyof typeof CompanySecretaryLicenseType
 
     return CompanySecretaryLicenseType[key] ?? CompanySecretaryLicenseType.Others
+  }
+
+  get addressLocation(): Location {
+    let location = new Location()
+    location.addressLine1 = this.assignedSecretary.value.addressLine1
+    location.addressLine2 = this.assignedSecretary.value.addressLine2
+    location.addressLine3 = this.assignedSecretary.value.addressLine3
+    location.postcode = this.assignedSecretary.value.addressPostcode
+    location.city = new City()
+    location.city.id = this.selectedCityId.value
+    location.city.name = this.assignedSecretary.value.addressCity
+    location.state = new State()
+    location.state.id = this.selectedStateId.value
+    location.state.name = this.assignedSecretary.value.addressState
+    location.country = new Country()
+    location.country.id = this.selectedCountryId.value
+    location.country.name = this.assignedSecretary.value.addressCountry
+
+    return location
+  }
+
+  get addressParts(): string[] {
+    let addressStrings = [
+      this.assignedSecretary.value.addressLine1,
+      this.assignedSecretary.value.addressLine2,
+      this.assignedSecretary.value.addressLine3,
+      this.assignedSecretary.value.addressPostcode,
+      this.assignedSecretary.value.addressCity,
+      this.assignedSecretary.value.addressState,
+      this.assignedSecretary.value.addressCountry,
+    ].filter((s: string) => {
+      return !StringUtil.isNullOrEmpty(s)
+    })
+
+    if (addressStrings.length <= 0) {
+      return [this.language.isMalay() ? "Alamat tidak ditetapkan" : "Address is not set"]
+    }
+
+    return addressStrings
   }
 }
