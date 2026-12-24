@@ -24,6 +24,9 @@ export class AssignedSecretaryController {
   allCountries: Ref<Country[]> = ref<Country[]>([])
   allStates: Ref<State[]> = ref<State[]>([])
 
+  dateOfAppointment: Ref<string> = ref<string>("")
+  dateOfBirth: Ref<string> = ref<string>("")
+
   language = useLanguage()
   time = useLocalTime()
   dayjs = useDayjs()
@@ -39,6 +42,9 @@ export class AssignedSecretaryController {
     this.assignedSecretary.value = new CompanyAssignedSecretary(props.assignedSecretary)
 
     this.originalData.value = new CompanyAssignedSecretary(this.assignedSecretary.value)
+
+    this.dateOfAppointment.value = this.dayjs(this.assignedSecretary.value.dateOfAppointment).format("YYYY-MM-DD")
+    this.dateOfBirth.value = this.dayjs(this.assignedSecretary.value.dateOfBirth).format("YYYY-MM-DD")
 
     await this.fetchCountries()
     await this.fetchStates()
@@ -150,6 +156,9 @@ export class AssignedSecretaryController {
     this.isUpdating.value = true
 
     try {
+      this.assignedSecretary.value.dateOfAppointment = this.dateOfAppointment.value
+      this.assignedSecretary.value.dateOfBirth = this.dateOfBirth.value
+
       if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.id)) {
         this.assignedSecretary.value.companyId = this.companyId.value
         await this.assignedSecretary.value.create(useCompanyAssignedSecretaryStore())
@@ -162,6 +171,8 @@ export class AssignedSecretaryController {
         : "The Details of Company Secretary is Updated."
       let toast = new Toast(toastTitle, "")
       toast.success()
+
+      this.emitEvents("updated", this.assignedSecretary.value)
 
       this.isEditingData.value = false
     } catch (e) {
@@ -240,5 +251,21 @@ export class AssignedSecretaryController {
     }
 
     return addressStrings
+  }
+
+  get formattedDateOfAppointment(): string {
+    if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.dateOfAppointment)) {
+      return this.language.isMalay() ? "Tidak ditetapkan" : "Date Not Specified"
+    }
+
+    return this.time.formatDateOnlyFull(this.assignedSecretary.value.dateOfAppointment)
+  }
+
+  get formattedDateOfBirth(): string {
+    if (StringUtil.isNullOrEmpty(this.assignedSecretary.value.dateOfBirth)) {
+      return this.language.isMalay() ? "Tidak ditetapkan" : "Date Not Specified"
+    }
+
+    return this.time.formatDateOnlyFull(this.assignedSecretary.value.dateOfBirth)
   }
 }

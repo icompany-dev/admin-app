@@ -169,6 +169,38 @@
         @updateCountry="controller.onAddressCountryUpdated($event)"
       />
     </div>
+    <div class="human-detail">
+      <i class="fa-regular fa-calendar-circle-user" />
+      <div class="identification-group">
+        <template v-if="!controller.isEditingData.value">
+          Date of Appointment:&nbsp;{{ controller.formattedDateOfAppointment }}
+          <CopyValue :value="controller.formattedDateOfAppointment" />
+        </template>
+        <template v-if="controller.isEditingData.value">
+          <input
+            type="date"
+            class="form-control"
+            v-model="controller.dateOfAppointment.value"
+          />
+        </template>
+      </div>
+    </div>
+    <div class="human-detail">
+      <i class="fa-regular fa-cake-candles" />
+      <div class="identification-group">
+        <template v-if="!controller.isEditingData.value">
+          {{ controller.formattedDateOfBirth }}
+          <CopyValue :value="controller.formattedDateOfBirth" />
+        </template>
+        <template v-if="controller.isEditingData.value">
+          <input
+            type="date"
+            class="form-control"
+            v-model="controller.dateOfBirth.value"
+          />
+        </template>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -180,7 +212,7 @@
 
   const props = defineProps<IPropsCompanyAssignedSecretary>()
 
-  const emit = defineEmits([])
+  const emit = defineEmits(["updated"])
 
   const controller = new AssignedSecretaryController(props, emit)
 
