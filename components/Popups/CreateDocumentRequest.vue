@@ -95,7 +95,7 @@
         </button>
         <button
           class="btn btn-submit"
-          :disabled="!controller.anyFileAdded"
+          :disabled="controller.isProceedDisabled"
           :class="{ 'is-loading': controller.isSubmitting.value }"
           @click="controller.onProceedClicked()"
         >

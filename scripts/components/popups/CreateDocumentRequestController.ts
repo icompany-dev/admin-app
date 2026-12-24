@@ -383,6 +383,10 @@ export class CreateDocumentRequestController extends BasePopupController {
     return this.files.value.length > 0
   }
 
+  get isProceedDisabled(): boolean {
+    return StringUtil.isNullOrEmpty(this.companyId.value) || !this.anyFileAdded
+  }
+
   get uploadedFilenameLabel(): string {
     return this.language.isMalay() ? "Nama Fail Asal" : "Original Filename"
   }
