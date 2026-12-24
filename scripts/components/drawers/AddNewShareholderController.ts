@@ -6,6 +6,9 @@ import { StringUtil } from "~/scripts/utils/String"
 import { Error } from "~/scripts/library/Error"
 import { Toast } from "~/scripts/library/Toast"
 import { PropsSendEmail } from "~/scripts/props/PropsSendEmail"
+import { SelectOption } from "~/scripts/types/SelectOption"
+import { ShareholdingType } from "~/scripts/constants/Shareholder"
+import { Company } from "~/scripts/models/Company"
 
 export class AddNewShareholderController extends BaseDrawerController {
   companyId: Ref<string> = ref<string>("")
@@ -17,6 +20,11 @@ export class AddNewShareholderController extends BaseDrawerController {
 
   shareholder: Ref<Shareholder> = ref<Shareholder>(new Shareholder())
   newUser: Ref<User> = ref<User>(new User())
+
+  repCompanyName: Ref<string> = ref<string>("")
+  repCompanyNameType: Ref<string> = ref<string>("")
+  repCompanyRegistrationNumberNew: Ref<string> = ref<string>("")
+  repCompanyRegistrationNumberOld: Ref<string> = ref<string>("")
 
   name: Ref<string> = ref<string>("")
   defaultPassword: Ref<string> = ref<string>("iCompany2026!!")
@@ -50,6 +58,38 @@ export class AddNewShareholderController extends BaseDrawerController {
     this.companyName.value = ""
     this.shareholder.value = new Shareholder()
     this.newUser.value = new User()
+  }
+
+  onRepCompanyNameChanged(): void {
+    if (!this.shareholder.value.representingCompany) {
+      this.shareholder.value.representingCompany = new Company()
+    }
+
+    this.shareholder.value.representingCompany.name = this.repCompanyName.value
+  }
+
+  onRepCompanyNameTypeChanged(): void {
+    if (!this.shareholder.value.representingCompany) {
+      this.shareholder.value.representingCompany = new Company()
+    }
+
+    this.shareholder.value.representingCompany.nameType = this.repCompanyNameType.value
+  }
+
+  onRepCompanyRegistrationNumberNewChanged(): void {
+    if (!this.shareholder.value.representingCompany) {
+      this.shareholder.value.representingCompany = new Company()
+    }
+
+    this.shareholder.value.representingCompany.registrationNumberNew = this.repCompanyRegistrationNumberNew.value
+  }
+
+  onRepCompanyRegistrationNumberOldChanged(): void {
+    if (!this.shareholder.value.representingCompany) {
+      this.shareholder.value.representingCompany = new Company()
+    }
+
+    this.shareholder.value.representingCompany.registrationNumberOld = this.repCompanyRegistrationNumberOld.value
   }
 
   async onProceedClicked(): Promise<void> {
@@ -95,6 +135,8 @@ export class AddNewShareholderController extends BaseDrawerController {
       }
 
       let newUser = new User(userResponse)
+      newUser.name = this.name.value
+      await newUser.update(userRepository)
 
       this.shareholder.value.userId = newUser.id
 
@@ -159,5 +201,115 @@ export class AddNewShareholderController extends BaseDrawerController {
     props.shareholderEmails = this.shareholderEmails.value
 
     return props
+  }
+
+  get typeLabel(): string {
+    return this.language.isMalay() ? "Jenis Pemegang Saham" : "Type of Shareholding"
+  }
+
+  get typeOptions(): SelectOption[] {
+    return [
+      new SelectOption(
+        ShareholdingType.Individual,
+        ShareholdingType.Individual,
+        this.language.isMalay() ? "Individu" : "Individu"
+      ),
+      new SelectOption(
+        ShareholdingType.Individual,
+        ShareholdingType.Individual,
+        this.language.isMalay() ? "Badan Korporat" : "Corporate Entity"
+      ),
+    ]
+  }
+
+  get isCorporate(): boolean {
+    return this.shareholder.value.isCorporateRepresentative()
+  }
+
+  get nameLabel(): string {
+    if (this.isCorporate) {
+      return this.language.isMalay() ? "Butiran Pemegang Saham Korporat" : "Details of Corporate Shareholder"
+    }
+
+    return this.language.isMalay() ? "Nama Pemegang Saham Baharu" : "Name of New Shareholder"
+  }
+
+  get nameTypeOptions(): SelectOption[] {
+    return [new SelectOption("sdnbhd", "sdnbhd", "SDN BHD"), new SelectOption("", "", "Others")]
+  }
+
+  get registrationNumberLabel(): string {
+    return this.language.isMalay() ? "No Pendaftaran" : "Registration No"
+  }
+
+  get registrationNumberInstructions(): string {
+    return this.language.isMalay()
+      ? `Anda boleh biarkan ruang ini kosong.<br>
+         Jika Badan Korporat ini tidak diperbadankan dalam Malaysia, anda boleh biarkan ruang kedua kosong.`
+      : `You can leave this field empty.<br>
+         If the Corporate Entity is not incorporated in Malaysia, you can leave the field for registration no in old format blank.`
+  }
+
+  get corporateBodyShareholdingCategoryLabel(): string {
+    return this.language.isMalay() ? `Kategori Pegangan Saham Badan Korporat` : `Corporate Entity Shareholding Category`
+  }
+
+  get shareholdingCategoryOptions(): SelectOption[] {
+    return [
+      new SelectOption("natives", "Citizens who are Malays and Natives", "Citizens who are Malays and Natives"),
+      new SelectOption(
+        "non-natives",
+        "Citizens who are Non-Malays and Non-Natives",
+        "Citizens who are Non-Malays and Non-Natives"
+      ),
+      new SelectOption("non-citizens", "Non-Citizens", "Non-Citizens"),
+      new SelectOption(
+        "corp-natives",
+        "Bodies corporate controlled by citizens who are Malays and Natives",
+        "Bodies corporate controlled by citizens who are Malays and Natives"
+      ),
+      new SelectOption(
+        "corp-non-natives",
+        "Bodies corporate controlled by citizens who are Non-Malays and Non-Natives",
+        "Bodies corporate controlled by citizens who are Non-Malays and Non-Natives"
+      ),
+      new SelectOption(
+        "corp-non-citizens",
+        "Bodies corporate controlled by Non-Citizens",
+        "Bodies corporate controlled by Non-Citizens"
+      ),
+    ]
+  }
+
+  get numberOfOrdinarySharesLabel(): string {
+    return this.language.isMalay() ? "Saham Biasa" : "Ordinary Shares"
+  }
+
+  get numberOfPreferenceSharesLabel(): string {
+    return this.language.isMalay() ? "Saham Keutamaan" : "Preference Shares"
+  }
+
+  get shareholdingCategoryLabel(): string {
+    return this.language.isMalay() ? `Kategori Pegangan Saham` : `Shareholding Category`
+  }
+
+  get accountDetailsLabel(): string {
+    if (this.isCorporate) {
+      return this.language.isMalay() ? "Butiran Akses Wakil Korporat" : "Corporate Representative Access Details"
+    }
+
+    return this.language.isMalay() ? "Butiran Akses" : "Access Details"
+  }
+
+  get corporateRepNameLabel(): string {
+    return this.language.isMalay() ? "Nama Wakil Korporat" : "Name of Corporate Representative"
+  }
+
+  get emailLabel(): string {
+    return this.language.isMalay() ? "Alamat Email" : "Email Address"
+  }
+
+  get passwordLabel(): string {
+    return this.language.isMalay() ? "Kata Laluan" : "Password"
   }
 }
