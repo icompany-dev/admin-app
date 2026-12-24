@@ -31,7 +31,6 @@
           <span class="detail-label"><b>Extension of Time Applied for</b></span>
           <span class="detail-content">{{ controller.eotType }} of Financial Statements</span>
         </span>
-
         <span
           class="detail"
           v-if="controller.hasEotForCirculation"
@@ -39,10 +38,13 @@
           <span class="detail-label"><b>New Circulation Date:</b></span>
           <span class="detail-content">{{ controller.newCirculationDate }}</span>
         </span>
-
         <span class="detail">
           <span class="detail-label"><b>Lodgement Due Date with EOT:</b></span>
           <span class="detail-content">{{ controller.newLodgementDate }}</span>
+        </span>
+        <span class="detail">
+          <span class="detail-label"><b>Payment for EOT:</b></span>
+          <span class="detail-content">{{ controller.eotPaymentStatus }}</span>
         </span>
       </div>
 
