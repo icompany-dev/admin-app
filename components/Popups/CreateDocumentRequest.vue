@@ -110,9 +110,9 @@
   import Popup from "./Popup.vue"
   import SearchableDropdown from "../Forms/SearchableDropdown.vue"
   import { CreateDocumentRequestController } from "~/scripts/components/popups/CreateDocumentRequestController"
-  import type { IPropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
+  import type { IPropsCreateNewDocumentRequest } from "~/scripts/props/PropsCreateNewDocumentRequest"
 
-  const props = defineProps<IPropsUploadDocument>()
+  const props = defineProps<IPropsCreateNewDocumentRequest>()
 
   const emit = defineEmits(["proceed"])
 

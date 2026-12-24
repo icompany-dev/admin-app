@@ -3,7 +3,7 @@ import { Error } from "~/scripts/library/Error"
 import { SelectOption } from "~/scripts/types/SelectOption"
 import { BasePopupController } from "./BasePopupController"
 import { PopupTitles, PopupTitlesBm } from "~/scripts/constants/Popups"
-import type { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
+import type { PropsCreateNewDocumentRequest } from "~/scripts/props/PropsCreateNewDocumentRequest"
 import { PropsPopup } from "~/scripts/props/PropsPopup"
 import { DragAndDropFile } from "~/scripts/library/DragAndDropFile"
 import { Toast } from "~/scripts/library/Toast"
@@ -29,8 +29,8 @@ export class CreateDocumentRequestController extends BasePopupController {
   files: Ref<File[]> = ref<File[]>([])
   uploadedFiles = ref<UploadedFile[]>([])
 
-  canUploadImage: Ref<boolean> = ref<boolean>(false)
-  canUploadPdf: Ref<boolean> = ref<boolean>(false)
+  canUploadImage: Ref<boolean> = ref<boolean>(true)
+  canUploadPdf: Ref<boolean> = ref<boolean>(true)
 
   isSubmitting: Ref<boolean> = ref<boolean>(false)
   isDragEnter: Ref<boolean> = ref<boolean>(false)
@@ -38,12 +38,10 @@ export class CreateDocumentRequestController extends BasePopupController {
 
   maxSize: number = 2 * 1024 * 1024
 
-  constructor(props: PropsUploadDocument, emitEvents: any) {
+  constructor(props: PropsCreateNewDocumentRequest, emitEvents: any) {
     super(emitEvents)
 
     this.companyId.value = props.companyId
-    this.canUploadImage.value = props.canUploadImage
-    this.canUploadPdf.value = props.canUploadPdf
 
     this.fetchCompanies()
   }
@@ -93,10 +91,8 @@ export class CreateDocumentRequestController extends BasePopupController {
     this.searchTextCompany.value = searchText
   }
 
-  onPropsChange(props: PropsUploadDocument): void {
+  onPropsChange(props: PropsCreateNewDocumentRequest): void {
     this.companyId.value = props.companyId
-    this.canUploadImage.value = props.canUploadImage
-    this.canUploadPdf.value = props.canUploadPdf
   }
 
   onUploadClicked(): void {
