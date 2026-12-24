@@ -868,16 +868,18 @@ export class SubmissionController {
     return !StringUtil.isNullOrEmpty(this.ongoingEot.value.id)
   }
 
-  get eotPaidAt(): string {
+  get eotPaymentStatus(): string {
     if (!this.hasEot) {
       return ""
     }
 
     if (!this.hasPaidForEot) {
-      return this.language.isMalay() ? "Awaiting Payment" : "Pending Payment"
+      return this.language.isMalay() ? "Menunggu Bayaran" : "Pending Payment"
     }
 
-    return this.time.formatDateTimeFull(this.ongoingEot.value.paidAt ?? "")
+    let paymentDate = this.time.formatDateTimeFull(this.ongoingEot.value.paidAt ?? "")
+
+    return this.language.isMalay() ? `Bayaran diterima pada ${paymentDate}` : `Payment Received at ${paymentDate}`
   }
 
   get eotType(): string {
