@@ -743,7 +743,7 @@
           </ol>
           <div class="action-buttons">
             <button
-              class="btn btn-danger"
+              class="btn btn-action"
               @click="controller.onAddNewShareholderClicked()"
             >
               {{ controller.addNewShareholderLabel }}
