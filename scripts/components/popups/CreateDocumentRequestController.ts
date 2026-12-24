@@ -153,12 +153,12 @@ export class CreateDocumentRequestController extends BasePopupController {
       return
     }
 
-    await this.uploadFiles()
+    await this.createDocumentRequest()
 
     this.hide()
   }
 
-  async uploadFiles(): Promise<void> {
+  async createDocumentRequest(): Promise<void> {
     if (this.isSubmitting.value) {
       return
     }
