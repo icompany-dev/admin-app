@@ -23,11 +23,11 @@
         <span class="detail-content">{{ controller.circulationDeadline }}</span>
       </span>
 
-      <div class="eot">
-        <span
-          class="detail"
-          v-if="controller.hasEot"
-        >
+      <div
+        class="eot"
+        v-if="controller.hasEot"
+      >
+        <span class="detail">
           <span class="detail-label"><b>Extension of Time Applied for</b></span>
           <span class="detail-content">{{ controller.eotType }} of Financial Statements</span>
         </span>
@@ -40,10 +40,7 @@
           <span class="detail-content">{{ controller.newCirculationDate }}</span>
         </span>
 
-        <span
-          class="detail"
-          v-if="controller.hasEot"
-        >
+        <span class="detail">
           <span class="detail-label"><b>Lodgement Due Date with EOT:</b></span>
           <span class="detail-content">{{ controller.newLodgementDate }}</span>
         </span>
