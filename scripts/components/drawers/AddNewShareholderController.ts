@@ -142,6 +142,7 @@ export class AddNewShareholderController extends BaseDrawerController {
 
       let shareholderRepository = useShareholderStore()
       await this.shareholder.value.create(shareholderRepository)
+      this.shareholder.value.user = new User(newUser)
 
       if (!StringUtil.isNullOrEmpty(this.shareholder.value.id)) {
         let toastTitle = this.language.isMalay()
