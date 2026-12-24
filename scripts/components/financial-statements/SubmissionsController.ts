@@ -1112,8 +1112,6 @@ export class SubmissionsController {
   get currentOngoingFinancialPeriods(): CompanyFinancialPeriod[] {
     let oneYearAgo = this.dayjs().subtract(1, "year").startOf("day")
 
-    console.log("data", this.companyFinancialPeriods.value)
-
     return this.companyFinancialPeriods.value.filter((fp: CompanyFinancialPeriod) => {
       return (
         (this.dayjs(fp.endDate).startOf("day").isAfter(oneYearAgo) ||
