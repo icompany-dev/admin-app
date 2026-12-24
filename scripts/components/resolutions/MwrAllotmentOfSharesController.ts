@@ -136,10 +136,10 @@ export class MwrAllotmentOfSharesController {
         return member.id && entry.group?.target === "shareholder" && entry.group.id === member.id && entry.signature?.id
       })
       let role = "Member"
-      if (member.type === "representative" && member.company) {
-        let name = member.company.getFullName()
-        if (member.company.registrationNumberOld) {
-          name += " (" + member.company.registrationNumberOld + ")"
+      if (member.type === "representative" && member.representingCompany) {
+        let name = member.representingCompany.getFullName()
+        if (member.representingCompany.registrationNumberOld) {
+          name += " (" + member.representingCompany.registrationNumberOld + ")"
         }
         const safeName = name.toUpperCase().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
         role = "Corporate Representative of<br><b>" + safeName + "</b>"

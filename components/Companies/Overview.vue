@@ -739,15 +739,23 @@
               :key="i"
             >
               <Shareholder v-bind="controller.getPropsShareholderDetails(shareholder)" />
-              <!-- <UserDetail v-bind="controller.getPropsUserDetail(shareholder)" /> -->
             </li>
           </ol>
-          <button
-            class="btn btn-pill btn-submit"
-            @click="controller.onGenerateBOAnnexureTxtClicked()"
-          >
-            Generate BO Annexure
-          </button>
+          <div class="action-buttons">
+            <button
+              class="btn btn-danger"
+              @click="controller.onAddNewShareholderClicked()"
+            >
+              {{ controller.addNewShareholderLabel }}
+            </button>
+
+            <button
+              class="btn btn-submit"
+              @click="controller.onGenerateBOAnnexureTxtClicked()"
+            >
+              Generate BO Annexure
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -779,11 +787,17 @@
       ref="sendReminderRef"
       v-bind="controller.sendReminderProps"
     />
+    <AddNewShareholder
+      ref="addNewShareholderRef"
+      v-bind="controller.addNewShareholderProps"
+      @newShareholder="controller.onNewShareholderAdded($event)"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import AddCompanyAuditor from "../Popups/AddCompanyAuditor.vue"
+  import AddNewShareholder from "../Drawers/AddNewShareholder.vue"
   import AddressInput from "@/components/Forms/AddressInput.vue"
   import AssignMsicCode from "./AssignMsicCode.vue"
   import Bank from "./Bank.vue"
@@ -813,6 +827,7 @@
   const registeredAddressRef = ref(null)
   const confirmToDeleteRef = ref(null)
   const sendReminderRef = ref(null)
+  const addNewShareholderRef = ref(null)
 
   const controller = new OverviewController(props.companyId, emit)
 
@@ -859,6 +874,14 @@
     sendReminderRef,
     (newVal) => {
       controller.setSendReminderRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    addNewShareholderRef,
+    (newVal) => {
+      controller.setAddNewShareholderRef(newVal)
     },
     { immediate: true }
   )
