@@ -196,7 +196,6 @@ export class AddNewShareholderController extends BaseDrawerController {
   }
 
   get canProceed(): boolean {
-    console.log(this.shareholder.value.canSubmit, "shareholder value")
     return (
       this.shareholder.value.canSubmit &&
       !StringUtil.isNullOrEmpty(this.name.value) &&
