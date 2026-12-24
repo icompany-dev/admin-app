@@ -121,7 +121,7 @@ export class Shareholder implements IModel<Shareholder> {
       company_id: this.companyId,
       date_appointed: this.dateAppointed,
       type: this.type,
-      company_name: this.representingCompany?.name ?? "",
+      company_name: this.representingCompany?.name?.toUpperCase() ?? "",
       company_type: this.representingCompany?.nameType ?? "",
       ordinary_shares: this.ordinaryShares,
       preference_shares: this.preferenceShares,

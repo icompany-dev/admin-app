@@ -22,7 +22,7 @@ export class AddNewShareholderController extends BaseDrawerController {
   newUser: Ref<User> = ref<User>(new User())
 
   repCompanyName: Ref<string> = ref<string>("")
-  repCompanyNameType: Ref<string> = ref<string>("")
+  repCompanyNameType: Ref<string> = ref<string>("sdnbhd")
   repCompanyRegistrationNumberNew: Ref<string> = ref<string>("")
   repCompanyRegistrationNumberOld: Ref<string> = ref<string>("")
 
@@ -47,6 +47,9 @@ export class AddNewShareholderController extends BaseDrawerController {
     this.shareholderEmails.value = props.shareholderEmails
 
     this.shareholder.value.companyId = this.companyId.value
+    this.shareholder.value.type = ShareholdingType.Individual
+    this.shareholder.value.representingCompany = new Company()
+    this.shareholder.value.representingCompany.nameType = "sdnbhd"
   }
 
   setSendEmailRef(sendEmailRef: any): void {
@@ -213,11 +216,11 @@ export class AddNewShareholderController extends BaseDrawerController {
       new SelectOption(
         ShareholdingType.Individual,
         ShareholdingType.Individual,
-        this.language.isMalay() ? "Individu" : "Individu"
+        this.language.isMalay() ? "Individu" : "Human Entity"
       ),
       new SelectOption(
-        ShareholdingType.Individual,
-        ShareholdingType.Individual,
+        ShareholdingType.Representative,
+        ShareholdingType.Representative,
         this.language.isMalay() ? "Badan Korporat" : "Corporate Entity"
       ),
     ]
@@ -236,7 +239,7 @@ export class AddNewShareholderController extends BaseDrawerController {
   }
 
   get nameTypeOptions(): SelectOption[] {
-    return [new SelectOption("sdnbhd", "sdnbhd", "SDN BHD"), new SelectOption("", "", "Others")]
+    return [new SelectOption("sdnbhd", "sdnbhd", "SDN BHD"), new SelectOption("", "", "NA")]
   }
 
   get registrationNumberLabel(): string {
@@ -312,5 +315,30 @@ export class AddNewShareholderController extends BaseDrawerController {
 
   get passwordLabel(): string {
     return this.language.isMalay() ? "Kata Laluan" : "Password"
+  }
+
+  get sendEmailOnCompleteLabel(): string {
+    return this.language.isMalay() ? "Maklumkan melalui emel setelah selesai" : "Notify via Email after completion"
+  }
+
+  //Placeholders
+  get namePlaceholder(): string {
+    if (this.isCorporate) {
+      return this.language.isMalay() ? "Nama Badan Korporat" : "Name of Corporate Entity"
+    }
+
+    return this.language.isMalay() ? "Masukkan Nama Penuh" : "Insert Full Name"
+  }
+
+  get registrationNumberNewPlaceholder(): string {
+    return "eg. 20XXX010XXXXX"
+  }
+
+  get registrationNumberOldPlaceholder(): string {
+    return "eg. XXXXXXX-X"
+  }
+
+  get emailPlaceholder(): string {
+    return `eg. sifulan@mal.com`
   }
 }

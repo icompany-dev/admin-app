@@ -1,3 +1,206 @@
-#drawers-add-new-shareholder {
-  // Styles go here
+// #drawers-add-new-shareholder {
+//   // Styles go here
+// }
+
+.drawer-add-new-shareholder {
+  .new-shareholder-container {
+    width: 100%;
+    max-height: 90%;
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 10px;
+      transition: background 0.3s ease;
+    }
+
+    &:hover {
+      &::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.2); // Visible thumb
+      }
+
+      scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    }
+
+    .account-details-title {
+      margin: 20px 0 5px 5px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .new-shareholder-details {
+      width: calc(100% - 10px);
+      border-collapse: collapse;
+
+      tbody {
+        tr {
+          td {
+            vertical-align: middle;
+            padding: 5px;
+            font-size: 14px;
+
+            &:first-child {
+              font-weight: 600;
+              width: 250px;
+            }
+
+            &:nth-child(2) {
+              width: 10px;
+            }
+
+            &:nth-child(4) {
+              font-weight: 600;
+              width: fit-content;
+              max-width: 100px;
+            }
+
+            .form-control {
+              text-align: left;
+              font-size: 14px;
+              padding: 5px 15px;
+              width: calc(100% - 40px);
+              border-radius: 5px;
+              text-transform: uppercase;
+
+              &.email,
+              &.password {
+                text-transform: none;
+              }
+
+              &::placeholder {
+                color: var(--bs-gray-500);
+                text-transform: none;
+              }
+            }
+
+            select {
+              text-transform: none !important;
+            }
+
+            .old-reg-no {
+              display: flex;
+              flex-direction: row;
+              justify-content: flex-start;
+              align-items: center;
+              gap: 0;
+
+              .form-control {
+                width: calc(100% - 30px);
+              }
+            }
+
+            .instruction-notes {
+              font-size: 12px;
+              color: var(--bs-gray-500);
+            }
+
+            &:has(.instruction-notes) {
+              padding-top: 0;
+            }
+          }
+
+          &.corporate-entity {
+            td {
+              background-color: var(--bs-gray-100);
+            }
+          }
+        }
+      }
+
+      &.account-details {
+        width: calc(100% - 30px);
+
+        tbody {
+          tr {
+            td {
+              background-color: var(--bs-gray-100);
+
+              &:first-child {
+                padding-left: 15px;
+                border-left: 2px dashed var(--bs-gray-500);
+              }
+
+              &:last-child {
+                padding-right: 15px;
+                border-right: 2px dashed var(--bs-gray-500);
+              }
+            }
+
+            &:first-child {
+              td {
+                padding-top: 15px;
+                border-top: 2px dashed var(--bs-gray-500);
+              }
+            }
+
+            &:last-child {
+              td {
+                padding-bottom: 15px;
+                border-bottom: 2px dashed var(--bs-gray-500);
+              }
+            }
+          }
+        }
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        background-color: var(--bs-white);
+        border: solid 1px var(--bs-gray-500);
+        padding: 5px 15px;
+        border-radius: 5px;
+
+        .form-control {
+          padding: 0;
+          border: none;
+          outline: none;
+          margin-bottom: 0;
+        }
+
+        &.name {
+          .form-control {
+            &.corp-name-type {
+              width: 100px;
+              text-align: right;
+              padding-right: 35px;
+
+              &.placeholder {
+                color: var(--bs-gray-500);
+              }
+            }
+
+            &.corp-name {
+              width: calc(100% - 120px);
+            }
+          }
+        }
+      }
+    }
+
+    .form-check {
+      margin-top: 20px;
+
+      .label {
+        font-size: 14px;
+        transition: all 0.7s ease;
+
+        &.selected {
+          font-weight: 600;
+        }
+      }
+    }
+  }
 }

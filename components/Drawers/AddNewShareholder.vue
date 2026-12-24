@@ -14,10 +14,13 @@
             <div class="drawer-title">{{ controller.drawerTitle }}</div>
             <div class="drawer-content">
               <div class="new-shareholder-container">
-                <table>
+                <table class="new-shareholder-details">
                   <tbody>
                     <tr>
-                      <td>{{ controller.typeLabel }}</td>
+                      <td>
+                        {{ controller.typeLabel }}
+                        <span class="required"></span>
+                      </td>
                       <td>:</td>
                       <td>
                         <select
@@ -33,31 +36,38 @@
                           </option>
                         </select>
                       </td>
+                      <td></td>
+                      <td></td>
                     </tr>
                     <tr>
-                      <td>{{ controller.nameLabel }}</td>
-                      <td>:</td>
                       <td>
+                        {{ controller.nameLabel }}
+                        <span class="required"></span>
+                      </td>
+                      <td>:</td>
+                      <td colspan="4">
                         <template v-if="!controller.isCorporate">
                           <input
                             type="text"
                             class="form-control"
                             v-model="controller.name.value"
+                            :placeholder="controller.namePlaceholder"
                           />
                         </template>
                         <template v-if="controller.isCorporate">
                           <div class="input-group name">
                             <input
                               type="text"
-                              class="form-control"
+                              class="form-control corp-name"
                               v-model="controller.repCompanyName.value"
+                              :placeholder="controller.namePlaceholder"
                               @change="controller.onRepCompanyNameChanged()"
                             />
                             <select
-                              class="form-control"
+                              class="form-control corp-name-type"
+                              :class="controller.repCompanyNameType.value === '' ? 'placeholder' : ''"
                               v-model="controller.repCompanyNameType.value"
                             >
-                              <option disabled></option>
                               <option
                                 v-for="(opt, id) in controller.nameTypeOptions"
                                 :value="opt.value"
@@ -70,32 +80,55 @@
                       </td>
                     </tr>
                     <TransitionGroup name="fade">
-                      <tr v-if="controller.isCorporate">
+                      <tr
+                        v-if="controller.isCorporate"
+                        class="corporate-entity"
+                      >
                         <td>{{ controller.registrationNumberLabel }}</td>
                         <td>:</td>
                         <td>
                           <input
                             type="text"
                             class="form-control"
+                            :placeholder="controller.registrationNumberNewPlaceholder"
                             v-model="controller.repCompanyRegistrationNumberNew.value"
                           />
-                          (
-                          <input
-                            type="text"
-                            class="form-control"
-                            v-model="controller.repCompanyRegistrationNumberOld.value"
-                          />
-                          )
+                        </td>
+                        <td>
+                          <div class="old-reg-no">
+                            (
+                            <input
+                              type="text"
+                              class="form-control"
+                              :placeholder="controller.registrationNumberOldPlaceholder"
+                              v-model="controller.repCompanyRegistrationNumberOld.value"
+                            />
+                            )
+                          </div>
+                        </td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr
+                        v-if="controller.isCorporate"
+                        class="corporate-entity"
+                      >
+                        <td></td>
+                        <td></td>
+                        <td colspan="4">
                           <div
                             class="instruction-notes"
                             v-html="controller.registrationNumberInstructions"
                           />
                         </td>
                       </tr>
-                      <tr v-if="controller.isCorporate">
+                      <tr
+                        v-if="controller.isCorporate"
+                        class="corporate-entity"
+                      >
                         <td>{{ controller.corporateBodyShareholdingCategoryLabel }}</td>
                         <td>:</td>
-                        <td>
+                        <td colspan="4">
                           <select
                             class="form-control"
                             v-model="controller.shareholder.value.companyShareholdingCategory"
@@ -112,7 +145,10 @@
                       </tr>
                     </TransitionGroup>
                     <tr>
-                      <td>{{ controller.numberOfOrdinarySharesLabel }}</td>
+                      <td>
+                        {{ controller.numberOfOrdinarySharesLabel }}
+                        <span class="required"></span>
+                      </td>
                       <td>:</td>
                       <td>
                         <input
@@ -121,9 +157,10 @@
                           v-model="controller.shareholder.value.ordinaryShares"
                         />
                       </td>
-                    </tr>
-                    <tr>
-                      <td>{{ controller.numberOfPreferenceSharesLabel }}</td>
+                      <td>
+                        {{ controller.numberOfPreferenceSharesLabel }}
+                        <span class="required"></span>
+                      </td>
                       <td>:</td>
                       <td>
                         <input
@@ -136,7 +173,7 @@
                     <tr>
                       <td>{{ controller.shareholdingCategoryLabel }}</td>
                       <td>:</td>
-                      <td>
+                      <td colspan="4">
                         <select
                           class="form-control"
                           v-model="controller.shareholder.value.shareholdingCategory"
@@ -156,10 +193,10 @@
                 <div class="account-details-title">
                   {{ controller.accountDetailsLabel }}
                 </div>
-                <table>
+                <table class="new-shareholder-details account-details">
                   <tbody>
                     <Transition name="fade">
-                      <tr>
+                      <tr v-if="controller.isCorporate">
                         <td>{{ controller.corporateRepNameLabel }}</td>
                         <td>:</td>
                         <td>
@@ -172,18 +209,25 @@
                       </tr>
                     </Transition>
                     <tr>
-                      <td>{{ controller.emailLabel }}</td>
+                      <td>
+                        {{ controller.emailLabel }}
+                        <span class="required"></span>
+                      </td>
                       <td>:</td>
                       <td>
                         <input
                           type="text"
                           class="form-control email"
+                          :placeholder="controller.emailPlaceholder"
                           v-model="controller.email.value"
                         />
                       </td>
                     </tr>
                     <tr>
-                      <td>{{ controller.passwordLabel }}</td>
+                      <td>
+                        {{ controller.passwordLabel }}
+                        <span class="required"></span>
+                      </td>
                       <td>:</td>
                       <td>
                         <input
@@ -195,6 +239,19 @@
                     </tr>
                   </tbody>
                 </table>
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    v-model="controller.isEmailShareholderOnComplete.value"
+                  />
+                  <span
+                    class="label"
+                    :class="{ selected: controller.isEmailShareholderOnComplete.value }"
+                  >
+                    {{ controller.sendEmailOnCompleteLabel }}
+                  </span>
+                </div>
               </div>
               <div class="drawer-footer">
                 <div class="cta">
