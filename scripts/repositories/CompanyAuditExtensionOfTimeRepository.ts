@@ -13,17 +13,26 @@ export class CompanyAuditExtensionOfTimeRepository extends Repository<CompanyAud
 
   async fetchByCompany(companyId: string): Promise<any> {
     try {
-      const response = await this.get<any>(`${this.singleResourceUrl}/for-company?company_id=${companyId}`)
+      const response = this.get<any>(`${this.singleResourceUrl}/for-company?company_id=${companyId}`)
       return response
     } catch (e) {
       throw e
     }
   }
 
-  async submit(id: string): Promise<any> {
+  async fetchByFinancialPeriodId(financialPeriodId: string): Promise<any> {
+    try {
+      const response = this.get<any>(`${this.singleResourceUrl}/by-financial-period-id/${financialPeriodId}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
+
+  async submitted(id: string): Promise<any> {
     try {
       const data = {}
-      const response = await this.post<any>(`${this.singleResourceUrl}/${id}/submit`, data)
+      const response = await this.post<any>(`${this.singleResourceUrl}/submitted/${id}`, data)
       return response.data
     } catch (e) {
       throw e
