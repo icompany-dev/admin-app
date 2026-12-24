@@ -116,21 +116,34 @@ export class Shareholder implements IModel<Shareholder> {
   }
 
   getRequestBody(): object {
-    return {
+    let body = {
       user_id: this.userId,
       company_id: this.companyId,
       date_appointed: this.dateAppointed,
       type: this.type,
-      company_name: this.representingCompany?.name?.toUpperCase() ?? "",
-      company_type: this.representingCompany?.nameType ?? "",
       ordinary_shares: this.ordinaryShares,
       preference_shares: this.preferenceShares,
-      represented_company_id: this.representedCompanyId,
-      company_registration_number_new: this.representingCompany?.registrationNumberNew ?? "",
-      company_registration_number_old: this.representingCompany?.registrationNumberOld ?? "",
       shareholding_category: this.shareholdingCategory,
-      company_shareholding_category: this.companyShareholdingCategory,
     }
+
+    if (this.representingCompany && !StringUtil.isNullOrEmpty(this.representingCompany.name)) {
+      let cleanName = this.representingCompany.name
+        .toUpperCase()
+        .replace("SDN BHD", "")
+        .replace("SDN. BHD.", "")
+        .replace("SDN. BHD.", "")
+
+      body = {
+        ...body,
+        company_name: cleanName,
+        company_type: this.representingCompany?.nameType ?? "",
+        company_registration_number_new: this.representingCompany?.registrationNumberNew ?? "",
+        company_registration_number_old: this.representingCompany?.registrationNumberOld ?? "",
+        company_shareholding_category: this.companyShareholdingCategory,
+      }
+    }
+
+    return body
   }
 
   isCorporateRepresentative(): boolean {
@@ -247,7 +260,7 @@ export class Shareholder implements IModel<Shareholder> {
       !StringUtil.isNullOrEmpty(this.companyId) &&
       !StringUtil.isNullOrEmpty(this.dateAppointed) &&
       !StringUtil.isNullOrEmpty(this.type) &&
-      this.ordinaryShares > 0
+      (this.ordinaryShares > 0 || this.preferenceShares > 0)
     )
   }
 

@@ -30,6 +30,7 @@ export class AddNewShareholderController extends BaseDrawerController {
   defaultPassword: Ref<string> = ref<string>("iCompany2026!!")
   email: Ref<string> = ref<string>("")
   phone: Ref<string> = ref<string>("")
+  dateOfAppointment: Ref<string> = ref<string>("")
 
   isEmailShareholderOnComplete: Ref<boolean> = ref<boolean>(false)
   sendEmailRef: any | null = null
@@ -95,6 +96,10 @@ export class AddNewShareholderController extends BaseDrawerController {
     this.shareholder.value.representingCompany.registrationNumberOld = this.repCompanyRegistrationNumberOld.value
   }
 
+  onDateOfAppointmentChanged(): void {
+    this.shareholder.value.dateAppointed = this.dateOfAppointment.value
+  }
+
   async onProceedClicked(): Promise<void> {
     if (!this.canProceed) {
       let error = new Error()
@@ -138,8 +143,10 @@ export class AddNewShareholderController extends BaseDrawerController {
       }
 
       let newUser = new User(userResponse)
-      newUser.name = this.name.value
-      await newUser.update(userRepository)
+      if (StringUtil.isNullOrEmpty(newUser.name)) {
+        newUser.name = this.name.value.toUpperCase()
+        await newUser.update(userRepository)
+      }
 
       this.shareholder.value.userId = newUser.id
 
@@ -189,12 +196,12 @@ export class AddNewShareholderController extends BaseDrawerController {
   }
 
   get canProceed(): boolean {
+    console.log(this.shareholder.value.canSubmit, "shareholder value")
     return (
       this.shareholder.value.canSubmit &&
       !StringUtil.isNullOrEmpty(this.name.value) &&
       !StringUtil.isNullOrEmpty(this.defaultPassword.value) &&
-      !StringUtil.isNullOrEmpty(this.email.value) &&
-      !StringUtil.isNullOrEmpty(this.phone.value)
+      !StringUtil.isNullOrEmpty(this.email.value)
     )
   }
 
@@ -295,6 +302,10 @@ export class AddNewShareholderController extends BaseDrawerController {
 
   get shareholdingCategoryLabel(): string {
     return this.language.isMalay() ? `Kategori Pegangan Saham` : `Shareholding Category`
+  }
+
+  get dateOfAppointmentLabel(): string {
+    return this.language.isMalay() ? `Pegangan Saham dari` : `Shareholder Since`
   }
 
   get accountDetailsLabel(): string {

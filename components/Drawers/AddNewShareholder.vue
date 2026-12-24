@@ -92,6 +92,7 @@
                             class="form-control"
                             :placeholder="controller.registrationNumberNewPlaceholder"
                             v-model="controller.repCompanyRegistrationNumberNew.value"
+                            @change="controller.onRepCompanyRegistrationNumberNewChanged()"
                           />
                         </td>
                         <td>
@@ -102,6 +103,7 @@
                               class="form-control"
                               :placeholder="controller.registrationNumberOldPlaceholder"
                               v-model="controller.repCompanyRegistrationNumberOld.value"
+                              @change="controller.onRepCompanyRegistrationNumberOldChanged()"
                             />
                             )
                           </div>
@@ -186,6 +188,21 @@
                             {{ opt.label }}
                           </option>
                         </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        {{ controller.dateOfAppointmentLabel }}
+                        <span class="required"></span>
+                      </td>
+                      <td>:</td>
+                      <td>
+                        <input
+                          type="date"
+                          class="form-control"
+                          v-model="controller.dateOfAppointment.value"
+                          @change="controller.onDateOfAppointmentChanged()"
+                        />
                       </td>
                     </tr>
                   </tbody>
