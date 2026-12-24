@@ -877,7 +877,7 @@ export class SubmissionController {
       return this.language.isMalay() ? "Menunggu Bayaran" : "Pending Payment"
     }
 
-    let paymentDate = this.time.formatDateTimeFull(this.ongoingEot.value.paidAt ?? "")
+    let paymentDate = this.time.formatDateTimeFull(this.ongoingEot.value.paidAt ?? "", true)
 
     return this.language.isMalay() ? `Bayaran diterima pada ${paymentDate}` : `Payment Received at ${paymentDate}`
   }

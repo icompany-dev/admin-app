@@ -43,6 +43,10 @@
           <span class="detail-content">{{ controller.newLodgementDate }}</span>
         </span>
         <span class="detail">
+          <span class="detail-label"><b>Reason:</b></span>
+          <span class="detail-content">{{ controller.ongoingEot.value.reasons }}</span>
+        </span>
+        <span class="detail">
           <span class="detail-label"><b>Payment for EOT:</b></span>
           <span class="detail-content">{{ controller.eotPaymentStatus }}</span>
         </span>
