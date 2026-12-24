@@ -11,7 +11,13 @@
           @unMinimize="pageController.onClearSelected()"
         />
         <AddApplication
+          v-if="!pageController.isDocumentRequestPage"
           v-bind="pageController.createNewApplicationProps"
+          @proceed="pageController.onProceedCreateApplication()"
+        />
+        <AddApplicationDocumentRequest
+          v-if="pageController.isDocumentRequestPage"
+          v-bind="pageController.createNewDocumentRequestProps"
           @proceed="pageController.onProceedCreateApplication()"
         />
       </div>
@@ -29,6 +35,7 @@
   import TableFilters from "@/components/TableData/TableFilters.vue"
   import Applications from "@/components/SecretarialServices/Applications.vue"
   import { PageSdnBhdSecretarialServicesController } from "~/scripts/pages/PageSdnBhdSecretarialServicesController"
+  import AddApplicationDocumentRequest from "~/components/Buttons/AddApplicationDocumentRequest.vue"
 
   const pageController = new PageSdnBhdSecretarialServicesController()
 

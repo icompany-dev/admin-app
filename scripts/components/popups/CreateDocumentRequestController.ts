@@ -1,24 +1,24 @@
 import { File as UploadedFile } from "~/scripts/models/File"
-import { Form } from "~/scripts/models/Form"
-import { FormType } from "~/scripts/models/FormType"
 import { Error } from "~/scripts/library/Error"
 import { SelectOption } from "~/scripts/types/SelectOption"
 import { BasePopupController } from "./BasePopupController"
 import { PopupTitles, PopupTitlesBm } from "~/scripts/constants/Popups"
-import type { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
+import type { PropsCreateNewDocumentRequest } from "~/scripts/props/PropsCreateNewDocumentRequest"
 import { PropsPopup } from "~/scripts/props/PropsPopup"
 import { DragAndDropFile } from "~/scripts/library/DragAndDropFile"
-import { Filter } from "~/scripts/library/Filter"
 import { Toast } from "~/scripts/library/Toast"
 import { CompanyDocumentRequest } from "~/scripts/models/CompanyDocumentRequest"
 import { CompanyDocumentRequestItem } from "~/scripts/models/CompanyDocumentRequestItem"
-import { DocumentPurchaser } from "~/scripts/library/DocumentPurchaser"
 import { Company } from "~/scripts/models/Company"
+import { StringUtil } from "~/scripts/utils/String"
+import { EmitMessages } from "~/scripts/constants/EmitMessages"
 
 export class CreateDocumentRequestController extends BasePopupController {
   companyId: Ref<string> = ref<string>("")
+  companies: Ref<Company[]> = ref<Company[]>([])
+  searchTextCompany: Ref<string> = ref<string>("")
 
-  isRequestForPayment: Ref<boolean> = ref<boolean>(true)
+  isRequestCtc: Ref<boolean> = ref<boolean>(true)
   companyDocumentRequest = ref<CompanyDocumentRequest>(new CompanyDocumentRequest())
 
   fileInputRef: any | null = null
@@ -28,28 +28,21 @@ export class CreateDocumentRequestController extends BasePopupController {
 
   files: Ref<File[]> = ref<File[]>([])
   uploadedFiles = ref<UploadedFile[]>([])
-  forms = ref<Form[]>([])
 
-  canUploadImage: Ref<boolean> = ref<boolean>(false)
-  canUploadPdf: Ref<boolean> = ref<boolean>(false)
+  canUploadImage: Ref<boolean> = ref<boolean>(true)
+  canUploadPdf: Ref<boolean> = ref<boolean>(true)
 
-  isUploading: Ref<boolean> = ref<boolean>(false)
+  isSubmitting: Ref<boolean> = ref<boolean>(false)
   isDragEnter: Ref<boolean> = ref<boolean>(false)
+  isFetchingCompanies: Ref<boolean> = ref<boolean>(false)
 
   maxSize: number = 2 * 1024 * 1024
 
-  formTypes = ref<FormType[]>([])
-
-  companies: Ref<Company[]> = ref<Company[]>([])
-
-  constructor(props: PropsUploadDocument, emitEvents: any) {
+  constructor(props: PropsCreateNewDocumentRequest, emitEvents: any) {
     super(emitEvents)
 
     this.companyId.value = props.companyId
-    this.canUploadImage.value = props.canUploadImage
-    this.canUploadPdf.value = props.canUploadPdf
 
-    this.fetchFormTypes()
     this.fetchCompanies()
   }
 
@@ -68,37 +61,38 @@ export class CreateDocumentRequestController extends BasePopupController {
     }
   }
 
-  async fetchFormTypes(): Promise<void> {
-    try {
-      let repository = useFormTypeStore()
-      let filter = new Filter()
-      filter.takeAll = true
-
-      let response = await repository.fetchAll(filter)
-      this.formTypes.value = response.data.map((d: any) => {
-        return new FormType(d)
-      })
-    } catch (e) {
-      this.formTypes.value = []
-    }
-  }
-
   async fetchCompanies(): Promise<void> {
+    if (this.isFetchingCompanies.value) {
+      return
+    }
+
+    this.companies.value = []
+
     try {
+      this.isFetchingCompanies.value = true
       let repository = useCompanyStore()
+
       let response = await repository.fetchCompact("take_all=1")
       this.companies.value = response.map((c: any) => {
         return new Company(c)
       })
     } catch (e) {
       this.companies.value = []
+    } finally {
+      this.isFetchingCompanies.value = false
     }
   }
 
-  onPropsChange(props: PropsUploadDocument): void {
+  async onSelected(companyId: string): Promise<void> {
+    this.companyId.value = companyId
+  }
+
+  onSearchCompany(searchText: string): void {
+    this.searchTextCompany.value = searchText
+  }
+
+  onPropsChange(props: PropsCreateNewDocumentRequest): void {
     this.companyId.value = props.companyId
-    this.canUploadImage.value = props.canUploadImage
-    this.canUploadPdf.value = props.canUploadPdf
   }
 
   onUploadClicked(): void {
@@ -139,15 +133,6 @@ export class CreateDocumentRequestController extends BasePopupController {
         uploadedFile.name = f.name
         return uploadedFile
       })
-
-      this.forms.value = this.files.value.map((f: File) => {
-        let newForm = new Form()
-
-        newForm.companyId = this.companyId.value
-        newForm.status = "active"
-        newForm.type = "business_detail"
-        return newForm
-      })
     } catch (e) {
       if (e instanceof Error) {
         e.handle()
@@ -160,22 +145,22 @@ export class CreateDocumentRequestController extends BasePopupController {
   }
 
   async onProceedClicked(): Promise<void> {
-    if (this.isUploading.value) {
+    if (this.isSubmitting.value) {
       return
     }
 
-    await this.uploadFiles()
+    await this.createDocumentRequest()
 
     this.hide()
   }
 
-  async uploadFiles(): Promise<void> {
-    if (this.isUploading.value) {
+  async createDocumentRequest(): Promise<void> {
+    if (this.isSubmitting.value) {
       return
     }
 
     try {
-      this.isUploading.value = true
+      this.isSubmitting.value = true
 
       if (!this.areAllBelow2MB) {
         let error = new Error()
@@ -202,47 +187,26 @@ export class CreateDocumentRequestController extends BasePopupController {
 
       await Promise.all(promises)
 
-      promises = []
-      this.forms.value.forEach((f: Form, index: number) => {
-        let uploadedFile = this.uploadedFiles.value[index] ?? null
-        if (!uploadedFile) {
-          return
-        }
+      let newRequestItems = this.uploadedFiles.value.map((f: UploadedFile) => {
+        let newItem = new CompanyDocumentRequestItem()
+        newItem.documentName = f.name
+        newItem.iCompanyFileId = f.id
+        newItem.uploadedFileId = f.id
 
-        f.companyId = this.companyId.value
-        f.status = "active"
-        f.fileId = uploadedFile.id
-
-        promises.push(f.create(useFormStore()))
+        return newItem
       })
 
-      await Promise.all(promises)
+      this.companyDocumentRequest.value.companyId = this.companyId.value
+      this.companyDocumentRequest.value.isCtcRequired = this.isRequestCtc.value
+      this.companyDocumentRequest.value.items = newRequestItems
 
-      if (this.isRequestForPayment.value) {
-        let newRequestItems = this.uploadedFiles.value.map((f: UploadedFile) => {
-          let newItem = new CompanyDocumentRequestItem()
-          newItem.documentName = f.name
-          newItem.iCompanyFileId = f.id
-          newItem.uploadedFileId = f.id
+      await this.companyDocumentRequest.value.create(useCompanyDocumentRequestStore())
 
-          return newItem
-        })
+      this.emitEvents(EmitMessages.PROCEED)
 
-        let documentPurchaser = new DocumentPurchaser(this.companyId.value)
-        documentPurchaser.setItems(newRequestItems)
-        await documentPurchaser.purchase()
-      }
-
-      let toastTitle = this.language.isMalay()
-        ? `Fail anda telah dimuat naik.`
-        : `Your file${this.files.value.length > 1 ? "s have" : " has"} been uploaded.`
-      let toastMessage = this.language.isMalay()
-        ? "Fail ini boleh dimuat turun di muka Dokumen Syarikat"
-        : `${this.files.value.length > 1 ? "They" : "It"} can be downloaded from the list of Company Documents`
-      let toast = new Toast(toastTitle, toastMessage)
+      let toastTitle = this.language.isMalay() ? "Permohonan Baharu ditambah" : "New Application is Added"
+      let toast = new Toast(toastTitle, "")
       toast.success()
-
-      this.emitEvents("proceed")
 
       this.hide()
     } catch (e) {
@@ -254,10 +218,9 @@ export class CreateDocumentRequestController extends BasePopupController {
         error.handle()
       }
     } finally {
-      this.isUploading.value = false
+      this.isSubmitting.value = false
       this.files.value = []
       this.uploadedFiles.value = []
-      this.forms.value = []
     }
   }
 
@@ -291,7 +254,6 @@ export class CreateDocumentRequestController extends BasePopupController {
   }
 
   onRemove(index: number): void {
-    this.forms.value.splice(index, 1)
     this.uploadedFiles.value.splice(index, 1)
     this.files.value.splice(index, 1)
   }
@@ -373,12 +335,6 @@ export class CreateDocumentRequestController extends BasePopupController {
     })
   }
 
-  get documentTypes(): SelectOption[] {
-    return this.formTypes.value.map((d: FormType) => {
-      return new SelectOption(d.id, d.id, this.language.isMalay() ? (d.nameBm ?? d.name) : (d.name ?? ""))
-    })
-  }
-
   get title(): string {
     return this.language.isMalay() ? PopupTitlesBm.ImportantNotice : PopupTitles.ImportantNotice
   }
@@ -427,6 +383,10 @@ export class CreateDocumentRequestController extends BasePopupController {
     return this.files.value.length > 0
   }
 
+  get isProceedDisabled(): boolean {
+    return StringUtil.isNullOrEmpty(this.companyId.value) || !this.anyFileAdded
+  }
+
   get uploadedFilenameLabel(): string {
     return this.language.isMalay() ? "Nama Fail Asal" : "Original Filename"
   }
@@ -446,14 +406,31 @@ export class CreateDocumentRequestController extends BasePopupController {
     return props
   }
 
-  get requestPaymentLabel(): string {
-    return this.language.isMalay() ? "Keluarkan Perintah Bayaran" : "Issue Payment Order"
+  get requestCtcLabel(): string {
+    return this.language.isMalay() ? "Tetapkan sebagai Permohonan CTC" : "Set as Request CTC"
+  }
+
+  get selectedCompanyName(): string {
+    let matched =
+      this.companies.value.find((c: Company) => {
+        return c.id === this.companyId.value
+      }) ?? null
+
+    return matched?.name ?? "(Select a Company)"
   }
 
   get companyOptions(): SelectOption[] {
-    return this.companies.value.map((c: Company) => {
-      return new SelectOption(c.id, c.id, c.getFullName())
-    })
+    return this.companies.value
+      .filter((c: Company) => {
+        if (!StringUtil.isNullOrEmpty(this.searchTextCompany.value)) {
+          return StringUtil.contains(c.name, this.searchTextCompany.value)
+        }
+
+        return true
+      })
+      .map((c: Company) => {
+        return new SelectOption(c.id, c.id, c.getFullName())
+      })
   }
 
   get companyLabel(): string {

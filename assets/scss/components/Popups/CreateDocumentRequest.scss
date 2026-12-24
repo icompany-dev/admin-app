@@ -58,7 +58,7 @@
           .selected-values {
             margin-top: 10px;
 
-            .files-to-upload {
+            .files-to-request {
               border-collapse: collapse;
 
               thead {
@@ -112,7 +112,7 @@
                     }
 
                     &:nth-child(2) {
-                      width: 250px;
+                      width: 100%;
                     }
 
                     .uploaded-file-details {
