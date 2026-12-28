@@ -919,7 +919,9 @@ export class SubmissionController {
       ? dayjs(this.circulationDeadline).add(3, "months").format("YYYY-MM-DD")
       : this.circulationDeadline
 
-    let newLodgementDate = dayjs(newCirculationDate).add(1, "month").format("YYYY-MM-DD")
+    let monthsToAdd = this.hasEotForCirculation ? 1 : 4 // 3 months from the supposed lodgement date
+
+    let newLodgementDate = dayjs(newCirculationDate).add(monthsToAdd, "month").format("YYYY-MM-DD")
 
     return this.time.formatDateOnlyFull(newLodgementDate)
   }
