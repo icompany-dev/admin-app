@@ -114,7 +114,7 @@ export class ResignAsDirectorController extends BaseDrawerController {
       return
     }
 
-    this.noticeRef.overrideDocumentDate(this.documentDate)
+    this.noticeRef.overrideDocumentDate(this.documentDate.value)
   }
 
   async onProceedClicked(): Promise<void> {}
