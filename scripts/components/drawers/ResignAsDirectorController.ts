@@ -143,7 +143,9 @@ export class ResignAsDirectorController extends BaseDrawerController {
     try {
       // 1. add new application for resignation of director
 
-      // 2. complete the service without the notification
+      // 2. Add signature
+
+      // 3. complete the service without the notification
 
       if (this.isNotifyViaEmail.value) {
         this.emitEvents("sendEmail", [this.director.value.email])
