@@ -8,6 +8,7 @@ import { ObjectUtil } from "~/scripts/utils/Object"
 import { SignatureItem } from "~/scripts/types/SignatureItem"
 import { DocumentScaler } from "~/scripts/library/DocumentScaler"
 import { PaperOrientation } from "~/scripts/constants/Paper"
+import { Toast } from "~/scripts/library/Toast"
 
 export class ResignAsDirectorController extends BaseDrawerController {
   companyId: Ref<string> = ref<string>("")
@@ -137,13 +138,36 @@ export class ResignAsDirectorController extends BaseDrawerController {
       return
     }
 
-    // this.isUpdating.value = true
+    this.isUpdating.value = true
 
-    if (this.isNotifyViaEmail.value) {
-      this.emitEvents("sendEmail", [this.director.value.email])
+    try {
+      // 1. add new application for resignation of director
+
+      // 2. complete the service without the notification
+
+      if (this.isNotifyViaEmail.value) {
+        this.emitEvents("sendEmail", [this.director.value.email])
+      }
+
+      let toastTitle = this.language.isMalay()
+        ? "Pengarah telah dikeluarkan dari Badan Pengarah."
+        : "The Director is removed from the Board of Directors."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+
+      this.hide()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUpdating.value = false
     }
-
-    this.hide()
   }
 
   get drawerTitle(): string {
