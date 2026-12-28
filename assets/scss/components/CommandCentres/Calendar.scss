@@ -116,6 +116,10 @@
     }
   }
 
+  .fp-event.has-eot {
+    border-style: dashed;
+  }
+
   .calendar-toolbar-controls {
     display: flex;
     flex-wrap: wrap;
@@ -557,6 +561,12 @@
       background-color: #eef2ff;
       color: #3730a3;
       border: 1px solid #c7d2fe;
+    }
+
+    &--eot {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
     }
   }
 

@@ -296,6 +296,13 @@
             >
               {{ controller.detailLabels.paid }} {{ controller.activeFinancialPeriodDetail.value.paidAt }}
             </span>
+
+            <span
+              v-if="controller.activeFinancialPeriodDetail.value.hasEot"
+              class="status-badge status-badge--eot"
+            >
+              {{ controller.financialPeriodDetailLabels.hasEot }}
+            </span>
           </div>
 
           <dl class="detail-list">

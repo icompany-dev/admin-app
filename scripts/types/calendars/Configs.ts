@@ -144,6 +144,9 @@ export interface FinancialPeriodDetail {
     left: number
     placement: "top" | "bottom"
   }
+  hasEot: boolean
+  isEotDate: boolean
+  eot: any | null
 }
 
 export interface NormalizedFinancialPeriodEvent {
@@ -158,4 +161,7 @@ export interface NormalizedFinancialPeriodEvent {
   isLodged: boolean
   lodgedOn: string | null
   paidAt: string
+  hasEot: boolean
+  isEotDate: boolean
+  eot: any | null
 }

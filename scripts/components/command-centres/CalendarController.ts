@@ -492,6 +492,9 @@ export class CalendarController {
           isLodged,
           lodgedOn: parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null,
           paidAt,
+          hasEot: Boolean(company.hasEot),
+          isEotDate: Boolean(company.isEotDate),
+          eot: company.eot ?? null,
         })
       }
 
@@ -627,15 +630,17 @@ export class CalendarController {
         record.company.isFirst
       )
 
+      const eotTag = record.hasEot ? " [EOT]" : ""
+
       events.push({
         id: key,
         groupId: cfg.groupId,
-        title: `${cfg.prefix} ${record.company.name} SDN BHD`,
+        title: `${cfg.prefix} ${record.company.name} SDN BHD${eotTag}`,
         start: record.date,
         allDay: true,
         color: cfg.color,
         contrastColor: cfg.contrastColor,
-        className: `fp-event ${cfg.className}`,
+        className: `fp-event ${cfg.className}${record.hasEot ? " has-eot" : ""}${record.isEotDate ? " is-eot-date" : ""}`,
         extendedProps: {
           mode: "financial_period" as CalendarMode,
           companyId: record.company.id,
@@ -661,6 +666,9 @@ export class CalendarController {
           fyeClassification: firstFyeMeta.fyeClassification,
           fyeClassificationLabel: firstFyeMeta.fyeClassificationLabel,
           monthsFromIncorporation: firstFyeMeta.monthsFromIncorporation,
+          hasEot: record.hasEot,
+          isEotDate: record.isEotDate,
+          eot: record.eot,
         },
       })
     })
@@ -741,6 +749,9 @@ export class CalendarController {
       fyeClassification: event.extendedProps.fyeClassification ?? null,
       fyeClassificationLabel: event.extendedProps.fyeClassificationLabel ?? null,
       monthsFromIncorporation: event.extendedProps.monthsFromIncorporation ?? null,
+      hasEot: Boolean(event.extendedProps.hasEot),
+      isEotDate: Boolean(event.extendedProps.isEotDate),
+      eot: event.extendedProps.eot ?? null,
       position: this.getPopoverPosition(jsEvent),
     }
   }
@@ -1018,6 +1029,9 @@ export class CalendarController {
       circulateDeadline: isMalay ? "Tarikh Akhir Edaran" : "Circulate Deadline",
       lastDateToLodge: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Lodge",
       paymentDate: isMalay ? "Status Bayaran" : "Payment Status",
+      eot: isMalay ? "Lanjutan Masa (EOT)" : "Extension of Time (EOT)",
+      hasEot: isMalay ? "Ada EOT" : "Has EOT",
+      eotDate: isMalay ? "Tarikh EOT" : "EOT Date",
     }
   }
 
