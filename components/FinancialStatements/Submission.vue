@@ -88,6 +88,37 @@
         <span class="detail-label"><b>Payment:</b></span>
         <span class="detail-content">{{ controller.lodgementPaymentStatus }}</span>
       </span>
+      <span class="detail">
+        <span class="detail-label"><b>XBRL Package:</b></span>
+        <span class="detail-content">
+          <template v-if="!controller.hasUploadedXBRLPackage">
+            {{ controller.xbrlPackageName }}
+          </template>
+          <template v-if="controller.hasUploadedXBRLPackage">
+            <span
+              class="action-clickable"
+              @click="controller.onDownloadXBRLPackage()"
+            >
+              <i
+                class="fa-regular"
+                :class="controller.isDownloadingXBRLFile.value ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-down'"
+              />
+              &nbsp;
+              {{ controller.xbrlPackageName }}
+            </span>
+            &nbsp; &nbsp;
+            <span
+              class="action-clickable remove"
+              @click="controller.onRemoveXBRLPackage()"
+            >
+              <i
+                class="fa-regular"
+                :class="controller.isRemovingXBRLFile.value ? 'fa-spinner fa-spin' : 'fa-trash-alt'"
+              />
+            </span>
+          </template>
+        </span>
+      </span>
       <div class="action-buttons">
         <button
           class="btn btn-primary"

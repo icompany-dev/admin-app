@@ -15,7 +15,6 @@ import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument
 import { Toast } from "~/scripts/library/Toast"
 import { MyDataDocument } from "~/scripts/models/MyDataDocuments"
 import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementAccountDocument"
-import type { Props } from "nuxt/dist/head/runtime/types"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 import { StatusConstants } from "~/scripts/constants/Status"
@@ -45,6 +44,8 @@ export class SubmissionController {
   isDownloadingPreparedManagementAccount: Ref<boolean> = ref<boolean>(false)
 
   isUploadingXBRLFile: Ref<boolean> = ref<boolean>(false)
+  isRemovingXBRLFile: Ref<boolean> = ref<boolean>(false)
+  isDownloadingXBRLFile: Ref<boolean> = ref<boolean>(false)
 
   isUploadingFinancialStatement: Ref<boolean> = ref<boolean>(false)
   isUpdatingStatus: Ref<boolean> = ref<boolean>(false)
@@ -570,6 +571,7 @@ export class SubmissionController {
   }
 
   async onUploadedXBRLFile(event: Event): Promise<void> {
+    this.hideAllOptions()
     const eventFileInput = event.target as HTMLInputElement
     if (!eventFileInput.files || eventFileInput.files.length <= 0) {
       this.isUploadingXBRLFile.value = false
@@ -612,6 +614,71 @@ export class SubmissionController {
       }
     } finally {
       this.isUploadingXBRLFile.value = false
+    }
+  }
+
+  async onDownloadXBRLPackage(): Promise<void> {
+    if (this.isDownloadingXBRLFile.value || StringUtil.isNullOrEmpty(this.xbrlPackageUrl)) {
+      return
+    }
+
+    this.isDownloadingXBRLFile.value = true
+    try {
+      let response = await fetch(this.xbrlPackageUrl)
+      if (!response.ok) {
+        throw response.status
+      }
+
+      let blob = await response.blob()
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = blobUrl
+      link.setAttribute("download", this.xbrlPackageName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingXBRLFile.value = false
+    }
+  }
+
+  async onRemoveXBRLPackage(): Promise<void> {
+    if (this.isRemovingXBRLFile.value || !this.hasUploadedXBRLPackage) {
+      return
+    }
+
+    this.isRemovingXBRLFile.value = true
+
+    try {
+      this.companyFinancialPeriod.value.xbrlFinancialStatement = null
+      this.companyFinancialPeriod.value.xbrlFinancialStatementId = null
+
+      await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+
+      let toastTitle = this.language.isMalay() ? "Pakej XBRL telah dibuang." : "The XBRL package is removed."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isRemovingXBRLFile.value = false
     }
   }
 
@@ -1066,5 +1133,25 @@ export class SubmissionController {
 
   get isDocumentUploadOptionsLoading(): boolean {
     return this.isUploadingXBRLFile.value || this.isUploadingFinancialStatement.value
+  }
+
+  get hasUploadedXBRLPackage(): boolean {
+    return !StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.xbrlFinancialStatementId)
+  }
+
+  get xbrlPackage(): UploadedFile {
+    return this.companyFinancialPeriod.value.xbrlFinancialStatement ?? new UploadedFile()
+  }
+
+  get xbrlPackageName(): string {
+    if (!this.hasUploadedXBRLPackage) {
+      return "No XBRL Package uploaded"
+    }
+
+    return this.xbrlPackage.name
+  }
+
+  get xbrlPackageUrl(): string {
+    return this.xbrlPackage.url
   }
 }
