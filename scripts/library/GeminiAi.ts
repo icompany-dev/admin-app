@@ -34,7 +34,7 @@ export class GeminiAi {
       if (e instanceof Error) {
         e.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
+        let errorMessage: Error = new Error()
         errorMessage.setForFetchCustom("AI Job Status", "Status Proses AI")
         errorMessage.handle()
       }
@@ -59,8 +59,8 @@ export class GeminiAi {
       if (e instanceof Error) {
         e.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
-        errorMessage.setForAIJob()
+        let errorMessage: Error = new Error()
+        errorMessage.setForCUD()
         errorMessage.handle()
       }
     }
@@ -72,7 +72,7 @@ export class GeminiAi {
   async runOcrFromPdf(file: UploadedFile, prompt: string, filename: string): Promise<GeminiAiJobResponse> {
     prompt = prompt.replace(/\n/g, " ")
     if (!file.url) {
-      let errorMessage: Error = new Error("", "")
+      let errorMessage: Error = new Error()
       errorMessage.setForIncorrectFileTypePdf()
       throw errorMessage
     }
@@ -93,8 +93,8 @@ export class GeminiAi {
       if (e instanceof Error) {
         e.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
-        errorMessage.setForAIJob()
+        let errorMessage: Error = new Error()
+        errorMessage.setForCUD()
         errorMessage.handle()
       }
     }
@@ -120,8 +120,8 @@ export class GeminiAi {
       if (e instanceof Error) {
         e.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
-        errorMessage.setForAIJob()
+        let errorMessage: Error = new Error()
+        errorMessage.setForCUD()
         errorMessage.handle()
       }
     }
@@ -139,7 +139,7 @@ export class GeminiAi {
         if (typeof result === "string") {
           resolve(result.split(",")[1])
         } else {
-          reject(new Error(Error.ERROR_TYPE_DATA, "FileReader return result was not a string."))
+          reject(new Error().setForCUD())
         }
       }
 
