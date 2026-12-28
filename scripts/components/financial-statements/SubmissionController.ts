@@ -511,6 +511,8 @@ export class SubmissionController {
   }
 
   onUploadFinancialStatement(): void {
+    this.hideAllOptions()
+
     if (!this.uploadDocumentRef || this.isUploadingFinancialStatement.value) {
       return
     }
@@ -558,6 +560,8 @@ export class SubmissionController {
   }
 
   onUploadXBRLFile(): void {
+    this.hideAllOptions()
+
     if (!this.xbrlFileInputRef) {
       return
     }
@@ -612,13 +616,13 @@ export class SubmissionController {
   }
 
   async updateStatus(status: string): Promise<void> {
+    this.hideAllOptions()
     if (this.isUpdatingStatus.value) {
       return
     }
 
     this.isUpdatingStatus.value = true
     try {
-      this.companyFinancialPeriod.value.status = status
       if (status === "lodged") {
         this.companyFinancialPeriod.value.financialStatementStatus = status
       }
@@ -650,21 +654,60 @@ export class SubmissionController {
   }
 
   onEmailOptionsClicked(): void {
-    this.isShowEmailOptions.value = true
+    this.isShowEmailOptions.value = !this.isShowEmailOptions.value
     this.isShowStatusOptions.value = false
     this.isShowDocumentUploadOptions.value = false
   }
 
   onStatusOptionsClicked(): void {
     this.isShowEmailOptions.value = false
-    this.isShowStatusOptions.value = true
+    this.isShowStatusOptions.value = !this.isShowStatusOptions.value
     this.isShowDocumentUploadOptions.value = false
   }
 
   onDocumentUploadOptionsClicked(): void {
     this.isShowEmailOptions.value = false
     this.isShowStatusOptions.value = false
-    this.isShowDocumentUploadOptions.value = true
+    this.isShowDocumentUploadOptions.value = !this.isShowDocumentUploadOptions.value
+  }
+
+  onSendReminderClicked(): void {
+    this.emitEvents("sendReminder")
+    this.hideAllOptions()
+  }
+
+  onNotifyLodgedClicked(): void {
+    this.emitEvents("notifyLodged")
+    this.hideAllOptions()
+  }
+
+  onApplyEOTClicked(): void {
+    this.emitEvents("applyEot")
+    this.hideAllOptions()
+  }
+
+  hideAllOptions(): void {
+    this.isShowEmailOptions.value = false
+    this.isShowStatusOptions.value = false
+    this.isShowDocumentUploadOptions.value = false
+  }
+
+  handleMouseClick(event: MouseEvent | TouchEvent): void {
+    if (!event || !event.target) {
+      return
+    }
+
+    const path = event.composedPath()
+
+    const clickedInsidePaper = path.some((el) => {
+      return el instanceof HTMLElement && el.classList.contains("btn")
+    })
+
+    if (clickedInsidePaper) {
+      return
+    }
+
+    this.hideAllOptions()
   }
 
   get startDate(): string {
@@ -1018,7 +1061,7 @@ export class SubmissionController {
   }
 
   get isStatusOptionsLoading(): boolean {
-    return false
+    return this.isUpdatingStatus.value
   }
 
   get isDocumentUploadOptionsLoading(): boolean {

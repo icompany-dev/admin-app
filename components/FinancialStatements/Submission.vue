@@ -121,13 +121,13 @@
           >
             <button
               class="btn btn-primary"
-              @click="emit('sendReminder')"
+              @click="controller.onSendReminderClicked()"
             >
               Send Reminder
             </button>
             <button
               class="btn btn-primary"
-              @click="emit('notifyLodged')"
+              @click="controller.onNotifyLodgedClicked()"
             >
               Notify Lodged
             </button>
@@ -164,7 +164,7 @@
             <button
               v-if="controller.canApplyForEOT"
               class="btn btn-primary"
-              @click="emit('applyEot')"
+              @click="controller.onApplyEOTClicked()"
             >
               Apply EOT
             </button>
@@ -222,7 +222,7 @@
           type="file"
           ref="xbrlFileInputRef"
           class="hidden"
-          accept="zip"
+          accept=".zip,application/zip,application/x-zip-compressed"
           @change="controller.onUploadedXBRLFile($event)"
         />
       </div>
@@ -410,6 +410,15 @@
   const uploadDocumentRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
+
+  const handleOutsideClick = controller.handleMouseClick.bind(controller)
+  onMounted(() => {
+    window.addEventListener("click", handleOutsideClick)
+  })
+
+  onBeforeUnmount(() => {
+    window.removeEventListener("click", handleOutsideClick)
+  })
 
   watch(
     () => props,
