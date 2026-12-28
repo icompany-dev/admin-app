@@ -6,6 +6,8 @@ import { StringUtil } from "~/scripts/utils/String"
 import { Error } from "~/scripts/library/Error"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { SignatureItem } from "~/scripts/types/SignatureItem"
+import { DocumentScaler } from "~/scripts/library/DocumentScaler"
+import { PaperOrientation } from "~/scripts/constants/Paper"
 
 export class ResignAsDirectorController extends BaseDrawerController {
   companyId: Ref<string> = ref<string>("")
@@ -19,6 +21,10 @@ export class ResignAsDirectorController extends BaseDrawerController {
   isUpdating: Ref<boolean> = ref<boolean>(false)
 
   noticeRef: any | null = null
+  documentContainerRef: any | null = null
+  documentRef: any | null = null
+
+  containerStyle: Ref<string> = ref<string>("")
 
   constructor(props: PropsResignAsDirector, emitEvents: any) {
     super(emitEvents)
@@ -28,6 +34,16 @@ export class ResignAsDirectorController extends BaseDrawerController {
 
   setNoticeRef(noticeRef: any): void {
     this.noticeRef = noticeRef
+  }
+
+  setDocumentContainerRef(documentContainerRef: any): void {
+    this.documentContainerRef = documentContainerRef
+
+    this.containerStyle.value = this.documentContainerStyle
+  }
+
+  setDocumentRef(documentRef: any): void {
+    this.documentRef = documentRef
   }
 
   async setDataFromProps(props: PropsResignAsDirector): Promise<void> {
@@ -81,8 +97,10 @@ export class ResignAsDirectorController extends BaseDrawerController {
     }
   }
 
-  onIncludeSignatureChanged(): void {
-    let signatureItem = this.includeSignature ? this.signatureItem : this.emptySignatureItem
+  onIncludeSignatureClicked(): void {
+    this.includeSignature.value = !this.includeSignature.value
+
+    let signatureItem = this.includeSignature.value ? this.signatureItem : this.emptySignatureItem
 
     if (!this.noticeRef) {
       return
@@ -164,5 +182,48 @@ export class ResignAsDirectorController extends BaseDrawerController {
 
   get canProceed(): boolean {
     return true // No reason to not be able to
+  }
+
+  get paperHeightInPx(): number {
+    return (297 / 25.4) * 96
+  }
+
+  get paperWidthInPx(): number {
+    return (210 / 25.4) * 96
+  }
+
+  get documentScale(): number {
+    if (!this.documentContainerRef) {
+      let documentScaler = new DocumentScaler(PaperOrientation.Portrait)
+      console.log("no con")
+      return documentScaler.scaleFactor
+    }
+
+    let documentContainer = this.documentContainerRef as HTMLDivElement
+    let containerHeight = documentContainer.offsetHeight
+    let containerWidth = documentContainer.offsetWidth
+
+    let pageHeight = containerHeight
+    let pageWidth = containerWidth
+
+    if (pageHeight >= this.paperHeightInPx && pageWidth >= this.paperWidthInPx) {
+      console.log("return 1")
+      return 1
+    }
+
+    let scaleFactor = 1
+    if (pageHeight < this.paperHeightInPx) {
+      scaleFactor = pageHeight / this.paperHeightInPx
+    } else {
+      scaleFactor = pageWidth / this.paperWidthInPx
+    }
+
+    return scaleFactor
+  }
+
+  get documentContainerStyle(): string {
+    let scale = this.documentScale
+
+    return `transform: scale(${scale})`
   }
 }

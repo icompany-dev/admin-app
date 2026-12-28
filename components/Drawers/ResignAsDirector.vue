@@ -15,14 +15,76 @@
             <div class="drawer-content">
               <div class="resignation-container">
                 <div class="document-container">
-                  <NoticeOfResignation
-                    ref="noticeRef"
-                    :company-id="controller.companyId.value"
-                    :director-id="controller.director.value.id"
-                    :show-watermark="false"
-                    :watermark-text="''"
-                    :is-in-preview-mode="false"
-                  />
+                  <div
+                    ref="documentContainerRef"
+                    class="document-content"
+                    :style="controller.containerStyle.value"
+                  >
+                    <NoticeOfResignation
+                      ref="noticeRef"
+                      :company-id="controller.companyId.value"
+                      :director-id="controller.director.value.id"
+                      :show-watermark="false"
+                      :watermark-text="''"
+                      :is-in-preview-mode="false"
+                    />
+                  </div>
+                  <div class="document-details">
+                    <table>
+                      <tbody>
+                        <tr>
+                          <td>{{ controller.signatureLabel }}</td>
+                          <td>:</td>
+                          <td>
+                            <div class="form-check-group">
+                              <div class="form-check">
+                                <input
+                                  type="checkbox"
+                                  class="form-check-input"
+                                  :disabled="!controller.canIncludeSignature"
+                                  :checked="controller.includeSignature.value"
+                                  @click="controller.onIncludeSignatureClicked()"
+                                />
+                                <div
+                                  class="label"
+                                  :class="{ selected: controller.includeSignature.value }"
+                                >
+                                  Yes
+                                </div>
+                              </div>
+                              <div class="form-check">
+                                <input
+                                  type="checkbox"
+                                  class="form-check-input"
+                                  :disabled="!controller.canIncludeSignature"
+                                  :checked="!controller.includeSignature.value"
+                                  @click="controller.onIncludeSignatureClicked()"
+                                />
+                                <div
+                                  class="label"
+                                  :class="{ selected: !controller.includeSignature.value }"
+                                >
+                                  No
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>{{ controller.documentDateLabel }}</td>
+                          <td>:</td>
+                          <td>
+                            <input
+                              type="date"
+                              class="form-control date"
+                              v-model="controller.documentDate.value"
+                              @change="controller.onDocumentDateChanged()"
+                            />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
               <div class="drawer-footer">
@@ -64,6 +126,8 @@
   const emit = defineEmits(["completed", "sendEmail"])
 
   const noticeRef = ref(null)
+  const documentContainerRef = ref(null)
+  const documentRef = ref(null)
 
   const controller = new ResignAsDirectorController(props, emit)
 
@@ -79,6 +143,22 @@
     noticeRef,
     (newVal) => {
       controller.setNoticeRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    documentContainerRef,
+    (newVal) => {
+      controller.setDocumentContainerRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    documentRef,
+    (newVal) => {
+      controller.setDocumentRef(newVal)
     },
     { immediate: true }
   )

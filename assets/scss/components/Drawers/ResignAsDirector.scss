@@ -1,3 +1,75 @@
-#drawers-resign-as-director {
-  // Styles go here
+// #drawers-resign-as-director {
+//   // Styles go here
+// }
+
+.drawer-resign-as-director {
+  .resignation-container {
+    max-height: 90%;
+
+    .document-container {
+      height: 80%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 40px;
+
+      .document-content {
+        height: 100%;
+        transform-origin: top center;
+      }
+
+      .document-details {
+        width: calc(100% - 24px);
+        border: 2px solid var(--bs-gray-200);
+        background-color: var(--bs-gray-100);
+        border-radius: 10px;
+        padding: 10px;
+
+        table {
+          tbody {
+            tr {
+              td {
+                padding: 5px;
+                font-size: 14px;
+
+                &:first-child {
+                  font-weight: 600;
+                }
+
+                .form-check-group {
+                  display: flex;
+                  flex-direction: row;
+                  justify-content: flex-start;
+                  align-items: center;
+                  gap: 40px;
+
+                  .label {
+                    font-size: 14px;
+                    transition: all 0.7s ease;
+
+                    &.selected {
+                      font-weight: 600;
+                    }
+                  }
+                }
+
+                .form-control {
+                  padding: 5px 15px;
+                  border-radius: 5px;
+                  background-color: var(--bs-white);
+                }
+              }
+            }
+
+            &:last-child {
+              td {
+                padding-bottom: 0px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
