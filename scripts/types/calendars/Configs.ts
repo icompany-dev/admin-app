@@ -179,4 +179,6 @@ export interface FinancialPeriodEotSummary {
   proposedLodgmentDueDate: string | null
   reasons: string | null
   isLodgementOnlyEot: boolean
+  hasCirculationEot: boolean
+  hasLodgementEot: boolean
 }

@@ -504,6 +504,12 @@
         &.deadline-text {
           color: #b91c1c;
         }
+
+        &.is-superseded {
+          color: #9ca3af; // gray-400 (also overrides .deadline-text red)
+          opacity: 0.65;
+          text-decoration: line-through; // optional — remove if you prefer clean gray text only
+        }
       }
     }
   }

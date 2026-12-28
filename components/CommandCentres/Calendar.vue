@@ -382,7 +382,13 @@
               class="detail-row"
             >
               <dt>{{ controller.financialPeriodDetailLabels.circulateDeadline }}</dt>
-              <dd>{{ controller.activeFinancialPeriodDetail.value.circulateDeadline }}</dd>
+              <dd
+                :class="{
+                  'is-superseded': controller.activeFinancialPeriodDetail.value.eot?.hasCirculationEot,
+                }"
+              >
+                {{ controller.activeFinancialPeriodDetail.value.circulateDeadline }}
+              </dd>
             </div>
 
             <div
@@ -390,7 +396,14 @@
               class="detail-row"
             >
               <dt>{{ controller.financialPeriodDetailLabels.lastDateToLodge }}</dt>
-              <dd class="deadline-text">{{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}</dd>
+              <dd
+                class="deadline-text"
+                :class="{
+                  'is-superseded': controller.activeFinancialPeriodDetail.value.eot?.hasLodgementEot,
+                }"
+              >
+                {{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}
+              </dd>
             </div>
 
             <template

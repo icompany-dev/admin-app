@@ -761,10 +761,28 @@ export class CalendarController {
 
     const toIsoDate = (val: string | null | undefined) =>
       val && this.dayjs(val).isValid() ? this.dayjs(val).format("YYYY-MM-DD") : null
+    const getExtensionDays = (baseIso: string | null, eotIso: string | null, fallbackDays: number): number => {
+      if (!baseIso || !eotIso) return fallbackDays
+      const diff = this.dayjs(eotIso).startOf("day").diff(this.dayjs(baseIso).startOf("day"), "day")
+      return diff > 0 ? diff : fallbackDays
+    }
 
     const baseCirculateIso = toIsoDate(rawEot?.circulationDueDate || event.extendedProps.circulateDeadline)
     const eotCirculateIso = toIsoDate(rawEot?.proposedExtensionOfTimeDueDate)
     const isLodgementOnlyEot = Boolean(baseCirculateIso && eotCirculateIso && baseCirculateIso === eotCirculateIso)
+
+    const hasCirculationEot = Boolean(rawEot && eotCirculateIso && !isLodgementOnlyEot)
+
+    const baseLodgeIso = toIsoDate(event.extendedProps.lastDateToLodge)
+    const eotLodgeIso = toIsoDate(rawEot?.proposedLodgmentDueDate)
+    const hasLodgementEot = Boolean(rawEot && eotLodgeIso && baseLodgeIso !== eotLodgeIso)
+
+    const circulationExtensionDays = getExtensionDays(
+      baseCirculateIso,
+      eotCirculateIso,
+      rawEot?.proposedExtensionOfTimePeriod ?? 0
+    )
+    const lodgementExtensionDays = getExtensionDays(baseLodgeIso, eotLodgeIso, rawEot?.proposedLodgmentPeriod ?? 0)
 
     const eotSummary = rawEot
       ? {
@@ -772,13 +790,15 @@ export class CalendarController {
           status: (rawEot as any).status ?? null,
           originalCirculationDueDate: formatOrNull(rawEot.circulationDueDate),
           proposedExtensionOfTimePeriod: rawEot.proposedExtensionOfTimePeriod,
-          proposedExtensionOfTimePeriodLabel: this.formatEotMonths(rawEot.proposedExtensionOfTimePeriod),
+          proposedExtensionOfTimePeriodLabel: this.formatEotMonths(circulationExtensionDays),
           proposedExtensionOfTimeDueDate: formatOrNull(rawEot.proposedExtensionOfTimeDueDate),
           proposedLodgmentPeriod: rawEot.proposedLodgmentPeriod,
-          proposedLodgmentPeriodLabel: this.formatEotMonths(rawEot.proposedLodgmentPeriod),
+          proposedLodgmentPeriodLabel: this.formatEotMonths(lodgementExtensionDays),
           proposedLodgmentDueDate: formatOrNull(rawEot.proposedLodgmentDueDate),
           reasons: rawEot.reasons || null,
           isLodgementOnlyEot,
+          hasCirculationEot,
+          hasLodgementEot,
         }
       : null
 
