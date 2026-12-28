@@ -1,0 +1,533 @@
+// lib/MbrsPackageGenerator.ts
+import JSZip from "jszip"
+import type {
+  AccountingStandard,
+  MbrsFinancialData,
+  OcrResult,
+  XbrlZipResult,
+} from "~/scripts/types/financial-statement-xbrl-generator/Mbrs"
+import {
+  EQUITY_MEMBERS,
+  type EquityColumnValues,
+  type EquityMemberDef,
+} from "../types/financial-statement-xbrl-generator/EquityMembers"
+
+const TAXONOMY_CONFIG: Record<
+  AccountingStandard,
+  { schemaRef: string; submissionType: string; basisText: string; corPrefix: string; ifrsPrefix: string }
+> = {
+  MPERS: {
+    schemaRef:
+      "https://mbrs.ssm.com.my/taxonomy/SSMxT2022v1.0/rep/ssm/ca-2016/fs/mpers/ssmt-fs-mpers_2022-12-31_entry_point.xsd",
+    submissionType: "FS-MPERS",
+    basisText: "Malaysian Private Entities Reporting Standards",
+    corPrefix: "ssmt-mpers",
+    ifrsPrefix: "ifrs-smes",
+  },
+  MFRS: {
+    schemaRef:
+      "https://mbrs.ssm.com.my/taxonomy/SSMxT2022v1.0/rep/ssm/ca-2016/fs/mfrs/ssmt-fs-mfrs_2022-12-31_entry_point.xsd",
+    submissionType: "FS-MFRS",
+    basisText: "Malaysian Financial Reporting Standards",
+    corPrefix: "ssmt-mfrs",
+    ifrsPrefix: "ifrs-full",
+  },
+}
+
+export class FinancialStatementXBRLGenerator {
+  private standard: AccountingStandard
+  private mappedData: MbrsFinancialData | null = null
+
+  constructor(standard: AccountingStandard = "MPERS") {
+    this.standard = standard
+  }
+
+  public setStandard(standard: AccountingStandard): this {
+    this.standard = standard
+    return this
+  }
+
+  /** Step 2: Placeholder for your existing OCR library */
+  public async runOcr(pdfFile: File | Blob): Promise<OcrResult> {
+    return { rawText: "" }
+  }
+
+  /** Step 3: Load mapped JSON */
+  public loadMappedData(data: MbrsFinancialData): this {
+    this.mappedData = data
+    return this
+  }
+
+  /** Step 4: User confirmation & accounting equation checks */
+  public confirmData(verifiedData: MbrsFinancialData): { isValid: boolean; errors: string[] } {
+    const errors: string[] = []
+
+    const check = (label: string, bs: MbrsFinancialData["current"]["balanceSheet"]) => {
+      if (bs.assets !== bs.equityAndLiabilities) {
+        errors.push(`${label}: Assets (${bs.assets}) != Equity & Liabilities (${bs.equityAndLiabilities})`)
+      }
+      if (bs.equityAndLiabilities !== bs.equityAttributableToOwners + bs.liabilities) {
+        errors.push(`${label}: Equity & Liabilities mismatch against Equity + Total Liabilities`)
+      }
+    }
+
+    check("Current Year", verifiedData.current.balanceSheet)
+    check("Prior Year", verifiedData.prior.balanceSheet)
+
+    this.mappedData = verifiedData
+    return { isValid: errors.length === 0, errors }
+  }
+
+  private fmtDateId(isoDate: string): string {
+    return isoDate.replace(/-/g, "")
+  }
+
+  private escapeXml(str: string): string {
+    return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+  }
+
+  private wrapXhtml(bodyContent: string): string {
+    const xhtml = `<?xml version="1.0" ?><html xmlns="http://www.w3.org/1999/xhtml"><head><title></title></head><body style="font-family:'Arial';font-size:12pt;text-align:left;">${bodyContent}</body></html>`
+    return this.escapeXml(xhtml)
+  }
+
+  /** Step 5: Generate exact SSM MBRS XML & bundle as .zip */
+  /**
+   * Step 5: Generate the complete SSM MBRS XBRL XML (SSMxT_2022v1.0)
+   * and bundle it into a submission-ready .zip package in the browser.
+   */
+  public async generateZipPackage(): Promise<XbrlZipResult> {
+    if (!this.mappedData) {
+      throw new Error("No confirmed data available. Call confirmData() first.")
+    }
+
+    const d = this.mappedData
+    const cfg = TAXONOMY_CONFIG[d.dei.standard]
+    const id = d.dei.newRegNo
+    const nat = d.dei.natureOfFS
+    const dec = d.dei.decimals
+    const cur = d.dei.currency
+
+    // 1. Format date IDs (YYYYMMDD) matching SSM_FS-MPERS convention[cite: 1]
+    const cStart = this.fmtDateId(d.dei.dates.currentStart)
+    const cEnd = this.fmtDateId(d.dei.dates.currentEnd)
+    const pStart = this.fmtDateId(d.dei.dates.priorStart)
+    const pEnd = this.fmtDateId(d.dei.dates.priorEnd)
+    const oDate = this.fmtDateId(d.dei.dates.openingBalanceDate)
+
+    // 2. Base & Dimensional Context IDs
+    const ctxCurrDur = `fromto_${cStart}_${cEnd}`
+    const ctxCurrInst = `asof_${cEnd}`
+    const ctxBus = `${ctxCurrDur}_BusinessOneMember`
+    const ctxAud = `${ctxCurrDur}_AuditorsCountAxis_0001`
+
+    const ctxCurrInstSep = `${ctxCurrInst}_${nat}`
+    const ctxPriorInstSep = `asof_${pEnd}_${nat}`
+    const ctxOpenInstSep = `asof_${oDate}_${nat}`
+    const ctxCurrDurSep = `${ctxCurrDur}_${nat}`
+    const ctxPriorDurSep = `fromto_${pStart}_${pEnd}_${nat}`
+
+    const ctxCurrInstOrd = `${ctxCurrInstSep}_OrdinarySharesMember`
+    const ctxPriorInstOrd = `${ctxPriorInstSep}_OrdinarySharesMember`
+    const ctxCurrDurOrd = `${ctxCurrDurSep}_OrdinarySharesMember`
+
+    // 3. Helper: Build Equity Matrix column values (zero-filled defaults)
+    const emptyEquityCols = (): EquityColumnValues => ({
+      issuedCapital: 0,
+      retainedEarnings: 0,
+      treasuryShares: 0,
+      capitalReserve: 0,
+      foreignCurrencyTranslationReserve: 0,
+      revaluationSurplus: 0,
+      otherNondistributableReserve: 0,
+      nonDistributableReserves: 0,
+      otherDistributableReserve: 0,
+      otherReserves: 0,
+      equityAttributableToOwnersOfParent: 0,
+      otherComponentsOfEquity: 0,
+      noncontrollingInterests: 0,
+      totalEquity: 0,
+    })
+
+    const currClosingEq: EquityColumnValues = {
+      ...emptyEquityCols(),
+      issuedCapital: d.current.balanceSheet.issuedCapital,
+      retainedEarnings: d.current.balanceSheet.retainedEarnings,
+      equityAttributableToOwnersOfParent: d.current.balanceSheet.equityAttributableToOwners,
+      totalEquity: d.current.balanceSheet.equityAttributableToOwners,
+    }
+
+    const priorClosingEq: EquityColumnValues = {
+      ...emptyEquityCols(),
+      issuedCapital: d.prior.balanceSheet.issuedCapital,
+      retainedEarnings: d.prior.balanceSheet.retainedEarnings,
+      equityAttributableToOwnersOfParent: d.prior.balanceSheet.equityAttributableToOwners,
+      totalEquity: d.prior.balanceSheet.equityAttributableToOwners,
+    }
+
+    const currProfitLossEq: EquityColumnValues = {
+      ...emptyEquityCols(),
+      retainedEarnings: d.current.incomeStatement.profitLossFromContinuingOperations,
+      equityAttributableToOwnersOfParent: d.current.incomeStatement.profitLossFromContinuingOperations,
+      totalEquity: d.current.incomeStatement.profitLossFromContinuingOperations,
+    }
+
+    const priorProfitLossEq: EquityColumnValues = {
+      ...emptyEquityCols(),
+      retainedEarnings: d.prior.incomeStatement.profitLossFromContinuingOperations,
+      equityAttributableToOwnersOfParent: d.prior.incomeStatement.profitLossFromContinuingOperations,
+      totalEquity: d.prior.incomeStatement.profitLossFromContinuingOperations,
+    }
+
+    const currIssueEq: EquityColumnValues = {
+      ...emptyEquityCols(),
+      issuedCapital: d.current.sharesIssuedDuringPeriodAmount,
+      equityAttributableToOwnersOfParent: d.current.sharesIssuedDuringPeriodAmount,
+      totalEquity: d.current.sharesIssuedDuringPeriodAmount,
+    }
+
+    // 4. Build Footnotes XML block
+    const footnotesXml = d.footnotes
+      .map(
+        (fn, idx) => `
+  <link:loc xlink:href="#${fn.factId}" xlink:label="footnotelabel_${idx}" xlink:type="locator"/>
+  <link:footnote xlink:label="footnote_${idx}" xlink:role="http://www.xbrl.org/2003/role/footnote" xlink:type="resource" xml:lang="en">${this.wrapXhtml(`<p>${this.escapeXml(fn.label)}</p>`)}</link:footnote>
+  <link:footnoteArc order="1.0" xlink:arcrole="http://www.xbrl.org/2003/arcrole/fact-footnote" xlink:from="footnotelabel_${idx}" xlink:to="footnote_${idx}" xlink:type="arc"/>`
+      )
+      .join("")
+
+    // 5. Assemble complete XBRL Instance XML
+    const xmlContent = `<?xml version="1.0" encoding="utf-8"?>
+      <xbrli:xbrl
+      xmlns:xbrli="http://www.xbrl.org/2003/instance"
+      xmlns:link="http://www.xbrl.org/2003/linkbase"
+      xmlns:xlink="http://www.w3.org/1999/xlink"
+      xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
+      xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+      xmlns:ifrs-smes="https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-smes"
+      xmlns:ifrs-full="https://xbrl.ifrs.org/taxonomy/2022-03-24/ifrs-full"
+      xmlns:ssmt-dei="http://xbrl.ssm.com.my/taxonomy/2022-12-31/ssmt-dei-core"
+      xmlns:ssmt-dei-ee-mpers="http://xbrl.ssm.com.my/taxonomy/2022-12-31/ssmt-dei-ee-mpers"
+      xmlns:ssmt-dei-ee-mfrs="http://xbrl.ssm.com.my/taxonomy/2022-12-31/ssmt-dei-ee-mfrs"
+      xmlns:ssmt="http://xbrl.ssm.com.my/taxonomy/2022-12-31/ssmt-cor"
+      xmlns:ssmt-mpers="http://xbrl.ssm.com.my/taxonomy/2022-12-31/ssmt-mpers-cor"
+      xmlns:ssmt-mfrs="http://xbrl.ssm.com.my/taxonomy/2022-12-31/ssmt-mfrs-cor"
+      id="MBRS_Preparation_Tool_2.2">
+
+      <link:schemaRef xlink:type="simple" xlink:href="${cfg.schemaRef}"/>
+
+      <!-- Core Contexts -->
+      <xbrli:context id="${ctxCurrDur}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:startDate>${d.dei.dates.currentStart}</xbrli:startDate><xbrli:endDate>${d.dei.dates.currentEnd}</xbrli:endDate></xbrli:period>
+      </xbrli:context>
+      <xbrli:context id="${ctxCurrInst}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:instant>${d.dei.dates.currentEnd}</xbrli:instant></xbrli:period>
+      </xbrli:context>
+      <xbrli:context id="${ctxBus}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:startDate>${d.dei.dates.currentStart}</xbrli:startDate><xbrli:endDate>${d.dei.dates.currentEnd}</xbrli:endDate></xbrli:period>
+        <xbrli:scenario><xbrldi:explicitMember dimension="ssmt:NatureOfBusinessAxis">ssmt:BusinessOneMember</xbrldi:explicitMember></xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxAud}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:startDate>${d.dei.dates.currentStart}</xbrli:startDate><xbrli:endDate>${d.dei.dates.currentEnd}</xbrli:endDate></xbrli:period>
+        <xbrli:scenario><xbrldi:typedMember dimension="ssmt:AuditorsCountAxis"><ssmt:AuditorsCount>0001</ssmt:AuditorsCount></xbrldi:typedMember></xbrli:scenario>
+      </xbrli:context>
+
+      <!-- Primary FS Contexts (Separate / Consolidated) -->
+      <xbrli:context id="${ctxCurrInstSep}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:instant>${d.dei.dates.currentEnd}</xbrli:instant></xbrli:period>
+        <xbrli:scenario><xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember></xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxPriorInstSep}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:instant>${d.dei.dates.priorEnd}</xbrli:instant></xbrli:period>
+        <xbrli:scenario><xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember></xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxOpenInstSep}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:instant>${d.dei.dates.openingBalanceDate}</xbrli:instant></xbrli:period>
+        <xbrli:scenario><xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember></xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxCurrDurSep}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:startDate>${d.dei.dates.currentStart}</xbrli:startDate><xbrli:endDate>${d.dei.dates.currentEnd}</xbrli:endDate></xbrli:period>
+        <xbrli:scenario><xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember></xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxPriorDurSep}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:startDate>${d.dei.dates.priorStart}</xbrli:startDate><xbrli:endDate>${d.dei.dates.priorEnd}</xbrli:endDate></xbrli:period>
+        <xbrli:scenario><xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember></xbrli:scenario>
+      </xbrli:context>
+
+      <!-- Ordinary Shares Contexts -->
+      <xbrli:context id="${ctxCurrInstOrd}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:instant>${d.dei.dates.currentEnd}</xbrli:instant></xbrli:period>
+        <xbrli:scenario>
+          <xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember>
+          <xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ClassesOfShareCapitalAxis">${cfg.corPrefix}:OrdinarySharesMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxPriorInstOrd}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:instant>${d.dei.dates.priorEnd}</xbrli:instant></xbrli:period>
+        <xbrli:scenario>
+          <xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember>
+          <xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ClassesOfShareCapitalAxis">${cfg.corPrefix}:OrdinarySharesMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+      </xbrli:context>
+      <xbrli:context id="${ctxCurrDurOrd}">
+        <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${id}</xbrli:identifier></xbrli:entity>
+        <xbrli:period><xbrli:startDate>${d.dei.dates.currentStart}</xbrli:startDate><xbrli:endDate>${d.dei.dates.currentEnd}</xbrli:endDate></xbrli:period>
+        <xbrli:scenario>
+          <xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${cfg.ifrsPrefix}:${nat}</xbrldi:explicitMember>
+          <xbrldi:explicitMember dimension="${cfg.ifrsPrefix}:ClassesOfShareCapitalAxis">${cfg.corPrefix}:OrdinarySharesMember</xbrldi:explicitMember>
+        </xbrli:scenario>
+      </xbrli:context>
+
+      <!-- Dynamic Equity Matrix Contexts (13 Members x 5 Periods) -->
+      ${this.buildEquityMatrixContexts(id, d.dei.standard, nat, d.dei.dates)}
+
+      <!-- Mandatory Units[cite: 1] -->
+      <xbrli:unit id="${cur}"><xbrli:measure>iso4217:${cur}</xbrli:measure></xbrli:unit>
+      <xbrli:unit id="PURE"><xbrli:measure>xbrli:pure</xbrli:measure></xbrli:unit>
+      <xbrli:unit id="share"><xbrli:measure>xbrli:shares</xbrli:measure></xbrli:unit>
+
+      <!-- DEI & Entity Metadata -->
+      <ssmt-dei:NewCompanyRegistrationNumber contextRef="${ctxCurrDur}">${d.dei.newRegNo}</ssmt-dei:NewCompanyRegistrationNumber>
+      <ssmt-dei:CompanyRegistrationNumber contextRef="${ctxCurrDur}">${this.escapeXml(d.dei.oldRegNo)}</ssmt-dei:CompanyRegistrationNumber>
+      <ssmt-dei:NameOfReportingEntity contextRef="${ctxCurrDur}">${this.escapeXml(d.dei.entityName)}</ssmt-dei:NameOfReportingEntity>
+      <ssmt-dei:OriginOfCompany contextRef="${ctxCurrDur}">${this.escapeXml(d.dei.origin)}</ssmt-dei:OriginOfCompany>
+      <ssmt-dei:StatusOfCompany contextRef="${ctxCurrDur}">${this.escapeXml(d.dei.status)}</ssmt-dei:StatusOfCompany>
+      <ssmt-dei:TypeOfCompany contextRef="${ctxCurrDur}">${this.escapeXml(d.dei.type)}</ssmt-dei:TypeOfCompany>
+      <ssmt-dei:ApplicationOfSubmission contextRef="${ctxCurrDur}">Ordinary filing</ssmt-dei:ApplicationOfSubmission>
+      <ssmt-dei:CompanyCurrentFinancialYearStartDate contextRef="${ctxCurrInst}">${d.dei.dates.currentStart}</ssmt-dei:CompanyCurrentFinancialYearStartDate>
+      <ssmt-dei:CompanyCurrentFinancialYearEndDate contextRef="${ctxCurrInst}">${d.dei.dates.currentEnd}</ssmt-dei:CompanyCurrentFinancialYearEndDate>
+      <ssmt-dei:CompanyPreviousFinancialYearStartDate contextRef="${ctxCurrInst}">${d.dei.dates.priorStart}</ssmt-dei:CompanyPreviousFinancialYearStartDate>
+      <ssmt-dei:CompanyPreviousFinancialYearEndDate contextRef="${ctxCurrInst}">${d.dei.dates.priorEnd}</ssmt-dei:CompanyPreviousFinancialYearEndDate>
+      <ssmt-dei:DisclosureOfFinancialStatementsAuditStatus contextRef="${ctxCurrDur}">${d.dei.auditStatus}</ssmt-dei:DisclosureOfFinancialStatementsAuditStatus>
+      <ssmt-dei:BasisOfAccountingStandardsAppliedToPrepareFinancialStatements contextRef="${ctxCurrDur}">${cfg.basisText}</ssmt-dei:BasisOfAccountingStandardsAppliedToPrepareFinancialStatements>
+      <ssmt-dei:TypeOfSubmission contextRef="${ctxCurrDur}">${cfg.submissionType}</ssmt-dei:TypeOfSubmission>
+      <ssmt-dei:DescriptionOfPresentationCurrency contextRef="${ctxCurrDur}">Malaysian Ringgit (${cur})</ssmt-dei:DescriptionOfPresentationCurrency>
+      <ssmt-dei:DescriptionOfFunctionalCurrency contextRef="${ctxCurrDur}">${cur}</ssmt-dei:DescriptionOfFunctionalCurrency>
+      <ssmt-dei:LevelOfRoundingUsedInFinancialStatements contextRef="${ctxCurrDur}">${d.dei.roundingLevel}</ssmt-dei:LevelOfRoundingUsedInFinancialStatements>
+      <ssmt-dei:NameAndVersionOfSoftwareUsedToGenerateXBRLFile contextRef="${ctxCurrDur}">MBRS_Preparation_Tool v2.2</ssmt-dei:NameAndVersionOfSoftwareUsedToGenerateXBRLFile>
+      <ssmt-dei:TaxonomyVersion contextRef="${ctxCurrDur}">SSMxT_2022v1.0</ssmt-dei:TaxonomyVersion>
+      <ssmt:MSICCode contextRef="${ctxBus}">${d.dei.msicCode}</ssmt:MSICCode>
+      <ssmt:DescriptionOfBusiness contextRef="${ctxBus}">${this.escapeXml(d.dei.businessDescription)}</ssmt:DescriptionOfBusiness>
+      <ssmt:NumberOfEmployees contextRef="${ctxCurrDur}" unitRef="PURE" decimals="INF">${d.dei.numberOfEmployees}</ssmt:NumberOfEmployees>
+
+      <!-- Director & Auditor Metadata -->
+      <ssmt:DateOfFinancialStatementsApprovedByBoardOfDirectors contextRef="${ctxCurrInst}">${d.dei.dates.boardApproval}</ssmt:DateOfFinancialStatementsApprovedByBoardOfDirectors>
+      <ssmt:DateOfCirculationOfFinancialStatementsAndReportsToMembers contextRef="${ctxCurrInst}">${d.dei.dates.circulation}</ssmt:DateOfCirculationOfFinancialStatementsAndReportsToMembers>
+      <ssmt:DateOfStatutoryDeclaration contextRef="${ctxCurrInst}">${d.dei.dates.statutoryDeclaration}</ssmt:DateOfStatutoryDeclaration>
+      <ssmt:NameOfFirstDirectorWhoSignedDirectorsReport contextRef="${ctxCurrDur}">${this.escapeXml(d.director.name)}</ssmt:NameOfFirstDirectorWhoSignedDirectorsReport>
+      <ssmt:TypeOfIdentificationOfFirstDirectorWhoSignedDirectorsReport contextRef="${ctxCurrDur}">${d.director.idType}</ssmt:TypeOfIdentificationOfFirstDirectorWhoSignedDirectorsReport>
+      <ssmt:IdentificationNumberOfFirstDirectorWhoSignedDirectorsReport contextRef="${ctxCurrDur}">${d.director.idNumber}</ssmt:IdentificationNumberOfFirstDirectorWhoSignedDirectorsReport>
+      <ssmt:TypeOfAuditorsOpinion contextRef="${ctxCurrDur}">${d.auditor.opinionType}</ssmt:TypeOfAuditorsOpinion>
+      <ssmt:DateOfSigningAuditorsReport contextRef="${ctxCurrInst}">${d.auditor.dateOfReport}</ssmt:DateOfSigningAuditorsReport>
+      <ssmt:LicenseNumberOfAuditor contextRef="${ctxAud}">${d.auditor.licenseNumber}</ssmt:LicenseNumberOfAuditor>
+      <ssmt:NameOfAuditorSigningReport contextRef="${ctxAud}">${this.escapeXml(d.auditor.auditorName)}</ssmt:NameOfAuditorSigningReport>
+      <ssmt:RegistrationNumberOfAuditFirm contextRef="${ctxAud}">${d.auditor.firmRegNumber}</ssmt:RegistrationNumberOfAuditFirm>
+      <ssmt:NameOfAuditFirm contextRef="${ctxAud}">${this.escapeXml(d.auditor.firmName)}</ssmt:NameOfAuditFirm>
+      <ssmt:AddressOne contextRef="${ctxAud}">${this.escapeXml(d.auditor.addressOne)}</ssmt:AddressOne>
+      <ssmt:PostcodeOfAuditFirm contextRef="${ctxAud}">${d.auditor.postcode}</ssmt:PostcodeOfAuditFirm>
+      <ssmt:TownWhereAuditFirmIsLocated contextRef="${ctxAud}">${this.escapeXml(d.auditor.town)}</ssmt:TownWhereAuditFirmIsLocated>
+      <ssmt:StateWhereAuditFirmIsLocated contextRef="${ctxAud}">${this.escapeXml(d.auditor.state)}</ssmt:StateWhereAuditFirmIsLocated>
+
+      <!-- Escaped XHTML Reports & Notes -->
+      <ssmt:DisclosureOfDirectorsReportExplanatory contextRef="${ctxCurrDur}">${this.wrapXhtml(d.explanatory.directorsReportHtml)}</ssmt:DisclosureOfDirectorsReportExplanatory>
+      <ssmt:DisclosureOfStatementByDirectorsExplanatory contextRef="${ctxCurrDur}">${this.wrapXhtml(d.explanatory.statementByDirectorsHtml)}</ssmt:DisclosureOfStatementByDirectorsExplanatory>
+      <ssmt:DisclosureOfAuditorsReportToMembersExplanatory contextRef="${ctxCurrDur}">${this.wrapXhtml(d.explanatory.auditorsReportHtml)}</ssmt:DisclosureOfAuditorsReportToMembersExplanatory>
+      <${cfg.corPrefix}:DisclosureOfCorporateInformationExplanatory contextRef="${ctxCurrDur}">${this.wrapXhtml(d.explanatory.corporateInfoHtml)}</${cfg.corPrefix}:DisclosureOfCorporateInformationExplanatory>
+      <ssmt:DisclosureOfSignificantAccountingPoliciesExplanatory contextRef="${ctxCurrDur}">${this.wrapXhtml(d.explanatory.accountingPoliciesHtml)}</ssmt:DisclosureOfSignificantAccountingPoliciesExplanatory>
+
+      <!-- Statement of Financial Position (Balance Sheet) -->
+      <${cfg.ifrsPrefix}:NoncurrentAssets contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.nonCurrentAssets}</${cfg.ifrsPrefix}:NoncurrentAssets>
+      <${cfg.ifrsPrefix}:NoncurrentAssets contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.nonCurrentAssets}</${cfg.ifrsPrefix}:NoncurrentAssets>
+      <${cfg.corPrefix}:OtherNoncurrentAssets contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.otherNonCurrentAssets}</${cfg.corPrefix}:OtherNoncurrentAssets>
+      <${cfg.corPrefix}:OtherNoncurrentAssets contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.otherNonCurrentAssets}</${cfg.corPrefix}:OtherNoncurrentAssets>
+      <${cfg.ifrsPrefix}:PropertyPlantAndEquipment contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.propertyPlantAndEquipment}</${cfg.ifrsPrefix}:PropertyPlantAndEquipment>
+      <${cfg.ifrsPrefix}:PropertyPlantAndEquipment contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.propertyPlantAndEquipment}</${cfg.ifrsPrefix}:PropertyPlantAndEquipment>
+      <${cfg.ifrsPrefix}:CurrentAssets contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.currentAssets}</${cfg.ifrsPrefix}:CurrentAssets>
+      <${cfg.ifrsPrefix}:CurrentAssets contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.currentAssets}</${cfg.ifrsPrefix}:CurrentAssets>
+      <${cfg.ifrsPrefix}:Assets contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.assets}</${cfg.ifrsPrefix}:Assets>
+      <${cfg.ifrsPrefix}:Assets contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.assets}</${cfg.ifrsPrefix}:Assets>
+      <${cfg.ifrsPrefix}:InventoriesTotal contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.inventoriesTotal}</${cfg.ifrsPrefix}:InventoriesTotal>
+      <${cfg.ifrsPrefix}:InventoriesTotal contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.inventoriesTotal}</${cfg.ifrsPrefix}:InventoriesTotal>
+      <${cfg.ifrsPrefix}:TradeAndOtherCurrentReceivables contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.tradeAndOtherCurrentReceivables}</${cfg.ifrsPrefix}:TradeAndOtherCurrentReceivables>
+      <${cfg.ifrsPrefix}:TradeAndOtherCurrentReceivables contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.tradeAndOtherCurrentReceivables}</${cfg.ifrsPrefix}:TradeAndOtherCurrentReceivables>
+      <ssmt:CashAndBankBalances contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.cashAndBankBalances}</ssmt:CashAndBankBalances>
+      <ssmt:CashAndBankBalances contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.cashAndBankBalances}</ssmt:CashAndBankBalances>
+      <${cfg.ifrsPrefix}:IssuedCapital contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.issuedCapital}</${cfg.ifrsPrefix}:IssuedCapital>
+      <${cfg.ifrsPrefix}:IssuedCapital contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.issuedCapital}</${cfg.ifrsPrefix}:IssuedCapital>
+      <${cfg.ifrsPrefix}:RetainedEarnings contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.retainedEarnings}</${cfg.ifrsPrefix}:RetainedEarnings>
+      <${cfg.ifrsPrefix}:RetainedEarnings contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.retainedEarnings}</${cfg.ifrsPrefix}:RetainedEarnings>
+      <${cfg.ifrsPrefix}:EquityAttributableToOwnersOfParent contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.equityAttributableToOwners}</${cfg.ifrsPrefix}:EquityAttributableToOwnersOfParent>
+      <${cfg.ifrsPrefix}:EquityAttributableToOwnersOfParent contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.equityAttributableToOwners}</${cfg.ifrsPrefix}:EquityAttributableToOwnersOfParent>
+      <${cfg.ifrsPrefix}:NoncurrentLiabilities contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.nonCurrentLiabilities}</${cfg.ifrsPrefix}:NoncurrentLiabilities>
+      <${cfg.ifrsPrefix}:NoncurrentLiabilities contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.nonCurrentLiabilities}</${cfg.ifrsPrefix}:NoncurrentLiabilities>
+      <${cfg.ifrsPrefix}:CurrentLiabilities contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.currentLiabilities}</${cfg.ifrsPrefix}:CurrentLiabilities>
+      <${cfg.ifrsPrefix}:CurrentLiabilities contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.currentLiabilities}</${cfg.ifrsPrefix}:CurrentLiabilities>
+      <${cfg.ifrsPrefix}:Liabilities contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.liabilities}</${cfg.ifrsPrefix}:Liabilities>
+      <${cfg.ifrsPrefix}:Liabilities contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.liabilities}</${cfg.ifrsPrefix}:Liabilities>
+      <${cfg.ifrsPrefix}:EquityAndLiabilities contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.equityAndLiabilities}</${cfg.ifrsPrefix}:EquityAndLiabilities>
+      <${cfg.ifrsPrefix}:EquityAndLiabilities contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.equityAndLiabilities}</${cfg.ifrsPrefix}:EquityAndLiabilities>
+      <${cfg.ifrsPrefix}:TradeAndOtherCurrentPayables contextRef="${ctxCurrInstSep}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.tradeAndOtherCurrentPayables}</${cfg.ifrsPrefix}:TradeAndOtherCurrentPayables>
+      <${cfg.ifrsPrefix}:TradeAndOtherCurrentPayables contextRef="${ctxPriorInstSep}" unitRef="${cur}" decimals="${dec}">${d.prior.balanceSheet.tradeAndOtherCurrentPayables}</${cfg.ifrsPrefix}:TradeAndOtherCurrentPayables>
+
+      <!-- Statement of Profit or Loss -->
+      <${cfg.ifrsPrefix}:Revenue contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.revenue}</${cfg.ifrsPrefix}:Revenue>
+      <${cfg.ifrsPrefix}:Revenue contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.revenue}</${cfg.ifrsPrefix}:Revenue>
+      <${cfg.ifrsPrefix}:CostOfSales contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.costOfSales}</${cfg.ifrsPrefix}:CostOfSales>
+      <${cfg.ifrsPrefix}:CostOfSales contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.costOfSales}</${cfg.ifrsPrefix}:CostOfSales>
+      <${cfg.ifrsPrefix}:GrossProfit contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.grossProfit}</${cfg.ifrsPrefix}:GrossProfit>
+      <${cfg.ifrsPrefix}:GrossProfit contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.grossProfit}</${cfg.ifrsPrefix}:GrossProfit>
+      <${cfg.ifrsPrefix}:OtherIncome contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.otherIncome}</${cfg.ifrsPrefix}:OtherIncome>
+      <${cfg.ifrsPrefix}:OtherIncome contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.otherIncome}</${cfg.ifrsPrefix}:OtherIncome>
+      <${cfg.ifrsPrefix}:AdministrativeExpense contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.administrativeExpense}</${cfg.ifrsPrefix}:AdministrativeExpense>
+      <${cfg.ifrsPrefix}:AdministrativeExpense contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.administrativeExpense}</${cfg.ifrsPrefix}:AdministrativeExpense>
+      <${cfg.corPrefix}:ProfitLossFromOperatingActivities contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.profitLossFromOperatingActivities}</${cfg.corPrefix}:ProfitLossFromOperatingActivities>
+      <${cfg.corPrefix}:ProfitLossFromOperatingActivities contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.profitLossFromOperatingActivities}</${cfg.corPrefix}:ProfitLossFromOperatingActivities>
+      <${cfg.ifrsPrefix}:FinanceCosts contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.financeCosts}</${cfg.ifrsPrefix}:FinanceCosts>
+      <${cfg.ifrsPrefix}:FinanceCosts contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.financeCosts}</${cfg.ifrsPrefix}:FinanceCosts>
+      <${cfg.ifrsPrefix}:ProfitLossBeforeTax contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.profitLossBeforeTax}</${cfg.ifrsPrefix}:ProfitLossBeforeTax>
+      <${cfg.ifrsPrefix}:ProfitLossBeforeTax contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.profitLossBeforeTax}</${cfg.ifrsPrefix}:ProfitLossBeforeTax>
+      <${cfg.ifrsPrefix}:IncomeTaxExpenseContinuingOperations contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.incomeTaxExpense}</${cfg.ifrsPrefix}:IncomeTaxExpenseContinuingOperations>
+      <${cfg.ifrsPrefix}:IncomeTaxExpenseContinuingOperations contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.incomeTaxExpense}</${cfg.ifrsPrefix}:IncomeTaxExpenseContinuingOperations>
+      <${cfg.ifrsPrefix}:ProfitLossFromContinuingOperations contextRef="${ctxCurrDurSep}" unitRef="${cur}" decimals="${dec}">${d.current.incomeStatement.profitLossFromContinuingOperations}</${cfg.ifrsPrefix}:ProfitLossFromContinuingOperations>
+      <${cfg.ifrsPrefix}:ProfitLossFromContinuingOperations contextRef="${ctxPriorDurSep}" unitRef="${cur}" decimals="${dec}">${d.prior.incomeStatement.profitLossFromContinuingOperations}</${cfg.ifrsPrefix}:ProfitLossFromContinuingOperations>
+
+      <!-- Share Capital Movements -->
+      <${cfg.ifrsPrefix}:NumberOfSharesIssuedAndFullyPaid contextRef="${ctxCurrInstOrd}" unitRef="share" decimals="INF">${d.current.sharesIssuedUnits}</${cfg.ifrsPrefix}:NumberOfSharesIssuedAndFullyPaid>
+      <${cfg.ifrsPrefix}:NumberOfSharesIssuedAndFullyPaid contextRef="${ctxCurrInstSep}" unitRef="share" decimals="INF">${d.current.sharesIssuedUnits}</${cfg.ifrsPrefix}:NumberOfSharesIssuedAndFullyPaid>
+      <${cfg.corPrefix}:OtherChangesInNumberOfSharesIssuedAndFullyPaid contextRef="${ctxCurrDurOrd}" unitRef="share" decimals="INF">${d.current.sharesIssuedDuringPeriodUnits}</${cfg.corPrefix}:OtherChangesInNumberOfSharesIssuedAndFullyPaid>
+      <${cfg.corPrefix}:AmountOfSharesIssuedAndFullyPaidDuringPeriod contextRef="${ctxCurrDurOrd}" unitRef="${cur}" decimals="${dec}">${d.current.sharesIssuedDuringPeriodAmount}</${cfg.corPrefix}:AmountOfSharesIssuedAndFullyPaidDuringPeriod>
+      <${cfg.corPrefix}:AmountOfSharesIssuedAndFullyPaidOutstanding contextRef="${ctxPriorInstOrd}" unitRef="${cur}" decimals="${dec}">${d.prior.sharesIssuedAmount}</${cfg.corPrefix}:AmountOfSharesIssuedAndFullyPaidOutstanding>
+      <${cfg.corPrefix}:AmountOfSharesIssuedAndFullyPaidOutstanding contextRef="${ctxCurrInstOrd}" unitRef="${cur}" decimals="${dec}">${d.current.balanceSheet.issuedCapital}</${cfg.corPrefix}:AmountOfSharesIssuedAndFullyPaidOutstanding>
+
+      <!-- Statement of Changes in Equity Matrix -->
+      ${this.buildEquityRowFacts(cfg.ifrsPrefix, "ProfitLoss", ctxCurrDurSep, cur, dec, currProfitLossEq)}
+      ${this.buildEquityRowFacts(cfg.ifrsPrefix, "IssueOfEquity", ctxCurrDurSep, cur, dec, currIssueEq)}
+      ${this.buildEquityRowFacts(cfg.ifrsPrefix, "Equity", ctxCurrInstSep, cur, dec, currClosingEq)}
+      ${this.buildEquityRowFacts(cfg.ifrsPrefix, "ProfitLoss", ctxPriorDurSep, cur, dec, priorProfitLossEq)}
+      ${this.buildEquityRowFacts(cfg.ifrsPrefix, "Equity", ctxPriorInstSep, cur, dec, priorClosingEq)}
+
+      ${
+        d.footnotes.length > 0
+          ? `<link:footnoteLink xlink:type="extended" xlink:role="http://www.xbrl.org/2003/role/link">${footnotesXml}\n  </link:footnoteLink>`
+          : ""
+      }
+      </xbrli:xbrl>`.trim()
+
+    // 6. Bundle into .zip ready for SSM MBRS upload
+    const baseName = `SSM_${cfg.submissionType}_${id}_${cEnd}`
+    const zip = new JSZip()
+    zip.file(`${baseName}.xml`, xmlContent)
+
+    const zipBlob = await zip.generateAsync({ type: "blob" })
+    return {
+      zipBlob,
+      filename: `${baseName}.zip`,
+      xmlPreview: xmlContent,
+    }
+  }
+
+  /**
+   * Generates all ComponentsOfEquityAxis contexts for:
+   * - Current Period Duration (fromto_..._SeparateMember_*)
+   * - Prior Period Duration (fromto_..._SeparateMember_*)
+   * - Opening, Prior End, and Current End Instants (asof_..._SeparateMember_*)
+   */
+  private buildEquityMatrixContexts(
+    regNo: string,
+    standard: AccountingStandard,
+    natureOfFS: "SeparateMember" | "ConsolidatedMember",
+    dates: {
+      openingBalanceDate: string
+      priorStart: string
+      priorEnd: string
+      currentStart: string
+      currentEnd: string
+    }
+  ): string {
+    const ifrsPrefix = standard === "MPERS" ? "ifrs-smes" : "ifrs-full"
+    const parts: string[] = []
+
+    const makeInstant = (dateIso: string, member: EquityMemberDef) => {
+      const id = `asof_${this.fmtDateId(dateIso)}_${natureOfFS}_${member.id}`
+      const qname = this.resolveMemberQName(member, standard)
+      return `
+  <xbrli:context id="${id}">
+    <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${regNo}</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:instant>${dateIso}</xbrli:instant></xbrli:period>
+    <xbrli:scenario>
+      <xbrldi:explicitMember dimension="${ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${ifrsPrefix}:${natureOfFS}</xbrldi:explicitMember>
+      <xbrldi:explicitMember dimension="${ifrsPrefix}:ComponentsOfEquityAxis">${qname}</xbrldi:explicitMember>
+    </xbrli:scenario>
+  </xbrli:context>`
+    }
+
+    const makeDuration = (startIso: string, endIso: string, member: EquityMemberDef) => {
+      const id = `fromto_${this.fmtDateId(startIso)}_${this.fmtDateId(endIso)}_${natureOfFS}_${member.id}`
+      const qname = this.resolveMemberQName(member, standard)
+      return `
+  <xbrli:context id="${id}">
+    <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${regNo}</xbrli:identifier></xbrli:entity>
+    <xbrli:period><xbrli:startDate>${startIso}</xbrli:startDate><xbrli:endDate>${endIso}</xbrli:endDate></xbrli:period>
+    <xbrli:scenario>
+      <xbrldi:explicitMember dimension="${ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${ifrsPrefix}:${natureOfFS}</xbrldi:explicitMember>
+      <xbrldi:explicitMember dimension="${ifrsPrefix}:ComponentsOfEquityAxis">${qname}</xbrldi:explicitMember>
+    </xbrli:scenario>
+  </xbrli:context>`
+    }
+
+    for (const member of EQUITY_MEMBERS) {
+      parts.push(makeDuration(dates.currentStart, dates.currentEnd, member))
+      parts.push(makeDuration(dates.priorStart, dates.priorEnd, member))
+      parts.push(makeInstant(dates.currentEnd, member))
+      parts.push(makeInstant(dates.priorEnd, member))
+      parts.push(makeInstant(dates.openingBalanceDate, member))
+    }
+
+    return parts.join("")
+  }
+
+  /**
+   * Emits a row of Equity matrix facts across all 13 dimensional members + the Total column.
+   * Example tagName: 'Equity', 'ProfitLoss', 'IssueOfEquity', 'ChangesInEquity'
+   */
+  private buildEquityRowFacts(
+    prefix: string,
+    tagName: string,
+    baseContextId: string,
+    currency: string,
+    decimals: string,
+    values: EquityColumnValues
+  ): string {
+    const memberFacts = EQUITY_MEMBERS.map((m) => {
+      const ctx = `${baseContextId}_${m.id}`
+      const val = values[m.key] ?? 0
+      return `  <${prefix}:${tagName} contextRef="${ctx}" unitRef="${currency}" decimals="${decimals}">${val}</${prefix}:${tagName}>`
+    })
+
+    // Total column uses the base context (no ComponentsOfEquityAxis)
+    memberFacts.push(
+      `  <${prefix}:${tagName} contextRef="${baseContextId}" unitRef="${currency}" decimals="${decimals}">${values.totalEquity ?? 0}</${prefix}:${tagName}>`
+    )
+
+    return memberFacts.join("\n")
+  }
+
+  private resolveMemberQName(member: EquityMemberDef, standard: AccountingStandard): string {
+    const ifrsPrefix = standard === "MPERS" ? "ifrs-smes" : "ifrs-full"
+    const corPrefix = standard === "MPERS" ? "ssmt-mpers" : "ssmt-mfrs"
+    if (member.prefix === "ifrs") return `${ifrsPrefix}:${member.id}`
+    if (member.prefix === "cor") return `${corPrefix}:${member.id}`
+    return `ssmt:${member.id}`
+  }
+}
