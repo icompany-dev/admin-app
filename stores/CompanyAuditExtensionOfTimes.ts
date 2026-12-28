@@ -24,28 +24,44 @@ export const useCompanyAuditExtensionOfTimeStore = defineStore("companyAuditExte
 
     try {
       const response = await $repositories.companyAuditExtensionOfTimes.fetchByCompany(companyId)
-      companyAuditExtensionOfTimes.value = response.map((item: any) => new CompanyAuditExtensionOfTime(item))
-      return companyAuditExtensionOfTimes.value
+      return response.map((item: any) => {
+        return new CompanyAuditExtensionOfTime(item)
+      })
     } catch (err) {
-      error.value = err
+      error.value = `error to fetch by company`
       throw err
     } finally {
       isLoading.value = false
     }
   }
 
-  async function submit(id: string): Promise<any> {
+  async function fetchByFinancialPeriodId(financialPeriodId: string): Promise<any> {
     isLoading.value = true
     error.value = null
 
     try {
-      const response = await $repositories.companyAuditExtensionOfTimes.submit(id)
+      const response = await $repositories.companyAuditExtensionOfTimes.fetchByFinancialPeriodId(financialPeriodId)
+      return response.data ?? response
+    } catch (err) {
+      error.value = `error to fetch by company`
+      throw err
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+  async function submitted(id: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response = await $repositories.companyAuditExtensionOfTimes.submitted(id)
       if (companyAuditExtensionOfTime.value?.id === id) {
         companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(response)
       }
       return response
     } catch (err) {
-      error.value = err
+      error.value = `error to submit`
       throw err
     } finally {
       isLoading.value = false
@@ -63,48 +79,48 @@ export const useCompanyAuditExtensionOfTimeStore = defineStore("companyAuditExte
       }
       return response
     } catch (err) {
-      error.value = err
+      error.value = `error to pay`
       throw err
     } finally {
       isLoading.value = false
     }
   }
 
-  async function approve(id: string): Promise<any> {
-    isLoading.value = true
-    error.value = null
+  // async function approve(id: string): Promise<any> {
+  //   isLoading.value = true
+  //   error.value = null
 
-    try {
-      const response = await $repositories.companyAuditExtensionOfTimes.approve(id)
-      if (companyAuditExtensionOfTime.value?.id === id) {
-        companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(response)
-      }
-      return response
-    } catch (err) {
-      error.value = err
-      throw err
-    } finally {
-      isLoading.value = false
-    }
-  }
+  //   try {
+  //     const response = await $repositories.companyAuditExtensionOfTimes.approve(id)
+  //     if (companyAuditExtensionOfTime.value?.id === id) {
+  //       companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(response)
+  //     }
+  //     return response
+  //   } catch (err) {
+  //     error.value = err
+  //     throw err
+  //   } finally {
+  //     isLoading.value = false
+  //   }
+  // }
 
-  async function reject(id: string, data: any): Promise<any> {
-    isLoading.value = true
-    error.value = null
+  // async function reject(id: string, data: any): Promise<any> {
+  //   isLoading.value = true
+  //   error.value = null
 
-    try {
-      const response = await $repositories.companyAuditExtensionOfTimes.reject(id, data)
-      if (companyAuditExtensionOfTime.value?.id === id) {
-        companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(response)
-      }
-      return response
-    } catch (err) {
-      error.value = err
-      throw err
-    } finally {
-      isLoading.value = false
-    }
-  }
+  //   try {
+  //     const response = await $repositories.companyAuditExtensionOfTimes.reject(id, data)
+  //     if (companyAuditExtensionOfTime.value?.id === id) {
+  //       companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(response)
+  //     }
+  //     return response
+  //   } catch (err) {
+  //     error.value = err
+  //     throw err
+  //   } finally {
+  //     isLoading.value = false
+  //   }
+  // }
 
   return {
     companyAuditExtensionOfTimes,
@@ -113,9 +129,10 @@ export const useCompanyAuditExtensionOfTimeStore = defineStore("companyAuditExte
     error,
     ...crudActions,
     fetchByCompany,
-    submit,
+    fetchByFinancialPeriodId,
+    submitted,
     pay,
-    approve,
-    reject
+    // approve,
+    // reject
   }
 })

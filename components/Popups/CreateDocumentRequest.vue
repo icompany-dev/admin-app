@@ -5,8 +5,8 @@
       v-bind="controller.popupProps"
     >
       <template #content>
+        <div class="action">{{ controller.companyLabel }}</div>
         <div class="form-group">
-          <label>{{ controller.companyLabel }}</label>
           <SearchableDropdown
             :options="controller.companyOptions"
             :selected-item-name="controller.selectedCompanyName"
@@ -77,13 +77,15 @@
             </table>
           </div>
         </Transition>
-        <div class="form-check">
-          <input
-            type="checkbox"
-            class="form-check-input"
-            v-model="controller.isRequestCtc.value"
-          />
-          <span>{{ controller.requestCtcLabel }}</span>
+        <div class="checkbox-options">
+          <div class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              v-model="controller.isRequestCtc.value"
+            />
+            <span>{{ controller.requestCtcLabel }}</span>
+          </div>
         </div>
       </template>
       <template #actionButtons>

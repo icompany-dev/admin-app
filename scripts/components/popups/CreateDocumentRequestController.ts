@@ -36,7 +36,7 @@ export class CreateDocumentRequestController extends BasePopupController {
   isDragEnter: Ref<boolean> = ref<boolean>(false)
   isFetchingCompanies: Ref<boolean> = ref<boolean>(false)
 
-  maxSize: number = 2 * 1024 * 1024
+  maxSize: number = 10 * 1024 * 1024
 
   constructor(props: PropsCreateNewDocumentRequest, emitEvents: any) {
     super(emitEvents)
@@ -116,9 +116,12 @@ export class CreateDocumentRequestController extends BasePopupController {
 
   postFileSelection(): void {
     try {
-      if (!this.areAllBelow2MB) {
+      if (!this.areAllBelow10MB) {
         let error = new Error()
         error.setForFileTooBig()
+        error.message = this.language.isMalay()
+          ? "Saiz fail mesti kurang dari 10MB."
+          : "File size must be less than 10MB."
         throw error
       }
 
@@ -162,7 +165,7 @@ export class CreateDocumentRequestController extends BasePopupController {
     try {
       this.isSubmitting.value = true
 
-      if (!this.areAllBelow2MB) {
+      if (!this.areAllBelow10MB) {
         let error = new Error()
         error.setForFileTooBig()
         throw error
@@ -313,7 +316,7 @@ export class CreateDocumentRequestController extends BasePopupController {
   }
 
   //getters
-  get areAllBelow2MB(): boolean {
+  get areAllBelow10MB(): boolean {
     return this.files.value.every((f: File) => {
       return f.size <= this.maxSize
     })
@@ -380,7 +383,7 @@ export class CreateDocumentRequestController extends BasePopupController {
   }
 
   get anyFileAdded(): boolean {
-    return this.files.value.length > 0
+    return this.uploadedFiles.value.length > 0
   }
 
   get isProceedDisabled(): boolean {
@@ -429,11 +432,11 @@ export class CreateDocumentRequestController extends BasePopupController {
         return true
       })
       .map((c: Company) => {
-        return new SelectOption(c.id, c.id, c.getFullName())
+        return new SelectOption(c.id, c.id, c.name)
       })
   }
 
   get companyLabel(): string {
-    return this.language.isMalay() ? "Syarikat" : "Company"
+    return this.language.isMalay() ? "Pilih Syarikat:" : "Select a Company:"
   }
 }
