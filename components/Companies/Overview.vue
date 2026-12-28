@@ -801,6 +801,7 @@
     <ResignAsDirector
       ref="resignAsDirectorRef"
       v-bind="controller.resignAsDirectorProps"
+      @sendEmail="emit('sendEmail', $event)"
     />
   </div>
 </template>

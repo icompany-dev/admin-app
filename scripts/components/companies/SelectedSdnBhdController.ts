@@ -94,6 +94,8 @@ export class SelectedSdnBhdController {
   servicePricingForPage: Ref<ServicePricing> = ref<ServicePricing>(new ServicePricing())
   searchTextForServicePricingPage: Ref<string> = ref<string>("")
 
+  emailRecipients: Ref<string[]> = ref<string[]>([])
+
   constructor(companyId: string, emitEvents: any) {
     this.emitEvents = emitEvents
 
@@ -695,6 +697,7 @@ export class SelectedSdnBhdController {
     this.isSendingStrikingOffEmail.value = false
     this.isSendingSubscriptionEmail.value = false
     this.isSendingSubscriptionEmailBm.value = false
+    this.emailRecipients.value = []
   }
 
   onManageSubscriptionClicked(): void {
@@ -707,6 +710,14 @@ export class SelectedSdnBhdController {
 
   onSubscriptionUpdated(subscription: CompanySubscription): void {
     this.company.value.subscription = new CompanySubscription(subscription)
+  }
+
+  onSendEmailWithRecipient(recipients: string[]): void {
+    this.emailRecipients.value = recipients
+
+    if (this.sendEmailRef) {
+      this.sendEmailRef.show()
+    }
   }
 
   get companyName(): string {
@@ -1025,6 +1036,7 @@ export class SelectedSdnBhdController {
       props.content = this.subscriptionPaymentBmContent
     }
 
+    props.recipients = this.emailRecipients.value
     props.directorEmails = this.directorEmails.value
     props.shareholderEmails = this.shareholderEmails.value
 

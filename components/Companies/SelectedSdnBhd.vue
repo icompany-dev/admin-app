@@ -311,7 +311,10 @@
             class="application-contents"
             v-if="controller.isOverview.value"
           >
-            <Overview :company-id="controller.companyId.value" />
+            <Overview
+              :company-id="controller.companyId.value"
+              @sendEmail="controller.onSendEmailWithRecipient($event)"
+            />
           </div>
           <div
             class="application-contents"

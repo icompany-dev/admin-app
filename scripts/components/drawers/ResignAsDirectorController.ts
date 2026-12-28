@@ -16,6 +16,7 @@ export class ResignAsDirectorController extends BaseDrawerController {
   signatureGroups: Ref<SignatureGroup[]> = ref<SignatureGroup[]>([])
 
   includeSignature: Ref<boolean> = ref<boolean>(false)
+  isNotifyViaEmail: Ref<boolean> = ref<boolean>(false)
   documentDate: Ref<string> = ref<string>("")
 
   isUpdating: Ref<boolean> = ref<boolean>(false)
@@ -60,6 +61,9 @@ export class ResignAsDirectorController extends BaseDrawerController {
   resetValues(): void {
     this.director.value = new Director()
     this.isDocumentEnlarged.value = false
+    this.isUpdating.value = false
+    this.isNotifyViaEmail.value = false
+    this.includeSignature.value = false
   }
 
   async fetchSignatures(): Promise<void> {
@@ -128,7 +132,19 @@ export class ResignAsDirectorController extends BaseDrawerController {
     this.containerStyle.value = this.documentContainerStyle
   }
 
-  async onProceedClicked(): Promise<void> {}
+  async onProceedClicked(): Promise<void> {
+    if (this.isUpdating.value) {
+      return
+    }
+
+    // this.isUpdating.value = true
+
+    if (this.isNotifyViaEmail.value) {
+      this.emitEvents("sendEmail", [this.director.value.email])
+    }
+
+    this.hide()
+  }
 
   get drawerTitle(): string {
     return this.language.isMalay() ? `Letak Jawatan sebagai Pengarah` : `Resignation as Director`
@@ -189,6 +205,10 @@ export class ResignAsDirectorController extends BaseDrawerController {
 
   get documentDateLabel(): string {
     return this.language.isMalay() ? "Tarikh Notis" : "Notice Date"
+  }
+
+  get notifyViaEmailCompleted(): string {
+    return this.language.isMalay() ? "Maklumkan melalui Emel" : "Notify via Email on Complete"
   }
 
   get canProceed(): boolean {

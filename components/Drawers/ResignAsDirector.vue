@@ -107,6 +107,23 @@
                             />
                           </td>
                         </tr>
+                        <tr>
+                          <td colspan="3">
+                            <div class="form-check">
+                              <input
+                                type="checkbox"
+                                class="form-check-input"
+                                v-model="controller.isNotifyViaEmail.value"
+                              />
+                              <div
+                                class="label"
+                                :class="{ selected: controller.isNotifyViaEmail.value }"
+                              >
+                                {{ controller.notifyViaEmailCompleted }}
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>

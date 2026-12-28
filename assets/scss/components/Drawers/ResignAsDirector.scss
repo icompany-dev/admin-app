@@ -43,14 +43,14 @@
                   justify-content: flex-start;
                   align-items: center;
                   gap: 40px;
+                }
 
-                  .label {
-                    font-size: 14px;
-                    transition: all 0.7s ease;
+                .label {
+                  font-size: 14px;
+                  transition: all 0.7s ease;
 
-                    &.selected {
-                      font-weight: 600;
-                    }
+                  &.selected {
+                    font-weight: 600;
                   }
                 }
 
