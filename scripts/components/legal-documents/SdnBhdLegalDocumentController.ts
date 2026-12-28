@@ -26,6 +26,8 @@ export abstract class SdnBhdLegalDocumentController {
   locationId: Ref<string> = ref<string>("")
   isShowAddressOptions: Ref<boolean> = ref<boolean>(false)
 
+  isGeneratingPdf: Ref<boolean> = ref<boolean>(false)
+
   constructor(legalDocumentName: string, companyId: string, paperOrientation: PaperOrientation) {
     this.paperOrientation = paperOrientation
     this.setLegalDocumentName(legalDocumentName)
@@ -125,8 +127,12 @@ export abstract class SdnBhdLegalDocumentController {
       return []
     }
 
+    this.isGeneratingPdf.value = true
+
     await nextTick()
     let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    this.isGeneratingPdf.value = false
 
     return pdfPages
   }

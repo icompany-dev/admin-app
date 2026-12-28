@@ -1,14 +1,19 @@
 import type { PropsResignAsDirector } from "~/scripts/props/PropsResignAsDirector"
 import { BaseDrawerController } from "./BaseDrawerController"
 import { Director } from "~/scripts/models/Director"
-import { SignatureGroup } from "~/scripts/models/SignatureGroup"
+import { SignatureGroup, SignatureGroupTarget } from "~/scripts/models/SignatureGroup"
 import { StringUtil } from "~/scripts/utils/String"
 import { Error } from "~/scripts/library/Error"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { SignatureItem } from "~/scripts/types/SignatureItem"
 import { DocumentScaler } from "~/scripts/library/DocumentScaler"
-import { PaperOrientation } from "~/scripts/constants/Paper"
+import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 import { Toast } from "~/scripts/library/Toast"
+import { CompanyDirectorResignation } from "~/scripts/models/CompanyDirectorResignation"
+import { CompanyConstants } from "~/scripts/constants/Company"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
+import { File as UploadedFile } from "~/scripts/models/File"
+import { Form } from "~/scripts/models/Form"
 
 export class ResignAsDirectorController extends BaseDrawerController {
   companyId: Ref<string> = ref<string>("")
@@ -65,6 +70,13 @@ export class ResignAsDirectorController extends BaseDrawerController {
     this.isUpdating.value = false
     this.isNotifyViaEmail.value = false
     this.includeSignature.value = false
+    this.documentDate.value = ""
+
+    if (this.noticeRef) {
+      let signatureItem = this.includeSignature.value ? this.signatureItem : this.emptySignatureItem
+      this.noticeRef.overrideSignatureItem(signatureItem)
+      this.noticeRef.overrideDocumentDate(this.documentDate.value)
+    }
   }
 
   async fetchSignatures(): Promise<void> {
@@ -133,8 +145,54 @@ export class ResignAsDirectorController extends BaseDrawerController {
     this.containerStyle.value = this.documentContainerStyle
   }
 
+  async onGenerateLetter(applicationId: string): Promise<void> {
+    if (!this.noticeRef) {
+      return
+    }
+
+    let pdfPages = await this.noticeRef.getPdfPages()
+
+    if (pdfPages.length <= 0) {
+      return
+    }
+
+    let filename = `Letter of Resignation - ${this.director.value.name.toUpperCase()}.pdf`
+    let blob = await PdfPaperUtil.getPdfBlob(pdfPages, 19, filename, PaperSize.A4, PaperOrientation.Portrait)
+
+    let file = new File([blob], filename, { type: "application/pdf" })
+    let uploadedFile = new UploadedFile()
+    uploadedFile.name = filename
+    await uploadedFile.uploadFile(file, useFileStore())
+
+    let dayjs = useDayjs()
+    let form = new Form()
+    form.companyId = this.companyId.value
+    form.documentDate = dayjs(this.documentDate.value).format("YYYY-MM-DD")
+    form.fileId = uploadedFile.id
+    form.type = "business_detail"
+    form.formTypeId = "49563f7f-ab5e-11f1-a76b-42010a8c0003"
+    form.applicationTargetType = CompanyConstants.TARGET_DIRECTOR_RESIGNATION
+    form.applicationTargetId = applicationId
+    await form.create(useFormStore())
+
+    let response = await fetch(form.file?.url ?? "")
+    if (!response.ok) {
+      return
+    }
+
+    let pdfBlob = await response.blob()
+    const blobUrl = window.URL.createObjectURL(pdfBlob)
+    const link = document.createElement("a")
+    link.href = blobUrl
+    link.setAttribute("download", file.name)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(blobUrl)
+  }
+
   async onProceedClicked(): Promise<void> {
-    if (this.isUpdating.value) {
+    if (this.isUpdating.value || !this.noticeRef) {
       return
     }
 
@@ -142,19 +200,40 @@ export class ResignAsDirectorController extends BaseDrawerController {
 
     try {
       // 1. add new application for resignation of director
+      let application = this.noticeRef.getData()
+      await application.create(useCompanyDirectorResignationStore())
 
       // 2. Add signature
+      if (this.includeSignature.value && this.signatureGroup !== null) {
+        let newSignatureGroup = new SignatureGroup(this.signatureGroup)
+        newSignatureGroup.id = ""
+        newSignatureGroup.target = new SignatureGroupTarget(
+          application.id,
+          CompanyConstants.TARGET_DIRECTOR_RESIGNATION
+        )
+        await newSignatureGroup.createWithExisting(useSignatureStore())
+      }
+
+      // 2.a Generate Letter
+      await this.onGenerateLetter(application.id)
 
       // 3. complete the service without the notification
+      let repository = useCompanyStore()
+      await repository.postService(CompanyConstants.TARGET_DIRECTOR_RESIGNATION, application.id, false)
 
       if (this.isNotifyViaEmail.value) {
         this.emitEvents("sendEmail", [this.director.value.email])
       }
 
+      this.emitEvents("removed")
+
       let toastTitle = this.language.isMalay()
         ? "Pengarah telah dikeluarkan dari Badan Pengarah."
         : "The Director is removed from the Board of Directors."
-      let toast = new Toast(toastTitle, "")
+      let toastMessage = this.language.isMalay()
+        ? "Surat Perletakan Jawatan telah dijana dan disimpan di dalam Dokumen Syarikat."
+        : "The Letter of Resignation is generated and stored in the Company Documents."
+      let toast = new Toast(toastTitle, toastMessage)
       toast.success()
 
       this.hide()

@@ -196,7 +196,7 @@ export class NoticeOfResignationController extends SdnBhdLegalDocumentController
   }
 
   isDocumentEditable(): boolean {
-    if (this.isInPreviewMode.value) {
+    if (this.isInPreviewMode.value || this.isGeneratingPdf.value) {
       return false
     }
 

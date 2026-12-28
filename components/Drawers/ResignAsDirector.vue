@@ -165,7 +165,7 @@
 
   const props = defineProps<IPropsResignAsDirector>()
 
-  const emit = defineEmits(["completed", "sendEmail"])
+  const emit = defineEmits(["removed", "sendEmail"])
 
   const noticeRef = ref(null)
   const documentContainerRef = ref(null)
