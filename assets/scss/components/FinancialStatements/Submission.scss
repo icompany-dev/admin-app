@@ -2,4 +2,71 @@
   .hidden {
     display: none;
   }
+
+  .actions-button-options {
+    position: relative;
+
+    .btn {
+      width: fit-content;
+      min-width: 120px;
+    }
+
+    .btn-pill {
+      &.selected {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        .label {
+          width: calc(100% - 20px);
+          display: inline-block;
+          text-align: center;
+        }
+
+        .fa-caret-down {
+          cursor: pointer;
+          transition: all 0.7s ease;
+
+          &.rotate {
+            transform: rotate(-180deg);
+          }
+        }
+      }
+    }
+
+    .options {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      transform: scaleY(0);
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.7s ease;
+      transform-origin: top center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+
+      &.show {
+        opacity: 1;
+        transform: scaleY(1);
+        max-height: fit-content;
+      }
+
+      .btn-submit {
+        &.invert {
+          background-color: var(--bs-white);
+
+          &:hover {
+            background-color: var(--btn-submit-bg-color);
+            color: var(--btn-submit-color);
+          }
+        }
+      }
+    }
+  }
 }

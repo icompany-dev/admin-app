@@ -64,6 +64,10 @@ export class SubmissionController {
 
   emitEvents: any | null = null
 
+  isShowEmailOptions: Ref<boolean> = ref<boolean>(false)
+  isShowStatusOptions: Ref<boolean> = ref<boolean>(false)
+  isShowDocumentUploadOptions: Ref<boolean> = ref<boolean>(false)
+
   time = useLocalTime()
   language = useLanguage()
 
@@ -553,7 +557,15 @@ export class SubmissionController {
     }
   }
 
-  async onUploadXBRLFile(event: Event): Promise<void> {
+  onUploadXBRLFile(): void {
+    if (!this.xbrlFileInputRef) {
+      return
+    }
+
+    this.xbrlFileInputRef.click()
+  }
+
+  async onUploadedXBRLFile(event: Event): Promise<void> {
     const eventFileInput = event.target as HTMLInputElement
     if (!eventFileInput.files || eventFileInput.files.length <= 0) {
       this.isUploadingXBRLFile.value = false
@@ -635,6 +647,24 @@ export class SubmissionController {
     } finally {
       this.isUpdatingStatus.value = false
     }
+  }
+
+  onEmailOptionsClicked(): void {
+    this.isShowEmailOptions.value = true
+    this.isShowStatusOptions.value = false
+    this.isShowDocumentUploadOptions.value = false
+  }
+
+  onStatusOptionsClicked(): void {
+    this.isShowEmailOptions.value = false
+    this.isShowStatusOptions.value = true
+    this.isShowDocumentUploadOptions.value = false
+  }
+
+  onDocumentUploadOptionsClicked(): void {
+    this.isShowEmailOptions.value = false
+    this.isShowStatusOptions.value = false
+    this.isShowDocumentUploadOptions.value = true
   }
 
   get startDate(): string {
@@ -981,5 +1011,17 @@ export class SubmissionController {
 
   get canApplyForEOT(): boolean {
     return !this.isArchivedData && !this.isLodgedWithSSM && !this.hasEot
+  }
+
+  get isEmailOptionsLoading(): boolean {
+    return false
+  }
+
+  get isStatusOptionsLoading(): boolean {
+    return false
+  }
+
+  get isDocumentUploadOptionsLoading(): boolean {
+    return this.isUploadingXBRLFile.value || this.isUploadingFinancialStatement.value
   }
 }
