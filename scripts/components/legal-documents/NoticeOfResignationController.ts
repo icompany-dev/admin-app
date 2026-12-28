@@ -34,6 +34,8 @@ export class NoticeOfResignationController extends SdnBhdLegalDocumentController
 
   emitEvents: any | null = null
 
+  documentDate: Ref<string> = ref<string>("")
+
   constructor(
     companyId: string,
     directorId: string,
@@ -165,6 +167,10 @@ export class NoticeOfResignationController extends SdnBhdLegalDocumentController
   }
 
   hasDocumentDate(): boolean {
+    if (!StringUtil.isNullOrEmpty(this.documentDate.value)) {
+      return true
+    }
+
     let signatureGroup = this.application.value.signatureGroups.find((sg: SignatureGroup) => {
       return sg.group?.target === "director" && sg.group?.id === this.directorId.value
     })
@@ -190,11 +196,20 @@ export class NoticeOfResignationController extends SdnBhdLegalDocumentController
   }
 
   isDocumentEditable(): boolean {
-    if (this.isInPreviewMode.value) {
+    if (this.isInPreviewMode.value || this.isGeneratingPdf.value) {
       return false
     }
 
     return this.application.value.signatureGroups.length <= 0
+  }
+
+  // Manual overrides
+  overrideSignatureItem(signatureItem: SignatureItem): void {
+    this.signatureItem.value = signatureItem
+  }
+
+  overrideDocumentDate(documentDate: string): void {
+    this.documentDate.value = documentDate
   }
 
   // copywritings
@@ -203,6 +218,10 @@ export class NoticeOfResignationController extends SdnBhdLegalDocumentController
   }
 
   dateOfSubmission(): string {
+    if (!StringUtil.isNullOrEmpty(this.documentDate.value)) {
+      return this.time.formatDateOnlyFull(this.documentDate.value)
+    }
+
     let signatureOfResigningDirector = this.application.value.signatureGroups.find((sg: SignatureGroup) => {
       return sg.group?.target === "director" && sg.group?.id === this.directorId.value
     })

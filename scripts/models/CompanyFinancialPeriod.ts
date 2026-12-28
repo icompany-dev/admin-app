@@ -14,6 +14,8 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
   statementPreparationMethod: string | null = null
   financialStatementId: string | null = null
   financialStatement: File | null = null
+  xbrlFinancialStatementId: string | null = null
+  xbrlFinancialStatement: File | null = null
   isRecommendedAudited: boolean | null = null
   auditRecommendation: string | null = null
   isSubmittingAudited: boolean | null = null
@@ -45,6 +47,8 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
     this.statementPreparationMethod = data.statement_preparation_method
     this.financialStatementId = data.financial_statement_id
     this.financialStatement = data.financial_statement ? new File(data.financial_statement) : null
+    this.xbrlFinancialStatementId = data.xbrl_financial_statement_id
+    this.xbrlFinancialStatement = data.xbrl_financial_statement ? new File(data.xbrl_financial_statement) : null
     this.isRecommendedAudited = data.is_recommended_audited
     this.auditRecommendation = data.audit_recommendation
     this.isSubmittingAudited = data.is_submitting_audited === 1 ? true : false
@@ -65,6 +69,8 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
     this.statementPreparationMethod = data.statementPreparationMethod
     this.financialStatementId = data.financialStatementId
     this.financialStatement = data.financialStatement ? new File(data.financialStatement) : null
+    this.xbrlFinancialStatementId = data.xbrlFinancialStatementId
+    this.xbrlFinancialStatement = data.xbrlFinancialStatement ? new File(data.xbrlFinancialStatement) : null
     this.isRecommendedAudited = data.isRecommendedAudited
     this.auditRecommendation = data.auditRecommendation
     this.isSubmittingAudited = data.isSubmittingAudited
@@ -83,6 +89,7 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
       status: this.status,
       financial_statement_status: this.financialStatementStatus,
       financial_statement_id: this.financialStatementId,
+      xbrl_financial_statement_id: this.xbrlFinancialStatementId,
     }
   }
 

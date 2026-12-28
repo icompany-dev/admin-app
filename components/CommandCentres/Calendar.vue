@@ -296,6 +296,17 @@
             >
               {{ controller.detailLabels.paid }} {{ controller.activeFinancialPeriodDetail.value.paidAt }}
             </span>
+
+            <span
+              v-if="controller.activeFinancialPeriodDetail.value.hasEot"
+              class="status-badge status-badge--eot"
+            >
+              {{
+                controller.activeFinancialPeriodDetail.value.isEotDate
+                  ? controller.financialPeriodDetailLabels.eotDate
+                  : controller.financialPeriodDetailLabels.hasEot
+              }}
+            </span>
           </div>
 
           <dl class="detail-list">
@@ -371,7 +382,13 @@
               class="detail-row"
             >
               <dt>{{ controller.financialPeriodDetailLabels.circulateDeadline }}</dt>
-              <dd>{{ controller.activeFinancialPeriodDetail.value.circulateDeadline }}</dd>
+              <dd
+                :class="{
+                  'is-superseded': controller.activeFinancialPeriodDetail.value.eot?.hasCirculationEot,
+                }"
+              >
+                {{ controller.activeFinancialPeriodDetail.value.circulateDeadline }}
+              </dd>
             </div>
 
             <div
@@ -379,8 +396,69 @@
               class="detail-row"
             >
               <dt>{{ controller.financialPeriodDetailLabels.lastDateToLodge }}</dt>
-              <dd class="deadline-text">{{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}</dd>
+              <dd
+                class="deadline-text"
+                :class="{
+                  'is-superseded': controller.activeFinancialPeriodDetail.value.eot?.hasLodgementEot,
+                }"
+              >
+                {{ controller.activeFinancialPeriodDetail.value.lastDateToLodge }}
+              </dd>
             </div>
+
+            <template
+              v-if="
+                controller.activeFinancialPeriodDetail.value.hasEot && controller.activeFinancialPeriodDetail.value.eot
+              "
+            >
+              <div class="detail-row detail-row--eot-header">
+                <dt>{{ controller.financialPeriodDetailLabels.eotSectionTitle }}</dt>
+                <dd v-if="controller.activeFinancialPeriodDetail.value.eot.status">
+                  <!-- <span class="lodgement-badge">
+                    {{ controller.activeFinancialPeriodDetail.value.eot.status }}
+                  </span> -->
+                </dd>
+              </div>
+
+              <!-- Circulate Due (EOT) -->
+              <div
+                v-if="
+                  controller.activeFinancialPeriodDetail.value.eot.proposedExtensionOfTimeDueDate &&
+                  !controller.activeFinancialPeriodDetail.value.eot.isLodgementOnlyEot
+                "
+                class="detail-row detail-row--sub"
+              >
+                <dt>{{ controller.financialPeriodDetailLabels.eotCirculationDue }}</dt>
+                <dd>
+                  {{ controller.activeFinancialPeriodDetail.value.eot.proposedExtensionOfTimeDueDate }}
+                  <span class="eot-period">
+                    ({{ controller.activeFinancialPeriodDetail.value.eot.proposedExtensionOfTimePeriodLabel }})
+                  </span>
+                </dd>
+              </div>
+
+              <!-- Lodge Due (EOT) -->
+              <div
+                v-if="controller.activeFinancialPeriodDetail.value.eot.proposedLodgmentDueDate"
+                class="detail-row detail-row--sub"
+              >
+                <dt>{{ controller.financialPeriodDetailLabels.eotLodgmentDue }}</dt>
+                <dd class="deadline-text">
+                  {{ controller.activeFinancialPeriodDetail.value.eot.proposedLodgmentDueDate }}
+                  <span class="eot-period">
+                    ({{ controller.activeFinancialPeriodDetail.value.eot.proposedLodgmentPeriodLabel }})
+                  </span>
+                </dd>
+              </div>
+
+              <div
+                v-if="controller.activeFinancialPeriodDetail.value.eot.reasons"
+                class="detail-row detail-row--sub detail-row--reason"
+              >
+                <dt>{{ controller.financialPeriodDetailLabels.eotReason }}</dt>
+                <dd>{{ controller.activeFinancialPeriodDetail.value.eot.reasons }}</dd>
+              </div>
+            </template>
             <!-- <template v-if="controller.activeFinancialPeriodDetail.value.isFirst">
               <div
                 v-if="controller.activeFinancialPeriodDetail.value.fyeClassificationLabel"

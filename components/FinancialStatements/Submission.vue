@@ -88,6 +88,37 @@
         <span class="detail-label"><b>Payment:</b></span>
         <span class="detail-content">{{ controller.lodgementPaymentStatus }}</span>
       </span>
+      <span class="detail">
+        <span class="detail-label"><b>XBRL Package:</b></span>
+        <span class="detail-content">
+          <template v-if="!controller.hasUploadedXBRLPackage">
+            {{ controller.xbrlPackageName }}
+          </template>
+          <template v-if="controller.hasUploadedXBRLPackage">
+            <span
+              class="action-clickable"
+              @click="controller.onDownloadXBRLPackage()"
+            >
+              <i
+                class="fa-regular"
+                :class="controller.isDownloadingXBRLFile.value ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-down'"
+              />
+              &nbsp;
+              {{ controller.xbrlPackageName }}
+            </span>
+            &nbsp; &nbsp;
+            <span
+              class="action-clickable remove"
+              @click="controller.onRemoveXBRLPackage()"
+            >
+              <i
+                class="fa-regular"
+                :class="controller.isRemovingXBRLFile.value ? 'fa-spinner fa-spin' : 'fa-trash-alt'"
+              />
+            </span>
+          </template>
+        </span>
+      </span>
       <div class="action-buttons">
         <button
           class="btn btn-primary"
@@ -100,47 +131,115 @@
           />
           View Documents
         </button>
-        <button
-          class="btn btn-primary"
-          @click="emit('sendReminder')"
+        <div
+          class="actions-button-options"
+          :class="{ active: controller.isShowEmailOptions.value }"
+          @click="controller.onEmailOptionsClicked()"
         >
-          <i class="fa-regular fa-envelope" />
-          Send Reminder
-        </button>
-        <button
-          v-if="controller.canApplyForEOT"
-          class="btn btn-primary"
-          @click="emit('applyEot')"
+          <div
+            class="btn btn-primary selected"
+            :class="{ 'is-loading': controller.isEmailOptionsLoading, invert: controller.isShowEmailOptions.value }"
+          >
+            <span class="label">Notify</span>
+            <i
+              class="fa-solid fa-caret-down"
+              :class="{ rotate: controller.isShowEmailOptions.value }"
+            ></i>
+          </div>
+          <div
+            class="options"
+            :class="{ show: controller.isShowEmailOptions.value }"
+          >
+            <button
+              class="btn btn-primary"
+              @click="controller.onSendReminderClicked()"
+            >
+              Send Reminder
+            </button>
+            <button
+              class="btn btn-primary"
+              @click="controller.onNotifyLodgedClicked()"
+            >
+              Notify Lodged
+            </button>
+          </div>
+        </div>
+        <div
+          class="actions-button-options"
+          :class="{ active: controller.isShowStatusOptions.value }"
+          @click="controller.onStatusOptionsClicked()"
         >
-          <i class="fa-regular fa-clock" />
-          Apply EOT
-        </button>
-        <button
-          v-if="!controller.isLodgedWithSSM"
-          class="btn btn-primary"
-          :class="{ 'is-loading': controller.isUpdatingStatus.value }"
-          :disabled="controller.isUpdatingStatus.value"
-          @click="controller.updateStatus('lodged')"
+          <div
+            class="btn btn-primary selected"
+            :class="{ 'is-loading': controller.isStatusOptionsLoading, invert: controller.isShowStatusOptions.value }"
+          >
+            <span class="label">Status</span>
+            <i
+              class="fa-solid fa-caret-down"
+              :class="{ rotate: controller.isShowStatusOptions.value }"
+            ></i>
+          </div>
+          <div
+            class="options"
+            :class="{ show: controller.isShowStatusOptions.value }"
+          >
+            <button
+              v-if="!controller.isLodgedWithSSM"
+              class="btn btn-primary"
+              :class="{ 'is-loading': controller.isUpdatingStatus.value }"
+              :disabled="controller.isUpdatingStatus.value"
+              @click="controller.updateStatus('lodged')"
+            >
+              Mark Lodged
+            </button>
+            <button
+              v-if="controller.canApplyForEOT"
+              class="btn btn-primary"
+              @click="controller.onApplyEOTClicked()"
+            >
+              Apply EOT
+            </button>
+          </div>
+        </div>
+        <div
+          class="actions-button-options"
+          :class="{ active: controller.isShowDocumentUploadOptions.value }"
+          @click="controller.onDocumentUploadOptionsClicked()"
         >
-          <i class="fa-regular fa-circle-check" />
-          Mark Lodged
-        </button>
-        <button
-          class="btn btn-primary"
-          @click="emit('notifyLodged')"
-        >
-          <i class="fa-regular fa-envelope" />
-          Notify Lodged
-        </button>
-        <button
-          class="btn btn-primary"
-          :class="{ 'is-loading': controller.isUploadingFinancialStatement.value }"
-          :disabled="controller.isUploadingFinancialStatement.value"
-          @click="controller.onUploadFinancialStatement()"
-        >
-          <i class="fa-regular fa-cloud-arrow-up" />
-          Upload Financial Statement
-        </button>
+          <div
+            class="btn btn-primary selected"
+            :class="{
+              'is-loading': controller.isDocumentUploadOptionsLoading,
+              invert: controller.isShowDocumentUploadOptions.value,
+            }"
+          >
+            <span class="label">Upload</span>
+            <i
+              class="fa-solid fa-caret-down"
+              :class="{ rotate: controller.isShowDocumentUploadOptions.value }"
+            ></i>
+          </div>
+          <div
+            class="options"
+            :class="{ show: controller.isShowDocumentUploadOptions.value }"
+          >
+            <button
+              class="btn btn-primary"
+              :class="{ 'is-loading': controller.isUploadingFinancialStatement.value }"
+              :disabled="controller.isUploadingFinancialStatement.value"
+              @click="controller.onUploadFinancialStatement()"
+            >
+              Financial Statement
+            </button>
+            <button
+              class="btn btn-primary"
+              @click="controller.onUploadXBRLFile()"
+            >
+              XBRL Package
+            </button>
+          </div>
+        </div>
+
         <template v-if="!controller.isPaid">
           <button
             class="btn btn-submit"
@@ -149,6 +248,14 @@
             + Payment Order
           </button>
         </template>
+
+        <input
+          type="file"
+          ref="xbrlFileInputRef"
+          class="hidden"
+          accept=".zip,application/zip,application/x-zip-compressed"
+          @change="controller.onUploadedXBRLFile($event)"
+        />
       </div>
     </div>
     <Transition name="fade">
@@ -330,9 +437,19 @@
 
   const managementAccountRef = ref(null)
   const fileInputRef = ref(null)
+  const xbrlFileInputRef = ref(null)
   const uploadDocumentRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
+
+  const handleOutsideClick = controller.handleMouseClick.bind(controller)
+  onMounted(() => {
+    window.addEventListener("click", handleOutsideClick)
+  })
+
+  onBeforeUnmount(() => {
+    window.removeEventListener("click", handleOutsideClick)
+  })
 
   watch(
     () => props,
@@ -362,6 +479,14 @@
     uploadDocumentRef,
     (newVal) => {
       controller.setUploadDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    xbrlFileInputRef,
+    (newVal) => {
+      controller.setXbrlFileInputRef(newVal)
     },
     { immediate: true }
   )

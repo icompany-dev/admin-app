@@ -1,4 +1,5 @@
 import { Error } from "../library/Error"
+import { StringUtil } from "../utils/String"
 import { File } from "./File"
 
 export class SignatureGroup {
@@ -43,8 +44,10 @@ export class SignatureGroup {
   }
 
   getRequestBody(fileId: string): object {
+    let uploadedFileId = StringUtil.isNullOrEmpty(fileId) && this.signature !== null ? this.signature.id : fileId
+
     return {
-      signature_id: fileId,
+      signature_id: uploadedFileId,
       target: this.target?.target,
       target_id: this.target?.id,
       group: this.group?.target,
@@ -93,7 +96,7 @@ export class SignatureGroup {
       }
       this.convertFromResponse(uploadedSignature)
     } catch (e: any) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }
@@ -120,7 +123,22 @@ export class SignatureGroup {
       }
       this.convertFromResponse(uploadedSignature)
     } catch (e: any) {
-      let error: Error = new Error("", "")
+      let error: Error = new Error()
+      error.setForCUD()
+      throw error
+    }
+  }
+
+  async createWithExisting(signatureRepository: ReturnType<typeof useSignatureStore>): Promise<void> {
+    try {
+      let data = this.getRequestBody("")
+      let uploadedSignature = await signatureRepository.create(data)
+      if (signatureRepository.error) {
+        throw signatureRepository.error
+      }
+      this.convertFromResponse(uploadedSignature)
+    } catch (e: any) {
+      let error: Error = new Error()
       error.setForCUD()
       throw error
     }

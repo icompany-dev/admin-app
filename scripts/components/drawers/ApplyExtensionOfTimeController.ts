@@ -94,7 +94,7 @@ export class ApplyExtensionOfTimeController extends BaseDrawerController {
 
       // NOTE (Bahiyah): We cannot create this until the backend changes the notification method
       this.companyAuditExtensionOfTime.value = new CompanyAuditExtensionOfTime(this.application)
-      // await this.companyAuditExtensionOfTime.value.create(useCompanyAuditExtensionOfTimeStore())
+      await this.companyAuditExtensionOfTime.value.create(useCompanyAuditExtensionOfTimeStore())
 
       let blobContent = await eotXbrlGenerator.generateXBRLPackageBlob()
       // const zipFilename = `EA5B_${this.company.value.registrationNumberNew}_${this.dayjs(this.applicationDate).format("YYYYMMDD")}.zip`
@@ -226,8 +226,8 @@ export class ApplyExtensionOfTimeController extends BaseDrawerController {
   }
 
   get sendPaymentNoticeProps(): PropsSendPaymentNotice {
-    let target = "company" //CompanyConstants.TARGET_AUDIT_EXTENSION_OF_TIME
-    let targetId = this.company.value.id //this.companyAuditExtensionOfTime.value.id
+    let target = CompanyConstants.TARGET_AUDIT_EXTENSION_OF_TIME
+    let targetId = this.companyAuditExtensionOfTime.value.id
 
     let props = new PropsSendPaymentNotice(
       "Company",

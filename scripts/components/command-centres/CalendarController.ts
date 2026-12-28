@@ -37,6 +37,7 @@ import {
   FinancialPeriodCalendarItem,
   FinancialPeriodCalendarItemCompany,
 } from "~/scripts/models/FinancialPeriodCalendar"
+import type { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
@@ -69,9 +70,7 @@ export class CalendarController {
   searchQuery: Ref<string> = ref<string>("")
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
-  financialPeriodCalendar: Ref<FinancialPeriodCalendar> = ref<FinancialPeriodCalendar>(
-    new FinancialPeriodCalendar("", "", [])
-  )
+  financialPeriodCalendar = ref<FinancialPeriodCalendar>(new FinancialPeriodCalendar("", "", []))
 
   isFetchingPaidAnnualReturnRequests: Ref<boolean> = ref<boolean>(false)
   paidAnnualReturnRequests = ref<CompanyAnnualReturnRequest[]>([])
@@ -388,8 +387,32 @@ export class CalendarController {
 
   private deduceFinancialPeriodDates(
     eventType: FinancialPeriodEventType,
-    dateStr: string
+    dateStr: string,
+    company?: FinancialPeriodCalendarItemCompany
   ): { fyeDate: string; circulateDeadline: string; lastDateToLodge: string } {
+    const format = (val: string | null | undefined) =>
+      val && this.dayjs(val).isValid() ? this.dayjs(val).format("YYYY-MM-DD") : null
+
+    const eot = company?.eot ?? null
+    if (eot) {
+      const eotFye = format(eot.financialYearEndDate)
+      const eotCirculate = format(eot.circulationDueDate)
+
+      // Derive missing statutory dates from whichever EOT base date is available
+      const fyeDate =
+        eotFye ?? (eotCirculate ? this.dayjs(eotCirculate).subtract(6, "month").format("YYYY-MM-DD") : null)
+      const circulateDeadline =
+        eotCirculate ?? (eotFye ? this.dayjs(eotFye).add(6, "month").format("YYYY-MM-DD") : null)
+      const lastDateToLodge = circulateDeadline
+        ? this.dayjs(circulateDeadline).add(30, "day").format("YYYY-MM-DD")
+        : null
+
+      if (fyeDate && circulateDeadline && lastDateToLodge) {
+        return { fyeDate, circulateDeadline, lastDateToLodge }
+      }
+    }
+
+    // Standard statutory math (only when there is no EOT record)
     const d = this.dayjs(dateStr)
 
     switch (eventType) {
@@ -415,7 +438,7 @@ export class CalendarController {
       }
       case "lodge_due": {
         const lastDateToLodge = d
-        const circulateDeadline = lastDateToLodge.subtract(30, "day")
+        const circulateDeadline = lastDateToLodge.subtract(1, "month")
         const fyeDate = circulateDeadline.subtract(6, "month")
         return {
           fyeDate: fyeDate.format("YYYY-MM-DD"),
@@ -469,11 +492,16 @@ export class CalendarController {
   private normalizedFinancialPeriodRecords = computed<NormalizedFinancialPeriodEvent[]>(() => {
     const events: NormalizedFinancialPeriodEvent[] = []
 
-    this.financialPeriodCalendar.value.items.forEach((item: FinancialPeriodCalendarItem) => {
+    this.financialPeriodCalendar.value.items.forEach((data: any) => {
+      let item = new FinancialPeriodCalendarItem(data)
       const dateStr = this.dayjs(item.date).format("YYYY-MM-DD")
 
       const pushEvent = (company: FinancialPeriodCalendarItemCompany, eventType: FinancialPeriodEventType) => {
-        const { fyeDate, circulateDeadline, lastDateToLodge } = this.deduceFinancialPeriodDates(eventType, dateStr)
+        const { fyeDate, circulateDeadline, lastDateToLodge } = this.deduceFinancialPeriodDates(
+          eventType,
+          dateStr,
+          company
+        )
         const matchedDoc = this.findMyDataFinancialStatementDoc(company.id, fyeDate, lastDateToLodge)
         const parsedLodgedDate = matchedDoc ? this.parseDocumentDate(matchedDoc.documentDate) : null
         const isLodged = Boolean(matchedDoc)
@@ -492,6 +520,9 @@ export class CalendarController {
           isLodged,
           lodgedOn: parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null,
           paidAt,
+          hasEot: Boolean(company.hasEot),
+          isEotDate: Boolean(company.isEotDate),
+          eot: company.eot ?? null,
         })
       }
 
@@ -627,15 +658,17 @@ export class CalendarController {
         record.company.isFirst
       )
 
+      const eotTag = record.hasEot ? " [EOT]" : ""
+
       events.push({
         id: key,
         groupId: cfg.groupId,
-        title: `${cfg.prefix} ${record.company.name} SDN BHD`,
+        title: `${cfg.prefix} ${record.company.name} SDN BHD${eotTag}`,
         start: record.date,
         allDay: true,
         color: cfg.color,
         contrastColor: cfg.contrastColor,
-        className: `fp-event ${cfg.className}`,
+        className: `fp-event ${cfg.className}${record.hasEot ? " has-eot" : ""}${record.isEotDate ? " is-eot-date" : ""}`,
         extendedProps: {
           mode: "financial_period" as CalendarMode,
           companyId: record.company.id,
@@ -661,6 +694,9 @@ export class CalendarController {
           fyeClassification: firstFyeMeta.fyeClassification,
           fyeClassificationLabel: firstFyeMeta.fyeClassificationLabel,
           monthsFromIncorporation: firstFyeMeta.monthsFromIncorporation,
+          hasEot: record.hasEot,
+          isEotDate: record.isEotDate,
+          eot: record.eot,
         },
       })
     })
@@ -721,6 +757,51 @@ export class CalendarController {
     const formatOrNull = (val: string | null) =>
       val && this.dayjs(val).isValid() ? this.dayjs(val).format("D MMM YYYY") : null
 
+    const rawEot = event.extendedProps.eot as CompanyAuditExtensionOfTime | null
+
+    const toIsoDate = (val: string | null | undefined) =>
+      val && this.dayjs(val).isValid() ? this.dayjs(val).format("YYYY-MM-DD") : null
+    const getExtensionDays = (baseIso: string | null, eotIso: string | null, fallbackDays: number): number => {
+      if (!baseIso || !eotIso) return fallbackDays
+      const diff = this.dayjs(eotIso).startOf("day").diff(this.dayjs(baseIso).startOf("day"), "day")
+      return diff > 0 ? diff : fallbackDays
+    }
+
+    const baseCirculateIso = toIsoDate(rawEot?.circulationDueDate || event.extendedProps.circulateDeadline)
+    const eotCirculateIso = toIsoDate(rawEot?.proposedExtensionOfTimeDueDate)
+    const isLodgementOnlyEot = Boolean(baseCirculateIso && eotCirculateIso && baseCirculateIso === eotCirculateIso)
+
+    const hasCirculationEot = Boolean(rawEot && eotCirculateIso && !isLodgementOnlyEot)
+
+    const baseLodgeIso = toIsoDate(event.extendedProps.lastDateToLodge)
+    const eotLodgeIso = toIsoDate(rawEot?.proposedLodgmentDueDate)
+    const hasLodgementEot = Boolean(rawEot && eotLodgeIso && baseLodgeIso !== eotLodgeIso)
+
+    const circulationExtensionDays = getExtensionDays(
+      baseCirculateIso,
+      eotCirculateIso,
+      rawEot?.proposedExtensionOfTimePeriod ?? 0
+    )
+    const lodgementExtensionDays = getExtensionDays(baseLodgeIso, eotLodgeIso, rawEot?.proposedLodgmentPeriod ?? 0)
+
+    const eotSummary = rawEot
+      ? {
+          id: rawEot.id ?? "",
+          status: (rawEot as any).status ?? null,
+          originalCirculationDueDate: formatOrNull(rawEot.circulationDueDate),
+          proposedExtensionOfTimePeriod: rawEot.proposedExtensionOfTimePeriod,
+          proposedExtensionOfTimePeriodLabel: this.formatEotMonths(circulationExtensionDays),
+          proposedExtensionOfTimeDueDate: formatOrNull(rawEot.proposedExtensionOfTimeDueDate),
+          proposedLodgmentPeriod: rawEot.proposedLodgmentPeriod,
+          proposedLodgmentPeriodLabel: this.formatEotMonths(lodgementExtensionDays),
+          proposedLodgmentDueDate: formatOrNull(rawEot.proposedLodgmentDueDate),
+          reasons: rawEot.reasons || null,
+          isLodgementOnlyEot,
+          hasCirculationEot,
+          hasLodgementEot,
+        }
+      : null
+
     return {
       id: event.extendedProps.companyId,
       companyName: event.extendedProps.companyName,
@@ -741,6 +822,9 @@ export class CalendarController {
       fyeClassification: event.extendedProps.fyeClassification ?? null,
       fyeClassificationLabel: event.extendedProps.fyeClassificationLabel ?? null,
       monthsFromIncorporation: event.extendedProps.monthsFromIncorporation ?? null,
+      hasEot: Boolean(event.extendedProps.hasEot),
+      isEotDate: Boolean(event.extendedProps.isEotDate),
+      eot: eotSummary,
       position: this.getPopoverPosition(jsEvent),
     }
   }
@@ -824,6 +908,13 @@ export class CalendarController {
     const query = this.searchQuery.value.trim().toLowerCase()
     if (!query) return true
     return companyName.toLowerCase().includes(query)
+  }
+
+  private formatEotMonths(days: number): string {
+    const months = Number((days / 30).toFixed(1)) // e.g. 90 -> 3, 45 -> 1.5
+    const isMalay = this.language.isMalay()
+    const unit = isMalay ? "bulan" : months === 1 ? "month" : "months"
+    return `+${months} ${unit}`
   }
 
   get filter(): Filter {
@@ -1018,6 +1109,15 @@ export class CalendarController {
       circulateDeadline: isMalay ? "Tarikh Akhir Edaran" : "Circulate Deadline",
       lastDateToLodge: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Lodge",
       paymentDate: isMalay ? "Status Bayaran" : "Payment Status",
+      eot: isMalay ? "Lanjutan Masa (EOT)" : "Extension of Time (EOT)",
+      hasEot: isMalay ? "Ada EOT" : "Has EOT",
+      eotDate: isMalay ? "Tarikh EOT" : "EOT Date",
+      eotSectionTitle: isMalay ? "Butiran EOT" : "EOT Details",
+      eotCirculationDue: isMalay ? "Edaran (EOT)" : "Circulate Due (EOT)",
+      eotLodgmentDue: isMalay ? "Serah Simpan (EOT)" : "Lodge Due (EOT)",
+      eotOriginalCirculationDue: isMalay ? "Edaran Asal" : "Original Circulate Due",
+      eotDays: isMalay ? "bulan" : "months",
+      eotReason: isMalay ? "Sebab" : "Reason",
     }
   }
 
@@ -1116,7 +1216,7 @@ export class CalendarController {
       ...arci.companiesUnpaid.map((c: AnnualReturnCalendarItemCompany) => c.id),
     ])
 
-    const fpIds = this.financialPeriodCalendar.value.items.flatMap((fpci: FinancialPeriodCalendarItem) => [
+    const fpIds = this.financialPeriodCalendar.value.items.flatMap((fpci: any) => [
       ...fpci.fyeEnds.map((c: FinancialPeriodCalendarItemCompany) => c.id),
       ...fpci.circulateDue.map((c: FinancialPeriodCalendarItemCompany) => c.id),
       ...fpci.lodgeDue.map((c: FinancialPeriodCalendarItemCompany) => c.id),

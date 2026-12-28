@@ -6,6 +6,7 @@ import type {
   FyeDateClassification,
 } from "./CalendarTypes"
 import type { FinancialPeriodCalendarItemCompany } from "~/scripts/models/FinancialPeriodCalendar"
+import type { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 
 export interface StatusVisualConfig {
   groupId: string
@@ -144,6 +145,9 @@ export interface FinancialPeriodDetail {
     left: number
     placement: "top" | "bottom"
   }
+  hasEot: boolean
+  isEotDate: boolean
+  eot: FinancialPeriodEotSummary | null
 }
 
 export interface NormalizedFinancialPeriodEvent {
@@ -158,4 +162,23 @@ export interface NormalizedFinancialPeriodEvent {
   isLodged: boolean
   lodgedOn: string | null
   paidAt: string
+  hasEot: boolean
+  isEotDate: boolean
+  eot: CompanyAuditExtensionOfTime | null
+}
+
+export interface FinancialPeriodEotSummary {
+  id: string
+  status: string | null
+  originalCirculationDueDate: string | null
+  proposedExtensionOfTimePeriod: number
+  proposedExtensionOfTimePeriodLabel: string
+  proposedExtensionOfTimeDueDate: string | null
+  proposedLodgmentPeriod: number
+  proposedLodgmentPeriodLabel: string
+  proposedLodgmentDueDate: string | null
+  reasons: string | null
+  isLodgementOnlyEot: boolean
+  hasCirculationEot: boolean
+  hasLodgementEot: boolean
 }
