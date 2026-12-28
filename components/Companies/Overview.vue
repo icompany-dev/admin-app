@@ -726,6 +726,12 @@
               :key="i"
             >
               <UserDetail v-bind="controller.getPropsUserDetail(director)" />
+              <button
+                class="btn btn-danger"
+                @click="controller.onResignAsDirectorClicked(director)"
+              >
+                {{ controller.resignLabel }}
+              </button>
             </li>
           </ol>
         </div>
@@ -792,6 +798,10 @@
       v-bind="controller.addNewShareholderProps"
       @newShareholder="controller.onNewShareholderAdded($event)"
     />
+    <ResignAsDirector
+      ref="resignAsDirectorRef"
+      v-bind="controller.resignAsDirectorProps"
+    />
   </div>
 </template>
 
@@ -804,9 +814,10 @@
   import Branch from "./Branch.vue"
   import ConfirmToDelete from "../Popups/ConfirmToDelete.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
-  import Tags from "../Tags/Tags.vue"
+  import ResignAsDirector from "../Drawers/ResignAsDirector.vue"
   import SendReminder from "../Drawers/SendReminder.vue"
   import Shareholder from "../Users/Shareholder.vue"
+  import Tags from "../Tags/Tags.vue"
   import UserDetail from "../Users/UserDetail.vue"
   import { Pie } from "vue-chartjs"
   import { OverviewController } from "~/scripts/components/companies/OverviewController"
@@ -820,7 +831,7 @@
     },
   })
 
-  const emit = defineEmits([])
+  const emit = defineEmits(["sendEmail"])
 
   const addCompanyAuditorRef = ref(null)
   const businessAddressRef = ref(null)
@@ -828,6 +839,7 @@
   const confirmToDeleteRef = ref(null)
   const sendReminderRef = ref(null)
   const addNewShareholderRef = ref(null)
+  const resignAsDirectorRef = ref(null)
 
   const controller = new OverviewController(props.companyId, emit)
 
@@ -882,6 +894,14 @@
     addNewShareholderRef,
     (newVal) => {
       controller.setAddNewShareholderRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    resignAsDirectorRef,
+    (newVal) => {
+      controller.setResignAsDirectorRef(newVal)
     },
     { immediate: true }
   )
