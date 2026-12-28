@@ -29,6 +29,7 @@ import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
 import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { PropsAddNewShareholder } from "~/scripts/props/PropsAddNewShareholder"
 import { PropsResignAsDirector } from "~/scripts/props/PropsResignAsDirector"
+import { PropsFinancialYearSetup } from "~/scripts/props/PropsFinancialYearEndSetup"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -1532,5 +1533,9 @@ ${detailsOfBO.join("\n")}
 
   get resignLabel(): string {
     return this.language.isMalay() ? "Letak Jawatan" : "Resigned"
+  }
+
+  get financialYearEndSetupProps(): PropsFinancialYearSetup {
+    return new PropsFinancialYearSetup(this.companyId.value, this.company.value, this.companyFinancialPeriods.value)
   }
 }

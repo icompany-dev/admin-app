@@ -520,6 +520,9 @@
             </td>
             <td>:</td>
             <td>
+              <FinancialYearEndSetup v-bind="controller.financialYearEndSetupProps" />
+            </td>
+            <!-- <td>
               <b>First FYE:</b>
               <br />
               {{ controller.firstFYE }}
@@ -623,7 +626,7 @@
               </span>
               <br />
               <br />
-            </td>
+            </td> -->
           </tr>
           <tr>
             <td>Common Seal</td>
@@ -816,6 +819,7 @@
   import Branch from "./Branch.vue"
   import ConfirmToDelete from "../Popups/ConfirmToDelete.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
+  import FinancialYearEndSetup from "./FinancialYearEndSetup.vue"
   import ResignAsDirector from "../Drawers/ResignAsDirector.vue"
   import SendReminder from "../Drawers/SendReminder.vue"
   import Shareholder from "../Users/Shareholder.vue"
