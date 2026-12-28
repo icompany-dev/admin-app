@@ -1,3 +1,5 @@
+import { CompanyAuditExtensionOfTime } from "./CompanyAuditExtensionOfTime"
+
 export class FinancialPeriodCalendar {
   startDate: string = ""
   endDate: string = ""
@@ -101,7 +103,7 @@ export class FinancialPeriodCalendarItemCompany {
   paidAt: string = ""
   statutoryFyeDate: string = ""
   directorFyeDate: string = ""
-  eot: any | null = null
+  eot: CompanyAuditExtensionOfTime | null = null
   hasEot: boolean = false
   isEotDate: boolean = false
 
@@ -125,7 +127,7 @@ export class FinancialPeriodCalendarItemCompany {
     this.paidAt = data.paid_at ?? ""
     this.statutoryFyeDate = data.statutory_fye_date ?? ""
     this.directorFyeDate = data.director_fye_date ?? ""
-    this.eot = data.eot ?? null
+    this.eot = data.eot ? new CompanyAuditExtensionOfTime(data.eot) : null
     this.hasEot = data.has_eot ?? false
     this.isEotDate = data.is_eot_date ?? false
   }
@@ -138,7 +140,7 @@ export class FinancialPeriodCalendarItemCompany {
     this.paidAt = data.paidAt
     this.statutoryFyeDate = data.statutoryFyeDate
     this.directorFyeDate = data.directorFyeDate
-    this.eot = data.eot
+    this.eot = data.eot ? new CompanyAuditExtensionOfTime(data.eot) : null
     this.hasEot = data.hasEot
     this.isEotDate = data.isEotDate
   }

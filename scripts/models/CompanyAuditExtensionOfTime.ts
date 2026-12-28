@@ -48,7 +48,10 @@ export class CompanyAuditExtensionOfTime
     super.convertFromResponse(data)
     this.financialYearEndDate = data.financial_year_end_date ?? ""
     this.circulationDueDate = data.circulation_due_date ?? ""
-    this.proposedExtensionOfTimePeriod = data.proposed_circulation_period ?? 90
+    this.proposedExtensionOfTimePeriod =
+      data.proposed_circulation_period !== null && data.proposed_circulation_period !== undefined
+        ? data.proposed_circulation_period
+        : 90
     this.proposedExtensionOfTimeDueDate = data.proposed_circulation_due_date ?? ""
     this.proposedLodgmentPeriod = data.proposed_lodgment_period ?? 30
     this.proposedLodgmentDueDate = data.proposed_lodgment_due_date ?? ""

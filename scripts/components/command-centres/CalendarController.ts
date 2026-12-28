@@ -37,6 +37,7 @@ import {
   FinancialPeriodCalendarItem,
   FinancialPeriodCalendarItemCompany,
 } from "~/scripts/models/FinancialPeriodCalendar"
+import type { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
@@ -69,9 +70,7 @@ export class CalendarController {
   searchQuery: Ref<string> = ref<string>("")
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
-  financialPeriodCalendar: Ref<FinancialPeriodCalendar> = ref<FinancialPeriodCalendar>(
-    new FinancialPeriodCalendar("", "", [])
-  )
+  financialPeriodCalendar = ref<FinancialPeriodCalendar>(new FinancialPeriodCalendar("", "", []))
 
   isFetchingPaidAnnualReturnRequests: Ref<boolean> = ref<boolean>(false)
   paidAnnualReturnRequests = ref<CompanyAnnualReturnRequest[]>([])
@@ -469,7 +468,8 @@ export class CalendarController {
   private normalizedFinancialPeriodRecords = computed<NormalizedFinancialPeriodEvent[]>(() => {
     const events: NormalizedFinancialPeriodEvent[] = []
 
-    this.financialPeriodCalendar.value.items.forEach((item: FinancialPeriodCalendarItem) => {
+    this.financialPeriodCalendar.value.items.forEach((data: any) => {
+      let item = new FinancialPeriodCalendarItem(data)
       const dateStr = this.dayjs(item.date).format("YYYY-MM-DD")
 
       const pushEvent = (company: FinancialPeriodCalendarItemCompany, eventType: FinancialPeriodEventType) => {
@@ -729,6 +729,31 @@ export class CalendarController {
     const formatOrNull = (val: string | null) =>
       val && this.dayjs(val).isValid() ? this.dayjs(val).format("D MMM YYYY") : null
 
+    const rawEot = event.extendedProps.eot as CompanyAuditExtensionOfTime | null
+
+    const toIsoDate = (val: string | null | undefined) =>
+      val && this.dayjs(val).isValid() ? this.dayjs(val).format("YYYY-MM-DD") : null
+
+    const baseCirculateIso = toIsoDate(rawEot?.circulationDueDate || event.extendedProps.circulateDeadline)
+    const eotCirculateIso = toIsoDate(rawEot?.proposedExtensionOfTimeDueDate)
+    const isLodgementOnlyEot = Boolean(baseCirculateIso && eotCirculateIso && baseCirculateIso === eotCirculateIso)
+
+    const eotSummary = rawEot
+      ? {
+          id: rawEot.id ?? "",
+          status: (rawEot as any).status ?? null,
+          originalCirculationDueDate: formatOrNull(rawEot.circulationDueDate),
+          proposedExtensionOfTimePeriod: rawEot.proposedExtensionOfTimePeriod,
+          proposedExtensionOfTimePeriodLabel: this.formatEotMonths(rawEot.proposedExtensionOfTimePeriod),
+          proposedExtensionOfTimeDueDate: formatOrNull(rawEot.proposedExtensionOfTimeDueDate),
+          proposedLodgmentPeriod: rawEot.proposedLodgmentPeriod,
+          proposedLodgmentPeriodLabel: this.formatEotMonths(rawEot.proposedLodgmentPeriod),
+          proposedLodgmentDueDate: formatOrNull(rawEot.proposedLodgmentDueDate),
+          reasons: rawEot.reasons || null,
+          isLodgementOnlyEot,
+        }
+      : null
+
     return {
       id: event.extendedProps.companyId,
       companyName: event.extendedProps.companyName,
@@ -751,7 +776,7 @@ export class CalendarController {
       monthsFromIncorporation: event.extendedProps.monthsFromIncorporation ?? null,
       hasEot: Boolean(event.extendedProps.hasEot),
       isEotDate: Boolean(event.extendedProps.isEotDate),
-      eot: event.extendedProps.eot ?? null,
+      eot: eotSummary,
       position: this.getPopoverPosition(jsEvent),
     }
   }
@@ -835,6 +860,13 @@ export class CalendarController {
     const query = this.searchQuery.value.trim().toLowerCase()
     if (!query) return true
     return companyName.toLowerCase().includes(query)
+  }
+
+  private formatEotMonths(days: number): string {
+    const months = Number((days / 30).toFixed(1)) // e.g. 90 -> 3, 45 -> 1.5
+    const isMalay = this.language.isMalay()
+    const unit = isMalay ? "bulan" : months === 1 ? "month" : "months"
+    return `+${months} ${unit}`
   }
 
   get filter(): Filter {
@@ -1032,6 +1064,12 @@ export class CalendarController {
       eot: isMalay ? "Lanjutan Masa (EOT)" : "Extension of Time (EOT)",
       hasEot: isMalay ? "Ada EOT" : "Has EOT",
       eotDate: isMalay ? "Tarikh EOT" : "EOT Date",
+      eotSectionTitle: isMalay ? "Butiran EOT" : "EOT Details",
+      eotCirculationDue: isMalay ? "Edaran (EOT)" : "Circulate Due (EOT)",
+      eotLodgmentDue: isMalay ? "Serah Simpan (EOT)" : "Lodge Due (EOT)",
+      eotOriginalCirculationDue: isMalay ? "Edaran Asal" : "Original Circulate Due",
+      eotDays: isMalay ? "bulan" : "months",
+      eotReason: isMalay ? "Sebab" : "Reason",
     }
   }
 
@@ -1130,7 +1168,7 @@ export class CalendarController {
       ...arci.companiesUnpaid.map((c: AnnualReturnCalendarItemCompany) => c.id),
     ])
 
-    const fpIds = this.financialPeriodCalendar.value.items.flatMap((fpci: FinancialPeriodCalendarItem) => [
+    const fpIds = this.financialPeriodCalendar.value.items.flatMap((fpci: any) => [
       ...fpci.fyeEnds.map((c: FinancialPeriodCalendarItemCompany) => c.id),
       ...fpci.circulateDue.map((c: FinancialPeriodCalendarItemCompany) => c.id),
       ...fpci.lodgeDue.map((c: FinancialPeriodCalendarItemCompany) => c.id),
