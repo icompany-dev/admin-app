@@ -15,7 +15,6 @@ import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument
 import { Toast } from "~/scripts/library/Toast"
 import { MyDataDocument } from "~/scripts/models/MyDataDocuments"
 import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementAccountDocument"
-import type { Props } from "nuxt/dist/head/runtime/types"
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 import { StatusConstants } from "~/scripts/constants/Status"
@@ -44,6 +43,10 @@ export class SubmissionController {
   isUploadingManagementAccount: Ref<boolean> = ref<boolean>(false)
   isDownloadingPreparedManagementAccount: Ref<boolean> = ref<boolean>(false)
 
+  isUploadingXBRLFile: Ref<boolean> = ref<boolean>(false)
+  isRemovingXBRLFile: Ref<boolean> = ref<boolean>(false)
+  isDownloadingXBRLFile: Ref<boolean> = ref<boolean>(false)
+
   isUploadingFinancialStatement: Ref<boolean> = ref<boolean>(false)
   isUpdatingStatus: Ref<boolean> = ref<boolean>(false)
 
@@ -57,9 +60,14 @@ export class SubmissionController {
   ufsRef: any | null = null
   managementAccountRef: any | null = null
   fileInputRef: any | null = null
+  xbrlFileInputRef: any | null = null
   uploadDocumentRef: any | null = null
 
   emitEvents: any | null = null
+
+  isShowEmailOptions: Ref<boolean> = ref<boolean>(false)
+  isShowStatusOptions: Ref<boolean> = ref<boolean>(false)
+  isShowDocumentUploadOptions: Ref<boolean> = ref<boolean>(false)
 
   time = useLocalTime()
   language = useLanguage()
@@ -90,6 +98,10 @@ export class SubmissionController {
 
   setFileInputRef(fileInputRef: any): void {
     this.fileInputRef = fileInputRef
+  }
+
+  setXbrlFileInputRef(xbrlFileInputRef: any): void {
+    this.xbrlFileInputRef = xbrlFileInputRef
   }
 
   setManagementAccountRef(managementAccountRef: any): void {
@@ -500,6 +512,8 @@ export class SubmissionController {
   }
 
   onUploadFinancialStatement(): void {
+    this.hideAllOptions()
+
     if (!this.uploadDocumentRef || this.isUploadingFinancialStatement.value) {
       return
     }
@@ -546,14 +560,136 @@ export class SubmissionController {
     }
   }
 
+  onUploadXBRLFile(): void {
+    this.hideAllOptions()
+
+    if (!this.xbrlFileInputRef) {
+      return
+    }
+
+    this.xbrlFileInputRef.click()
+  }
+
+  async onUploadedXBRLFile(event: Event): Promise<void> {
+    this.hideAllOptions()
+    const eventFileInput = event.target as HTMLInputElement
+    if (!eventFileInput.files || eventFileInput.files.length <= 0) {
+      this.isUploadingXBRLFile.value = false
+      return
+    }
+
+    this.isUploadingXBRLFile.value = true
+
+    try {
+      let files = Array.from(eventFileInput.files)
+      if (files.length <= 0) {
+        this.isUploadingXBRLFile.value = false
+        return
+      }
+
+      let file = files[0]
+
+      let uploadedFile = new UploadedFile()
+      uploadedFile.name = file.name
+
+      let promises = [uploadedFile.uploadFile(file, useFileStore())]
+
+      if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        promises.push(this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore()))
+      }
+
+      await Promise.all(promises)
+
+      this.companyFinancialPeriod.value.xbrlFinancialStatementId = uploadedFile.id
+      await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+      this.companyFinancialPeriod.value.xbrlFinancialStatement = new UploadedFile(uploadedFile)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUploadingXBRLFile.value = false
+    }
+  }
+
+  async onDownloadXBRLPackage(): Promise<void> {
+    if (this.isDownloadingXBRLFile.value || StringUtil.isNullOrEmpty(this.xbrlPackageUrl)) {
+      return
+    }
+
+    this.isDownloadingXBRLFile.value = true
+    try {
+      let response = await fetch(this.xbrlPackageUrl)
+      if (!response.ok) {
+        throw response.status
+      }
+
+      let blob = await response.blob()
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = blobUrl
+      link.setAttribute("download", this.xbrlPackageName)
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingXBRLFile.value = false
+    }
+  }
+
+  async onRemoveXBRLPackage(): Promise<void> {
+    if (this.isRemovingXBRLFile.value || !this.hasUploadedXBRLPackage) {
+      return
+    }
+
+    this.isRemovingXBRLFile.value = true
+
+    try {
+      this.companyFinancialPeriod.value.xbrlFinancialStatement = null
+      this.companyFinancialPeriod.value.xbrlFinancialStatementId = null
+
+      await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+
+      let toastTitle = this.language.isMalay() ? "Pakej XBRL telah dibuang." : "The XBRL package is removed."
+      let toast = new Toast(toastTitle, "")
+      toast.success()
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isRemovingXBRLFile.value = false
+    }
+  }
+
   async updateStatus(status: string): Promise<void> {
+    this.hideAllOptions()
     if (this.isUpdatingStatus.value) {
       return
     }
 
     this.isUpdatingStatus.value = true
     try {
-      this.companyFinancialPeriod.value.status = status
       if (status === "lodged") {
         this.companyFinancialPeriod.value.financialStatementStatus = status
       }
@@ -582,6 +718,63 @@ export class SubmissionController {
     } finally {
       this.isUpdatingStatus.value = false
     }
+  }
+
+  onEmailOptionsClicked(): void {
+    this.isShowEmailOptions.value = !this.isShowEmailOptions.value
+    this.isShowStatusOptions.value = false
+    this.isShowDocumentUploadOptions.value = false
+  }
+
+  onStatusOptionsClicked(): void {
+    this.isShowEmailOptions.value = false
+    this.isShowStatusOptions.value = !this.isShowStatusOptions.value
+    this.isShowDocumentUploadOptions.value = false
+  }
+
+  onDocumentUploadOptionsClicked(): void {
+    this.isShowEmailOptions.value = false
+    this.isShowStatusOptions.value = false
+    this.isShowDocumentUploadOptions.value = !this.isShowDocumentUploadOptions.value
+  }
+
+  onSendReminderClicked(): void {
+    this.emitEvents("sendReminder")
+    this.hideAllOptions()
+  }
+
+  onNotifyLodgedClicked(): void {
+    this.emitEvents("notifyLodged")
+    this.hideAllOptions()
+  }
+
+  onApplyEOTClicked(): void {
+    this.emitEvents("applyEot")
+    this.hideAllOptions()
+  }
+
+  hideAllOptions(): void {
+    this.isShowEmailOptions.value = false
+    this.isShowStatusOptions.value = false
+    this.isShowDocumentUploadOptions.value = false
+  }
+
+  handleMouseClick(event: MouseEvent | TouchEvent): void {
+    if (!event || !event.target) {
+      return
+    }
+
+    const path = event.composedPath()
+
+    const clickedInsidePaper = path.some((el) => {
+      return el instanceof HTMLElement && el.classList.contains("btn")
+    })
+
+    if (clickedInsidePaper) {
+      return
+    }
+
+    this.hideAllOptions()
   }
 
   get startDate(): string {
@@ -919,12 +1112,46 @@ export class SubmissionController {
       ? dayjs(this.circulationDeadline).add(3, "months").format("YYYY-MM-DD")
       : this.circulationDeadline
 
-    let newLodgementDate = dayjs(newCirculationDate).add(1, "month").format("YYYY-MM-DD")
+    let monthsToAdd = this.hasEotForCirculation ? 1 : 4 // 3 months from the supposed lodgement date
+
+    let newLodgementDate = dayjs(newCirculationDate).add(monthsToAdd, "month").format("YYYY-MM-DD")
 
     return this.time.formatDateOnlyFull(newLodgementDate)
   }
 
   get canApplyForEOT(): boolean {
     return !this.isArchivedData && !this.isLodgedWithSSM && !this.hasEot
+  }
+
+  get isEmailOptionsLoading(): boolean {
+    return false
+  }
+
+  get isStatusOptionsLoading(): boolean {
+    return this.isUpdatingStatus.value
+  }
+
+  get isDocumentUploadOptionsLoading(): boolean {
+    return this.isUploadingXBRLFile.value || this.isUploadingFinancialStatement.value
+  }
+
+  get hasUploadedXBRLPackage(): boolean {
+    return !StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.xbrlFinancialStatementId)
+  }
+
+  get xbrlPackage(): UploadedFile {
+    return this.companyFinancialPeriod.value.xbrlFinancialStatement ?? new UploadedFile()
+  }
+
+  get xbrlPackageName(): string {
+    if (!this.hasUploadedXBRLPackage) {
+      return "No XBRL Package uploaded"
+    }
+
+    return this.xbrlPackage.name
+  }
+
+  get xbrlPackageUrl(): string {
+    return this.xbrlPackage.url
   }
 }

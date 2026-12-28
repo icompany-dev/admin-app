@@ -116,6 +116,10 @@
     }
   }
 
+  .fp-event.has-eot {
+    border-style: dashed;
+  }
+
   .calendar-toolbar-controls {
     display: flex;
     flex-wrap: wrap;
@@ -500,6 +504,12 @@
         &.deadline-text {
           color: #b91c1c;
         }
+
+        &.is-superseded {
+          color: #9ca3af; // gray-400 (also overrides .deadline-text red)
+          opacity: 0.65;
+          text-decoration: line-through; // optional — remove if you prefer clean gray text only
+        }
       }
     }
   }
@@ -557,6 +567,12 @@
       background-color: #eef2ff;
       color: #3730a3;
       border: 1px solid #c7d2fe;
+    }
+
+    &--eot {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
     }
   }
 

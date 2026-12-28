@@ -35,6 +35,22 @@
           .detail-label {
             width: 210px;
           }
+
+          .detail-content {
+            .action-clickable {
+              cursor: pointer;
+              color: var(--bs-icompany-blue);
+              transition: all 0.7s ease;
+
+              &:hover {
+                font-weight: 600;
+              }
+
+              &.remove {
+                color: var(--bs-danger);
+              }
+            }
+          }
         }
 
         .eot {
