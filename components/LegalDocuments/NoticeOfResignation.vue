@@ -169,6 +169,8 @@
     getLetterPdfElements: controller.getLetterPdfElements.bind(controller),
     totalPages: controller.totalPages.bind(controller),
     getPdfPages: controller.getPdfPages.bind(controller),
+    overrideSignatureItem: controller.overrideSignatureItem.bind(controller),
+    overrideDocumentDate: controller.overrideDocumentDate.bind(controller),
   })
 </script>
 
