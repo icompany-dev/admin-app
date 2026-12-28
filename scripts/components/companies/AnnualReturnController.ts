@@ -1,4 +1,5 @@
 import { CompanyConstants } from "~/scripts/constants/Company"
+import { CompanySecretaryLicenseType } from "~/scripts/constants/CompanySecretary"
 import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
 import { SecretaryInformation } from "~/scripts/constants/SecretaryInformation"
 import { StatusConstants } from "~/scripts/constants/Status"
@@ -56,7 +57,7 @@ export class AnnualReturnController {
 
   language = useLanguage()
 
-  companySecretaries: Ref<Secretary[]> = ref<Secretary[]>([])
+  companySecretaries: Ref<CompanyAssignedSecretary[]> = ref<CompanyAssignedSecretary[]>([])
 
   assignedSecretaries: Ref<CompanyAssignedSecretary[]> = ref<CompanyAssignedSecretary[]>([])
 
@@ -75,7 +76,7 @@ export class AnnualReturnController {
   async setCompany(company: Company): Promise<void> {
     this.company.value = new Company(company)
 
-    this.companySecretaries.value = this.secretaries
+    this.companySecretaries.value = this.companyAssignedSecretaries
 
     if (this.company.value.id !== this.companyId.value) {
       this.companyId.value = this.company.value.id
@@ -199,6 +200,8 @@ export class AnnualReturnController {
       shareholder.gender = shareholder.user?.detail?.gender ?? ""
       return shareholder
     })
+
+    this.assignedSecretaries.value = this.annualReturnDataForYear.value.secretaries
   }
 
   async fetchDirectors(): Promise<void> {
@@ -251,8 +254,6 @@ export class AnnualReturnController {
         d.citizenship = d.user?.detail?.citizenship ?? ""
         d.race = d.user?.detail?.race ?? ""
         d.gender = d.user?.detail?.gender ?? ""
-
-        console.log("directors", d)
       })
     })
 
@@ -452,19 +453,19 @@ export class AnnualReturnController {
     shareholder.location.country = new Country(country)
   }
 
-  onSecretaryClicked(secretary: Secretary): void {
+  onSecretaryClicked(secretary: CompanyAssignedSecretary): void {
     if (this.isSecretarySelected(secretary)) {
-      this.companySecretaries.value = this.companySecretaries.value.filter((s: Secretary) => {
-        return s.nric !== secretary.nric
+      this.companySecretaries.value = this.companySecretaries.value.filter((s: CompanyAssignedSecretary) => {
+        return s.identificationNumber !== secretary.identificationNumber
       })
     } else {
       this.companySecretaries.value.push(secretary)
     }
   }
 
-  isSecretarySelected(secretary: Secretary): boolean {
-    return this.companySecretaries.value.some((s: Secretary) => {
-      return s.nric === secretary.nric
+  isSecretarySelected(secretary: CompanyAssignedSecretary): boolean {
+    return this.companySecretaries.value.some((s: CompanyAssignedSecretary) => {
+      return s.identificationNumber === secretary.identificationNumber
     })
   }
 
@@ -474,6 +475,19 @@ export class AnnualReturnController {
     }
 
     this.sendReminderRef.show()
+  }
+
+  onSecretaryUpdated(secretary: CompanyAssignedSecretary): void {
+    let matchedIndex = this.assignedSecretaries.value.findIndex((cas: CompanyAssignedSecretary) => {
+      return cas.identificationNumber === secretary.identificationNumber || cas.id === secretary.id
+    })
+
+    if (matchedIndex >= 0) {
+      this.assignedSecretaries.value[matchedIndex] = new CompanyAssignedSecretary(secretary)
+      return
+    }
+
+    this.assignedSecretaries.value.push(new CompanyAssignedSecretary(secretary))
   }
 
   async onGenerateXBRLClicked(): Promise<void> {
@@ -1061,30 +1075,31 @@ ${detailsOfBO.join("\n")}
           appointmentDate: dayjs(d.dateAppointed).format("YYYY-MM-DD"),
         }
       }),
-      secretaries: this.companySecretaries.value.map((s: Secretary) => {
+      secretaries: this.companySecretaries.value.map((s: CompanyAssignedSecretary) => {
+        let licenseKey = s.licenseType as keyof typeof CompanySecretaryLicenseType
         return {
           id: "",
           name: s.name,
-          idType: s.idType,
-          idNumber: s.nric,
-          professionalType: s.professionalType,
-          licenseNumber: s.license,
-          practicingCertificateNumber: s.certificate,
+          idType: s.identificationType,
+          idNumber: s.identificationNumber,
+          professionalType: CompanySecretaryLicenseType[licenseKey] ?? CompanySecretaryLicenseType.Others,
+          licenseNumber: s.licenseNumber,
+          practicingCertificateNumber: s.ssmPccNumber,
           residentialAddress: {
-            addressLine1: s.address.addressLine1 ?? "",
-            addressLine2: s.address.addressLine2 ?? "",
-            addressLine3: s.address.addressLine3 ?? "",
-            postcode: s.address.postcode ?? "",
-            city: s.address.city?.name ?? "",
-            state: s.address.state?.name ?? "",
-            country: s.address.country?.name ?? "",
+            addressLine1: s.addressLine1 ?? "",
+            addressLine2: s.addressLine2 ?? "",
+            addressLine3: s.addressLine3 ?? "",
+            postcode: s.addressPostcode ?? "",
+            city: s.addressCity ?? "",
+            state: s.addressState ?? "",
+            country: s.addressCountry ?? "",
           },
           registeredAddress: this.annualReturnDataForYear.value.registeredAddress?.getOnelineAddress() ?? "",
-          appointmentDate: dayjs(s.appointmentDate).format("YYYY-MM-DD"),
-          nationality: s.nationality,
+          appointmentDate: dayjs(s.dateOfAppointment).format("YYYY-MM-DD"),
+          nationality: "MALAYSIAN", // need to update backend with this info
           race: s.race,
           gender: s.gender,
-          birthdate: s.birthdate,
+          birthdate: s.dateOfBirth,
         }
       }),
       auditor: {
@@ -1289,33 +1304,43 @@ ${detailsOfBO.join("\n")}
   }
 
   get companyAssignedSecretaries(): CompanyAssignedSecretary[] {
-    if (this.assignedSecretaries.value.length > 0) {
-      return this.assignedSecretaries.value
-    }
+    let secretaries = this.assignedSecretaries.value
 
-    return this.secretaries.map((s: Secretary) => {
-      let assignedSecretary = new CompanyAssignedSecretary()
-      assignedSecretary.companyId = this.companyId.value
-      assignedSecretary.name = s.name
-      assignedSecretary.identificationType = "ic"
-      assignedSecretary.identificationNumber = s.nric
-      assignedSecretary.licenseType = s.professionalType
-      assignedSecretary.licenseNumber = s.license
-      assignedSecretary.ssmPccNumber = s.certificate
-      assignedSecretary.firmName = s.firmName
-      assignedSecretary.race = s.race
-      assignedSecretary.gender = s.gender
-      assignedSecretary.addressLine1 = s.address.addressLine1
-      assignedSecretary.addressLine2 = s.address.addressLine2 ?? ""
-      assignedSecretary.addressLine3 = s.address.addressLine3 ?? ""
-      assignedSecretary.addressPostcode = s.address.postcode ?? ""
-      assignedSecretary.addressCity = s.address.city?.name ?? ""
-      assignedSecretary.addressState = s.address.state?.name ?? ""
-      assignedSecretary.addressCountry = s.address.country?.name ?? ""
-      assignedSecretary.dateOfBirth = s.birthdate
-      assignedSecretary.dateOfAppointment = s.appointmentDate
+    // if (this.assignedSecretaries.value.length > 0) {
+    //   return this.assignedSecretaries.value
+    // }
 
-      return assignedSecretary
-    })
+    return secretaries.concat(
+      this.secretaries
+        .filter((s: Secretary) => {
+          return !this.assignedSecretaries.value.some((cas: CompanyAssignedSecretary) => {
+            return cas.identificationNumber === s.nric
+          })
+        })
+        .map((s: Secretary) => {
+          let assignedSecretary = new CompanyAssignedSecretary()
+          assignedSecretary.companyId = this.companyId.value
+          assignedSecretary.name = s.name
+          assignedSecretary.identificationType = "ic"
+          assignedSecretary.identificationNumber = s.nric
+          assignedSecretary.licenseType = s.professionalType
+          assignedSecretary.licenseNumber = s.license
+          assignedSecretary.ssmPccNumber = s.certificate
+          assignedSecretary.firmName = s.firmName
+          assignedSecretary.race = s.race
+          assignedSecretary.gender = s.gender
+          assignedSecretary.addressLine1 = s.address.addressLine1
+          assignedSecretary.addressLine2 = s.address.addressLine2 ?? ""
+          assignedSecretary.addressLine3 = s.address.addressLine3 ?? ""
+          assignedSecretary.addressPostcode = s.address.postcode ?? ""
+          assignedSecretary.addressCity = s.address.city?.name ?? ""
+          assignedSecretary.addressState = s.address.state?.name ?? ""
+          assignedSecretary.addressCountry = s.address.country?.name ?? ""
+          assignedSecretary.dateOfBirth = s.birthdate
+          assignedSecretary.dateOfAppointment = s.appointmentDate
+
+          return assignedSecretary
+        })
+    )
   }
 }

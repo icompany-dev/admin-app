@@ -64,6 +64,11 @@
 
       .split-section-item {
         flex: 1;
+
+        .action-buttons {
+          margin-top: 20px;
+          justify-content: flex-start;
+        }
       }
     }
 

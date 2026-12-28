@@ -118,7 +118,9 @@ export class McrAllotmentOfSharesController extends ResolutionController<Company
   setShareholderOptions(): void {
     this.shareholderOptions.value = this.shareholders.value.map((s: Shareholder) => {
       let name =
-        s.type === ShareholdingType.Representative ? (s.company?.getFullName() ?? "") : (s.user?.name ?? s.name)
+        s.type === ShareholdingType.Representative
+          ? (s.representingCompany?.getFullName() ?? "")
+          : (s.user?.name ?? s.name)
       return new SelectOption(s.id, s.id, name)
     })
   }

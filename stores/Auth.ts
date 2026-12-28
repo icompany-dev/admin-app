@@ -126,6 +126,32 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
+  async function registerNewUser(credentials: {
+    email: string
+    password: string
+    passwordConfirmation: string
+  }): Promise<boolean> {
+    isLoading.value = true
+    error.value = null
+    const { $repositories, $iziToast } = useNuxtApp()
+
+    try {
+      const response: any = await $repositories.auth.register(
+        credentials.email,
+        credentials.password,
+        credentials.passwordConfirmation
+      )
+
+      error.value = null
+
+      return true
+    } catch (e: any) {
+      return false
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   async function register(credentials: {
     email: string
     password: string
@@ -297,6 +323,7 @@ export const useAuthStore = defineStore("auth", () => {
     login,
     logout,
     register,
+    registerNewUser,
     forgotPassword,
     resetPassword,
     initializeAuthFromCookies,

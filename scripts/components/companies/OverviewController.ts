@@ -27,6 +27,7 @@ import { PropsTags } from "~/scripts/props/PropsTags"
 import { AnnualReturnRecord } from "~/scripts/types/AnnualReturnRecord"
 import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
 import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
+import { PropsAddNewShareholder } from "~/scripts/props/PropsAddNewShareholder"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -99,6 +100,7 @@ export class OverviewController {
   hasCommonSeal: Ref<boolean> = ref<boolean>(false)
 
   sendReminderRef: any | null = null
+  addNewShareholderRef: any | null = null
 
   language = useLanguage()
   time = useLocalTime()
@@ -133,6 +135,10 @@ export class OverviewController {
 
   setSendReminderRef(sendReminderRef: any): void {
     this.sendReminderRef = sendReminderRef
+  }
+
+  setAddNewShareholderRef(addNewShareholderRef: any): void {
+    this.addNewShareholderRef = addNewShareholderRef
   }
 
   async init(): Promise<void> {
@@ -962,6 +968,19 @@ ${detailsOfBO.join("\n")}
     this.sendReminderRef.show()
   }
 
+  // add shareholders
+  onAddNewShareholderClicked(): void {
+    if (!this.addNewShareholderRef) {
+      return
+    }
+
+    this.addNewShareholderRef.show()
+  }
+
+  onNewShareholderAdded(newShareholder: Shareholder): void {
+    this.shareholders.value.push(newShareholder)
+  }
+
   // getters
   get noneText(): string {
     return this.language.isMalay() ? "TIADA" : "NONE"
@@ -1443,6 +1462,29 @@ ${detailsOfBO.join("\n")}
     props.shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
       return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
     })
+
+    return props
+  }
+
+  get addNewShareholderLabel(): string {
+    return this.language.isMalay() ? "+ Tambah Pemegang Saham" : "+ Add Shareholder"
+  }
+
+  get addNewShareholderProps(): PropsAddNewShareholder {
+    let directorEmails = this.directors.value.map((d: Director) => {
+      return StringUtil.isNullOrEmpty(d.email) ? (d.user?.email ?? "") : d.email
+    })
+
+    let shareholderEmails = this.shareholders.value.map((s: Shareholder) => {
+      return StringUtil.isNullOrEmpty(s.email) ? (s.user?.email ?? "") : s.email
+    })
+
+    let props = new PropsAddNewShareholder(
+      this.companyId.value,
+      this.company.value.getFullName(),
+      directorEmails,
+      shareholderEmails
+    )
 
     return props
   }

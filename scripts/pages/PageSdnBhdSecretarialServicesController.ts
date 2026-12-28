@@ -8,6 +8,7 @@ import { PropsSecretarialServices } from "../props/PropsSecretarialServices"
 import type { IRepositoryStore } from "../models/IRepositoryStore"
 import { SecretarialServiceUtil } from "../utils/SecretarialServices"
 import { PropsCreateNewApplication } from "../props/PropsCreateNewApplication"
+import { PropsCreateNewDocumentRequest } from "../props/PropsCreateNewDocumentRequest"
 
 export class PageSdnBhdSecretarialServicesController extends PageController {
   targetName: Ref<string> = ref<string>("")
@@ -285,6 +286,10 @@ export class PageSdnBhdSecretarialServicesController extends PageController {
 
   get createNewApplicationProps(): PropsCreateNewApplication {
     return new PropsCreateNewApplication(this.repositoryByTarget, this.targetName.value)
+  }
+
+  get createNewDocumentRequestProps(): PropsCreateNewDocumentRequest {
+    return new PropsCreateNewDocumentRequest("")
   }
 
   get isDocumentRequestPage(): boolean {

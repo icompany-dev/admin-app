@@ -94,7 +94,7 @@ export class Section85PreemptiveRightNoticeController extends SdnBhdLegalDocumen
     let shareholder = this.noticeResponse.value.shareholder
 
     if (shareholder.type === ShareholdingType.Representative) {
-      return shareholder.company?.getFullName().toUpperCase() ?? ""
+      return shareholder.representingCompany?.getFullName().toUpperCase() ?? ""
     }
 
     return shareholder.user?.name ?? ""

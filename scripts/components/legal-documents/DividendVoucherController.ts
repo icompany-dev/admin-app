@@ -121,10 +121,10 @@ export class DividendVoucherController extends SdnBhdLegalDocumentController {
 
   getShareholderIdentification(shareholder: Shareholder): string {
     if (shareholder.isCorporateRepresentative()) {
-      let identification = shareholder.company?.registrationNumberNew ?? ""
+      let identification = shareholder.representingCompany?.registrationNumberNew ?? ""
 
-      if (!StringUtil.isNullOrEmpty(shareholder.company?.registrationNumberOld ?? "")) {
-        identification = `${identification} (${shareholder.company?.registrationNumberOld})`
+      if (!StringUtil.isNullOrEmpty(shareholder.representingCompany?.registrationNumberOld ?? "")) {
+        identification = `${identification} (${shareholder.representingCompany?.registrationNumberOld})`
       }
 
       return identification

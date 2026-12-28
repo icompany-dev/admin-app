@@ -5,12 +5,15 @@
       v-bind="controller.popupProps"
     >
       <template #content>
+        <div class="action">{{ controller.companyLabel }}</div>
         <div class="form-group">
-          <label>{{ controller.companyLabel }}</label>
           <SearchableDropdown
             :options="controller.companyOptions"
+            :selected-item-name="controller.selectedCompanyName"
             :labelKey="'label'"
             :valueKey="'value'"
+            @selected="controller.onSelected($event)"
+            @search="controller.onSearchCompany($event)"
           />
         </div>
         <div
@@ -35,70 +38,33 @@
             class="selected-values"
             v-if="controller.anyFileAdded"
           >
-            <table class="files-to-upload">
+            <table class="files-to-request">
               <thead>
                 <tr>
                   <th>#</th>
                   <th>Document Name</th>
-                  <th>Document Date</th>
-                  <th>Type</th>
-                  <th>No. of Pages</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="(form, i) in controller.forms.value"
-                  :key="`form-${i}`"
-                >
+                <tr v-for="(file, i) in controller.uploadedFiles.value">
                   <td>{{ i + 1 }}.</td>
                   <td>
-                    <div class="uploaded-file-details">
-                      <input
-                        type="text"
-                        class="form-control"
-                        :value="controller.documentNameFor(i)"
-                        @change="controller.onDocumentNameInput(i, $event)"
-                      />
-                      <span class="uploaded-file-name">
-                        <b>{{ controller.uploadedFilenameLabel }}:</b>
-                        <span
-                          class="original-name"
-                          :title="controller.filenameFor(i)"
-                        >
-                          {{ controller.filenameFor(i) }}
-                        </span>
-                      </span>
-                    </div>
-                  </td>
-                  <td>
                     <input
-                      type="date"
+                      type="text"
                       class="form-control"
-                      v-model="form.documentDate"
+                      :value="controller.documentNameFor(i)"
+                      @change="controller.onDocumentNameInput(i, $event)"
                     />
-                  </td>
-                  <td>
-                    <select
-                      class="form-control"
-                      v-model="form.formTypeId"
-                    >
-                      <option></option>
-                      <option
-                        v-for="(type, j) in controller.documentTypes"
-                        :key="type.id"
-                        :value="type.value"
+                    <span class="uploaded-file-name">
+                      <b>{{ controller.uploadedFilenameLabel }}:</b>
+                      <span
+                        class="original-name"
+                        :title="controller.filenameFor(i)"
                       >
-                        {{ type.label }}
-                      </option>
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      type="number"
-                      class="form-control"
-                      v-model="form.noOfPages"
-                    />
+                        {{ controller.filenameFor(i) }}
+                      </span>
+                    </span>
                   </td>
                   <td>
                     <i
@@ -111,13 +77,15 @@
             </table>
           </div>
         </Transition>
-        <div class="form-check">
-          <input
-            type="checkbox"
-            class="form-check-input"
-            v-model="controller.isRequestForPayment.value"
-          />
-          <span>{{ controller.requestPaymentLabel }}</span>
+        <div class="checkbox-options">
+          <div class="form-check">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              v-model="controller.isRequestCtc.value"
+            />
+            <span>{{ controller.requestCtcLabel }}</span>
+          </div>
         </div>
       </template>
       <template #actionButtons>
@@ -129,8 +97,8 @@
         </button>
         <button
           class="btn btn-submit"
-          :disabled="!controller.anyFileAdded"
-          :class="{ 'is-loading': controller.isUploading.value }"
+          :disabled="controller.isProceedDisabled"
+          :class="{ 'is-loading': controller.isSubmitting.value }"
           @click="controller.onProceedClicked()"
         >
           {{ controller.proceedLabel }}
@@ -144,9 +112,9 @@
   import Popup from "./Popup.vue"
   import SearchableDropdown from "../Forms/SearchableDropdown.vue"
   import { CreateDocumentRequestController } from "~/scripts/components/popups/CreateDocumentRequestController"
-  import type { IPropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
+  import type { IPropsCreateNewDocumentRequest } from "~/scripts/props/PropsCreateNewDocumentRequest"
 
-  const props = defineProps<IPropsUploadDocument>()
+  const props = defineProps<IPropsCreateNewDocumentRequest>()
 
   const emit = defineEmits(["proceed"])
 

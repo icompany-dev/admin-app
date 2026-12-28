@@ -169,8 +169,8 @@ export class NoticeRemovalOfDirectorController extends SdnBhdLegalDocumentContro
         signatureUrl === null && s.email === this.currentUser.value.email && !this.isInPreviewMode.value
 
       let role = "Member"
-      if (s.type === "representative" && s.company !== null) {
-        let shareholderCompany = new Company(s.company)
+      if (s.type === "representative" && s.representingCompany !== null) {
+        let shareholderCompany = new Company(s.representingCompany)
         let companyDetails = shareholderCompany.getFullName()
         if (!StringUtil.isNullOrEmpty(shareholderCompany.registrationNumberOld)) {
           companyDetails = `${shareholderCompany.getFullName() ?? ""} (${shareholderCompany.registrationNumberOld})`

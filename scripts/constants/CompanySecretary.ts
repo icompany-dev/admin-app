@@ -8,9 +8,9 @@ export class CompanySecretaryConstants {
 }
 
 export enum CompanySecretaryLicenseType {
-  License = "SSM Company Secretary Licence",
+  License = "Licensed Secretary",
   Maicsa = "MAICSA",
   Mia = "MIA",
-  Bar = "The Malaysian Bar",
+  Bar = "Malaysian Bar Council (BC)",
   Others = "Other Prescribed/Approved Professional Body",
 }

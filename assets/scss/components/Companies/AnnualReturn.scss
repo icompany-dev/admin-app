@@ -107,6 +107,14 @@
                   }
                 }
 
+                .secretary {
+                  .human-details {
+                    .human-detail {
+                      gap: 10px;
+                    }
+                  }
+                }
+
                 .action-buttons {
                   width: 100%;
                   justify-content: flex-start;

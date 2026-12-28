@@ -548,7 +548,7 @@ export class Section219and221Controller extends SdnBhdLegalDocumentController {
       return ""
     }
 
-    return `<br>(${shareholder.company?.getFullName() ?? ""})`
+    return `<br>(${shareholder.representingCompany?.getFullName() ?? ""})`
   }
 
   sharesInRelatedCompanyAsBO(): string {

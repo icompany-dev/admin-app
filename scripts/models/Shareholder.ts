@@ -19,7 +19,7 @@ export class Shareholder implements IModel<Shareholder> {
   phone: string = ""
   location: Location = new Location()
   type: string = ""
-  company: Company | null = null
+  representingCompany: Company | null = null
 
   // NOTE: these are the value from full response (from standard API functions)
   userId: string | null = null
@@ -63,7 +63,7 @@ export class Shareholder implements IModel<Shareholder> {
     this.phone = data.phone
     this.location = new Location(data.location)
     this.type = data.type
-    this.company = data.company ? new Company(data.company) : null
+    this.representingCompany = data.company ? new Company(data.company) : null
 
     this.userId = data.user_id ?? null
     this.user = data.user ? new User(data.user) : null
@@ -78,12 +78,12 @@ export class Shareholder implements IModel<Shareholder> {
     this.updatedAt = data.updated_at ?? null
 
     if (!StringUtil.isNullOrEmpty(data.company_name)) {
-      this.company = new Company()
-      this.company.name = data.company_name
-      this.company.nameType = data.company_type ?? ""
-      this.company.registrationNumberNew = data.company_registration_number_new ?? ""
-      this.company.registrationNumberOld = data.company_registration_number_old ?? ""
-      this.company.shareholdingCategory = data.company_shareholding_category ?? ""
+      this.representingCompany = new Company()
+      this.representingCompany.name = data.company_name
+      this.representingCompany.nameType = data.company_type ?? ""
+      this.representingCompany.registrationNumberNew = data.company_registration_number_new ?? ""
+      this.representingCompany.registrationNumberOld = data.company_registration_number_old ?? ""
+      this.representingCompany.shareholdingCategory = data.company_shareholding_category ?? ""
     }
 
     this.setShareholdingCategory()
@@ -99,7 +99,7 @@ export class Shareholder implements IModel<Shareholder> {
     this.phone = data.phone
     this.location = new Location(data.location)
     this.type = data.type
-    this.company = data.company ? new Company(data.company) : null
+    this.representingCompany = data.representingCompany ? new Company(data.representingCompany) : null
 
     this.userId = data.userId
     this.user = data.user
@@ -116,7 +116,34 @@ export class Shareholder implements IModel<Shareholder> {
   }
 
   getRequestBody(): object {
-    return {}
+    let body = {
+      user_id: this.userId,
+      company_id: this.companyId,
+      date_appointed: this.dateAppointed,
+      type: this.type,
+      ordinary_shares: this.ordinaryShares,
+      preference_shares: this.preferenceShares,
+      shareholding_category: this.shareholdingCategory,
+    }
+
+    if (this.representingCompany && !StringUtil.isNullOrEmpty(this.representingCompany.name)) {
+      let cleanName = this.representingCompany.name
+        .toUpperCase()
+        .replace("SDN BHD", "")
+        .replace("SDN. BHD.", "")
+        .replace("SDN. BHD.", "")
+
+      body = {
+        ...body,
+        company_name: cleanName,
+        company_type: this.representingCompany?.nameType ?? "",
+        company_registration_number_new: this.representingCompany?.registrationNumberNew ?? "",
+        company_registration_number_old: this.representingCompany?.registrationNumberOld ?? "",
+        company_shareholding_category: this.companyShareholdingCategory,
+      }
+    }
+
+    return body
   }
 
   isCorporateRepresentative(): boolean {
@@ -133,7 +160,7 @@ export class Shareholder implements IModel<Shareholder> {
     }
 
     if (this.isCorporateRepresentative()) {
-      let url = this.company?.companyLogo?.url ?? null
+      let url = this.representingCompany?.companyLogo?.url ?? null
       if (StringUtil.isNullOrEmpty(url)) {
         return "/img/logo/default-logo.png"
       }
@@ -145,7 +172,7 @@ export class Shareholder implements IModel<Shareholder> {
 
   fullName(): string {
     if (this.isCorporateRepresentative()) {
-      return this.company?.getFullName() ?? this.name
+      return this.representingCompany?.getFullName() ?? this.name
     }
 
     return this.user?.name ?? this.name
@@ -204,14 +231,58 @@ export class Shareholder implements IModel<Shareholder> {
 
   get identification(): string {
     if (this.isCorporateRepresentative()) {
-      let registrationNumber = this.company?.registrationNumberNew ?? ""
-      if (!StringUtil.isNullOrEmpty(this.company?.registrationNumberOld ?? "")) {
-        return `${registrationNumber} (${this.company?.registrationNumberOld})`
+      let registrationNumber = this.representingCompany?.registrationNumberNew ?? ""
+      if (!StringUtil.isNullOrEmpty(this.representingCompany?.registrationNumberOld ?? "")) {
+        return `${registrationNumber} (${this.representingCompany?.registrationNumberOld})`
       }
 
       return registrationNumber
     }
 
     return this.user?.detail?.identification ?? "-"
+  }
+
+  get canSubmit(): boolean {
+    if (this.type === "representative") {
+      if (!this.representingCompany) {
+        return false
+      }
+
+      if (
+        StringUtil.isNullOrEmpty(this.representingCompany.name) ||
+        StringUtil.isNullOrEmpty(this.representingCompany.nameType)
+      ) {
+        return false
+      }
+    }
+
+    return (
+      !StringUtil.isNullOrEmpty(this.companyId) &&
+      !StringUtil.isNullOrEmpty(this.dateAppointed) &&
+      !StringUtil.isNullOrEmpty(this.type) &&
+      (this.ordinaryShares > 0 || this.preferenceShares > 0)
+    )
+  }
+
+  async create(repository: ReturnType<typeof useShareholderStore>): Promise<void> {
+    if (!this.canSubmit || StringUtil.isNullOrEmpty(this.userId)) {
+      let error: Error = new Error()
+      error.setForIncompleteData()
+      throw error
+    }
+
+    let data = this.getRequestBody()
+    const response = await repository.create(data)
+    if (repository.error) {
+      let error: Error = new Error()
+      error.setForCUD()
+      throw error
+    }
+
+    if (response instanceof Shareholder) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
   }
 }

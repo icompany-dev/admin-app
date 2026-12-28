@@ -100,6 +100,10 @@ export default defineNuxtConfig({
       awsRegion: process.env.AWS_REGION || "",
       askSairaWorkflowId: process.env.ASK_SAIRA_WORKFLOW_ID || "",
       cartoApiKey: process.env.CARTO_API_KEY || "",
+      reverbKey: process.env.REVERB_APP_KEY || "",
+      reverbHost: process.env.REVERB_APP_HOST || "api.icompany.my",
+      reverbPort: Number(process.env.REVERB_PORT || 443),
+      reverbScheme: process.env.REVERB_SCHEME || "https",
     },
   },
 
