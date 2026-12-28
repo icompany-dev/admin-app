@@ -44,6 +44,8 @@ export class SubmissionController {
   isUploadingManagementAccount: Ref<boolean> = ref<boolean>(false)
   isDownloadingPreparedManagementAccount: Ref<boolean> = ref<boolean>(false)
 
+  isUploadingXBRLFile: Ref<boolean> = ref<boolean>(false)
+
   isUploadingFinancialStatement: Ref<boolean> = ref<boolean>(false)
   isUpdatingStatus: Ref<boolean> = ref<boolean>(false)
 
@@ -57,6 +59,7 @@ export class SubmissionController {
   ufsRef: any | null = null
   managementAccountRef: any | null = null
   fileInputRef: any | null = null
+  xbrlFileInputRef: any | null = null
   uploadDocumentRef: any | null = null
 
   emitEvents: any | null = null
@@ -90,6 +93,10 @@ export class SubmissionController {
 
   setFileInputRef(fileInputRef: any): void {
     this.fileInputRef = fileInputRef
+  }
+
+  setXbrlFileInputRef(xbrlFileInputRef: any): void {
+    this.xbrlFileInputRef = xbrlFileInputRef
   }
 
   setManagementAccountRef(managementAccountRef: any): void {
@@ -543,6 +550,52 @@ export class SubmissionController {
       }
     } finally {
       this.isUploadingFinancialStatement.value = false
+    }
+  }
+
+  async onUploadXBRLFile(event: Event): Promise<void> {
+    const eventFileInput = event.target as HTMLInputElement
+    if (!eventFileInput.files || eventFileInput.files.length <= 0) {
+      this.isUploadingXBRLFile.value = false
+      return
+    }
+
+    this.isUploadingXBRLFile.value = true
+
+    try {
+      let files = Array.from(eventFileInput.files)
+      if (files.length <= 0) {
+        this.isUploadingXBRLFile.value = false
+        return
+      }
+
+      let file = files[0]
+
+      let uploadedFile = new UploadedFile()
+      uploadedFile.name = file.name
+
+      let promises = [uploadedFile.uploadFile(file, useFileStore())]
+
+      if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+        promises.push(this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore()))
+      }
+
+      await Promise.all(promises)
+
+      this.companyFinancialPeriod.value.xbrlFinancialStatementId = uploadedFile.id
+      await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+      this.companyFinancialPeriod.value.xbrlFinancialStatement = new UploadedFile(uploadedFile)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.isMalay = this.language.isMalay()
+        error.setForCUD()
+        error.handle()
+      }
+    } finally {
+      this.isUploadingXBRLFile.value = false
     }
   }
 

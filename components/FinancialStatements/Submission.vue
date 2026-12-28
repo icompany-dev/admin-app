@@ -149,6 +149,13 @@
             + Payment Order
           </button>
         </template>
+
+        <input
+          type="file"
+          ref="xbrlFileInputRef"
+          class="hidden"
+          @change="controller.onUploadXBRLFile($event)"
+        />
       </div>
     </div>
     <Transition name="fade">
@@ -330,6 +337,7 @@
 
   const managementAccountRef = ref(null)
   const fileInputRef = ref(null)
+  const xbrlFileInputRef = ref(null)
   const uploadDocumentRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
@@ -362,6 +370,14 @@
     uploadDocumentRef,
     (newVal) => {
       controller.setUploadDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    xbrlFileInputRef,
+    (newVal) => {
+      controller.setXbrlFileInputRef(newVal)
     },
     { immediate: true }
   )
