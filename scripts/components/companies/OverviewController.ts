@@ -948,6 +948,18 @@ ${detailsOfBO.join("\n")}
     })
   }
 
+  onUpdated(companyBank: CompanyBank): void {
+    let matchedIndex = this.companyBanks.value.findIndex((cb: CompanyBank) => {
+      return cb.id === companyBank.id
+    })
+
+    if (matchedIndex < 0) {
+      return
+    }
+
+    this.companyBanks.value[matchedIndex] = new CompanyBank(companyBank)
+  }
+
   // update has common seal
   async onHasCommonSealChanged(): Promise<void> {
     try {
