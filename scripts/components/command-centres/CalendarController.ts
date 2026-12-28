@@ -387,8 +387,32 @@ export class CalendarController {
 
   private deduceFinancialPeriodDates(
     eventType: FinancialPeriodEventType,
-    dateStr: string
+    dateStr: string,
+    company?: FinancialPeriodCalendarItemCompany
   ): { fyeDate: string; circulateDeadline: string; lastDateToLodge: string } {
+    const format = (val: string | null | undefined) =>
+      val && this.dayjs(val).isValid() ? this.dayjs(val).format("YYYY-MM-DD") : null
+
+    const eot = company?.eot ?? null
+    if (eot) {
+      const eotFye = format(eot.financialYearEndDate)
+      const eotCirculate = format(eot.circulationDueDate)
+
+      // Derive missing statutory dates from whichever EOT base date is available
+      const fyeDate =
+        eotFye ?? (eotCirculate ? this.dayjs(eotCirculate).subtract(6, "month").format("YYYY-MM-DD") : null)
+      const circulateDeadline =
+        eotCirculate ?? (eotFye ? this.dayjs(eotFye).add(6, "month").format("YYYY-MM-DD") : null)
+      const lastDateToLodge = circulateDeadline
+        ? this.dayjs(circulateDeadline).add(30, "day").format("YYYY-MM-DD")
+        : null
+
+      if (fyeDate && circulateDeadline && lastDateToLodge) {
+        return { fyeDate, circulateDeadline, lastDateToLodge }
+      }
+    }
+
+    // Standard statutory math (only when there is no EOT record)
     const d = this.dayjs(dateStr)
 
     switch (eventType) {
@@ -414,7 +438,7 @@ export class CalendarController {
       }
       case "lodge_due": {
         const lastDateToLodge = d
-        const circulateDeadline = lastDateToLodge.subtract(30, "day")
+        const circulateDeadline = lastDateToLodge.subtract(1, "month")
         const fyeDate = circulateDeadline.subtract(6, "month")
         return {
           fyeDate: fyeDate.format("YYYY-MM-DD"),
@@ -473,7 +497,11 @@ export class CalendarController {
       const dateStr = this.dayjs(item.date).format("YYYY-MM-DD")
 
       const pushEvent = (company: FinancialPeriodCalendarItemCompany, eventType: FinancialPeriodEventType) => {
-        const { fyeDate, circulateDeadline, lastDateToLodge } = this.deduceFinancialPeriodDates(eventType, dateStr)
+        const { fyeDate, circulateDeadline, lastDateToLodge } = this.deduceFinancialPeriodDates(
+          eventType,
+          dateStr,
+          company
+        )
         const matchedDoc = this.findMyDataFinancialStatementDoc(company.id, fyeDate, lastDateToLodge)
         const parsedLodgedDate = matchedDoc ? this.parseDocumentDate(matchedDoc.documentDate) : null
         const isLodged = Boolean(matchedDoc)
