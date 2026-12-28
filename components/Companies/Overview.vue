@@ -801,7 +801,7 @@
     <ResignAsDirector
       ref="resignAsDirectorRef"
       v-bind="controller.resignAsDirectorProps"
-      @sendEmail="emit('sendEmail', $event)"
+      @sendEmail="emit('sendResignationEmail', $event)"
       @removed="controller.onProceedResignAsDirector()"
     />
   </div>
@@ -833,7 +833,7 @@
     },
   })
 
-  const emit = defineEmits(["sendEmail"])
+  const emit = defineEmits(["sendResignationEmail"])
 
   const addCompanyAuditorRef = ref(null)
   const businessAddressRef = ref(null)

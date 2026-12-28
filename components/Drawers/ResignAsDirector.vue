@@ -108,6 +108,17 @@
                           </td>
                         </tr>
                         <tr>
+                          <td>{{ controller.effectiveDateLabel }}</td>
+                          <td>:</td>
+                          <td>
+                            <input
+                              type="date"
+                              class="form-control date"
+                              v-model="controller.effectiveDate.value"
+                            />
+                          </td>
+                        </tr>
+                        <tr>
                           <td colspan="3">
                             <div class="form-check">
                               <input
@@ -136,6 +147,7 @@
                 <div class="action-buttons">
                   <button
                     class="btn btn-danger"
+                    :disabled="controller.isUpdating.value"
                     @click="controller.onCancelClicked()"
                   >
                     {{ controller.cancelLabel }}

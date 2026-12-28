@@ -21,6 +21,7 @@ import { PropsSendPaymentNotice } from "~/scripts/props/PropsSendPaymentNotice"
 import { PropsServiceWrapper } from "~/scripts/props/PropsServiceWrapper"
 import type { CompanyDocument } from "~/scripts/types/CompanyDocument"
 import { UserContactCard } from "~/scripts/types/UserContactCard"
+import { DirectorResignation } from "~/scripts/types/application-completed-notices/DirectorResignation"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { StringUtil } from "~/scripts/utils/String"
 
@@ -90,11 +91,13 @@ export class SelectedSdnBhdController {
   isSendingStrikingOffEmail: Ref<boolean> = ref<boolean>(false)
   isSendingSubscriptionEmail: Ref<boolean> = ref<boolean>(false)
   isSendingSubscriptionEmailBm: Ref<boolean> = ref<boolean>(false)
+  isSendingResignationEmail: Ref<boolean> = ref<boolean>(false)
 
   servicePricingForPage: Ref<ServicePricing> = ref<ServicePricing>(new ServicePricing())
   searchTextForServicePricingPage: Ref<string> = ref<string>("")
 
   emailRecipients: Ref<string[]> = ref<string[]>([])
+  noticeDetailForDirectorResign: Ref<DirectorResignation> = ref<DirectorResignation>(new DirectorResignation())
 
   constructor(companyId: string, emitEvents: any) {
     this.emitEvents = emitEvents
@@ -692,11 +695,28 @@ export class SelectedSdnBhdController {
     this.sendEmailRef.show()
   }
 
+  onSendResignationEmail(directorResignation: DirectorResignation): void {
+    this.isSendingResignationEmail.value = true
+
+    this.emailRecipients.value = [directorResignation.directorEmail]
+    this.noticeDetailForDirectorResign.value = new DirectorResignation()
+    this.noticeDetailForDirectorResign.value.directorName = directorResignation.directorName
+    this.noticeDetailForDirectorResign.value.directorEmail = directorResignation.directorEmail
+    this.noticeDetailForDirectorResign.value.effectiveDate = directorResignation.effectiveDate
+
+    if (!this.sendEmailRef) {
+      return
+    }
+
+    this.sendEmailRef.show()
+  }
+
   onEmailClosed(): void {
     this.isSendingTaxAgentDetails.value = false
     this.isSendingStrikingOffEmail.value = false
     this.isSendingSubscriptionEmail.value = false
     this.isSendingSubscriptionEmailBm.value = false
+    this.isSendingResignationEmail.value = false
     this.emailRecipients.value = []
   }
 
@@ -1008,6 +1028,8 @@ export class SelectedSdnBhdController {
 
   get sendEmailProps(): PropsSendEmail {
     let props = new PropsSendEmail([], "", "", [])
+    props.recipients = this.emailRecipients.value
+
     if (this.eventManager.isSendingEmail && this.eventManager.propsSendEmail) {
       props = this.eventManager.propsSendEmail
     }
@@ -1036,7 +1058,11 @@ export class SelectedSdnBhdController {
       props.content = this.subscriptionPaymentBmContent
     }
 
-    props.recipients = this.emailRecipients.value
+    if (this.isSendingResignationEmail.value) {
+      props.subject = this.resignationCompletedTitle
+      props.content = this.resignationCompletedContent
+    }
+
     props.directorEmails = this.directorEmails.value
     props.shareholderEmails = this.shareholderEmails.value
 
@@ -1145,6 +1171,31 @@ export class SelectedSdnBhdController {
 
   get subscriptionPaymentBmTitle(): string {
     return `[BAYARAN DIPERLUKAN] – LANGGANAN TAHUNAN ICOMPANY SYSTEMS`
+  }
+
+  get resignationCompletedContent(): string {
+    let paragraphs: string[] = [
+      `<p>Dear Director,</p>`,
+      `<p></p>`,
+      `<p>Pursuant to Section 208 of the Companies Act 2016, the <b>Resignation of ${this.noticeDetailForDirectorResign.value.directorName} as Director</b> of ${this.companyName}, effective <b>${this.noticeDetailForDirectorResign.value.effectiveDate}</b></p>`,
+      `<p></p>`,
+      `<p>The resignation is successfully notified and recorded pursuant to Section 58 of the Companies Act 2016.</p>`,
+      `<p></p>`,
+      `<p>You may view or download the relevant <b>Section 58 – Resignation of Director</b> under <b><a "https://cosec.icompany.my/sdnbhd/${this.companyId.value}/documents" target="_blank">Company Documents</a></b>.</p>`,
+      `<p></p>`,
+      `<p>If you require an updated <b>SSM Corporate Profile</b> as additional confirmation of the resignation, you may purchase it under <b><a "https://cosec.icompany.my/sdnbhd/${this.companyId.value}" target="_blank">SSM Corporate Profile</a></b>.</p>`,
+      `<p></p>`,
+      `<p style='font-size: 11px'><b>Important Reminder:</p>`,
+      `<p>The remaining Directors are reminded of their statutory duties under the Companies Act 2016, including compliance with the minimum number of Directors under Section 196, Annual Return lodgement under Section 68, and applicable Financial Statements requirements.</p>`,
+      `<p></p>`,
+      `<p>Thank You.</p>`,
+    ]
+
+    return paragraphs.join("")
+  }
+
+  get resignationCompletedTitle(): string {
+    return `[NOTICE} - RESIGNATION OF DIRECTOR COMPLETED`
   }
 
   get attachedNotesProps(): PropsAttachedNotes {

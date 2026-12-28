@@ -313,7 +313,7 @@
           >
             <Overview
               :company-id="controller.companyId.value"
-              @sendEmail="controller.onSendEmailWithRecipient($event)"
+              @sendResignationEmail="controller.onSendResignationEmail($event)"
             />
           </div>
           <div

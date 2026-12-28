@@ -14,6 +14,7 @@ import { CompanyConstants } from "~/scripts/constants/Company"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import { File as UploadedFile } from "~/scripts/models/File"
 import { Form } from "~/scripts/models/Form"
+import { DirectorResignation } from "~/scripts/types/application-completed-notices/DirectorResignation"
 
 export class ResignAsDirectorController extends BaseDrawerController {
   companyId: Ref<string> = ref<string>("")
@@ -24,6 +25,7 @@ export class ResignAsDirectorController extends BaseDrawerController {
   includeSignature: Ref<boolean> = ref<boolean>(false)
   isNotifyViaEmail: Ref<boolean> = ref<boolean>(false)
   documentDate: Ref<string> = ref<string>("")
+  effectiveDate: Ref<string> = ref<string>("")
 
   isUpdating: Ref<boolean> = ref<boolean>(false)
 
@@ -71,6 +73,7 @@ export class ResignAsDirectorController extends BaseDrawerController {
     this.isNotifyViaEmail.value = false
     this.includeSignature.value = false
     this.documentDate.value = ""
+    this.effectiveDate.value = ""
 
     if (this.noticeRef) {
       let signatureItem = this.includeSignature.value ? this.signatureItem : this.emptySignatureItem
@@ -222,7 +225,13 @@ export class ResignAsDirectorController extends BaseDrawerController {
       await repository.postService(CompanyConstants.TARGET_DIRECTOR_RESIGNATION, application.id, false)
 
       if (this.isNotifyViaEmail.value) {
-        this.emitEvents("sendEmail", [this.director.value.email])
+        let time = useLocalTime()
+        let noticeDetailForDirectorResign = new DirectorResignation()
+        noticeDetailForDirectorResign.directorEmail = this.director.value.email
+        noticeDetailForDirectorResign.directorName = this.director.value.name
+        noticeDetailForDirectorResign.effectiveDate = time.formatDateOnlyFull(this.effectiveDate.value)
+
+        this.emitEvents("sendEmail", noticeDetailForDirectorResign)
       }
 
       this.emitEvents("removed")
@@ -312,12 +321,16 @@ export class ResignAsDirectorController extends BaseDrawerController {
     return this.language.isMalay() ? "Tarikh Notis" : "Notice Date"
   }
 
+  get effectiveDateLabel(): string {
+    return this.language.isMalay() ? "Effective Date" : "Effective Date"
+  }
+
   get notifyViaEmailCompleted(): string {
     return this.language.isMalay() ? "Maklumkan melalui Emel" : "Notify via Email on Complete"
   }
 
   get canProceed(): boolean {
-    return true // No reason to not be able to
+    return !StringUtil.isNullOrEmpty(this.documentDate.value) && !StringUtil.isNullOrEmpty(this.effectiveDate.value)
   }
 
   get paperHeightInPx(): number {
