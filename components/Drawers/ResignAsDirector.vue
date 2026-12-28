@@ -18,16 +18,41 @@
                   <div
                     ref="documentContainerRef"
                     class="document-content"
-                    :style="controller.containerStyle.value"
                   >
-                    <NoticeOfResignation
-                      ref="noticeRef"
-                      :company-id="controller.companyId.value"
-                      :director-id="controller.director.value.id"
-                      :show-watermark="false"
-                      :watermark-text="''"
-                      :is-in-preview-mode="false"
-                    />
+                    <Teleport
+                      to="body"
+                      :disabled="!controller.isDocumentEnlarged.value"
+                    >
+                      <div
+                        class="resignation-document-wrapper"
+                        :style="controller.containerStyle.value"
+                        :class="controller.isDocumentEnlarged.value ? 'drawer-document-view show' : ''"
+                        @click.self="controller.onMagnifyingGlassClicked()"
+                      >
+                        <div
+                          v-if="!controller.isDocumentEnlarged.value"
+                          class="magnifying-glass"
+                          @click="controller.onMagnifyingGlassClicked()"
+                        >
+                          <i
+                            class="fa-regular"
+                            :class="
+                              controller.isDocumentEnlarged.value
+                                ? 'fa-magnifying-glass-minus'
+                                : 'fa-magnifying-glass-plus'
+                            "
+                          />
+                        </div>
+                        <NoticeOfResignation
+                          ref="noticeRef"
+                          :company-id="controller.companyId.value"
+                          :director-id="controller.director.value.id"
+                          :show-watermark="false"
+                          :watermark-text="''"
+                          :is-in-preview-mode="false"
+                        />
+                      </div>
+                    </Teleport>
                   </div>
                   <div class="document-details">
                     <table>

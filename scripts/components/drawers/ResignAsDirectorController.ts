@@ -20,6 +20,8 @@ export class ResignAsDirectorController extends BaseDrawerController {
 
   isUpdating: Ref<boolean> = ref<boolean>(false)
 
+  isDocumentEnlarged: Ref<boolean> = ref<boolean>(false)
+
   noticeRef: any | null = null
   documentContainerRef: any | null = null
   documentRef: any | null = null
@@ -57,6 +59,7 @@ export class ResignAsDirectorController extends BaseDrawerController {
 
   resetValues(): void {
     this.director.value = new Director()
+    this.isDocumentEnlarged.value = false
   }
 
   async fetchSignatures(): Promise<void> {
@@ -115,6 +118,14 @@ export class ResignAsDirectorController extends BaseDrawerController {
     }
 
     this.noticeRef.overrideDocumentDate(this.documentDate.value)
+  }
+
+  async onMagnifyingGlassClicked(): Promise<void> {
+    this.isDocumentEnlarged.value = !this.isDocumentEnlarged.value
+
+    await nextTick()
+
+    this.containerStyle.value = this.documentContainerStyle
   }
 
   async onProceedClicked(): Promise<void> {}
@@ -177,7 +188,7 @@ export class ResignAsDirectorController extends BaseDrawerController {
   }
 
   get documentDateLabel(): string {
-    return this.language.isMalay() ? "Tarikh Perletakan Jawatan" : "Date of Resignation"
+    return this.language.isMalay() ? "Tarikh Notis" : "Notice Date"
   }
 
   get canProceed(): boolean {
@@ -193,9 +204,12 @@ export class ResignAsDirectorController extends BaseDrawerController {
   }
 
   get documentScale(): number {
+    if (this.isDocumentEnlarged.value) {
+      return 1
+    }
+
     if (!this.documentContainerRef) {
       let documentScaler = new DocumentScaler(PaperOrientation.Portrait)
-      console.log("no con")
       return documentScaler.scaleFactor
     }
 
@@ -207,7 +221,6 @@ export class ResignAsDirectorController extends BaseDrawerController {
     let pageWidth = containerWidth
 
     if (pageHeight >= this.paperHeightInPx && pageWidth >= this.paperWidthInPx) {
-      console.log("return 1")
       return 1
     }
 
