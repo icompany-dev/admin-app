@@ -11,6 +11,9 @@ import {
   type EquityColumnValues,
   type EquityMemberDef,
 } from "../types/financial-statement-xbrl-generator/EquityMembers"
+import { GeminiAi } from "./GeminiAi"
+import { OcrPrompt } from "../constants/OcrPrompts"
+import type { GeminiAiJobResponse } from "../models/GeminiAiJobResponse"
 
 const TAXONOMY_CONFIG: Record<
   AccountingStandard,
@@ -38,6 +41,11 @@ export class FinancialStatementXBRLGenerator {
   private standard: AccountingStandard
   private mappedData: MbrsFinancialData | null = null
 
+  isOcrRunning: boolean = false
+  geminiAi: GeminiAi = new GeminiAi()
+  jobIds: string[] = []
+  ocrResult: OcrResult = { rawText: "" }
+
   constructor(standard: AccountingStandard = "MPERS") {
     this.standard = standard
   }
@@ -48,8 +56,66 @@ export class FinancialStatementXBRLGenerator {
   }
 
   /** Step 2: Placeholder for your existing OCR library */
-  public async runOcr(pdfFile: File | Blob): Promise<OcrResult> {
-    return { rawText: "" }
+  public async runOcr(
+    fileUrl: string,
+    filename: string,
+    onComplete?: (data: MbrsFinancialData | null, error?: string) => void
+  ): Promise<void> {
+    if (this.isOcrRunning) return
+
+    this.isOcrRunning = true
+
+    try {
+      const prompt = OcrPrompt.buildMbrsExtractionPrompt("", this.standard)
+      const aiResponse: GeminiAiJobResponse = await this.geminiAi.generateFromPdfFile(prompt, fileUrl, filename)
+
+      this.jobIds.push(aiResponse.jobId)
+
+      this.geminiAi.listenToJob(
+        aiResponse.jobId,
+        async (_completedJobId: string, success: boolean, resultText?: string) => {
+          try {
+            if (success && resultText) {
+              const parsed = this.processData(resultText)
+              onComplete?.(parsed)
+            } else {
+              // Backend Gemini job failed -> fail over to OpenAI
+              // const fallback = await this.askOpenAi()
+              onComplete?.(null, "OCR extraction failed. Please try again.")
+            }
+          } catch (err: any) {
+            onComplete?.(null, err?.message || "Failed to parse OCR JSON response.")
+          } finally {
+            this.isOcrRunning = false
+          }
+        }
+      )
+    } catch (err: any) {
+      this.isOcrRunning = false
+      onComplete?.(null, err?.message || "Failed to start OCR job.")
+    }
+  }
+
+  private processData(rawAiResponse: string): MbrsFinancialData {
+    // 1. Strip accidental markdown fences (```json ... ```) from LLM output
+    const cleaned = rawAiResponse
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim()
+
+    const parsed = JSON.parse(cleaned) as MbrsFinancialData
+
+    // 2. Enforce the user-selected accounting standard
+    if (!parsed.dei) {
+      throw new Error("Invalid OCR payload: missing 'dei' section.")
+    }
+    parsed.dei.standard = this.standard
+
+    // 3. Save raw text for debugging/audit trail & load into class state
+    this.ocrResult = { rawText: rawAiResponse }
+    this.loadMappedData(parsed)
+
+    return parsed
   }
 
   /** Step 3: Load mapped JSON */
