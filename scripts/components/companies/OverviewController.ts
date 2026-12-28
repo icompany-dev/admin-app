@@ -28,6 +28,7 @@ import { AnnualReturnRecord } from "~/scripts/types/AnnualReturnRecord"
 import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
 import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { PropsAddNewShareholder } from "~/scripts/props/PropsAddNewShareholder"
+import { PropsResignAsDirector } from "~/scripts/props/PropsResignAsDirector"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -101,6 +102,9 @@ export class OverviewController {
 
   sendReminderRef: any | null = null
   addNewShareholderRef: any | null = null
+  resignAsDirectorRef: any | null = null
+
+  selectedDirectorForResignation: Ref<Director | null> = ref<Director | null>(null)
 
   language = useLanguage()
   time = useLocalTime()
@@ -139,6 +143,10 @@ export class OverviewController {
 
   setAddNewShareholderRef(addNewShareholderRef: any): void {
     this.addNewShareholderRef = addNewShareholderRef
+  }
+
+  setResignAsDirectorRef(resignAsDirectorRef: any): void {
+    this.resignAsDirectorRef = resignAsDirectorRef
   }
 
   async init(): Promise<void> {
@@ -981,6 +989,35 @@ ${detailsOfBO.join("\n")}
     this.shareholders.value.push(newShareholder)
   }
 
+  // resign as director
+  onResignAsDirectorClicked(director: Director): void {
+    this.selectedDirectorForResignation.value = new Director(director)
+
+    if (this.resignAsDirectorRef) {
+      this.resignAsDirectorRef.show()
+    }
+  }
+
+  onCancelResignAsDirector(): void {
+    this.selectedDirectorForResignation.value = null
+  }
+
+  onProceedResignAsDirector(): void {
+    if (!this.selectedDirectorForResignation.value) {
+      return
+    }
+
+    this.directors.value = this.directors.value.filter((d: Director) => {
+      return d.id !== this.selectedDirectorForResignation.value?.id
+    })
+
+    this.selectedDirectorForResignation.value = null
+  }
+
+  onSendEmailPostResignationOfDirector(): void {
+    this.emitEvents("sendEmail")
+  }
+
   // getters
   get noneText(): string {
     return this.language.isMalay() ? "TIADA" : "NONE"
@@ -1487,5 +1524,13 @@ ${detailsOfBO.join("\n")}
     )
 
     return props
+  }
+
+  get resignAsDirectorProps(): PropsResignAsDirector {
+    return new PropsResignAsDirector(this.companyId.value, this.selectedDirectorForResignation.value ?? new Director())
+  }
+
+  get resignLabel(): string {
+    return this.language.isMalay() ? "Letak Jawatan" : "Resigned"
   }
 }
