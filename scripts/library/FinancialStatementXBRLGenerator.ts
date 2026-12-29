@@ -14,6 +14,7 @@ import {
 import { GeminiAi } from "./GeminiAi"
 import { OcrPrompt } from "../constants/OcrPrompts"
 import type { GeminiAiJobResponse } from "../models/GeminiAiJobResponse"
+import { StatusConstants } from "../constants/Status"
 
 const TAXONOMY_CONFIG: Record<
   AccountingStandard,
@@ -46,6 +47,8 @@ export class FinancialStatementXBRLGenerator {
   jobIds: string[] = []
   ocrResult: OcrResult = { rawText: "" }
 
+  private pollingTimers: Map<string, ReturnType<typeof setInterval>> = new Map()
+
   constructor(standard: AccountingStandard = "MPERS") {
     this.standard = standard
   }
@@ -55,7 +58,9 @@ export class FinancialStatementXBRLGenerator {
     return this
   }
 
-  /** Step 2: Placeholder for your existing OCR library */
+  /**
+   * Step 2: Run OCR via GeminiAi (PDF -> Reverb WebSocket + Polling Fallback)
+   */
   public async runOcr(
     fileUrl: string,
     filename: string,
@@ -67,27 +72,24 @@ export class FinancialStatementXBRLGenerator {
 
     try {
       const prompt = OcrPrompt.buildMbrsExtractionPrompt("", this.standard)
+      // Use generateFromPdfFile directly since you already have fileUrl & filename
       const aiResponse: GeminiAiJobResponse = await this.geminiAi.generateFromPdfFile(prompt, fileUrl, filename)
+
+      if (!aiResponse?.jobId) {
+        throw new Error("No job ID returned from Gemini AI.")
+      }
 
       this.jobIds.push(aiResponse.jobId)
 
       this.geminiAi.listenToJob(
         aiResponse.jobId,
-        async (_completedJobId: string, success: boolean, resultText?: string) => {
-          try {
-            if (success && resultText) {
-              const parsed = this.processData(resultText)
-              onComplete?.(parsed)
-            } else {
-              // Backend Gemini job failed -> fail over to OpenAI
-              // const fallback = await this.askOpenAi()
-              onComplete?.(null, "OCR extraction failed. Please try again.")
-            }
-          } catch (err: any) {
-            onComplete?.(null, err?.message || "Failed to parse OCR JSON response.")
-          } finally {
-            this.isOcrRunning = false
-          }
+        // onUpdate: called when Reverb pushes .task.completed
+        (completedJobId: string, success: boolean) => {
+          this.handleJobFinished(completedJobId, success, onComplete)
+        },
+        // onFallbackToPolling: called if Echo/Reverb fails or times out > 3s
+        (fallbackJobId: string) => {
+          this.pollJobStatus(fallbackJobId, onComplete)
         }
       )
     } catch (err: any) {
@@ -96,8 +98,73 @@ export class FinancialStatementXBRLGenerator {
     }
   }
 
+  /**
+   * Fallback polling if Reverb WebSocket drops or fails to connect
+   */
+  private pollJobStatus(jobId: string, onComplete?: (data: MbrsFinancialData | null, error?: string) => void): void {
+    if (this.pollingTimers.has(jobId)) return
+
+    const timer = setInterval(async () => {
+      await this.geminiAi.fetchJobStatus(jobId)
+      const status = this.geminiAi.jobStatuses.find((js) => js.systemJobId === jobId)
+
+      if (!status || status.isPending()) return
+
+      this.clearPollingTimer(jobId)
+
+      const isSuccess = status.isSuccessful || status.status === StatusConstants.COMPLETED
+      this.handleJobFinished(jobId, isSuccess, onComplete)
+    }, 3000)
+
+    this.pollingTimers.set(jobId, timer)
+  }
+
+  private clearPollingTimer(jobId: string): void {
+    const timer = this.pollingTimers.get(jobId)
+    if (timer) {
+      clearInterval(timer)
+      this.pollingTimers.delete(jobId)
+    }
+  }
+
+  /**
+   * Shared completion handler for both WebSocket & Polling
+   */
+  private handleJobFinished(
+    jobId: string,
+    success: boolean,
+    onComplete?: (data: MbrsFinancialData | null, error?: string) => void
+  ): void {
+    try {
+      const jobStatus = this.geminiAi.jobStatuses.find((js) => js.systemJobId === jobId)
+
+      if (!success) {
+        const msg = jobStatus?.errorMessage || "OCR extraction failed. Please try again."
+        onComplete?.(null, msg)
+        return
+      }
+
+      const rawResult = jobStatus?.result
+
+      if (!rawResult) {
+        onComplete?.(null, "OCR job completed but returned an empty result.")
+        return
+      }
+
+      const parsed = this.processData(rawResult)
+      onComplete?.(parsed)
+    } catch (err: any) {
+      onComplete?.(null, err?.message || "Failed to parse OCR JSON response.")
+    } finally {
+      this.isOcrRunning = false
+    }
+  }
+
+  /**
+   * Step 3: Parse AI JSON string into MbrsFinancialData & load into class state
+   */
   private processData(rawAiResponse: string): MbrsFinancialData {
-    // 1. Strip accidental markdown fences (```json ... ```) from LLM output
+    // Strip accidental markdown fences (```json ... ```) from LLM output
     const cleaned = rawAiResponse
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/i, "")
@@ -105,17 +172,26 @@ export class FinancialStatementXBRLGenerator {
 
     const parsed = JSON.parse(cleaned) as MbrsFinancialData
 
-    // 2. Enforce the user-selected accounting standard
     if (!parsed.dei) {
       throw new Error("Invalid OCR payload: missing 'dei' section.")
     }
+
+    // Ensure the selected accounting standard takes precedence
     parsed.dei.standard = this.standard
 
-    // 3. Save raw text for debugging/audit trail & load into class state
     this.ocrResult = { rawText: rawAiResponse }
     this.loadMappedData(parsed)
 
     return parsed
+  }
+
+  /**
+   * Call this in onBeforeUnmount / beforeDestroy in your Nuxt component
+   */
+  public cleanup(): void {
+    this.pollingTimers.forEach((timer) => clearInterval(timer))
+    this.pollingTimers.clear()
+    this.geminiAi.cleanupListeners()
   }
 
   /** Step 3: Load mapped JSON */
@@ -157,7 +233,6 @@ export class FinancialStatementXBRLGenerator {
     return this.escapeXml(xhtml)
   }
 
-  /** Step 5: Generate exact SSM MBRS XML & bundle as .zip */
   /**
    * Step 5: Generate the complete SSM MBRS XBRL XML (SSMxT_2022v1.0)
    * and bundle it into a submission-ready .zip package in the browser.
@@ -528,28 +603,28 @@ export class FinancialStatementXBRLGenerator {
       const id = `asof_${this.fmtDateId(dateIso)}_${natureOfFS}_${member.id}`
       const qname = this.resolveMemberQName(member, standard)
       return `
-  <xbrli:context id="${id}">
-    <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${regNo}</xbrli:identifier></xbrli:entity>
-    <xbrli:period><xbrli:instant>${dateIso}</xbrli:instant></xbrli:period>
-    <xbrli:scenario>
-      <xbrldi:explicitMember dimension="${ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${ifrsPrefix}:${natureOfFS}</xbrldi:explicitMember>
-      <xbrldi:explicitMember dimension="${ifrsPrefix}:ComponentsOfEquityAxis">${qname}</xbrldi:explicitMember>
-    </xbrli:scenario>
-  </xbrli:context>`
+        <xbrli:context id="${id}">
+          <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${regNo}</xbrli:identifier></xbrli:entity>
+          <xbrli:period><xbrli:instant>${dateIso}</xbrli:instant></xbrli:period>
+          <xbrli:scenario>
+            <xbrldi:explicitMember dimension="${ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${ifrsPrefix}:${natureOfFS}</xbrldi:explicitMember>
+            <xbrldi:explicitMember dimension="${ifrsPrefix}:ComponentsOfEquityAxis">${qname}</xbrldi:explicitMember>
+          </xbrli:scenario>
+        </xbrli:context>`
     }
 
     const makeDuration = (startIso: string, endIso: string, member: EquityMemberDef) => {
       const id = `fromto_${this.fmtDateId(startIso)}_${this.fmtDateId(endIso)}_${natureOfFS}_${member.id}`
       const qname = this.resolveMemberQName(member, standard)
       return `
-  <xbrli:context id="${id}">
-    <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${regNo}</xbrli:identifier></xbrli:entity>
-    <xbrli:period><xbrli:startDate>${startIso}</xbrli:startDate><xbrli:endDate>${endIso}</xbrli:endDate></xbrli:period>
-    <xbrli:scenario>
-      <xbrldi:explicitMember dimension="${ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${ifrsPrefix}:${natureOfFS}</xbrldi:explicitMember>
-      <xbrldi:explicitMember dimension="${ifrsPrefix}:ComponentsOfEquityAxis">${qname}</xbrldi:explicitMember>
-    </xbrli:scenario>
-  </xbrli:context>`
+        <xbrli:context id="${id}">
+          <xbrli:entity><xbrli:identifier scheme="https://www.ssm.com.my/">${regNo}</xbrli:identifier></xbrli:entity>
+          <xbrli:period><xbrli:startDate>${startIso}</xbrli:startDate><xbrli:endDate>${endIso}</xbrli:endDate></xbrli:period>
+          <xbrli:scenario>
+            <xbrldi:explicitMember dimension="${ifrsPrefix}:ConsolidatedAndSeparateFinancialStatementsAxis">${ifrsPrefix}:${natureOfFS}</xbrldi:explicitMember>
+            <xbrldi:explicitMember dimension="${ifrsPrefix}:ComponentsOfEquityAxis">${qname}</xbrldi:explicitMember>
+          </xbrli:scenario>
+        </xbrli:context>`
     }
 
     for (const member of EQUITY_MEMBERS) {
