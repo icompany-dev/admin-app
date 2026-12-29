@@ -29,6 +29,7 @@ import { PropsShareholderDetail } from "~/scripts/props/PropsShareholderDetail"
 import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { PropsAddNewShareholder } from "~/scripts/props/PropsAddNewShareholder"
 import { PropsResignAsDirector } from "~/scripts/props/PropsResignAsDirector"
+import { PropsFinancialYearSetup } from "~/scripts/props/PropsFinancialYearEndSetup"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -947,6 +948,18 @@ ${detailsOfBO.join("\n")}
     })
   }
 
+  onUpdated(companyBank: CompanyBank): void {
+    let matchedIndex = this.companyBanks.value.findIndex((cb: CompanyBank) => {
+      return cb.id === companyBank.id
+    })
+
+    if (matchedIndex < 0) {
+      return
+    }
+
+    this.companyBanks.value[matchedIndex] = new CompanyBank(companyBank)
+  }
+
   // update has common seal
   async onHasCommonSealChanged(): Promise<void> {
     try {
@@ -1532,5 +1545,9 @@ ${detailsOfBO.join("\n")}
 
   get resignLabel(): string {
     return this.language.isMalay() ? "Letak Jawatan" : "Resigned"
+  }
+
+  get financialYearEndSetupProps(): PropsFinancialYearSetup {
+    return new PropsFinancialYearSetup(this.companyId.value, this.company.value, this.companyFinancialPeriods.value)
   }
 }

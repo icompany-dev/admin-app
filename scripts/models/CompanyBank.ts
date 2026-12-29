@@ -36,6 +36,8 @@ export class CompanyBank implements IModel<CompanyBank> {
   getRequestBody(): object {
     return {
       account_number: this.accountNumber,
+      bank_id: this.bankId,
+      bank_branch_id: this.bankBranchId,
     }
   }
 
@@ -97,7 +99,9 @@ export class CompanyBank implements IModel<CompanyBank> {
 
     let response = await repository.create(this.getRequestBodyToCreate())
 
-    if (response) {
+    if (response instanceof CompanyBank) {
+      this.clone(response)
+    } else {
       this.convertFromResponse(response)
     }
   }
@@ -107,7 +111,13 @@ export class CompanyBank implements IModel<CompanyBank> {
       return
     }
 
-    await repository.update(this.id, this.getRequestBody())
+    let response = await repository.update(this.id, this.getRequestBody())
+
+    if (response instanceof CompanyBank) {
+      this.clone(response)
+    } else {
+      this.convertFromResponse(response)
+    }
   }
 
   async remove(repository: ReturnType<typeof useCompanyBankStore>): Promise<void> {
