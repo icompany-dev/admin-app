@@ -674,8 +674,6 @@ export class DocumentsController {
   }
 
   isVoucherContainer(header: string): boolean {
-    console.log("header", header)
-    console.log("label", this.vouchersCertsLabel)
     return header === this.vouchersCertsLabel
   }
 
