@@ -33,9 +33,9 @@ export class TransactionController {
     this.isPaidForMoreThanOne.value = this.transaction.value.paymentFor.length > 1
   }
 
-  setTransactionHistory(transactionHistory: TransactionHistory): void {
+  async setTransactionHistory(transactionHistory: TransactionHistory): Promise<void> {
     this.transactionHistory.value = new TransactionHistory(transactionHistory)
-    // await this.setPaymentOrder()
+    await this.setPaymentOrder()
   }
 
   toggleSelected(): void {
@@ -60,7 +60,6 @@ export class TransactionController {
   }
 
   async onShowReceipt(): Promise<void> {
-    console.log("called?")
     this.isShowReceipt.value = true
 
     // if (StringUtil.isNullOrEmpty(this.paymentOrder.value.id)) {
@@ -69,7 +68,6 @@ export class TransactionController {
   }
 
   onHideReceipt(): void {
-    console.log("hide")
     this.isShowReceipt.value = false
   }
 
@@ -77,7 +75,7 @@ export class TransactionController {
     const receiptInvoiceGenerator = new ReceiptInvoiceGenerator()
     await receiptInvoiceGenerator.setPaymentOrderFromTransactionHistory(this.transactionHistory.value)
 
-    this.receiptRef.payeeName = receiptInvoiceGenerator.payeeName
+    // this.receiptRef.payeeName = receiptInvoiceGenerator.payeeName
     this.paymentOrder.value = new PaymentOrder(receiptInvoiceGenerator.paymentOrder)
   }
 }
