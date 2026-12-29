@@ -1417,27 +1417,28 @@ ${detailsOfBO.join("\n")}
     let firstAnnualReturn = this.dayjs(incorporatedAt).add(1, "year").year()
     let endYear = Math.max(currentYear, firstAnnualReturn)
 
-    let annualReturns: AnnualReturnRecord[] = this.annualReturnStatusData.value.map((d: any) => {
-      let annualReturnDate = this.dayjs(d.annual_return_date ?? "").startOf("day")
-      let lodgementDueDate = this.dayjs(d.annual_return_date ?? "")
-        .startOf("day")
-        .add(30, "days")
-      let daysTillLodgment = this.dayjs().diff(lodgementDueDate, "days")
-      let annualReturnYear = d.year ?? this.dayjs().year()
-      let record = new AnnualReturnRecord()
-      record.year = annualReturnYear
-      record.date = this.time.formatDateOnlyShort(annualReturnDate.format("YYYY-MM-DD"))
-      record.lodgementDueDate = this.time.formatDateOnlyShort(lodgementDueDate.format("YYYY-MM-DD"))
-      record.daysTillLodgment = daysTillLodgment
-      record.isIncoming = annualReturnYear === currentYear && Math.abs(daysTillLodgment) <= 28
+    let annualReturns: AnnualReturnRecord[] =
+      this.annualReturnStatusData.value?.map((d: any) => {
+        let annualReturnDate = this.dayjs(d.annual_return_date ?? "").startOf("day")
+        let lodgementDueDate = this.dayjs(d.annual_return_date ?? "")
+          .startOf("day")
+          .add(30, "days")
+        let daysTillLodgment = this.dayjs().diff(lodgementDueDate, "days")
+        let annualReturnYear = d.year ?? this.dayjs().year()
+        let record = new AnnualReturnRecord()
+        record.year = annualReturnYear
+        record.date = this.time.formatDateOnlyShort(annualReturnDate.format("YYYY-MM-DD"))
+        record.lodgementDueDate = this.time.formatDateOnlyShort(lodgementDueDate.format("YYYY-MM-DD"))
+        record.daysTillLodgment = daysTillLodgment
+        record.isIncoming = annualReturnYear === currentYear && Math.abs(daysTillLodgment) <= 28
 
-      record.isOverdue = !d.has_lodged && daysTillLodgment <= 0
-      record.isPaid = d.has_paid
-      record.isLodged = d.has_lodged
-      record.noOfDaysOverDue = d.has_lodged ? 0 : daysTillLodgment
+        record.isOverdue = !d.has_lodged && daysTillLodgment <= 0
+        record.isPaid = d.has_paid
+        record.isLodged = d.has_lodged
+        record.noOfDaysOverDue = d.has_lodged ? 0 : daysTillLodgment
 
-      return record
-    })
+        return record
+      }) ?? []
 
     return annualReturns
   }
