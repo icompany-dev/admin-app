@@ -791,6 +791,15 @@ export class SubmissionController {
     this.hideAllOptions()
   }
 
+  async onFsXBRLDataMapped(mappedData: any): Promise<void> {
+    this.companyFinancialPeriod.value.xbrlAiResponse = mappedData
+    if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+      await this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore())
+    } else {
+      await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+    }
+  }
+
   get startDate(): string {
     return this.time.formatDateOnlyFull(this.companyFinancialPeriod.value.startDate)
   }
@@ -1172,7 +1181,8 @@ export class SubmissionController {
   get generateXbrlForFsProps(): PropsGenerateXBRLForFS {
     return new PropsGenerateXBRLForFS(
       this.companyFinancialPeriod.value.financialStatement?.url ?? "",
-      this.companyFinancialPeriod.value.financialStatement?.name ?? ""
+      this.companyFinancialPeriod.value.financialStatement?.name ?? "",
+      this.companyFinancialPeriod.value.xbrlAiResponse
     )
   }
 }

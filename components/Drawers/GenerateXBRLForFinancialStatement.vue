@@ -388,7 +388,7 @@
 
   const props = defineProps<IPropsGenerateXBRLForFS>()
 
-  const emit = defineEmits([])
+  const emit = defineEmits(["dataMapped"])
 
   const controller = new GenerateXBRLForFinancialStatementController(props, emit)
 

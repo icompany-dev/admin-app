@@ -1,4 +1,5 @@
 import { Error } from "../library/Error"
+import type { MbrsFinancialData } from "../types/financial-statement-xbrl-generator/Mbrs"
 import { StringUtil } from "../utils/String"
 import { Company } from "./Company"
 import { File } from "./File"
@@ -22,7 +23,7 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
   isSubmittingAudited: boolean | null = null
   financialStatementStatus: string | null = "pending"
   status: string = "active"
-  xbrlAiResponse: any | null = null
+  xbrlAiResponse: MbrsFinancialData | null = null
   createdAt: string | null = null
   updatedAt: string | null = null
   deletedAt: string | null = null
@@ -56,7 +57,7 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
     this.isSubmittingAudited = data.is_submitting_audited === 1 ? true : false
     this.financialStatementStatus = data.financial_statement_status
     this.status = data.status
-    this.xbrlAiResponse = data.xbrl_ai_response ? _.cloneDeep(data.xbrl_ai_response) : null
+    this.xbrlAiResponse = data.xbrl_ai_response ? (_.cloneDeep(data.xbrl_ai_response) as MbrsFinancialData) : null
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at
     this.deletedAt = data.deleted_at
@@ -79,7 +80,7 @@ export class CompanyFinancialPeriod implements IModel<CompanyFinancialPeriod> {
     this.isSubmittingAudited = data.isSubmittingAudited
     this.financialStatementStatus = data.financialStatementStatus
     this.status = data.status
-    this.xbrlAiResponse = data.xbrlAiResponse ? _.cloneDeep(data.xbrlAiResponse) : null
+    this.xbrlAiResponse = data.xbrlAiResponse ? (_.cloneDeep(data.xbrlAiResponse) as MbrsFinancialData) : null
     this.createdAt = data.createdAt
     this.updatedAt = data.updatedAt
     this.deletedAt = data.deletedAt

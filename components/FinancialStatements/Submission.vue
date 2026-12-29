@@ -428,6 +428,7 @@
     <GenerateXBRLForFinancialStatement
       ref="generateXbrlForFsRef"
       v-bind="controller.generateXbrlForFsProps"
+      @dataMapped="controller.onFsXBRLDataMapped($event)"
     />
   </div>
 </template>

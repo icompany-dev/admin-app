@@ -43,6 +43,11 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   async setDataFromProps(props: PropsGenerateXBRLForFS): Promise<void> {
     this.fsFileUrl.value = props.fsFileUrl
     this.fsFileName.value = props.fsFileName
+    this.mappedData.value = props.mappedData
+
+    if (this.mappedData.value !== null) {
+      return
+    }
 
     await this.runOcr()
   }
@@ -100,6 +105,8 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         }
 
         this.mappedData.value = JSON.parse(JSON.stringify(data)) as MbrsFinancialData
+
+        this.emitEvents("dataMapped", this.mappedData.value)
       }
     )
   }
