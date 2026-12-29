@@ -16,7 +16,7 @@ export class CompanySetting implements IModel<CompanySetting> {
   tax: CompanySettingTaxDetails | null = null
   trademark: object | null = null
   isPrnRequired: boolean = true
-  hasCommonSeal: boolean = true
+  hasCommonSeal: boolean = false
 
   createdAt: string | null = null
   updatedAt: string | null = null
@@ -46,7 +46,7 @@ export class CompanySetting implements IModel<CompanySetting> {
     this.tax = data.tax ? new CompanySettingTaxDetails(data.tax) : null
     this.trademark = data.trademark
     this.isPrnRequired = data.is_prn_required ?? false
-    this.hasCommonSeal = data.has_common_seal ?? false
+    this.hasCommonSeal = data.has_common_seal ? data.has_common_seal === 1 : false
 
     this.createdAt = data.created_at
     this.updatedAt = data.updated_at

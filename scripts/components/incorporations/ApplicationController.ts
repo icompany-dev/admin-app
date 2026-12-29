@@ -1221,6 +1221,21 @@ export class ApplicationController {
         formsToAdd.push(coiForm)
       }
 
+      // Section 27
+      if (
+        this.application.value.metaData?.notification_of_name_reservation &&
+        !StringUtil.isNullOrEmpty(this.application.value.metaData.notification_of_name_reservation)
+      ) {
+        let section27Form = new Form()
+        section27Form.companyId = companyToConvert.id
+        section27Form.type = "business_detail"
+        section27Form.fileId = this.application.value.metaData.notification_of_name_reservation
+        section27Form.documentDate = dayjs(companyToConvert.incorporatedAt).format("YYYY-MM-DD")
+        section27Form.status = "active"
+        section27Form.noOfPages = 1
+        formsToAdd.push(section27Form)
+      }
+
       let promises = formsToAdd.map((form: Form) => {
         return form.create(useFormStore())
       })

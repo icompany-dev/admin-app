@@ -362,6 +362,7 @@
                   <Bank
                     :company-id="controller.companyId.value"
                     :company-bank="companyBank"
+                    @updated="controller.onBankUpdated($event)"
                     @removed="controller.onRemoved($event)"
                   />
                 </li>
@@ -520,109 +521,7 @@
             </td>
             <td>:</td>
             <td>
-              <b>First FYE:</b>
-              <br />
-              {{ controller.firstFYE }}
-              <template v-if="controller.isShowProposedFYE">
-                <br />
-                <br />
-                <b>Proposed First FYE:</b>
-                <br />
-                <template v-if="!controller.isPastEditFYE.value">
-                  {{ controller.previousFYE }}
-                  <span
-                    class="action-link"
-                    @click="controller.onEditPastFyeClicked()"
-                  >
-                    <i class="fa-regular fa-edit"></i>
-                  </span>
-                </template>
-                <template v-if="controller.isPastEditFYE.value">
-                  <input
-                    type="date"
-                    class="form-control"
-                    v-model="controller.fyeStartDate.value"
-                  />
-                  <i class="fa-solid fa-minus" />
-                  <input
-                    type="date"
-                    class="form-control"
-                    v-model="controller.fyeEndDate.value"
-                  />
-                  <span
-                    class="action-link"
-                    @click="controller.onSaveFYEDatesClicked()"
-                  >
-                    <i
-                      class="fa-regular"
-                      :class="controller.isEditingFYE.value ? 'fa-spin fa-spinner' : 'fa-save'"
-                    ></i>
-                  </span>
-                  <span
-                    v-if="!controller.isEditingFYE.value"
-                    class="action-link remove"
-                    @click="controller.onCancelEditFyeClicked()"
-                  >
-                    <i class="fa-solid fa-xmark"></i>
-                  </span>
-                </template>
-              </template>
-
-              <template v-if="controller.isShowCurrentFYE">
-                <br />
-                <br />
-                <b>Current FYE:</b>
-                <br />
-                <template v-if="!controller.isEditFYE.value">
-                  {{ controller.currentFYE }}
-                  <span
-                    class="action-link"
-                    @click="controller.onEditFyeClicked()"
-                  >
-                    <i class="fa-regular fa-edit"></i>
-                  </span>
-                </template>
-                <template v-if="controller.isEditFYE.value">
-                  <input
-                    type="date"
-                    class="form-control"
-                    v-model="controller.fyeStartDate.value"
-                  />
-                  <i class="fa-solid fa-minus" />
-                  <input
-                    type="date"
-                    class="form-control"
-                    v-model="controller.fyeEndDate.value"
-                  />
-                  <span
-                    class="action-link"
-                    @click="controller.onSaveFYEDatesClicked()"
-                  >
-                    <i
-                      class="fa-regular"
-                      :class="controller.isEditingFYE.value ? 'fa-spin fa-spinner' : 'fa-save'"
-                    ></i>
-                  </span>
-                  <span
-                    v-if="!controller.isEditingFYE.value"
-                    class="action-link remove"
-                    @click="controller.onCancelEditFyeClicked()"
-                  >
-                    <i class="fa-solid fa-xmark"></i>
-                  </span>
-                </template>
-              </template>
-              <br />
-              <br />
-              <span
-                class="btn btn-pill btn-primary"
-                @click="controller.onSendReminderClicked()"
-              >
-                <i class="fa-regular fa-envelope" />
-                Send Reminder
-              </span>
-              <br />
-              <br />
+              <FinancialYearEndSetup v-bind="controller.financialYearEndSetupProps" />
             </td>
           </tr>
           <tr>
@@ -816,6 +715,7 @@
   import Branch from "./Branch.vue"
   import ConfirmToDelete from "../Popups/ConfirmToDelete.vue"
   import CopyValue from "../Buttons/CopyValue.vue"
+  import FinancialYearEndSetup from "./FinancialYearEndSetup.vue"
   import ResignAsDirector from "../Drawers/ResignAsDirector.vue"
   import SendReminder from "../Drawers/SendReminder.vue"
   import Shareholder from "../Users/Shareholder.vue"
