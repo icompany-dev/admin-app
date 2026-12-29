@@ -40,7 +40,7 @@
                   <button
                     v-if="!controller.isOcrRunning && controller.ocrError.value"
                     type="button"
-                    class="btn btn-retry"
+                    class="btn btn-primary"
                     @click="controller.runOcr()"
                   >
                     {{ controller.retryOcrLabel }}
@@ -76,9 +76,10 @@
                   v-if="controller.isOcrRunning"
                   class="state-box"
                 >
-                  <div class="spinner" />
-                  <p class="state-title">{{ controller.ocrLoadingTitle }}</p>
-                  <p class="state-hint">{{ controller.ocrLoadingHint }}</p>
+                  <LoaderPrepare
+                    :label="controller.ocrLoadingTitle"
+                    :sublabel="controller.ocrLoadingHint"
+                  />
                 </div>
 
                 <!-- State 2: Empty / Waiting for file -->
@@ -117,6 +118,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.entityName"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -124,6 +126,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.newRegNo"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -131,6 +134,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.oldRegNo"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -138,6 +142,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.msicCode"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -145,6 +150,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.dates.currentStart"
                         type="date"
+                        class="form-control date"
                       />
                     </div>
                     <div class="field">
@@ -152,6 +158,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.dates.currentEnd"
                         type="date"
+                        class="form-control date"
                       />
                     </div>
                     <div class="field">
@@ -159,6 +166,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.dates.priorStart"
                         type="date"
+                        class="form-control date"
                       />
                     </div>
                     <div class="field">
@@ -166,6 +174,7 @@
                       <input
                         v-model="controller.mappedData.value.dei.dates.priorEnd"
                         type="date"
+                        class="form-control date"
                       />
                     </div>
                     <div class="field">
@@ -173,12 +182,16 @@
                       <input
                         v-model.number="controller.mappedData.value.dei.numberOfEmployees"
                         type="number"
+                        class="form-control number"
                         min="0"
                       />
                     </div>
                     <div class="field">
                       <label>{{ controller.deiLabels.rounding }}</label>
-                      <select v-model="controller.mappedData.value.dei.roundingLevel">
+                      <select
+                        class="form-control"
+                        v-model="controller.mappedData.value.dei.roundingLevel"
+                      >
                         <option value="Actuals">Actuals (RM)</option>
                         <option value="Thousands">Thousands (RM'000)</option>
                       </select>
@@ -186,7 +199,10 @@
                   </div>
 
                   <!-- Tab: Balance Sheet -->
-                  <div v-show="controller.activeTab.value === 'bs'">
+                  <div
+                    v-show="controller.activeTab.value === 'bs'"
+                    class="table-tab"
+                  >
                     <div class="status-badges">
                       <span
                         class="badge"
@@ -221,6 +237,7 @@
                               <input
                                 v-model.number="controller.mappedData.value.current.balanceSheet[row.key]"
                                 type="number"
+                                class="form-control number"
                                 step="any"
                               />
                             </td>
@@ -228,6 +245,7 @@
                               <input
                                 v-model.number="controller.mappedData.value.prior.balanceSheet[row.key]"
                                 type="number"
+                                class="form-control number"
                                 step="any"
                               />
                             </td>
@@ -260,6 +278,7 @@
                             <input
                               v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
                               type="number"
+                              class="form-control number"
                               step="any"
                             />
                           </td>
@@ -267,6 +286,7 @@
                             <input
                               v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
                               type="number"
+                              class="form-control number"
                               step="any"
                             />
                           </td>
@@ -286,11 +306,15 @@
                       <input
                         v-model="controller.mappedData.value.director.name"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
                       <label>{{ controller.signerLabels.idType }}</label>
-                      <select v-model="controller.mappedData.value.director.idType">
+                      <select
+                        class="form-control"
+                        v-model="controller.mappedData.value.director.idType"
+                      >
                         <option value="MyKad">MyKad</option>
                         <option value="Passport">Passport</option>
                       </select>
@@ -300,6 +324,7 @@
                       <input
                         v-model="controller.mappedData.value.director.idNumber"
                         type="text"
+                        class="form-control"
                       />
                     </div>
 
@@ -309,6 +334,7 @@
                       <input
                         v-model="controller.mappedData.value.auditor.firmName"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -316,6 +342,7 @@
                       <input
                         v-model="controller.mappedData.value.auditor.firmRegNumber"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -323,6 +350,7 @@
                       <input
                         v-model="controller.mappedData.value.auditor.auditorName"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
@@ -330,11 +358,15 @@
                       <input
                         v-model="controller.mappedData.value.auditor.licenseNumber"
                         type="text"
+                        class="form-control"
                       />
                     </div>
                     <div class="field">
                       <label>{{ controller.signerLabels.opinionType }}</label>
-                      <select v-model="controller.mappedData.value.auditor.opinionType">
+                      <select
+                        class="form-control"
+                        v-model="controller.mappedData.value.auditor.opinionType"
+                      >
                         <option value="Unmodified opinion">Unmodified opinion</option>
                         <option value="Qualified opinion">Qualified opinion</option>
                         <option value="Adverse opinion">Adverse opinion</option>
@@ -346,6 +378,7 @@
                       <input
                         v-model="controller.mappedData.value.auditor.dateOfReport"
                         type="date"
+                        class="form-control date"
                       />
                     </div>
                   </div>
@@ -383,6 +416,7 @@
 </template>
 
 <script lang="ts" setup>
+  import LoaderPrepare from "@/components/Loaders/Prepare.vue"
   import { GenerateXBRLForFinancialStatementController } from "~/scripts/components/drawers/GenerateXBRLForFinancialStatementController"
   import type { IPropsGenerateXBRLForFS } from "~/scripts/props/PropsGenerateXBRLForFS"
 
