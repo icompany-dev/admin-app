@@ -263,7 +263,7 @@ export class SelectedSdnBhdController {
       return
     }
 
-    let repository = useCompanyAnnualReturnStore()
+    let repository = useCompanyAnnualReturnRequestStore()
     let filter = new Filter()
     filter.companyId = this.companyId.value
     filter.take = 5
