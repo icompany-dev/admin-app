@@ -807,6 +807,7 @@ export class DocumentsController {
   }
 
   get actionTrayElements(): ActionTrayElement[] {
+    let numberOfSelectedDocuments = this.selectedDocuments.value.length
     let prependElements = []
     if (this.canCarryOutActions) {
       let titleEn = this.isSelectAll.value ? "Clear Selection" : "Select All"
@@ -814,6 +815,10 @@ export class DocumentsController {
       prependElements.push(
         new ActionTrayElement("select", this.onSelectUnselectClicked.bind(this), {
           label: new ActionTrayLabel(titleEn, titleBm),
+          subLabel: new ActionTrayLabel(
+            `${numberOfSelectedDocuments} Selected`,
+            `${numberOfSelectedDocuments} Dipilih`
+          ),
         })
       )
     }
@@ -843,13 +848,13 @@ export class DocumentsController {
     return [
       ...prependElements,
       new ActionTrayElement("download", this.onDownloadClicked.bind(this), {
-        label: new ActionTrayLabel("Download", "Muat Turun"),
+        label: new ActionTrayLabel(`Download`, `Muat Turun`),
         isDisabled: !this.canCarryOutActions,
         iconClass: this.isDownloading.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isDownloading.value,
       }),
       new ActionTrayElement("email", this.onEmailClicked.bind(this), {
-        label: new ActionTrayLabel("Email", "Emel"),
+        label: new ActionTrayLabel(`Email`, "Emel"),
         isDisabled: !this.canCarryOutActions,
         iconClass: this.isEmailing.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isEmailing.value,
@@ -865,12 +870,20 @@ export class DocumentsController {
         [
           new ActionTrayElement("print-bw", this.onPrintClicked.bind(this), {
             label: new ActionTrayLabel("Black & White", "Hitam & Putih"),
+            subLabel: new ActionTrayLabel(
+              `${numberOfSelectedDocuments} Selected`,
+              `${numberOfSelectedDocuments} Dipilih`
+            ),
             isDisabled: !this.canCarryOutActions,
             iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
             isIconStart: this.isPrinting.value,
           }),
           new ActionTrayElement("print-color", this.onPrintColouredClicked.bind(this), {
             label: new ActionTrayLabel("With Colours", "Berwarna"),
+            subLabel: new ActionTrayLabel(
+              `${numberOfSelectedDocuments} Selected`,
+              `${numberOfSelectedDocuments} Dipilih`
+            ),
             isDisabled: !this.canCarryOutActions,
             iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
             isIconStart: this.isPrinting.value,
