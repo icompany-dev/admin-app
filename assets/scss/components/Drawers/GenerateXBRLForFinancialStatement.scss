@@ -24,15 +24,15 @@
       .toggle-btn {
         padding: 6px 14px;
         border: 0;
-        background: #ffffff;
-        color: #475569;
-        font-size: 0.85rem;
+        background-color: var(--bs-white);
+        color: var(--bs-gray-500);
+        font-size: 13px;
         font-weight: 600;
         cursor: pointer;
 
         &.active {
-          background: #2563eb;
-          color: #ffffff;
+          background-color: var(--bs-icompany-blue);
+          color: var(--bs-white);
         }
 
         &:disabled {
@@ -100,7 +100,7 @@
         border-radius: 6px;
         background: #f8fafc;
         color: #475569;
-        font-size: 0.85rem;
+        font-size: 13px;
         font-weight: 500;
         cursor: pointer;
 

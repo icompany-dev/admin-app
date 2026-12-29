@@ -240,6 +240,13 @@
           </div>
         </div>
 
+        <button
+          class="btn btn-primary"
+          @click="controller.onGenerateXBRLClicked()"
+        >
+          Generate XBRL
+        </button>
+
         <template v-if="!controller.isPaid">
           <button
             class="btn btn-submit"
@@ -418,11 +425,16 @@
       v-bind="controller.uploadDocumentProps"
       @proceed="controller.onUploadedFinancialStatement($event)"
     />
+    <GenerateXBRLForFinancialStatement
+      ref="generateXbrlForFsRef"
+      v-bind="controller.generateXbrlForFsProps"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
   import ActionTray from "../ActionTrays/ActionTray.vue"
+  import GenerateXBRLForFinancialStatement from "../Drawers/GenerateXBRLForFinancialStatement.vue"
   import ManagementAccount from "@/components/ManagementAccounts/Document.vue"
   import NoRecord from "../Placeholders/NoRecord.vue"
   import PdfViewer from "../DocumentViewers/PdfViewer.vue"
@@ -439,6 +451,7 @@
   const fileInputRef = ref(null)
   const xbrlFileInputRef = ref(null)
   const uploadDocumentRef = ref(null)
+  const generateXbrlForFsRef = ref(null)
 
   const controller = new SubmissionController(props, emit)
 
@@ -487,6 +500,14 @@
     xbrlFileInputRef,
     (newVal) => {
       controller.setXbrlFileInputRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    generateXbrlForFsRef,
+    (newVal) => {
+      controller.setGenerateXbrlForFsRef(newVal)
     },
     { immediate: true }
   )

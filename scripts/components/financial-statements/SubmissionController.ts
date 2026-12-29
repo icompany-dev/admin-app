@@ -18,6 +18,7 @@ import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementA
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 import { StatusConstants } from "~/scripts/constants/Status"
+import { PropsGenerateXBRLForFS } from "~/scripts/props/PropsGenerateXBRLForFS"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
@@ -62,6 +63,7 @@ export class SubmissionController {
   fileInputRef: any | null = null
   xbrlFileInputRef: any | null = null
   uploadDocumentRef: any | null = null
+  generateXbrlForFsRef: any | null = null
 
   emitEvents: any | null = null
 
@@ -110,6 +112,10 @@ export class SubmissionController {
 
   setUploadDocumentRef(uploadDocumentRef: any): void {
     this.uploadDocumentRef = uploadDocumentRef
+  }
+
+  setGenerateXbrlForFsRef(generateXbrlForFsRef: any): void {
+    this.generateXbrlForFsRef = generateXbrlForFsRef
   }
 
   hideDetails(): void {
@@ -753,6 +759,14 @@ export class SubmissionController {
     this.hideAllOptions()
   }
 
+  onGenerateXBRLClicked(): void {
+    if (!this.generateXbrlForFsRef) {
+      return
+    }
+
+    this.generateXbrlForFsRef.show()
+  }
+
   hideAllOptions(): void {
     this.isShowEmailOptions.value = false
     this.isShowStatusOptions.value = false
@@ -1153,5 +1167,12 @@ export class SubmissionController {
 
   get xbrlPackageUrl(): string {
     return this.xbrlPackage.url
+  }
+
+  get generateXbrlForFsProps(): PropsGenerateXBRLForFS {
+    return new PropsGenerateXBRLForFS(
+      this.companyFinancialPeriod.value.financialStatement?.url ?? "",
+      this.companyFinancialPeriod.value.financialStatement?.name ?? ""
+    )
   }
 }
