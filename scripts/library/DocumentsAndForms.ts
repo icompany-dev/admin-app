@@ -148,21 +148,26 @@ export class DocumentsAndForms {
 
   getStatutoryForms(): CompanyDocument[] {
     let selectedDocuments: CompanyDocument[] = []
+    selectedDocuments = selectedDocuments.concat(this.getAllSection14s())
+    selectedDocuments.push(this.getSection15("Section 15 - Notice of Registration", false, false))
+    selectedDocuments = selectedDocuments.concat(this.getAllCois(false, false))
 
-    // current list that we have - superform, s15, coi, s32, s51, s78, s58, s105, s352
     let section28s = this.getAllSection28s(false, false)
     selectedDocuments = selectedDocuments.concat(section28s)
-    selectedDocuments = selectedDocuments.concat(this.getAllCois(false, false))
+
+    // current list that we have - superform, s15, coi, s32, s51, s78, s58, s105, s352
+
     // selectedDocuments.push(
     //   this.getCertificateOfIncorporation("Section 17 - Certificate of Incorporation", false, false)
     // )
 
     // selectedDocuments.push(this.getSection14("Section 14 - Superform", false, false))
-    selectedDocuments = selectedDocuments.concat(this.getAllSection14s())
-    selectedDocuments.push(this.getSection15("Section 15 - Notice of Registration", false, false))
+    selectedDocuments = selectedDocuments.concat(this.getAllSection46s(false, false))
+    selectedDocuments = selectedDocuments.concat(this.getAllSection51s(false, false))
     selectedDocuments = selectedDocuments.concat(this.getAllSection58s(false, false))
     selectedDocuments = selectedDocuments.concat(this.getAllSection78s(false, false))
-    selectedDocuments = selectedDocuments.concat(this.getAllSection51s(false, false))
+    selectedDocuments = selectedDocuments.concat(this.getAllForms(false, false))
+    selectedDocuments = selectedDocuments.concat(this.getAllConstitutions(false, false))
     // selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAnnualReturns(false, false))
     // selectedDocuments = selectedDocuments.concat(this.getAllSubmittedAuditReports(false, false))
 
@@ -792,6 +797,33 @@ export class DocumentsAndForms {
       })
   }
 
+  getAllSection46s(isDisabled: boolean, isPriority: boolean): CompanyDocument[] {
+    return this.documents
+      .filter((cd: CompanyDocument) => {
+        let keyword = StatutoryFormKeywords.S46.split(",")
+
+        return (
+          keyword.some((k: string) => {
+            return StringUtil.contains(cd.documentName, k)
+          }) && !StringUtil.contains(cd.documentName, "ctc")
+        )
+      })
+      .map((doc: CompanyDocument) => {
+        return new CompanyDocument(
+          doc.id,
+          false,
+          doc.documentName,
+          doc.fileUrl,
+          doc.isFromMyData,
+          doc.documentDate,
+          doc.fileId,
+          doc.totalPages,
+          isDisabled,
+          isPriority
+        )
+      })
+  }
+
   getAllSection28s(isDisabled: boolean, isPriority: boolean): CompanyDocument[] {
     return this.forms
       .filter((cd: Form) => {
@@ -810,6 +842,56 @@ export class DocumentsAndForms {
             return StringUtil.contains(cd.file.name, k)
           }) && !StringUtil.contains(cd.file.name, "ctc")
         )
+      })
+      .map((doc: Form) => {
+        return new CompanyDocument(
+          doc.id,
+          false,
+          doc.file?.name ?? "",
+          doc.file?.url ?? "",
+          false,
+          doc.documentDate ? new Date(doc.documentDate) : this.defaultDocumentDate,
+          doc.file?.id ?? "",
+          doc.noOfPages,
+          isDisabled,
+          isPriority
+        )
+      })
+  }
+
+  getAllForms(isDisabled: boolean, isPriority: boolean): CompanyDocument[] {
+    return this.forms
+      .filter((cd: Form) => {
+        if (!cd.file) {
+          return false
+        }
+
+        return StringUtil.contains(cd.file.name, "form") && !StringUtil.contains(cd.file.name, "ctc")
+      })
+      .map((doc: Form) => {
+        return new CompanyDocument(
+          doc.id,
+          false,
+          doc.file?.name ?? "",
+          doc.file?.url ?? "",
+          false,
+          doc.documentDate ? new Date(doc.documentDate) : this.defaultDocumentDate,
+          doc.file?.id ?? "",
+          doc.noOfPages,
+          isDisabled,
+          isPriority
+        )
+      })
+  }
+
+  getAllConstitutions(isDisabled: boolean, isPriority: boolean): CompanyDocument[] {
+    return this.forms
+      .filter((cd: Form) => {
+        if (!cd.file) {
+          return false
+        }
+
+        return StringUtil.contains(cd.file.name, "constitution") && !StringUtil.contains(cd.file.name, "ctc")
       })
       .map((doc: Form) => {
         return new CompanyDocument(

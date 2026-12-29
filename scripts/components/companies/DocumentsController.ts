@@ -56,7 +56,7 @@ export class DocumentsController {
   isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(false)
   isSortByAlphabetDesc: Ref<boolean> = ref<boolean>(false)
   isSortByDocumentDateAsc: Ref<boolean> = ref<boolean>(false)
-  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(true)
+  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(false)
 
   pdfUrlToView: Ref<string> = ref<string>("")
   pdfFileNameToView: Ref<string> = ref<string>("")
@@ -612,6 +612,13 @@ export class DocumentsController {
     this.isSortByDocumentDateDesc.value = false
   }
 
+  onSortByDefault(): void {
+    this.isSortByAlphabetAsc.value = false
+    this.isSortByAlphabetDesc.value = false
+    this.isSortByDocumentDateAsc.value = false
+    this.isSortByDocumentDateDesc.value = false
+  }
+
   sortDocuments(documents: CompanyDocument[]): CompanyDocument[] {
     if (!this.isSortAlphabetically && !this.isSortByDocumentDates) {
       return documents
@@ -827,23 +834,23 @@ export class DocumentsController {
       ? this.isSortByAlphabetAsc.value
         ? "By A / Z"
         : "By Z / A"
-      : "Alphabetically"
+      : "By A / Z"
     let bmSortAlphabetTitle = this.isSortAlphabetically
       ? this.isSortByAlphabetAsc.value
         ? "Dari A / Z"
         : "Dari Z / A"
-      : "Ikut Nama"
+      : "Dari A / Z"
 
     let enSortDateTitle = this.isSortByDocumentDates
       ? this.isSortByDocumentDateAsc.value
         ? "Recent"
         : "Earliest"
-      : "By Document Dates"
+      : "Recent"
     let bmSortDateTitle = this.isSortByDocumentDates
       ? this.isSortByDocumentDateAsc.value
         ? "Terkini"
         : "Paling Lama"
-      : "IKut Tarikh"
+      : "Terkini"
 
     return [
       ...prependElements,
@@ -896,6 +903,9 @@ export class DocumentsController {
           label: new ActionTrayLabel("Sort", "Susun"),
         },
         [
+          new ActionTrayElement("alphabet", this.onSortByDefault.bind(this), {
+            label: new ActionTrayLabel("By Default", "By Default"),
+          }),
           new ActionTrayElement("alphabet", this.onSortByAlphabetically.bind(this), {
             label: new ActionTrayLabel(enSortAlphabetTitle, bmSortAlphabetTitle),
           }),

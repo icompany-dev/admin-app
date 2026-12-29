@@ -27,7 +27,8 @@
     "statusBar.debuggingForeground": "#e7e7e7",
     "activityBar.activeBorder": "#e7e7e7",
     "activityBarTop.activeBorder": "#e7e7e7",
-    "statusBar.inactiveBackground": "#003866"
+    "statusBar.inactiveBackground": "#003866",
+    "modernActivityBarItem.activeForeground": "#e7e7e7"
   },
   "peacock.color": "#003866",
   "[vue]": {
