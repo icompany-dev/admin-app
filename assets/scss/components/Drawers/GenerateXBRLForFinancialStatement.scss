@@ -182,6 +182,33 @@
       // }
     }
 
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .msic-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .msic-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+
+      .msic-code-input {
+        width: 120px;
+        flex-shrink: 0;
+      }
+
+      .msic-desc-input {
+        flex: 1;
+      }
+    }
+
     .status-badges {
       display: flex;
       gap: 8px;

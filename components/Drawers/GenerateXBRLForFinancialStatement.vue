@@ -137,13 +137,53 @@
                         class="form-control"
                       />
                     </div>
-                    <div class="field">
+                    <!-- <div class="field">
                       <label>{{ controller.deiLabels.msicCode }}</label>
                       <input
                         v-model="controller.mappedData.value.dei.msicCode"
                         type="text"
                         class="form-control"
                       />
+                    </div> -->
+                    <div class="field field-full">
+                      <div class="msic-header">
+                        <label>{{ controller.deiLabels.msicHeading }}</label>
+                        <button
+                          v-if="controller.canAddMsicCode"
+                          type="button"
+                          class="btn btn-sm"
+                          @click="controller.addMsicCode()"
+                        >
+                          {{ controller.deiLabels.addMsic }}
+                        </button>
+                      </div>
+
+                      <div
+                        v-for="(item, idx) in controller.mappedData.value.dei.businessActivities"
+                        :key="idx"
+                        class="msic-row"
+                      >
+                        <input
+                          v-model="item.msicCode"
+                          type="text"
+                          :placeholder="controller.deiLabels.msicCode"
+                          class="msic-code-input"
+                        />
+                        <input
+                          v-model="item.businessDescription"
+                          type="text"
+                          :placeholder="controller.deiLabels.businessDescription"
+                          class="msic-desc-input"
+                        />
+                        <button
+                          v-if="controller.mappedData.value.dei.businessActivities.length > 1"
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          @click="controller.removeMsicCode(idx)"
+                        >
+                          {{ controller.deiLabels.removeMsic }}
+                        </button>
+                      </div>
                     </div>
                     <div class="field">
                       <label>{{ controller.deiLabels.currentStart }}</label>

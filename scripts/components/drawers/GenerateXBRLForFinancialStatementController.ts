@@ -111,6 +111,26 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     )
   }
 
+  addMsicCode(): void {
+    if (!this.mappedData.value || !this.canAddMsicCode) {
+      return
+    }
+
+    this.mappedData.value.dei.businessActivities.push({
+      msicCode: "",
+      businessDescription: "",
+    })
+  }
+
+  removeMsicCode(index: number): void {
+    const list = this.mappedData.value?.dei.businessActivities
+    if (!list || list.length <= 1) {
+      return // Keep at least 1 row
+    }
+
+    list.splice(index, 1)
+  }
+
   async onProceedClicked(): Promise<void> {
     if (!this.canProceed || !this.mappedData.value) {
       return
@@ -252,7 +272,11 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       entityName: my ? "Nama Entiti" : "Entity Name",
       newRegNo: my ? "No. Pendaftaran Baru" : "New Reg No (12-digit)",
       oldRegNo: my ? "No. Pendaftaran Lama" : "Old Reg No",
-      msicCode: "MSIC Code",
+      msicHeading: my ? "Kod MSIC & Aktiviti Perniagaan" : "MSIC Codes & Business Activities",
+      msicCode: my ? "Kod MSIC" : "MSIC Code",
+      businessDescription: my ? "Keterangan Perniagaan" : "Business Description",
+      addMsic: my ? "+ Tambah Kod MSIC" : "+ Add MSIC Code",
+      removeMsic: my ? "Buang" : "Remove",
       currentStart: my ? "Mula Tahun Kewangan Semasa" : "Current FY Start",
       currentEnd: my ? "Tamat Tahun Kewangan Semasa" : "Current FY End",
       priorStart: my ? "Mula Tahun Kewangan Terdahulu" : "Prior FY Start",
@@ -346,5 +370,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         bold: true,
       },
     ]
+  }
+
+  get canAddMsicCode(): boolean {
+    const list = this.mappedData.value?.dei.businessActivities
+    return !!list && list.length < 3
   }
 }

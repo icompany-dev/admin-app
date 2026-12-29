@@ -18,7 +18,7 @@ export interface DeiAndMeta {
   currency: string // 'MYR'
   roundingLevel: "Actuals" | "Thousands"
   decimals: "0" | "-3"
-  msicCode: string // e.g., '70209'
+  businessActivities: BusinessActivity[]
   businessDescription: string
   numberOfEmployees: number
   dates: {
@@ -127,4 +127,9 @@ export interface XbrlZipResult {
   zipBlob: Blob
   filename: string
   xmlPreview: string
+}
+
+export interface BusinessActivity {
+  msicCode: string // e.g., "70209"
+  businessDescription: string // e.g., "OTHER MANAGEMENT CONSULTANCY ACTIVITIES N.E.C"
 }
