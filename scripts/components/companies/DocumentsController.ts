@@ -902,6 +902,20 @@ export class DocumentsController {
           new ActionTrayElement("document-dates", this.onSortByDocumentDates.bind(this), {
             label: new ActionTrayLabel(enSortDateTitle, bmSortDateTitle),
           }),
+          new ActionTrayElement("show-type", this.onShowByType.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.groupByType.value === "doc-type" ? "ing" : ""} by Type`,
+              "Tunjuk melalui Jenis"
+            ),
+            isDisabled: this.groupByType.value === "doc-type",
+          }),
+          new ActionTrayElement("show-year", this.onShowByYear.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.groupByType.value === "doc-year" ? "ing" : ""} by Year`,
+              "Tunjuk melalui Tahun"
+            ),
+            isDisabled: this.groupByType.value === "doc-year",
+          }),
         ]
       ),
       new ActionTrayDropdown(
@@ -923,20 +937,6 @@ export class DocumentsController {
               "Tunjuk Senarai"
             ),
             isDisabled: this.documentDisplayType.value === "list",
-          }),
-          new ActionTrayElement("show-type", this.onShowByType.bind(this), {
-            label: new ActionTrayLabel(
-              `Show${this.groupByType.value === "doc-type" ? "ing" : ""} by Type`,
-              "Tunjuk melalui Jenis"
-            ),
-            isDisabled: this.groupByType.value === "doc-type",
-          }),
-          new ActionTrayElement("show-year", this.onShowByYear.bind(this), {
-            label: new ActionTrayLabel(
-              `Show${this.groupByType.value === "doc-year" ? "ing" : ""} by Year`,
-              "Tunjuk melalui Tahun"
-            ),
-            isDisabled: this.groupByType.value === "doc-year",
           }),
         ]
       ),
