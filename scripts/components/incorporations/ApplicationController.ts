@@ -674,6 +674,10 @@ export class ApplicationController {
       this.isUpdatingSection27.value = true
 
       this.applicationNameReservation.value.clone(data)
+      if (StringUtil.isNullOrEmpty(this.applicationNameReservation.value.submittedAt)) {
+        let dayjs = useDayjs()
+        this.applicationNameReservation.value.submittedAt = dayjs().format("YYYY-MM-DD HH:mm:ss")
+      }
 
       await this.applicationNameReservation.value.create(useApplicationNameReservationStore())
 
