@@ -866,7 +866,7 @@ export class DocumentsAndForms {
           return false
         }
 
-        return StringUtil.contains(cd.file.name, "form") && !StringUtil.contains(cd.file.name, "ctc")
+        return StringUtil.contains(cd.file.name, "form ") && !StringUtil.contains(cd.file.name, "ctc")
       })
       .map((doc: Form) => {
         return new CompanyDocument(
