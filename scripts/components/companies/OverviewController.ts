@@ -30,6 +30,7 @@ import { PropsSendReminder } from "~/scripts/props/PropsSendReminder"
 import { PropsAddNewShareholder } from "~/scripts/props/PropsAddNewShareholder"
 import { PropsResignAsDirector } from "~/scripts/props/PropsResignAsDirector"
 import { PropsFinancialYearSetup } from "~/scripts/props/PropsFinancialYearEndSetup"
+import _ from "lodash"
 
 export class OverviewController {
   companyId: Ref<string> = ref<string>("")
@@ -107,6 +108,8 @@ export class OverviewController {
 
   selectedDirectorForResignation: Ref<Director | null> = ref<Director | null>(null)
 
+  annualReturnStatusData: Ref<any[]> = ref<any[]>([])
+
   language = useLanguage()
   time = useLocalTime()
   dayjs = useDayjs()
@@ -176,6 +179,7 @@ export class OverviewController {
         this.fetchCompanyAuditors(),
         this.fetchPurchasedItemTrackers(),
         this.fetchFinancialPeriods(),
+        this.fetchAnnualReturnStatus(),
       ])
 
       this.addressLocation.value = new Location(this.company.value.businessAddressLocation)
@@ -270,6 +274,17 @@ export class OverviewController {
     this.auditors.value = response.data.map((d: any) => {
       return new CompanyAuditor(d)
     })
+  }
+
+  async fetchAnnualReturnStatus(): Promise<void> {
+    if (StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    let repository = useCompanyStore()
+    let response = await repository.fetchAnnualReturnStatus(this.companyId.value)
+
+    this.annualReturnStatusData.value = _.cloneDeep(response)
   }
 
   async fetchPaymentOrderItems(): Promise<void> {
@@ -1402,12 +1417,13 @@ ${detailsOfBO.join("\n")}
     let firstAnnualReturn = this.dayjs(incorporatedAt).add(1, "year").year()
     let endYear = Math.max(currentYear, firstAnnualReturn)
 
-    let annualReturns: AnnualReturnRecord[] = []
-    for (let annualReturnYear = firstAnnualReturn; annualReturnYear <= endYear; annualReturnYear++) {
-      let annualReturnDate = this.dayjs(incorporatedAt).year(annualReturnYear)
-      let lodgementDueDate = this.dayjs(incorporatedAt).year(annualReturnYear).add(30, "days")
+    let annualReturns: AnnualReturnRecord[] = this.annualReturnStatusData.value.map((d: any) => {
+      let annualReturnDate = this.dayjs(d.annual_return_date ?? "").startOf("day")
+      let lodgementDueDate = this.dayjs(d.annual_return_date ?? "")
+        .startOf("day")
+        .add(30, "days")
       let daysTillLodgment = this.dayjs().diff(lodgementDueDate, "days")
-
+      let annualReturnYear = d.year ?? this.dayjs().year()
       let record = new AnnualReturnRecord()
       record.year = annualReturnYear
       record.date = this.time.formatDateOnlyShort(annualReturnDate.format("YYYY-MM-DD"))
@@ -1415,27 +1431,13 @@ ${detailsOfBO.join("\n")}
       record.daysTillLodgment = daysTillLodgment
       record.isIncoming = annualReturnYear === currentYear && Math.abs(daysTillLodgment) <= 28
 
-      let isOutstanding = this.compliance.value.annualReturnYearsToLodge.includes(annualReturnYear)
-      if (isOutstanding) {
-        if (daysTillLodgment > 0) {
-          record.isOverdue = true
-          record.isPaid = false
-          record.isLodged = false
-          record.noOfDaysOverDue = daysTillLodgment
-        } else {
-          record.isOverdue = false
-          record.isPaid = false
-          record.isLodged = false
-        }
-      } else {
-        record.isOverdue = false
-        record.isPaid = annualReturnYear <= currentYear
-        record.isLodged = daysTillLodgment >= 0
-        record.noOfDaysOverDue = 0
-      }
+      record.isOverdue = !d.has_lodged && daysTillLodgment <= 0
+      record.isPaid = d.has_paid
+      record.isLodged = d.has_lodged
+      record.noOfDaysOverDue = d.has_lodged ? 0 : daysTillLodgment
 
-      annualReturns.push(record)
-    }
+      return record
+    })
 
     return annualReturns
   }
@@ -1483,6 +1485,7 @@ ${detailsOfBO.join("\n")}
   }
 
   getAnnualReturnStatus(record: AnnualReturnRecord): string {
+    console.log(record)
     if (record.isOverdue) {
       return "overdue"
     }
