@@ -1486,7 +1486,6 @@ ${detailsOfBO.join("\n")}
   }
 
   getAnnualReturnStatus(record: AnnualReturnRecord): string {
-    console.log(record)
     if (record.isOverdue) {
       return "overdue"
     }
