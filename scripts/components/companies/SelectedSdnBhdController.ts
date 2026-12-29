@@ -969,6 +969,14 @@ export class SelectedSdnBhdController {
     return !this.isAnnualReturnPaid.value
   }
 
+  get isShowPaymentReceived(): boolean {
+    if (this.hasSubmittedForYear || !this.isSubmittingForYear) {
+      return false
+    }
+
+    return this.isAnnualReturnPaid.value && !this.hasSubmittedForYear
+  }
+
   get financialStatementSubmissionsProp(): PropsFinancialStatementSubmissions {
     return new PropsFinancialStatementSubmissions(
       this.company.value.id,
