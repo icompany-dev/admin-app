@@ -170,19 +170,169 @@ export class FinancialStatementXBRLGenerator {
       .replace(/\s*```$/i, "")
       .trim()
 
-    const parsed = JSON.parse(cleaned) as MbrsFinancialData
+    const raw = JSON.parse(cleaned)
 
-    if (!parsed.dei) {
-      throw new Error("Invalid OCR payload: missing 'dei' section.")
+    let parsed: MbrsFinancialData
+
+    if (raw.dei) {
+      parsed = raw as MbrsFinancialData
+    } else if (raw.meta && raw.currentPeriod && raw.comparativePeriod) {
+      parsed = this.normalizeLegacyPayload(raw)
+    } else {
+      throw new Error("Invalid OCR payload: missing 'dei' or 'meta' section.")
     }
 
-    // Ensure the selected accounting standard takes precedence
+    // Enforce the user-selected accounting standard
     parsed.dei.standard = this.standard
 
     this.ocrResult = { rawText: rawAiResponse }
     this.loadMappedData(parsed)
 
     return parsed
+  }
+
+  private normalizeLegacyPayload(raw: any): MbrsFinancialData {
+    // Split "202301049856 (1543770-W)" -> newRegNo & oldRegNo
+    const regRaw: string = raw.meta?.ssmRegistrationNumber || ""
+    const regMatch = regRaw.match(/^(\d+)\s*(?:\(([^)]+)\))?/)
+    const newRegNo = regMatch?.[1] ?? regRaw.trim()
+    const oldRegNo = regMatch?.[2] ?? ""
+
+    // Compute day before priorStart for openingBalanceDate
+    const priorStart = raw.comparativePeriod?.startDate || ""
+    const openingBalanceDate = priorStart ? this.getPreviousDay(priorStart) : ""
+
+    // Map opinion string to exact SSM taxonomy enum
+    const rawOpinion: string = raw.reportsAndNotes?.auditorsReport?.auditorOpinion || "Unqualified"
+    const opinionMap: Record<string, MbrsFinancialData["auditor"]["opinionType"]> = {
+      Unqualified: "Unmodified opinion",
+      Qualified: "Qualified opinion",
+      Adverse: "Adverse opinion",
+      Disclaimer: "Disclaimer of opinion",
+    }
+
+    const mapBs = (bs: any) => {
+      const equityTotal = bs?.equity?.total ?? 0
+      const liabilitiesTotal = bs?.totalLiabilities ?? 0
+      return {
+        nonCurrentAssets: bs?.nonCurrentAssets?.total ?? 0,
+        otherNonCurrentAssets: bs?.nonCurrentAssets?.otherNonCurrentAssets ?? 0,
+        currentAssets: bs?.currentAssets?.total ?? 0,
+        assets: bs?.totalAssets ?? 0,
+        propertyPlantAndEquipment: bs?.nonCurrentAssets?.propertyPlantAndEquipment ?? 0,
+        inventoriesTotal: bs?.currentAssets?.inventories ?? 0,
+        tradeAndOtherCurrentReceivables: bs?.currentAssets?.tradeAndOtherReceivables ?? 0,
+        otherCurrentNontradeReceivables: bs?.currentAssets?.otherCurrentAssets ?? 0,
+        cashAndBankBalances: bs?.currentAssets?.cashAndBankBalances ?? 0,
+        issuedCapital: bs?.equity?.shareCapital ?? 0,
+        retainedEarnings: bs?.equity?.retainedEarnings ?? 0,
+        equityAttributableToOwners: equityTotal,
+        nonCurrentLiabilities: bs?.nonCurrentLiabilities?.total ?? 0,
+        currentLiabilities: bs?.currentLiabilities?.total ?? 0,
+        liabilities: liabilitiesTotal,
+        equityAndLiabilities: equityTotal + liabilitiesTotal,
+        tradeAndOtherCurrentPayables: bs?.currentLiabilities?.tradeAndOtherPayables ?? 0,
+        otherCurrentPayablesDueToRelatedParties: bs?.currentLiabilities?.borrowings ?? 0,
+        currentNontradeAccruals: 0,
+      }
+    }
+
+    const mapIs = (is: any) => ({
+      revenue: is?.revenue ?? 0,
+      otherRevenue: 0,
+      costOfSales: is?.costOfSales ?? 0,
+      otherCostOfSales: 0,
+      grossProfit: is?.grossProfit ?? 0,
+      otherIncome: is?.otherOperatingIncome ?? 0,
+      administrativeExpense: is?.administrativeExpenses ?? 0,
+      profitLossFromOperatingActivities:
+        (is?.grossProfit ?? 0) + (is?.otherOperatingIncome ?? 0) - (is?.administrativeExpenses ?? 0),
+      financeCosts: is?.financeCosts ?? 0,
+      profitLossBeforeTax: is?.profitBeforeTax ?? 0,
+      incomeTaxExpense: is?.taxExpense ?? 0,
+      profitLossFromContinuingOperations: is?.profitAfterTax ?? 0,
+    })
+
+    const currShareCapital = raw.currentPeriod?.balanceSheet?.equity?.shareCapital ?? 0
+    const prevShareCapital = raw.comparativePeriod?.balanceSheet?.equity?.shareCapital ?? 0
+    const reportDate = raw.reportsAndNotes?.directorsReport?.dateOfReport || ""
+    const auditFirmRaw: string = raw.reportsAndNotes?.auditorsReport?.auditFirmNumber || ""
+    const afMatch = auditFirmRaw.match(/AF\s*:?\s*(\d+)/i)
+    const firmRegNumber = afMatch ? `AF${afMatch[1]}` : auditFirmRaw
+
+    return {
+      dei: {
+        standard: this.standard,
+        newRegNo,
+        oldRegNo,
+        entityName: raw.meta?.entityName || "",
+        origin: "Incorporated in Malaysia",
+        status: "Private company",
+        type: "Company limited by shares",
+        auditStatus: "Audited",
+        natureOfFS: "SeparateMember",
+        currency: raw.meta?.currency || "MYR",
+        roundingLevel: raw.meta?.roundingUnit === "-3" ? "Thousands" : "Actuals",
+        decimals: raw.meta?.roundingUnit === "-3" ? "-3" : "0",
+        msicCode: "",
+        businessDescription: raw.reportsAndNotes?.directorsReport?.principalActivities || "",
+        numberOfEmployees: raw.reportsAndNotes?.notesHighlights?.numberOfEmployees ?? 0,
+        dates: {
+          currentStart: raw.currentPeriod?.startDate || "",
+          currentEnd: raw.currentPeriod?.endDate || "",
+          priorStart,
+          priorEnd: raw.comparativePeriod?.endDate || "",
+          openingBalanceDate,
+          boardApproval: reportDate,
+          circulation: reportDate,
+          statutoryDeclaration: reportDate,
+        },
+      },
+      director: {
+        name: raw.reportsAndNotes?.directorsReport?.directorsNames?.[0] || "",
+        idType: "MyKad",
+        idNumber: "",
+        isPrimarilyResponsibleForFinance: true,
+      },
+      auditor: {
+        opinionType: opinionMap[rawOpinion] || "Unmodified opinion",
+        dateOfReport: raw.reportsAndNotes?.auditorsReport?.dateOfReport || "",
+        licenseNumber: "",
+        auditorName: "",
+        firmRegNumber,
+        firmName: raw.reportsAndNotes?.auditorsReport?.auditFirmName || "",
+        addressOne: "",
+        postcode: "",
+        town: "",
+        state: "",
+      },
+      current: {
+        balanceSheet: mapBs(raw.currentPeriod?.balanceSheet),
+        incomeStatement: mapIs(raw.currentPeriod?.incomeStatement),
+        sharesIssuedUnits: currShareCapital,
+        sharesIssuedDuringPeriodUnits: currShareCapital - prevShareCapital,
+        sharesIssuedDuringPeriodAmount: currShareCapital - prevShareCapital,
+      },
+      prior: {
+        balanceSheet: mapBs(raw.comparativePeriod?.balanceSheet),
+        incomeStatement: mapIs(raw.comparativePeriod?.incomeStatement),
+        sharesIssuedAmount: prevShareCapital,
+      },
+      explanatory: {
+        directorsReportHtml: "",
+        statementByDirectorsHtml: "",
+        auditorsReportHtml: "",
+        corporateInfoHtml: "",
+        accountingPoliciesHtml: "",
+      },
+      footnotes: [],
+    }
+  }
+
+  private getPreviousDay(isoDate: string): string {
+    const dt = new Date(`${isoDate}T00:00:00Z`)
+    dt.setUTCDate(dt.getUTCDate() - 1)
+    return dt.toISOString().slice(0, 10)
   }
 
   /**
