@@ -27,7 +27,7 @@
           :class="{ demo: props.isDemo }"
         >
           <div class="name">
-            <NuxtLink :to="controller.link">{{ controller.company.value.name }}</NuxtLink>
+            <NuxtLink :to="controller.link">{{ controller.company.value.getFullName() }}</NuxtLink>
           </div>
           <span
             v-if="props.isDemo"
