@@ -1,5 +1,5 @@
 <template>
-  <div id="services-bank-account-closure">
+  <div id="services-bank-account-closure-application">
     <ServiceApplication
       ref="serviceApplicationRef"
       v-bind="controller.serviceApplicationProps"
@@ -39,8 +39,11 @@
                 :
                 <span v-if="!controller.isEditDocumentDate.value">
                   {{ controller.resolutionDate }}
-                  <span @click="controller.onEditDocumentDateClicked()">
-                    <i class="action-icon fa-solid fa-edit" />
+                  <span
+                    @click="controller.onEditDocumentDateClicked()"
+                    class="clickable edit"
+                  >
+                    <i class="action-icon fa-regular fa-edit" />
                   </span>
                 </span>
                 <div
