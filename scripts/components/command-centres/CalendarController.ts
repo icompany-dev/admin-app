@@ -61,7 +61,7 @@ export class CalendarController {
   calendarMode: Ref<CalendarMode> = ref<CalendarMode>("annual_return")
   selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
   selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("paid")
-  selectedBOFilter: Ref<BOFilter> = ref<BOFilter>("all")
+  selectedBOFilter: Ref<BOFilter> = ref<BOFilter>("reminder_start")
 
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
@@ -203,12 +203,11 @@ export class CalendarController {
     }
 
     this.activeMonthKey.value = monthKey
-    this.startDate.value = activeMonth.subtract(14, "days").startOf("day").format("YYYY-MM-DD")
-    this.endDate.value = activeMonth.add(14, "days").endOf("day").format("YYYY-MM-DD")
+    this.startDate.value = activeMonth.startOf("month").format("YYYY-MM-DD")
+    this.endDate.value = activeMonth.endOf("month").format("YYYY-MM-DD")
 
     await this.fetchData()
   }
-
   onCalendarModeChanged(mode: CalendarMode): void {
     this.closeDetail()
     this.calendarMode.value = mode
@@ -585,10 +584,15 @@ export class CalendarController {
         const completedAt =
           c.completedAt && this.dayjs(c.completedAt).isValid() ? this.dayjs(c.completedAt).format("YYYY-MM-DD") : null
 
+        const reminderDate = c.reminderDate
+          ? this.dayjs(c.reminderDate).format("YYYY-MM-DD")
+          : this.dayjs(lastDateToSubmit).subtract(14, "days").format("YYYY-MM-DD")
+
         records.push({
           company: c,
           status,
           incorporatedAt,
+          reminderDate,
           lastDateToSubmit,
           isCompleted,
           completedAt,
@@ -771,74 +775,61 @@ export class CalendarController {
 
   private buildBOEventsForFilter(filter: BOFilter): EventInput[] {
     const events: EventInput[] = []
-    const focusedKey = this.focusedEventKey.value
 
-    this.normalizedBORecords.value.forEach(({ company: c, status, incorporatedAt, lastDateToSubmit, completedAt }) => {
-      if (filter !== "all" && filter !== status) return
-      if (!this.matchesSearch(c.name)) return
+    this.normalizedBORecords.value.forEach(
+      ({ company: c, status, incorporatedAt, reminderDate, lastDateToSubmit, completedAt }) => {
+        if (filter !== "all" && filter !== "reminder_start" && filter !== "due_date" && filter !== status) {
+          return
+        }
+        if (!this.matchesSearch(c.name)) return
 
-      const cfg = BO_CONFIG[status]
-      const key = `bo-${status}-${c.id}-${incorporatedAt}`
-      const isFocused = focusedKey === key
+        const cfg = BO_CONFIG[status]
+        const key = `bo-${status}-${c.id}-${incorporatedAt}`
 
-      const sharedExtendedProps = {
-        mode: "bo" as CalendarMode,
-        companyId: c.id,
-        companyName: c.name,
-        incorporatedAt,
-        lastDateToSubmit,
-        status,
-        statusLabel: this.formatBOStatusLabel(status),
-        completedAt,
-      }
+        const sharedExtendedProps = {
+          mode: "bo" as CalendarMode,
+          companyId: c.id,
+          companyName: c.name,
+          incorporatedAt,
+          reminderDate,
+          lastDateToSubmit,
+          status,
+          statusLabel: this.formatBOStatusLabel(status),
+          completedAt,
+        }
 
-      if (isFocused) {
-        if (this.isSpanInActiveMonth(incorporatedAt, lastDateToSubmit)) {
+        const showReminder = filter !== "due_date"
+        const showDue = filter !== "reminder_start"
+
+        if (showReminder && this.isDateInActiveMonth(reminderDate)) {
           events.push({
             id: key,
             groupId: cfg.groupId,
-            title: `${c.name} SDN BHD (${this.dayjs(incorporatedAt).format("DD MMM")} – ${this.dayjs(lastDateToSubmit).format("DD MMM YYYY")})`,
-            start: incorporatedAt,
-            end: this.dayjs(lastDateToSubmit).add(1, "day").format("YYYY-MM-DD"),
+            title: `BO: ${c.name} SDN BHD`,
+            start: reminderDate,
             allDay: true,
             color: cfg.color,
             contrastColor: cfg.contrastColor,
-            className: `bo-event ${cfg.className} is-focused-span`,
+            className: `bo-event ${cfg.className}`,
             extendedProps: sharedExtendedProps,
           })
         }
-        return
-      }
 
-      if (this.isDateInActiveMonth(incorporatedAt)) {
-        events.push({
-          id: key,
-          groupId: cfg.groupId,
-          title: `INC: ${c.name} SDN BHD`,
-          start: incorporatedAt,
-          end: this.dayjs(incorporatedAt).add(1, "day").format("YYYY-MM-DD"),
-          allDay: true,
-          color: cfg.color,
-          contrastColor: cfg.contrastColor,
-          className: `bo-event ${cfg.className}`,
-          extendedProps: sharedExtendedProps,
-        })
+        if (showDue && cfg.showDeadlineMarker && this.isDateInActiveMonth(lastDateToSubmit)) {
+          events.push({
+            id: `bo-due-${c.id}-${lastDateToSubmit}`,
+            groupId: cfg.groupId,
+            title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
+            start: lastDateToSubmit,
+            allDay: true,
+            color: cfg.color,
+            contrastColor: cfg.contrastColor,
+            className: `bo-event ${cfg.className} bo-deadline`,
+            extendedProps: sharedExtendedProps,
+          })
+        }
       }
-
-      if (cfg.showDeadlineMarker && this.isDateInActiveMonth(lastDateToSubmit)) {
-        events.push({
-          id: `bo-due-${c.id}-${lastDateToSubmit}`,
-          groupId: cfg.groupId,
-          title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
-          start: lastDateToSubmit,
-          allDay: true,
-          color: cfg.color,
-          contrastColor: cfg.contrastColor,
-          className: `bo-event ${cfg.className} bo-deadline`,
-          extendedProps: sharedExtendedProps,
-        })
-      }
-    })
+    )
 
     return events
   }
@@ -969,10 +960,12 @@ export class CalendarController {
 
   private buildBODetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): BODetail {
     const rawCompletedAt = event.extendedProps.completedAt
+    const rawReminderDate = event.extendedProps.reminderDate
     return {
       id: event.extendedProps.companyId,
       companyName: event.extendedProps.companyName,
       incorporatedAt: this.dayjs(event.extendedProps.incorporatedAt).format("D MMM YYYY"),
+      reminderDate: this.dayjs(event.extendedProps.reminderDate).format("D MMM YYYY"),
       lastDateToSubmit: this.dayjs(event.extendedProps.lastDateToSubmit).format("D MMM YYYY"),
       status: event.extendedProps.status,
       statusLabel: event.extendedProps.statusLabel,
@@ -986,13 +979,7 @@ export class CalendarController {
     this.clearCloseTimer()
     this.closeDateContextMenu()
 
-    if (info.event.extendedProps.mode === "financial_period") {
-      return
-    }
-
-    if (info.event.extendedProps.mode === "bo") {
-      const boKey = `bo-${info.event.extendedProps.status}-${info.event.extendedProps.companyId}-${info.event.extendedProps.incorporatedAt}`
-      this.focusedEventKey.value = this.focusedEventKey.value === boKey ? null : boKey
+    if (info.event.extendedProps.mode === "financial_period" || info.event.extendedProps.mode === "bo") {
       return
     }
 
@@ -1142,6 +1129,14 @@ export class CalendarController {
   //   return this.buildBOEventsForFilter("completed").length
   // }
 
+  get boReminderStartCount(): number {
+    return this.buildBOEventsForFilter("reminder_start").length
+  }
+
+  get boDueDateCount(): number {
+    return this.buildBOEventsForFilter("due_date").length
+  }
+
   get boPendingCount(): number {
     return this.buildBOEventsForFilter("pending").length
   }
@@ -1238,16 +1233,21 @@ export class CalendarController {
         label: isMalay ? "Semua" : "All",
         count: this.boTotalCount,
       },
-      // {
-      //   key: "completed",
-      //   label: isMalay ? "Selesai" : "Completed",
-      //   count: this.boCompletedCount,
-      // },
       {
-        key: "pending",
-        label: isMalay ? "Menunggu" : "Pending",
-        count: this.boPendingCount,
+        key: "reminder_start",
+        label: isMalay ? "Tinggal 14 Hari" : "14 Days to Lodge",
+        count: this.boReminderStartCount,
       },
+      {
+        key: "due_date",
+        label: isMalay ? "Tarikh Akhir" : "Due Date",
+        count: this.boDueDateCount,
+      },
+      // {
+      //   key: "pending",
+      //   label: isMalay ? "Menunggu" : "Pending",
+      //   count: this.boPendingCount,
+      // },
     ]
   }
 

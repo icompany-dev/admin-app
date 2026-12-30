@@ -72,6 +72,7 @@ export class BOCalendarItemCompany {
   lastDateToSubmit: string = ""
   isCompleted: string = ""
   completedAt: string = ""
+  reminderDate: string = ""
 
   constructor(data: any | null = null) {
     if (!data) {
@@ -92,6 +93,7 @@ export class BOCalendarItemCompany {
     this.lastDateToSubmit = data.last_date_to_submit ?? ""
     this.isCompleted = data.is_completed ?? ""
     this.completedAt = data.completed_at ?? ""
+    this.reminderDate = data.reminder_date ?? ""
   }
 
   clone(data: BOCalendarItemCompany): void {
@@ -101,5 +103,6 @@ export class BOCalendarItemCompany {
     this.lastDateToSubmit = data.lastDateToSubmit
     this.isCompleted = data.isCompleted
     this.completedAt = data.completedAt
+    this.reminderDate = data.reminderDate
   }
 }

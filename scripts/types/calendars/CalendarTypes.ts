@@ -9,4 +9,4 @@ export type FinancialPeriodFilter = "all" | FinancialPeriodDisplayStatus | "paid
 export type FyeDateClassification = "director_set" | "statutory_18m"
 
 export type BOStatus = "pending" // "completed" | "pending"
-export type BOFilter = "all" | BOStatus
+export type BOFilter = "all" | BOStatus | "reminder_start" | "due_date"

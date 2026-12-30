@@ -218,6 +218,7 @@ export interface NormalizedBORecord {
   company: BOCalendarItemCompany
   status: BOStatus
   incorporatedAt: string // YYYY-MM-DD
+  reminderDate: string // YYYY-MM-DD
   lastDateToSubmit: string // YYYY-MM-DD
   isCompleted: boolean
   completedAt: string | null
@@ -227,6 +228,7 @@ export interface BODetail {
   id: string
   companyName: string
   incorporatedAt: string
+  reminderDate: string
   lastDateToSubmit: string
   status: BOStatus
   statusLabel: string

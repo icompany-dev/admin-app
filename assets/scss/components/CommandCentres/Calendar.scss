@@ -390,6 +390,36 @@
           color: #991b1b;
         }
       }
+
+      &--bo-reminder_start .status-dot {
+        background-color: #f59e0b;
+      }
+
+      &--bo-due_date .status-dot {
+        background-color: #dc2626;
+      }
+
+      &--bo-reminder_start.is-active {
+        background-color: #fffbeb;
+        border-color: #f59e0b;
+        color: #92400e;
+
+        .filter-count {
+          background-color: #fde68a;
+          color: #92400e;
+        }
+      }
+
+      &--bo-due_date.is-active {
+        background-color: #fef2f2;
+        border-color: #dc2626;
+        color: #991b1b;
+
+        .filter-count {
+          background-color: #fecaca;
+          color: #991b1b;
+        }
+      }
     }
   }
 
