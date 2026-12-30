@@ -409,7 +409,7 @@ export class CalendarController {
 
   private formatBOStatusLabel(status: BOStatus): string {
     const isMalay = this.language.isMalay()
-    return status === "completed" ? (isMalay ? "Selesai" : "Completed") : isMalay ? "Menunggu Serah Simpan" : "Pending"
+    return isMalay ? "Menunggu Serah Simpan" : "Pending"
   }
 
   private deduceFinancialPeriodDates(
@@ -581,7 +581,7 @@ export class CalendarController {
           String(rawCompleted).trim().toLowerCase() === "1" ||
           String(rawCompleted).trim().toLowerCase() === "true"
 
-        const status: BOStatus = isCompleted ? "completed" : "pending"
+        const status: BOStatus = "pending"
         const completedAt =
           c.completedAt && this.dayjs(c.completedAt).isValid() ? this.dayjs(c.completedAt).format("YYYY-MM-DD") : null
 
@@ -1138,16 +1138,16 @@ export class CalendarController {
   }
 
   // BO Counts
-  get boCompletedCount(): number {
-    return this.buildBOEventsForFilter("completed").length
-  }
+  // get boCompletedCount(): number {
+  //   return this.buildBOEventsForFilter("completed").length
+  // }
 
   get boPendingCount(): number {
     return this.buildBOEventsForFilter("pending").length
   }
 
   get boTotalCount(): number {
-    return this.boCompletedCount + this.boPendingCount
+    return this.boPendingCount
   }
 
   get calendarModeOptions(): Array<{ key: CalendarMode; label: string }> {
@@ -1238,11 +1238,11 @@ export class CalendarController {
         label: isMalay ? "Semua" : "All",
         count: this.boTotalCount,
       },
-      {
-        key: "completed",
-        label: isMalay ? "Selesai" : "Completed",
-        count: this.boCompletedCount,
-      },
+      // {
+      //   key: "completed",
+      //   label: isMalay ? "Selesai" : "Completed",
+      //   count: this.boCompletedCount,
+      // },
       {
         key: "pending",
         label: isMalay ? "Menunggu" : "Pending",

@@ -196,14 +196,14 @@ export const BO_CONFIG: Record<
     deadlinePrefix: string
   }
 > = {
-  completed: {
-    groupId: "bo-completed",
-    color: "#dbeafe",
-    contrastColor: "#1e3a8a",
-    className: "bo-completed",
-    showDeadlineMarker: false, // Completed items only show on incorporation date
-    deadlinePrefix: "BO COMPLETED:",
-  },
+  // completed: {
+  //   groupId: "bo-completed",
+  //   color: "#dbeafe",
+  //   contrastColor: "#1e3a8a",
+  //   className: "bo-completed",
+  //   showDeadlineMarker: false, // Completed items only show on incorporation date
+  //   deadlinePrefix: "BO COMPLETED:",
+  // },
   pending: {
     groupId: "bo-pending",
     color: "#fef3c7",

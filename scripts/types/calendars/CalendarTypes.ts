@@ -8,5 +8,5 @@ export type FinancialPeriodDisplayStatus = FinancialPeriodEventType | "lodged"
 export type FinancialPeriodFilter = "all" | FinancialPeriodDisplayStatus | "paid"
 export type FyeDateClassification = "director_set" | "statutory_18m"
 
-export type BOStatus = "completed" | "pending"
+export type BOStatus = "pending" // "completed" | "pending"
 export type BOFilter = "all" | BOStatus
