@@ -459,42 +459,6 @@
                 <dd>{{ controller.activeFinancialPeriodDetail.value.eot.reasons }}</dd>
               </div>
             </template>
-            <!-- <template v-if="controller.activeFinancialPeriodDetail.value.isFirst">
-              <div
-                v-if="controller.activeFinancialPeriodDetail.value.fyeClassificationLabel"
-                class="detail-row"
-              >
-                <dt>{{ controller.financialPeriodDetailLabels.fyeBasis }}</dt>
-                <dd>
-                  <span
-                    class="status-badge"
-                    :class="`status-badge--${controller.activeFinancialPeriodDetail.value.fyeClassification}`"
-                  >
-                    {{ controller.activeFinancialPeriodDetail.value.fyeClassificationLabel }}
-                  </span>
-                </dd>
-              </div>
-
-              <div class="detail-row">
-                <dt>{{ controller.financialPeriodDetailLabels.directorFyeDate }}</dt>
-                <dd>
-                  {{
-                    controller.activeFinancialPeriodDetail.value.directorFyeDate ??
-                    controller.financialPeriodDetailLabels.notSet
-                  }}
-                </dd>
-              </div>
-
-              <div class="detail-row">
-                <dt>{{ controller.financialPeriodDetailLabels.statutoryFyeDate }}</dt>
-                <dd>
-                  {{
-                    controller.activeFinancialPeriodDetail.value.statutoryFyeDate ??
-                    controller.financialPeriodDetailLabels.notSet
-                  }}
-                </dd>
-              </div>
-            </template> -->
           </dl>
         </div>
 
