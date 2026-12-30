@@ -1,29 +1,52 @@
 import { SignatureItem } from "~/scripts/types/SignatureItem"
+import { Location } from "~/scripts/models/Location"
 
 export class ResolutionSignaturesController {
+  locationId: Ref<string> = ref<string>("")
+  documentDate = ref<string | null>(null)
   signatureItems = ref<SignatureItem[]>([])
   maxSignatureOnFirstPage = ref<number>(4)
   maxSignatureOnOtherPages = ref<number>(6)
   signatureStartPage = ref<number>(1)
 
-  documentDate = ref<string | null>(null)
-
   language = useLanguage()
+
+  availableLocations: Ref<Location[]> = ref<Location[]>([])
+  isShowAddressOptions: Ref<boolean> = ref<boolean>(false)
+
+  emitEvents: any | null = null
 
   constructor(
     signatureItems: Array<SignatureItem>,
     maxSignatureOnFirstPage: number,
     maxSignatureOnOtherPages: number,
     signatureStartPage: number,
-    documentDate: string | null
+    locationId: string = "",
+    documentDate: string | null = null,
+    locations: Location[] = [],
+    emitEvents: any = null
   ) {
+    this.emitEvents = emitEvents
     this.signatureItems.value = signatureItems
     this.maxSignatureOnFirstPage.value = maxSignatureOnFirstPage
     this.maxSignatureOnOtherPages.value = maxSignatureOnOtherPages
     this.signatureStartPage.value = signatureStartPage
     this.documentDate.value = documentDate
 
-    console.log(this.documentDate.value, "doc date")
+    this.locationId.value = locationId
+    this.setAvailableLocations(locations)
+  }
+
+  setAvailableLocations(locations: Location[]): void {
+    this.availableLocations.value = locations
+  }
+
+  onSelectAddress(locationId: string): void {
+    this.locationId.value = locationId
+
+    if (this.emitEvents) {
+      this.emitEvents("locationSelected", locationId)
+    }
   }
 
   getSignatureOnPage(page: number): SignatureItem[] {
