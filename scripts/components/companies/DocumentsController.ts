@@ -56,7 +56,7 @@ export class DocumentsController {
   isSortByAlphabetAsc: Ref<boolean> = ref<boolean>(false)
   isSortByAlphabetDesc: Ref<boolean> = ref<boolean>(false)
   isSortByDocumentDateAsc: Ref<boolean> = ref<boolean>(false)
-  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(true)
+  isSortByDocumentDateDesc: Ref<boolean> = ref<boolean>(false)
 
   pdfUrlToView: Ref<string> = ref<string>("")
   pdfFileNameToView: Ref<string> = ref<string>("")
@@ -612,6 +612,13 @@ export class DocumentsController {
     this.isSortByDocumentDateDesc.value = false
   }
 
+  onSortByDefault(): void {
+    this.isSortByAlphabetAsc.value = false
+    this.isSortByAlphabetDesc.value = false
+    this.isSortByDocumentDateAsc.value = false
+    this.isSortByDocumentDateDesc.value = false
+  }
+
   sortDocuments(documents: CompanyDocument[]): CompanyDocument[] {
     if (!this.isSortAlphabetically && !this.isSortByDocumentDates) {
       return documents
@@ -667,8 +674,6 @@ export class DocumentsController {
   }
 
   isVoucherContainer(header: string): boolean {
-    console.log("header", header)
-    console.log("label", this.vouchersCertsLabel)
     return header === this.vouchersCertsLabel
   }
 
@@ -807,6 +812,7 @@ export class DocumentsController {
   }
 
   get actionTrayElements(): ActionTrayElement[] {
+    let numberOfSelectedDocuments = this.selectedDocuments.value.length
     let prependElements = []
     if (this.canCarryOutActions) {
       let titleEn = this.isSelectAll.value ? "Clear Selection" : "Select All"
@@ -814,6 +820,10 @@ export class DocumentsController {
       prependElements.push(
         new ActionTrayElement("select", this.onSelectUnselectClicked.bind(this), {
           label: new ActionTrayLabel(titleEn, titleBm),
+          subLabel: new ActionTrayLabel(
+            `${numberOfSelectedDocuments} Selected`,
+            `${numberOfSelectedDocuments} Dipilih`
+          ),
         })
       )
     }
@@ -822,34 +832,34 @@ export class DocumentsController {
       ? this.isSortByAlphabetAsc.value
         ? "By A / Z"
         : "By Z / A"
-      : "Alphabetically"
+      : "By A / Z"
     let bmSortAlphabetTitle = this.isSortAlphabetically
       ? this.isSortByAlphabetAsc.value
         ? "Dari A / Z"
         : "Dari Z / A"
-      : "Ikut Nama"
+      : "Dari A / Z"
 
     let enSortDateTitle = this.isSortByDocumentDates
       ? this.isSortByDocumentDateAsc.value
         ? "Recent"
         : "Earliest"
-      : "By Document Dates"
+      : "Recent"
     let bmSortDateTitle = this.isSortByDocumentDates
       ? this.isSortByDocumentDateAsc.value
         ? "Terkini"
         : "Paling Lama"
-      : "IKut Tarikh"
+      : "Terkini"
 
     return [
       ...prependElements,
       new ActionTrayElement("download", this.onDownloadClicked.bind(this), {
-        label: new ActionTrayLabel("Download", "Muat Turun"),
+        label: new ActionTrayLabel(`Download`, `Muat Turun`),
         isDisabled: !this.canCarryOutActions,
         iconClass: this.isDownloading.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isDownloading.value,
       }),
       new ActionTrayElement("email", this.onEmailClicked.bind(this), {
-        label: new ActionTrayLabel("Email", "Emel"),
+        label: new ActionTrayLabel(`Email`, "Emel"),
         isDisabled: !this.canCarryOutActions,
         iconClass: this.isEmailing.value ? "fa-regular fa-spin fa-spinner" : "",
         isIconStart: this.isEmailing.value,
@@ -865,12 +875,20 @@ export class DocumentsController {
         [
           new ActionTrayElement("print-bw", this.onPrintClicked.bind(this), {
             label: new ActionTrayLabel("Black & White", "Hitam & Putih"),
+            subLabel: new ActionTrayLabel(
+              `${numberOfSelectedDocuments} Selected`,
+              `${numberOfSelectedDocuments} Dipilih`
+            ),
             isDisabled: !this.canCarryOutActions,
             iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
             isIconStart: this.isPrinting.value,
           }),
           new ActionTrayElement("print-color", this.onPrintColouredClicked.bind(this), {
             label: new ActionTrayLabel("With Colours", "Berwarna"),
+            subLabel: new ActionTrayLabel(
+              `${numberOfSelectedDocuments} Selected`,
+              `${numberOfSelectedDocuments} Dipilih`
+            ),
             isDisabled: !this.canCarryOutActions,
             iconClass: this.isPrinting.value ? "fa-regular fa-spin fa-spinner" : "",
             isIconStart: this.isPrinting.value,
@@ -883,11 +901,28 @@ export class DocumentsController {
           label: new ActionTrayLabel("Sort", "Susun"),
         },
         [
+          new ActionTrayElement("alphabet", this.onSortByDefault.bind(this), {
+            label: new ActionTrayLabel("By Default", "By Default"),
+          }),
           new ActionTrayElement("alphabet", this.onSortByAlphabetically.bind(this), {
             label: new ActionTrayLabel(enSortAlphabetTitle, bmSortAlphabetTitle),
           }),
           new ActionTrayElement("document-dates", this.onSortByDocumentDates.bind(this), {
             label: new ActionTrayLabel(enSortDateTitle, bmSortDateTitle),
+          }),
+          new ActionTrayElement("show-type", this.onShowByType.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.groupByType.value === "doc-type" ? "ing" : ""} by Type`,
+              "Tunjuk melalui Jenis"
+            ),
+            isDisabled: this.groupByType.value === "doc-type",
+          }),
+          new ActionTrayElement("show-year", this.onShowByYear.bind(this), {
+            label: new ActionTrayLabel(
+              `Show${this.groupByType.value === "doc-year" ? "ing" : ""} by Year`,
+              "Tunjuk melalui Tahun"
+            ),
+            isDisabled: this.groupByType.value === "doc-year",
           }),
         ]
       ),
@@ -910,20 +945,6 @@ export class DocumentsController {
               "Tunjuk Senarai"
             ),
             isDisabled: this.documentDisplayType.value === "list",
-          }),
-          new ActionTrayElement("show-type", this.onShowByType.bind(this), {
-            label: new ActionTrayLabel(
-              `Show${this.groupByType.value === "doc-type" ? "ing" : ""} by Type`,
-              "Tunjuk melalui Jenis"
-            ),
-            isDisabled: this.groupByType.value === "doc-type",
-          }),
-          new ActionTrayElement("show-year", this.onShowByYear.bind(this), {
-            label: new ActionTrayLabel(
-              `Show${this.groupByType.value === "doc-year" ? "ing" : ""} by Year`,
-              "Tunjuk melalui Tahun"
-            ),
-            isDisabled: this.groupByType.value === "doc-year",
           }),
         ]
       ),

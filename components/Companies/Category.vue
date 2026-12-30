@@ -38,7 +38,7 @@
           :class="{ demo: controller.isDemoCompany(company) }"
         >
           <span class="name">
-            <NuxtLink :to="`/sdnbhds/${company.id}`">{{ company.name }}</NuxtLink>
+            <NuxtLink :to="`/sdnbhds/${company.id}`">{{ company.getFullName() }}</NuxtLink>
           </span>
           <span
             v-if="controller.isDemoCompany(company)"

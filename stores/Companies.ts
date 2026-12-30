@@ -231,6 +231,20 @@ export const useCompanyStore = defineStore("company", () => {
     }
   }
 
+  async function fetchAnnualReturnStatus(companyId: string): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      const response = await $repositories.companies.fetchAnnualReturnStatus(companyId)
+      return response.data ?? response
+    } catch (e: any) {
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   const totalCompanies = computed(() => companies.value.length)
 
   return {
@@ -254,5 +268,6 @@ export const useCompanyStore = defineStore("company", () => {
     fetchSingleCompact,
     fetchBeforeAfter,
     fetchForSdnbhdPages,
+    fetchAnnualReturnStatus,
   }
 })
