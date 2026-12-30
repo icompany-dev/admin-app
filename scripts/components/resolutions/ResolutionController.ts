@@ -74,7 +74,7 @@ export abstract class ResolutionController<T> {
     this.emitEvents = emitEvents
     this.excludeResigningDirectors = excludeResigningDirectors
 
-    this.companyId.value = companyId
+    this.setCompanyId(companyId)
     this.applicationId.value = applicationId ?? ""
     this.isDcr.value = isDcr
     this.isMcr.value = isMcr
@@ -123,8 +123,16 @@ export abstract class ResolutionController<T> {
     this.getPersonsToSign()
   }
 
-  setCompanyId(companyId: string): void {
+  async setCompanyId(companyId: string): Promise<void> {
     this.companyId.value = companyId
+
+    if (StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    let repository = useCompanyStore()
+    let response = await repository.fetch(this.companyId.value)
+    this.company.value = new Company(response)
   }
 
   async setCurrentUser(): Promise<void> {
@@ -510,6 +518,9 @@ export abstract class ResolutionController<T> {
       this.isLoading.value //isLoading
     )
 
+    console.log(this.companyAddressOptions, "address")
+    console.log(this.company.value, "company")
+    props.locationOptions = this.companyAddressOptions
     props.resolutionDate = this.lastSignatureDate
 
     return props
