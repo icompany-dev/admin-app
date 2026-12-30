@@ -1,6 +1,5 @@
 import { CompanyBankAccountClosure } from "~/scripts/models/CompanyBankAccountClosure"
 import { Company } from "~/scripts/models/Company"
-import { Director } from "~/scripts/models/Director"
 import { DocumentTemplate } from "~/scripts/models/DocumentTemplate"
 import { ResolutionController } from "./ResolutionController"
 import type { IPropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
@@ -14,11 +13,16 @@ import { Bank } from "~/scripts/models/Bank"
 import { BankBranch } from "~/scripts/models/BankBranch"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import type { State } from "~/scripts/models/Location"
+import { StatusConstants } from "~/scripts/constants/Status"
+import { PropsResolution } from "~/scripts/props/PropsResolution"
+import type { SignatureItem } from "~/scripts/types/SignatureItem"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 
 export class DcrClosureOfBankAccountController extends ResolutionController<CompanyBankAccountClosure> {
   companyBankAccountClosureRepository = useCompanyBankAccountClosureStore()
   companyRepository = useCompanyStore()
   documentTemplateRepository = useDocumentTemplateStore()
+  language = useLanguage()
 
   banks: Ref<Bank[]> = ref<Bank[]>([])
   bankBranchSearchText: Ref<string> = ref<string>("")
@@ -27,12 +31,12 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
   companyBankId: Ref<string | null> = ref<string | null>(null)
   companyBank = ref<CompanyBank | null>(null)
 
-  directors = ref<Director[]>([])
   shareholders = ref<Shareholder[]>([])
 
   companyBanks = ref<CompanyBank[]>([])
 
   documentTemplate = ref<DocumentTemplate>(new DocumentTemplate())
+  pages = ref<string[]>([])
 
   originalTemplateContent: string = ""
 
@@ -52,32 +56,51 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
       emitEvents
     )
 
+    this.isDcr.value = true
     this.signatureStartOnPage.value = 1
     this.maxSignatureOnFirstPage.value = 2
     this.maxSignatureOnOtherPages.value = 6
-    this.companyBankId.value = props.companyBankId
+    this.companyBankId.value = props.companyBankId ?? props.application?.companyBankId ?? null
+
+    this.initializeResolution(props.isInPreviewMode)
   }
 
   async setCompanyBankId(companyBankId: string | null): Promise<void> {
     this.companyBankId.value = companyBankId
 
+    if (this.application.value) {
+      this.application.value.companyBankId = companyBankId
+    }
+
     await this.fetchCompanyBank()
-    this.setContent()
+
+    if (!StringUtil.isNullOrEmpty(this.originalTemplateContent)) {
+      this.setContent()
+    }
   }
 
   async setApplicationId(id: string | null): Promise<void> {
+    this.applicationId.value = id ?? ""
+
     if (StringUtil.isNullOrEmpty(id)) {
       await this.setApplication()
-      return
     } else {
       await this.fetchApplication(id ?? "")
+    }
+
+    if (!StringUtil.isNullOrEmpty(this.originalTemplateContent)) {
+      this.setContent()
     }
   }
 
   async fetchApplication(id: string): Promise<void> {
     let response = await this.companyBankAccountClosureRepository.fetch(id)
+
     if (!this.companyBankAccountClosureRepository.error && response !== null) {
       this.application.value = new CompanyBankAccountClosure(response)
+      this.applicationId.value = id
+      this.companyBankId.value = this.application.value.companyBankId ?? this.companyBankId.value
+
       this.initializeData()
     }
   }
@@ -87,14 +110,29 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
       return
     }
 
+    this.application.value = new CompanyBankAccountClosure()
+    this.application.value.companyId = this.companyId.value
+    this.application.value.companyBankId = this.companyBankId.value
+
     let response = await this.companyRepository.fetch(this.companyId.value)
-    let company = new Company(response)
     if (!this.companyRepository.error) {
-      this.application.value = new CompanyBankAccountClosure()
-      this.application.value.companyId = this.companyId.value
-      this.application.value.company = new Company(company)
-      this.initializeData()
+      this.application.value.company = new Company(response)
     }
+
+    this.initializeData()
+  }
+
+  lockDocumentEdit(application?: CompanyBankAccountClosure): void {
+    if (application) {
+      this.application.value = new CompanyBankAccountClosure(application)
+    }
+
+    if (!this.application.value) {
+      return
+    }
+
+    this.application.value.status = StatusConstants.CONFIRMED
+    this.setContent()
   }
 
   async fetchDocumentTemplate(): Promise<void> {
@@ -110,7 +148,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
       if (e instanceof Error) {
         e.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
+        let errorMessage: Error = new Error()
         errorMessage.setForFetch()
         errorMessage.handle()
       }
@@ -129,8 +167,8 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
   async fetchShareholders(): Promise<void> {
     let response = await this.shareholderRepository.fetchAllForCompany(this.companyId.value)
-    this.shareholders.value = response.map((s: any) => {
-      return new Shareholder(s)
+    this.shareholders.value = response.map((d: Shareholder) => {
+      return new Shareholder(d)
     })
   }
 
@@ -154,7 +192,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
     let repository = useCompanyBankStore()
     let response = await repository.fetch(this.companyBankId.value)
-    if (response) {
+    if (!repository.error && response) {
       this.companyBank.value = new CompanyBank(response)
     }
   }
@@ -176,12 +214,21 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     if (
       this.application.value &&
       this.companyBanks.value.length > 1 &&
-      StringUtil.isNullOrEmpty(this.application.value.transferToBeneficiary)
+      (StringUtil.isNullOrEmpty(this.application.value.transferToBeneficiary) ||
+        this.application.value.transferToBeneficiary === "-")
     ) {
       this.application.value.transferToBeneficiary = this.companyName()
     }
 
     this.resolutionContent.value = this.getContent()
+  }
+
+  override isSignatureEditable(group: string): boolean {
+    if (!this.application.value || this.application.value.status !== StatusConstants.READY) {
+      return false
+    }
+
+    return super.isSignatureEditable(group)
   }
 
   getBankNameOptions(): string {
@@ -241,7 +288,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
         return this.bankBranches[0].toUpperCase()
       }
 
-      if (this.bankBranches.length <= 5) {
+      if (this.bankBranches.length <= 5 || this.companyBanks.value.length > 0) {
         let options = this.bankBranches.map((branchName: string) => {
           let selected = this.application.value && this.application.value.bankBranch === branchName ? "selected" : ""
 
@@ -261,7 +308,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
       let content: string[] = []
 
-      let states = this.selectedBank.branches.map((b: BankBranch) => {
+      let states = this.selectedBank?.branches.map((b: BankBranch) => {
         return b.state
       })
       let uniqueStates = new Set(states)
@@ -274,7 +321,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
       )
 
       stateIds.forEach((stateId: number) => {
-        let branchesInState = this.selectedBank.branches.filter((b: BankBranch) => {
+        let branchesInState = this.selectedBank?.branches.filter((b: BankBranch) => {
           return b.stateId === stateId
         })
 
@@ -442,12 +489,28 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
       return `
         <select name='transferToBeneficiary' id='transferToBeneficiary' class='form-control in-resolution'>
+          <option selected disabled>
+            CHOOSE BENEFICIARY
+          </option>
           ${options.join("")}
         </select>
       `
     }
 
     return this.application.value.transferToBeneficiary
+  }
+
+  getTransferDestinationBanks(): CompanyBank[] {
+    const closingBankId = this.application.value?.companyBankId || this.companyBankId.value
+    const closingAccountNumber = this.application.value?.bankAccountNo ?? ""
+
+    return this.companyBanks.value.filter((companyBank: CompanyBank) => {
+      if (!StringUtil.isNullOrEmpty(closingBankId ?? "")) {
+        return companyBank.id !== closingBankId
+      }
+
+      return companyBank.accountNumber !== closingAccountNumber
+    })
   }
 
   getTransferToBankNameOptions(): string {
@@ -457,23 +520,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
     if (this.isDocumentEditable()) {
       if (this.companyBanks.value.length > 1) {
-        let companyBanks = this.companyBanks.value.filter((cb: CompanyBank) => {
-          if (!this.application.value || StringUtil.isNullOrEmpty(this.application.value.bankName)) {
-            return true
-          }
-
-          return this.application.value.bankName !== cb.bank.name.toUpperCase()
-        })
-
-        if (!StringUtil.isNullOrEmpty(this.application.value.bankAccountNo) && companyBanks.length > 0) {
-          companyBanks = companyBanks.filter((cb: CompanyBank) => {
-            if (!this.application.value || StringUtil.isNullOrEmpty(this.application.value.bankAccountNo)) {
-              return true
-            }
-
-            return this.application.value.bankAccountNo !== cb.accountNumber
-          })
-        }
+        let companyBanks = this.getTransferDestinationBanks()
 
         let options = companyBanks.map((cb: CompanyBank) => {
           let selected =
@@ -513,7 +560,9 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
             class='form-control in-resolution transfer-to-bank-name'
             placeholder='BANK NAME'
           >
-            <option></option>
+            <option selected disabled>
+              CHOOSE BANK
+            </option>
             ${options.join("")}
           </select>
         `
@@ -530,23 +579,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
     if (this.isDocumentEditable()) {
       if (this.companyBanks.value.length > 1) {
-        let companyBanks = this.companyBanks.value.filter((cb: CompanyBank) => {
-          if (!this.application.value || StringUtil.isNullOrEmpty(this.application.value.bankName)) {
-            return true
-          }
-
-          return this.application.value.bankName !== cb.bank.name.toUpperCase()
-        })
-
-        if (!StringUtil.isNullOrEmpty(this.application.value.bankAccountNo) && companyBanks.length > 0) {
-          companyBanks = companyBanks.filter((cb: CompanyBank) => {
-            if (!this.application.value || StringUtil.isNullOrEmpty(this.application.value.bankAccountNo)) {
-              return true
-            }
-
-            return this.application.value.bankAccountNo !== cb.accountNumber
-          })
-        }
+        let companyBanks = this.getTransferDestinationBanks()
 
         let options = companyBanks.map((cb: CompanyBank) => {
           let selected =
@@ -579,57 +612,40 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
   }
 
   getContent(): string {
-    this.documentTemplate.value.content = this.originalTemplateContent
+    let template = new DocumentTemplate()
+    template.content = this.replaceResolutionLabels(this.originalTemplateContent)
 
     let bankNameSearchString = "$text.&lt;name=bankName&gt;$"
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
-      bankNameSearchString,
-      this.getBankNameOptions()
-    )
+    template.content = template.content.replace(bankNameSearchString, this.getBankNameOptions())
 
     let bankBranchSearchString = "$text.&lt;name=bankBranchName&gt;$"
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
-      bankBranchSearchString,
-      this.getBranchOptions()
-    )
+    template.content = template.content.replace(bankBranchSearchString, this.getBranchOptions())
 
     let bankAccountNumberSearchString = "$text.&lt;name=bankAccountNumber&gt;$"
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
-      bankAccountNumberSearchString,
-      this.getBankAccountNumberOption()
-    )
+    template.content = template.content.replace(bankAccountNumberSearchString, this.getBankAccountNumberOption())
 
     let nameSearchString = `%bankName%`
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
-      nameSearchString,
-      this.getBankName()
-    )
+    template.content = template.content.replace(nameSearchString, this.getBankName())
 
     let accountNumberSearchString = `%bankAccountNumber%`
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
-      accountNumberSearchString,
-      this.getBankAccountNumber()
-    )
+    template.content = template.content.replace(accountNumberSearchString, this.getBankAccountNumber())
 
     let transferToBeneficiarySearchString = "$text.&lt;name=transferToBeneficiary&gt;$"
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
+    template.content = template.content.replace(
       transferToBeneficiarySearchString,
       this.getTransferToBeneficiaryOptions()
     )
 
     let transferToBankNameSearchString = "$text.&lt;name=transferToBankName&gt;$"
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
-      transferToBankNameSearchString,
-      this.getTransferToBankNameOptions()
-    )
+    template.content = template.content.replace(transferToBankNameSearchString, this.getTransferToBankNameOptions())
 
     let transferToBankAccountNoSearchString = "$text.&lt;name=transferToBankAccountNo&gt;$"
-    this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
+    template.content = template.content.replace(
       transferToBankAccountNoSearchString,
       this.getTransferToBankAccountNoOptions()
     )
 
-    let templateProcessor = new TemplateProcessor(this.documentTemplate.value)
+    let templateProcessor = new TemplateProcessor(template)
 
     if (this.isInPreviewMode.value) {
       return templateProcessor.getContentForPreview(this.application.value)
@@ -642,17 +658,100 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     return content
   }
 
+  replaceResolutionLabels(content: string): string {
+    return content.replace(/%%([^%]+)%%/g, (_match, value: string) => {
+      return `<span class="document-info-label">${value}</span>`
+    })
+  }
+
+  getContentPageCount(): number {
+    return this.pages.value.length
+  }
+
   totalPages(): number {
-    if (this.directorRepository.isLoading || this.signatureItems.value.length <= 0) {
-      return 1
+    const remainingSignatures = Math.max(0, this.signatureItems.value.length - this.maxSignatureOnFirstPage.value)
+
+    return 1 + Math.ceil(remainingSignatures / this.maxSignatureOnOtherPages.value)
+  }
+
+  getTargetSelector(): string {
+    if (!this.application.value) {
+      return ""
+    }
+    if (
+      StringUtil.isNullOrEmpty(this.application.value.transferToBankName) ||
+      this.application.value.transferToBankName === "-"
+    ) {
+      return ".transfer-to-bank-name"
     }
 
-    return (
-      this.signatureStartOnPage.value +
-      Math.ceil(
-        (this.signatureItems.value.length - this.maxSignatureOnFirstPage.value) / this.maxSignatureOnOtherPages.value
-      )
-    )
+    if (
+      StringUtil.isNullOrEmpty(this.application.value.transferToBeneficiary) ||
+      this.application.value.transferToBeneficiary === "-"
+    ) {
+      return "#transferToBeneficiary"
+    }
+
+    if (
+      StringUtil.isNullOrEmpty(this.application.value.transferToBankAccountNo) ||
+      this.application.value.transferToBankAccountNo === "-"
+    ) {
+      return ".transfer-to-bank-account-no"
+    }
+
+    return ""
+  }
+
+  getSignatureOnCurrentPage(page: number): SignatureItem[] {
+    if (page < this.signatureStartOnPage.value) {
+      return []
+    }
+
+    if (page === this.signatureStartOnPage.value) {
+      return this.signatureItems.value.slice(0, this.maxSignatureOnFirstPage.value)
+    }
+
+    const offsetPage = this.signatureStartOnPage.value + 1
+    const skip = (page - offsetPage) * this.maxSignatureOnOtherPages.value + this.maxSignatureOnFirstPage.value
+    const lastIndex = Math.min(this.signatureItems.value.length, skip + this.maxSignatureOnOtherPages.value)
+
+    return this.signatureItems.value.slice(skip, lastIndex)
+  }
+
+  onDocumentDateChange(date: string): void {
+    if (!this.application.value) {
+      return
+    }
+
+    this.application.value.documentDate = date
+    this.emitEvents("updated")
+  }
+
+  onTransferToDetailsChanged(event: Event): void {
+    if (!this.application.value) {
+      return
+    }
+
+    const target = event.target as HTMLInputElement | HTMLSelectElement
+
+    switch (target.name) {
+      case "transferToBankName":
+        this.application.value.transferToBankName = target.value
+        break
+
+      case "transferToBankAccountNo":
+        this.application.value.transferToBankAccountNo = target.value
+        break
+
+      case "transferToBeneficiary":
+        this.application.value.transferToBeneficiary = target.value
+        break
+
+      default:
+        return
+    }
+
+    this.emitEvents("updated")
   }
 
   handleBankSelectionChanges(changedValue: string): void {
@@ -689,7 +788,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
         this.application.value.bankAccountNo = companyBanks[0].accountNumber
       }
 
-      let branch = this.selectedBank.branches.find((b: BankBranch) => {
+      let branch = this.selectedBank?.branches.find((b: BankBranch) => {
         return b.name.toUpperCase() === this.application.value?.bankBranch.toUpperCase()
       })
       if (branch) {
@@ -742,6 +841,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
     this.application.value.bankName = selectField.value
     this.handleBankSelectionChanges("name")
+    this.emitEvents("updated")
 
     nextTick(() => {
       this.setContent()
@@ -783,6 +883,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     })
 
     this.handleBankSelectionChanges("branch")
+    this.emitEvents("updated")
   }
 
   handleBankBranch(event: Event): void {
@@ -795,6 +896,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     this.application.value.bankBranch = selectField.value
 
     this.handleBankSelectionChanges("branch")
+    this.emitEvents("updated")
 
     nextTick(() => {
       this.setContent()
@@ -811,6 +913,7 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     this.application.value.bankAccountNo = selectField.value
 
     this.handleBankSelectionChanges("account")
+    this.emitEvents("updated")
 
     nextTick(() => {
       this.setContent()
@@ -826,69 +929,64 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
 
     this.application.value.transferToBankName = selectField.value
 
-    let matchedCompanyBanks = this.companyBanks.value.filter((cb: CompanyBank) => {
-      if (!this.application.value) {
-        return false
-      }
-
-      return cb.bank.name.toUpperCase() === this.application.value.transferToBankName
-    })
-
-    if (matchedCompanyBanks.length === 1) {
-      this.application.value.transferToBankAccountNo = matchedCompanyBanks[0].accountNumber
-    }
-
     nextTick(() => {
       this.setContent()
     })
   }
 
   attachEventListeners(): void {
-    if (!this.isDocumentEditable()) {
+    if (!this.isDocumentEditable() || this.isInPreviewMode.value) {
       return
     }
 
-    const bankNameSelectors = document.querySelectorAll(".bank-name")
-    bankNameSelectors.forEach((bs) => {
-      bs.removeEventListener("click", this.handleBankName.bind(this))
-      bs.addEventListener("click", this.handleBankName.bind(this))
+    const container = document.getElementById("dcr-closure-of-bank-account")
+
+    if (!container) {
+      return
+    }
+
+    container.querySelectorAll(".bank-name").forEach((element) => {
+      ;(element as HTMLSelectElement).onchange = this.handleBankName.bind(this)
     })
 
-    const branchSelect = document.querySelectorAll(".dropdown")
-    branchSelect.forEach((bs) => {
-      bs.removeEventListener("click", this.handlebranchSelectClick.bind(this))
-      bs.addEventListener("click", this.handlebranchSelectClick.bind(this))
+    container.querySelectorAll(".branch-select .selected-value").forEach((element) => {
+      ;(element as HTMLElement).onclick = this.handlebranchSelectClick.bind(this)
     })
 
-    const branchesToSelect = document.querySelectorAll(".branch-to-select")
-    branchesToSelect.forEach((branchToSelect) => {
-      branchToSelect.removeEventListener("click", this.handleBranchSelect.bind(this))
-      branchToSelect.addEventListener("click", this.handleBranchSelect.bind(this))
+    container.querySelectorAll(".branch-to-select").forEach((element) => {
+      ;(element as HTMLElement).onclick = this.handleBranchSelect.bind(this)
     })
 
-    const searchField = document.querySelectorAll(".search-field")
-    searchField.forEach((sf) => {
-      sf.removeEventListener("change", this.handleSearchSelect.bind(this))
-      sf.addEventListener("change", this.handleSearchSelect.bind(this))
+    container.querySelectorAll(".search-field").forEach((element) => {
+      ;(element as HTMLInputElement).onchange = this.handleSearchSelect.bind(this)
     })
 
-    const bankBranchSelectors = document.querySelectorAll(".bank-branch")
-    bankBranchSelectors.forEach((bankBranchSelector) => {
-      bankBranchSelector.removeEventListener("change", this.handleBankBranch.bind(this))
-      bankBranchSelector.addEventListener("change", this.handleBankBranch.bind(this))
+    container.querySelectorAll(".bank-branch").forEach((element) => {
+      ;(element as HTMLSelectElement).onchange = this.handleBankBranch.bind(this)
     })
 
-    const bankAccountNoSelectors = document.querySelectorAll(".bank-account-no")
-    bankAccountNoSelectors.forEach((bankAccountNoSelector) => {
-      bankAccountNoSelector.removeEventListener("change", this.handleBankAccountNo.bind(this))
-      bankAccountNoSelector.addEventListener("change", this.handleBankAccountNo.bind(this))
+    container.querySelectorAll(".bank-account-no").forEach((element) => {
+      ;(element as HTMLInputElement).onchange = this.handleBankAccountNo.bind(this)
     })
 
-    const transferToBankNameSelectors = document.querySelectorAll(".transfer-to-bank-name")
-    transferToBankNameSelectors.forEach((transferToBankNameSelector) => {
-      transferToBankNameSelector.removeEventListener("change", this.handleTransferToBankName.bind(this))
-      transferToBankNameSelector.addEventListener("change", this.handleTransferToBankName.bind(this))
+    container.querySelectorAll(".transfer-to-bank-name").forEach((element) => {
+      ;(element as HTMLSelectElement).onchange = this.handleTransferToBankName.bind(this)
     })
+  }
+
+  get isTransferToComplete(): boolean {
+    if (!this.application.value) {
+      return false
+    }
+
+    return (
+      !StringUtil.isNullOrEmpty(this.application.value.transferToBankName) &&
+      this.application.value.transferToBankName !== "-" &&
+      !StringUtil.isNullOrEmpty(this.application.value.transferToBankAccountNo) &&
+      this.application.value.transferToBankAccountNo !== "-" &&
+      !StringUtil.isNullOrEmpty(this.application.value.transferToBeneficiary) &&
+      this.application.value.transferToBeneficiary !== "-"
+    )
   }
 
   get bankNames(): string[] {
@@ -941,5 +1039,76 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     return this.companyBanks.value.map((cb: CompanyBank) => {
       return cb.accountNumber
     })
+  }
+
+  handleEnlargedSignaturePad(isEnlarged: boolean): void {
+    if (isEnlarged) {
+      document.body.classList.add("no-scroll")
+    } else {
+      document.body.classList.remove("no-scroll")
+    }
+  }
+
+  pageRangeForSignatures(): number[] {
+    const startRange = this.pages.value.length + 1
+    const length = Math.max(0, this.totalPages() - this.pages.value.length)
+    return Array.from({ length }, (_, index) => index + startRange)
+  }
+
+  override resolutionDate(): string {
+    const documentDate = this.application.value?.documentDate
+
+    if (StringUtil.isNullOrEmpty(documentDate ?? "")) {
+      return "To be determined"
+    }
+
+    return useDayjs()(documentDate).format("D MMMM YYYY")
+  }
+
+  override async getPdfPages(): Promise<HTMLElement[]> {
+    if (!this.documentRef) {
+      return []
+    }
+
+    this.isGettingPdfPages.value = true
+
+    let originalResolutionContent = this.resolutionContent.value
+    await this.setContent()
+
+    await nextTick()
+
+    let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    this.resolutionContent.value = originalResolutionContent
+
+    this.isGettingPdfPages.value = false
+
+    return pdfPages
+  }
+
+  override get resolutionProps() {
+    let props = new PropsResolution(
+      this.companyName(),
+      this.registrationNumberOld(),
+      this.registrationNumberNew(),
+      this.resolutionTitle(),
+      "",
+      this.signatureTitle(),
+      this.signatureItems.value,
+      this.resolutionDate(),
+      this.totalPages(),
+      this.signatureStartOnPage.value,
+      this.maxSignatureOnFirstPage.value,
+      this.maxSignatureOnOtherPages.value,
+      this.hasAccompanyingDocument.value,
+      this.isDcr.value,
+      this.showWatermark.value,
+      this.watermarkText.value,
+      [],
+      this.isUsingTemplate.value,
+      this.isLoading.value
+    )
+
+    return props
   }
 }

@@ -9,6 +9,8 @@ import { Company } from "~/scripts/models/Company"
 import { CompanyConstants } from "~/scripts/constants/Company"
 import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
 import { StatusConstants } from "~/scripts/constants/Status"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
+import { PaperOrientation, PaperSize } from "~/scripts/constants/Paper"
 
 export class CloseBankAccountController
   extends ServiceController
@@ -79,7 +81,7 @@ export class CloseBankAccountController
       if (error instanceof Error) {
         error.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
+        let errorMessage: Error = new Error()
         errorMessage.setForFetch()
         errorMessage.handle()
       }
@@ -106,6 +108,30 @@ export class CloseBankAccountController
     // Must ask for confirmation before it proceeds to delete
     // await this.application.remove(this.repository)
     this.emitEvents("back")
+  }
+
+  override async onDownloadClicked(): Promise<void> {
+    if (this.isDownloading.value) {
+      return
+    }
+
+    this.isDownloading.value = true
+    this.setActionTrayElements()
+    try {
+      let dcrPages = await this.dcrRef.getPdfPages()
+      await PdfPaperUtil.generatePdfFile(
+        dcrPages,
+        19,
+        "DCR - Bank Account Closure.pdf",
+        PaperSize.A4,
+        PaperOrientation.Portrait
+      )
+    } catch (e) {
+      console.error(e)
+    } finally {
+      this.isDownloading.value = false
+      this.setActionTrayElements()
+    }
   }
 
   helpTitle(): string {

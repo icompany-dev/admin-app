@@ -530,7 +530,7 @@ export abstract class CompanyServiceController<T> {
     }
 
     if (this.application.value.status === StatusConstants.READY) {
-      return "READY TO SHIP"
+      return "READY"
     }
 
     if (this.application.value.signatureGroups.length <= 0) {

@@ -142,7 +142,7 @@ export class ServiceNames {
     "Closure of Bank Account",
     "Penutupan Akaun Bank",
     "company_bank_account_closure",
-    "",
+    "close-bank-account",
     "banks"
   )
   static annualReturnLodgment: ServiceName = new ServiceName(
