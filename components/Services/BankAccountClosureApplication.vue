@@ -145,6 +145,19 @@
             >
               {{ controller.downloadLabel }}
             </button>
+            <template v-if="controller.hasGeneratedDcr">
+              <br />
+              <span
+                class="action-link"
+                @click="controller.onDownloadGeneratedDcr()"
+              >
+                <i
+                  class="fa-regular"
+                  :class="controller.isDownloadingDcr.value ? 'fa-spin fa-spinner' : 'fa-cloud-arrow-up'"
+                ></i>
+                &nbsp;{{ controller.dcrFileName }}
+              </span>
+            </template>
           </template>
           <template #nodeActions>
             <button

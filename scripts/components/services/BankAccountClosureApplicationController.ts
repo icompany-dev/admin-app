@@ -18,6 +18,8 @@ import type { PaymentOrderItemMandatory } from "~/scripts/models/PaymentOrderIte
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
 import { ItemToPrepare } from "~/scripts/types/ItemToPrepare"
 import { StatutoryFormKeywords } from "~/scripts/constants/StatutoryForms"
+import type { Form } from "~/scripts/models/Form"
+import { DocumentUtil } from "~/scripts/utils/Document"
 
 export class BankAccountClosureApplicationController extends ApplicationController<CompanyBankAccountClosure> {
   resolutionsRef: any | null = null
@@ -30,6 +32,8 @@ export class BankAccountClosureApplicationController extends ApplicationControll
   editableDocumentDate: Ref<string> = ref<string>("")
   isEditDocumentDate: Ref<boolean> = ref<boolean>(false)
   isUpdating: Ref<boolean> = ref<boolean>(false)
+
+  isDownloadingDcr: Ref<boolean> = ref<boolean>(false)
 
   downloadingUrls: Ref<Set<string>> = ref(new Set<string>())
   downloadedUrls: Ref<Set<string>> = ref(new Set<string>())
@@ -146,8 +150,27 @@ export class BankAccountClosureApplicationController extends ApplicationControll
   async onDownloadClicked(): Promise<void> {
     await nextTick()
     this.emitEvents("download")
+  }
 
-    // we need to also download other documents
+  async onDownloadGeneratedDcr(): Promise<void> {
+    if (!this.hasGeneratedDcr || !this.generatedDcr || this.isDownloadingDcr.value) {
+      return
+    }
+
+    this.isDownloadingDcr.value = true
+    try {
+      await DocumentUtil.download(this.dcrFileUrl, this.dcrFileName)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingDcr.value = false
+    }
   }
 
   async onItemToPrepareDownloadClick(item: ItemToPrepare): Promise<void> {
@@ -520,7 +543,7 @@ export class BankAccountClosureApplicationController extends ApplicationControll
   }
 
   get downloadLabel(): string {
-    return this.language.isMalay() ? "Muat Turun" : "Download"
+    return this.language.isMalay() ? "Jana Semula" : "Regenerate"
   }
 
   get shipLabel(): string {
@@ -577,5 +600,32 @@ export class BankAccountClosureApplicationController extends ApplicationControll
 
   get markCompletedLabel(): string {
     return this.language.isMalay() ? "Tanda Lengkap" : "Mark Completed"
+  }
+
+  get generatedDcr(): Form | null {
+    return (
+      this.documentsAndForms.value.forms.find((f: Form) => {
+        if (!this.application.value) {
+          return false
+        }
+        return f.applicationTargetType === this.target.value && f.applicationTargetId === this.application.value.id
+      }) ?? null
+    )
+  }
+
+  get hasGeneratedDcr(): boolean {
+    return this.generatedDcr !== null
+  }
+
+  get dcrFileName(): string {
+    if (!this.generatedDcr) {
+      return this.language.isMalay() ? "DCR belum dijana" : "DCR is not generated"
+    }
+
+    return this.generatedDcr.file?.name ?? ""
+  }
+
+  get dcrFileUrl(): string {
+    return this.generatedDcr?.file?.url ?? ""
   }
 }

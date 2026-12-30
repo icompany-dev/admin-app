@@ -28,6 +28,7 @@ export class CloseBankAccountServiceController extends CompanyServiceController<
     super(companyId, true, false, CompanyBankAccountClosure, useCompanyBankAccountClosureStore(), emitEvents)
     this.target = CompanyConstants.TARGET_CLOSE_BANK_ACCOUNT
     this.companyBankId.value = companyBankId
+    this.documentName.value = "DCR - Bank Account Closure.pdf"
 
     this.setViewType(viewType)
     this.initializeData()

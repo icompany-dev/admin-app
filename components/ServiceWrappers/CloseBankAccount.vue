@@ -22,10 +22,12 @@
         />
       </TransitionGroup>
     </div>
+    <ActionTray :actions="controller.actionTrayElements.value" />
   </div>
 </template>
 
 <script lang="ts" setup>
+  import ActionTray from "@/components/ActionTrays/ActionTray.vue"
   import DcrClosureOfBankAccount from "../Resolutions/DcrClosureOfBankAccount.vue"
   import { CloseBankAccountController } from "~/scripts/components/service-wrappers/CloseBankAccountController"
 

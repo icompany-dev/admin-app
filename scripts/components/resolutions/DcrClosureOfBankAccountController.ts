@@ -16,6 +16,7 @@ import type { State } from "~/scripts/models/Location"
 import { StatusConstants } from "~/scripts/constants/Status"
 import { PropsResolution } from "~/scripts/props/PropsResolution"
 import type { SignatureItem } from "~/scripts/types/SignatureItem"
+import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 
 export class DcrClosureOfBankAccountController extends ResolutionController<CompanyBankAccountClosure> {
   companyBankAccountClosureRepository = useCompanyBankAccountClosureStore()
@@ -1062,6 +1063,27 @@ export class DcrClosureOfBankAccountController extends ResolutionController<Comp
     }
 
     return useDayjs()(documentDate).format("D MMMM YYYY")
+  }
+
+  override async getPdfPages(): Promise<HTMLElement[]> {
+    if (!this.documentRef) {
+      return []
+    }
+
+    this.isGettingPdfPages.value = true
+
+    let originalResolutionContent = this.resolutionContent.value
+    await this.setContent()
+
+    await nextTick()
+
+    let pdfPages = await PdfPaperUtil.getPdfElements(this.documentRef)
+
+    this.resolutionContent.value = originalResolutionContent
+
+    this.isGettingPdfPages.value = false
+
+    return pdfPages
   }
 
   override get resolutionProps() {
