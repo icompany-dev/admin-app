@@ -4,13 +4,13 @@
     class="secretarial-service-application"
   >
     <div class="service-application">
-      <!-- <BankAccountClosureApplication
+      <BankAccountClosureApplication
         v-bind="controller.applicationProps"
         @company="controller.onCompanyUpdated($event)"
         @paymentOrderId="controller.onPaymentOrderIdUpdated($event)"
         @documentSelected="controller.onDocumentTargetSelected($event)"
         @download="controller.onDownloadClicked()"
-      /> -->
+      />
     </div>
     <div class="document-container">
       <component
@@ -31,7 +31,7 @@
 <script lang="ts" setup>
   import CloseBankAccountService from "../CompanyServices/CloseBankAccountService.vue"
   import ReceiptInvoiceService from "../CompanyServices/ReceiptInvoiceService.vue"
-  // import BankAccountClosureApplication from "../Services/BankAccountClosureApplication.vue"
+  import BankAccountClosureApplication from "../Services/BankAccountClosureApplication.vue"
   import { BankAccountClosureController } from "~/scripts/components/secretarial-services/BankAccountClosureController"
   import type { IPropsSecretarialService } from "~/scripts/props/PropsSecretarialService"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"

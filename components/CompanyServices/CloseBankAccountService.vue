@@ -155,5 +155,5 @@
 
 <style lang="scss">
   @use "~/assets/scss/components/CompanyServices/Service" as *;
-  @use "~/assets/scss/components/CompanyServices/CloseBankAccountService" as *;
+  // @use "~/assets/scss/components/CompanyServices/CloseBankAccountService" as *;
 </style>
