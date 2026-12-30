@@ -41,6 +41,10 @@
 
   const layoutController = new LayoutController()
 
+  onBeforeUnmount(() => {
+    layoutController.stopListeningToPaymentReceived()
+  })
+
   watch(
     pageContentRef,
     (newVal) => {

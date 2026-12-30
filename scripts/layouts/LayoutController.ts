@@ -26,7 +26,8 @@ export class LayoutController {
 
   constructor() {
     this.initTheme()
-    this.fetchPaymentReceived()
+    this.listenToPaymentReceived()
+    // this.fetchPaymentReceived()
     window.addEventListener("wheel", this.onScrolling.bind(this))
     window.addEventListener("scroll", this.onScrolling.bind(this))
   }
@@ -179,5 +180,52 @@ export class LayoutController {
         this.fetchPaymentReceived()
       }, timeoutTimer)
     }
+  }
+
+  listenToPaymentReceived(): void {
+    const { $echo } = useNuxtApp()
+
+    if (!$echo) {
+      return
+    }
+
+    $echo.private("admin.notifications").listen(".payment.received", async (event: { payment_order_id: string }) => {
+      let paymentOrderId = event.payment_order_id ?? ""
+      if (StringUtil.isNullOrEmpty(paymentOrderId)) {
+        return
+      }
+
+      let repository = usePaymentOrderStore()
+      let response = await repository.fetch(paymentOrderId)
+
+      if (!response) {
+        return
+      }
+
+      let paymentOrder = new PaymentOrder(response)
+      let kachingAudio = new Audio("/sounds/kaching-sound.mp3")
+      kachingAudio.currentTime = 0
+      kachingAudio.play()
+
+      let paymentForFragments = paymentOrder.items.map((poi: PaymentOrderItem) => {
+        return poi.serviceName
+      })
+      let paymentFor = StringUtil.oxfordJoin("&", paymentForFragments)
+
+      let toastTitle = this.language.isMalay()
+        ? `Bayaran sejumlah RM${paymentOrder.total} diterima dari ${paymentOrder.billingInfo.name}`
+        : `Payment Received of RM${paymentOrder.total} from ${paymentOrder.billingInfo.name}`
+      let toastMessage = this.language.isMalay() ? `Bayaran Untuk: ${paymentFor}` : `Payment For: ${paymentFor}`
+
+      let toast = new Toast(toastTitle, toastMessage)
+      toast.success()
+    })
+  }
+
+  stopListeningToPaymentReceived(): void {
+    const { $echo } = useNuxtApp()
+    if (!$echo) return
+
+    $echo.leave("admin.notifications")
   }
 }
