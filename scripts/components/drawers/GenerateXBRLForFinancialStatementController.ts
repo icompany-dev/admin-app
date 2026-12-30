@@ -53,14 +53,15 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   }
 
   resetValues(): void {
-    this.cleanup()
-    this.fsFileUrl.value = ""
-    this.fsFileName.value = ""
-    this.mappedData.value = null
-    this.validationErrors.value = []
-    this.ocrError.value = ""
-    this.isGeneratingXBRL.value = false
-    this.activeTab.value = "bs"
+    //NOTE (Bahiyah): We don't reset because this is specific to the submission
+    // this.cleanup()
+    // this.fsFileUrl.value = ""
+    // this.fsFileName.value = ""
+    // this.mappedData.value = null
+    // this.validationErrors.value = []
+    // this.ocrError.value = ""
+    // this.isGeneratingXBRL.value = false
+    // this.activeTab.value = "bs"
   }
 
   cleanup(): void {

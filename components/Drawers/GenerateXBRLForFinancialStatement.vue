@@ -8,7 +8,7 @@
       >
         <Transition name="slide-left-leave-right">
           <div
-            class="drawer-wrapper"
+            class="drawer-wrapper big"
             v-if="controller.isShowing.value"
           >
             <div class="drawer-title">{{ controller.drawerTitle }}</div>
