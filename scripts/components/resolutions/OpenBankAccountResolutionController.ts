@@ -414,26 +414,43 @@ export abstract class OpenBankAccountResolutionController<T> {
       return []
     }
 
-    const locations: Location[] = []
+    const addresses: Location[] = []
 
-    const addLocation = (source: Location | null | undefined, label: string): void => {
-      if (!source?.id || locations.some((location) => location.id === source.id)) {
+    if (company.businessAddressLocation) {
+      const location = new Location(company.businessAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Principal Business Address",
+      })
+
+      addresses.push(location)
+    }
+
+    if (company.registeredAddressLocation) {
+      const location = new Location(company.registeredAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Registered Address",
+      })
+
+      addresses.push(location)
+    }
+
+    company.branches.forEach((branch: CompanyBranch) => {
+      if (!branch.location) {
         return
       }
 
-      const location = new Location(source)
-      Object.assign(location, { resolutionAddressTypeLabel: label })
-      locations.push(location)
-    }
+      const location = new Location(branch.location)
 
-    addLocation(company.businessAddressLocation, "Principal Business Address")
-    addLocation(company.registeredAddressLocation, "Registered Address")
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Branch Address",
+      })
 
-    company.branches.forEach((branch: CompanyBranch) => {
-      addLocation(branch.location, "Branch Address")
+      addresses.push(location)
     })
 
-    return locations
+    return addresses
   }
 
   get resolutionProps() {

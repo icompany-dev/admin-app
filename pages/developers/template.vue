@@ -114,10 +114,10 @@
     <!-- <DcrBankAccountOpeningBankIslam v-bind="pageController.resolutionDocumentProps" /> -->
     <!-- <DcrBankAccountOpeningMaybank :company-id="pageController.companyId" /> -->
     <!-- <AuthorisedSignatoriesBankAccountOpeningMaybank v-bind="pageController.resolutionDocumentProps" /> -->
-    <DcrOnlineBankingBankAccountOpeningMaybank
+    <!-- <DcrOnlineBankingBankAccountOpeningMaybank
       v-bind="pageController.resolutionDocumentProps"
       :is-in-preview-mode="false"
-    />
+    /> -->
     <!-- <DeclarationBankAccountOpeningMaybank :company-id="pageController.companyId" /> -->
     <!-- <Section68
       v-bind="pageController.resolutionDocumentProps"

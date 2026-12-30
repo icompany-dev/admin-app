@@ -465,26 +465,43 @@ export abstract class ResolutionController<T> {
   }
 
   get companyAddressOptions(): Location[] {
-    const locations: Location[] = []
+    const addresses: Location[] = []
 
-    const addLocation = (source: Location | null | undefined, label: string): void => {
-      if (!source?.id || locations.some((location) => location.id === source.id)) {
+    if (this.company.value.businessAddressLocation) {
+      const location = new Location(this.company.value.businessAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Principal Business Address",
+      })
+
+      addresses.push(location)
+    }
+
+    if (this.company.value.registeredAddressLocation) {
+      const location = new Location(this.company.value.registeredAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Registered Address",
+      })
+
+      addresses.push(location)
+    }
+
+    this.company.value.branches.forEach((branch: CompanyBranch) => {
+      if (!branch.location) {
         return
       }
 
-      const location = new Location(source)
-      Object.assign(location, { resolutionAddressTypeLabel: label })
-      locations.push(location)
-    }
+      const location = new Location(branch.location)
 
-    addLocation(this.company.value.businessAddressLocation, "Principal Business Address")
-    addLocation(this.company.value.registeredAddressLocation, "Registered Address")
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Branch Address",
+      })
 
-    this.company.value.branches.forEach((branch) => {
-      addLocation(branch.location, "Branch Address")
+      addresses.push(location)
     })
 
-    return locations
+    return addresses
   }
 
   get resolutionProps() {
