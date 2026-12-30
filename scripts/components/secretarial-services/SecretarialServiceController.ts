@@ -10,6 +10,7 @@ import type { Company } from "~/scripts/models/Company"
 import { File as UploadedFile } from "~/scripts/models/File"
 import { Form } from "~/scripts/models/Form"
 import type { GenerateDocumentDetails } from "~/scripts/types/GenerateDocumentDetails"
+import { DocumentUtil } from "~/scripts/utils/Document"
 
 export abstract class SecretarialServiceController<T, R> {
   companyId: Ref<string> = ref<string>("")
@@ -146,15 +147,27 @@ export abstract class SecretarialServiceController<T, R> {
       uploadedFile.name = generateDocumentDetails.filename
       await uploadedFile.uploadFile(pdfFile, useFileStore())
 
-      let form = new Form()
-      form.companyId = this.companyId.value
-      form.type = "business_detail"
-      form.fileId = uploadedFile.id
-      form.documentDate = generateDocumentDetails.documentDate
-      form.status = "active"
-      form.noOfPages = generateDocumentDetails.noOfPages
+      let repository = useFormStore()
+      let response = await repository.fetchByApplication(this.target, this.applicationId.value)
+      let existingForm = new Form(response)
 
-      await form.create(useFormStore())
+      if (StringUtil.isNullOrEmpty(existingForm.id)) {
+        let form = new Form()
+        form.companyId = this.companyId.value
+        form.type = "business_detail"
+        form.fileId = uploadedFile.id
+        form.documentDate = generateDocumentDetails.documentDate
+        form.status = "active"
+        form.noOfPages = generateDocumentDetails.noOfPages
+        form.applicationTargetType = this.target
+        form.applicationTargetId = this.applicationId.value
+        await form.create(useFormStore())
+      } else {
+        existingForm.fileId = uploadedFile.id
+        await existingForm.update(repository)
+      }
+
+      await DocumentUtil.download(uploadedFile.url, generateDocumentDetails.filename)
     } catch (e) {
       console.error(e)
     } finally {

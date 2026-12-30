@@ -144,7 +144,9 @@
           <template #nodeOptions>
             <button
               class="btn btn-pill btn-primary"
-              @click="controller.onDownloadClicked()"
+              :class="{ 'is-loading': controller.isGeneratingReso.value }"
+              :disabled="controller.isGeneratingReso.value"
+              @click="controller.onGenerateClicked()"
             >
               {{ controller.downloadLabel }}
             </button>
@@ -275,6 +277,13 @@
       controller.setAddBankAccountRef(newVal)
     },
     { immediate: true }
+  )
+
+  watch(
+    () => props.isGenerating,
+    (newVal) => {
+      controller.setIsGeneratingReso(newVal)
+    }
   )
 
   defineExpose({

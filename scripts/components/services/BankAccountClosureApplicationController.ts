@@ -20,6 +20,7 @@ import { ItemToPrepare } from "~/scripts/types/ItemToPrepare"
 import { StatutoryFormKeywords } from "~/scripts/constants/StatutoryForms"
 import type { Form } from "~/scripts/models/Form"
 import { DocumentUtil } from "~/scripts/utils/Document"
+import { GenerateDocumentDetails } from "~/scripts/types/GenerateDocumentDetails"
 
 export class BankAccountClosureApplicationController extends ApplicationController<CompanyBankAccountClosure> {
   resolutionsRef: any | null = null
@@ -145,6 +146,15 @@ export class BankAccountClosureApplicationController extends ApplicationControll
     this.isShowCompleted.value = false
 
     this.emitEvents("documentSelected", DocumentTargets.TARGET_OPEN_BANK_ACCOUNT_RESOLUTIONS)
+  }
+
+  onGenerateClicked(): void {
+    if (!this.application.value) {
+      return
+    }
+
+    let details = new GenerateDocumentDetails("DCR - Bank Account Closure.pdf", this.application.value.documentDate, 1)
+    this.emitEvents("generate", details)
   }
 
   async onDownloadClicked(): Promise<void> {
