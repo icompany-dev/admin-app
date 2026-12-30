@@ -17,7 +17,6 @@ import { PropsResolution } from "~/scripts/props/PropsResolution"
 import type { SignatureItem } from "~/scripts/types/SignatureItem"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
 import type { State } from "~/scripts/models/Location"
-import { AddressUtil } from "~/scripts/utils/Address"
 
 export class DcrBankAccountOpeningBankIslamController extends ResolutionController<CompanyBankAccountOpening> {
   companyBankAccountOpeningRepository = useCompanyBankAccountOpeningStore()
@@ -1077,7 +1076,7 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
     )
 
     props.locationId = this.application.value?.locationId ?? ""
-    props.locationOptions = AddressUtil.getHeaderLocationOptions(this.application.value?.company)
+    props.locationOptions = this.companyAddressOptions
 
     return props
   }
