@@ -43,75 +43,12 @@
           />
         </TransitionGroup>
       </template>
-      <template #step-status>
-        <b>{{ controller.status }}</b>
-        <br />
-        {{ controller.statusSubnote }}
-        <br />
-        <div
-          class="step-buttons"
-          v-if="!controller.isDelivered"
-        >
-          <button
-            class="btn btn-submit"
-            :class="{ 'is-loading': controller.isUpdatingStatus.value }"
-            @click="controller.onDeliveredClicked()"
-          >
-            {{ controller.deliveryLabel }}
-          </button>
-        </div>
-      </template>
-      <template #pasca-custom-confirmation>
-        <b>{{ controller.confirmation }}</b>
-        <br />
-        {{ controller.confirmationSubnote }}
-
-        <div class="step-buttons">
-          <button
-            class="btn btn-submit"
-            :class="{ 'is-loading': controller.isUpdatingStatus.value }"
-            @click="controller.onCompleteServiceClicked()"
-          >
-            {{ controller.completedLabel }}
-          </button>
-          <input
-            type="file"
-            ref="fileInput"
-            class="hidden"
-            accept=".pdf"
-            @change="controller.uploadAndComplete($event)"
-          />
-        </div>
-      </template>
-      <template #cornerButton>
-        <button
-          class="btn btn-standard btn-primary"
-          @click="controller.onMoreInfoClicked()"
-        >
-          {{ controller.learnMoreLabel() }}
-        </button>
-        <button
-          v-if="controller.showCornerButton()"
-          class="btn btn-standard btn-pay"
-          @click="controller.onProceedClicked()"
-        >
-          {{ controller.payLabel() }}
-        </button>
-      </template>
-      <template #learnMoreButton>
-        <div
-          class="learn-more"
-          @click="controller.onMoreInfoClicked()"
-        >
-          {{ controller.learnMoreLabel() }}
-        </div>
-      </template>
     </CompanyServiceWrapper>
-    <ActionTray
+    <!-- <ActionTray
       v-if="controller.showActionTray()"
       ref="actionTrayRef"
       :actions="controller.actionTrayElements.value"
-    />
+    /> -->
     <!-- <Teleport to="body">
       <div
         class="alert-tray"
@@ -143,7 +80,7 @@
 
 <script lang="ts" setup>
   import ActionTray from "@/components/ActionTrays/ActionTray.vue"
-  import Alert from "@/components/Alerts/Alert.vue"
+  // import Alert from "@/components/Alerts/Alert.vue"
   import DcrClosureOfBankAccount from "@/components/Resolutions/DcrClosureOfBankAccount.vue"
   import CompanyServiceWrapper from "@/components/CompanyServices/CompanyServiceWrapper.vue"
   import LoaderPrepare from "@/components/Loaders/Prepare.vue"
