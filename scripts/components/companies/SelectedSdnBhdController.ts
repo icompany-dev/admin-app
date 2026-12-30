@@ -263,7 +263,7 @@ export class SelectedSdnBhdController {
       return
     }
 
-    let repository = useCompanyAnnualReturnStore()
+    let repository = useCompanyAnnualReturnRequestStore()
     let filter = new Filter()
     filter.companyId = this.companyId.value
     filter.take = 5
@@ -967,6 +967,14 @@ export class SelectedSdnBhdController {
     }
 
     return !this.isAnnualReturnPaid.value
+  }
+
+  get isShowPaymentReceived(): boolean {
+    if (this.hasSubmittedForYear || !this.isSubmittingForYear) {
+      return false
+    }
+
+    return this.isAnnualReturnPaid.value && !this.hasSubmittedForYear
   }
 
   get financialStatementSubmissionsProp(): PropsFinancialStatementSubmissions {

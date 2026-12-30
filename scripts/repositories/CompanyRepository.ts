@@ -166,4 +166,13 @@ export class CompanyRepository extends Repository<Company> {
       throw e
     }
   }
+
+  async fetchAnnualReturnStatus(companyId: string): Promise<any> {
+    try {
+      const response = this.get<any>(`api/sdnbhds/annual-returns/${companyId}`)
+      return response
+    } catch (e) {
+      throw e
+    }
+  }
 }

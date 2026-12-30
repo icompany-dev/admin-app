@@ -43,11 +43,12 @@ export class ReservedNameForNewSdnBhdController extends BasePopupController {
   }
 
   get canProceed(): boolean {
-    return (
-      !StringUtil.isNullOrEmpty(this.applicationNameReservation.value.submittedAt) &&
-      !StringUtil.isNullOrEmpty(this.applicationNameReservation.value.ssmReferenceNumber) &&
-      !StringUtil.isNullOrEmpty(this.applicationNameReservation.value.ssmTemplateReferenceNumber)
-    )
+    return true
+    // return (
+    //   !StringUtil.isNullOrEmpty(this.applicationNameReservation.value.submittedAt) &&
+    //   !StringUtil.isNullOrEmpty(this.applicationNameReservation.value.ssmReferenceNumber) &&
+    //   !StringUtil.isNullOrEmpty(this.applicationNameReservation.value.ssmTemplateReferenceNumber)
+    // )
   }
 
   get title(): string {

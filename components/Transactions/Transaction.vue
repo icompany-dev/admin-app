@@ -52,8 +52,16 @@
     <td>
       {{ controller.transaction.value.paymentDate }}
     </td>
+    <td>
+      <span
+        class="action-clickable"
+        @click="controller.onShowReceipt()"
+      >
+        <i class="fa-regular fa-eye"></i>
+      </span>
+    </td>
   </tr>
-  <!-- <Teleport to="body">
+  <Teleport to="body">
     <Transition name="fade">
       <div
         class="document-view show"
@@ -66,7 +74,7 @@
         />
       </div>
     </Transition>
-  </Teleport> -->
+  </Teleport>
 </template>
 
 <script setup lang="ts">

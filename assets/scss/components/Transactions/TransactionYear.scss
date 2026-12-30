@@ -73,6 +73,18 @@
               text-wrap: nowrap;
               width: 110px;
             }
+
+            &:nth-child(6) {
+              font-weight: 300;
+              text-align: center;
+              text-wrap: nowrap;
+              width: 50px;
+
+              .action-clickable {
+                cursor: pointer;
+                color: var(--bs-icompany-blue);
+              }
+            }
           }
 
           &.no-record-alert-row {

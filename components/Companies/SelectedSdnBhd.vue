@@ -278,6 +278,13 @@
               </span>
               <span
                 class="text-success"
+                v-if="controller.isShowPaymentReceived"
+                :title="`Payment Received`"
+              >
+                <i class="fa-solid fa-circle-dollar" />
+              </span>
+              <span
+                class="text-success"
                 v-if="controller.hasSubmittedForYear && controller.isSubmittingForYear"
               >
                 <i class="fa-solid fa-circle-check" />

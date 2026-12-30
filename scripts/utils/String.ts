@@ -22,7 +22,8 @@ export class StringUtil {
       return false
     }
 
-    return stringA?.trim().toLowerCase().includes(stringB?.trim().toLowerCase())
+    // Don't trim StringB so that we can capture all cases
+    return stringA?.trim().toLowerCase().includes(stringB?.toLowerCase())
   }
 
   static inArray(needle: string, haystack: string[]): boolean {
