@@ -170,10 +170,11 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
   updateMaxSignatureOnFirstPage(): void {
     this.maxSignatureOnFirstPage.value = 2
 
-    const totalRows = this.signatories.value.length + this.onlineAccessPersons.value.length
-    if (totalRows >= 4) {
-      this.maxSignatureOnFirstPage.value = 0
-    }
+    // It already start on second page
+    // const totalRows = this.signatories.value.length + this.onlineAccessPersons.value.length
+    // if (totalRows >= 4) {
+    //   this.maxSignatureOnFirstPage.value = 0
+    // }
   }
 
   async fetchDocumentTemplate(): Promise<void> {
