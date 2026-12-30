@@ -113,7 +113,8 @@ export class CloseBankAccountServiceController extends CompanyServiceController<
       if (error instanceof Error) {
         error.handle()
       } else {
-        let errorMessage = new Error(Error.ERROR_TYPE_API, "Unable to fetch registered address amendment for company")
+        let errorMessage = new Error()
+        errorMessage.setForFetch()
         errorMessage.handle()
       }
     }
@@ -142,7 +143,8 @@ export class CloseBankAccountServiceController extends CompanyServiceController<
       if (error instanceof Error) {
         error.handle()
       } else {
-        let errorMessage = new Error(Error.ERROR_TYPE_API, "Unable to fetch registered address amendment for company")
+        let errorMessage = new Error()
+        errorMessage.setForFetch()
         errorMessage.handle()
       }
     }
@@ -205,7 +207,8 @@ export class CloseBankAccountServiceController extends CompanyServiceController<
         e.handle()
       } else {
         console.error(e)
-        let error: Error = new Error(Error.ERROR_TYPE_API, "Unable to proceed with payment. Please try again")
+        let error: Error = new Error()
+        error.setForMakePayment()
         error.handle()
       }
     } finally {
@@ -404,7 +407,7 @@ export class CloseBankAccountServiceController extends CompanyServiceController<
     // Check size
     const maxSize = 2 * 1024 * 1024 // Max 2MB
     if (fileToUpload.size > maxSize) {
-      let errorMessage: Error = new Error("", "")
+      let errorMessage: Error = new Error()
       errorMessage.setForFileTooBig()
       errorMessage.handle()
       return
@@ -413,7 +416,7 @@ export class CloseBankAccountServiceController extends CompanyServiceController<
     // File type
     const type = fileToUpload.type
     if (!type.startsWith("image/") && type !== "application/pdf") {
-      let errorMessage: Error = new Error("", "")
+      let errorMessage: Error = new Error()
       errorMessage.setForIncorrectFileTypeImageAndPdf()
       errorMessage.handle()
       return
