@@ -91,10 +91,7 @@ export class DcrChangeOfDescriptionsController extends ResolutionController<Comp
       return ""
     }
 
-    console.log("YO!", this.application.value.businessDescription)
-
     let formattedDescription = this.application.value.businessDescription.replace("\n", "<br><br>")
-    console.log("F", formattedDescription)
 
     return formattedDescription
   }

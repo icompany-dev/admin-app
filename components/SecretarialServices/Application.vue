@@ -42,6 +42,7 @@
   import AppointTaxAgent from "./AppointTaxAgent.vue"
   import AppointDirector from "./AppointDirector.vue"
   import BankAccountOpening from "./BankAccountOpening.vue"
+  import BankAccountClosure from "./BankAccountClosure.vue"
   import ChangeBankSignatory from "./ChangeBankSignatory.vue"
   import ChangeOfAddress from "./ChangeOfAddress.vue"
   import ChangeOfBranch from "./ChangeOfBranch.vue"
@@ -61,6 +62,7 @@
   import { ApplicationController } from "~/scripts/components/secretarial-services/ApplicationController"
   import type { IPropsSecretarialService } from "~/scripts/props/PropsSecretarialService"
   import { CompanyConstants } from "~/scripts/constants/Company"
+  import CloseBankAccount from "../ServiceWrappers/CloseBankAccount.vue"
 
   const props = defineProps<IPropsSecretarialService>()
 
@@ -77,6 +79,7 @@
     [CompanyConstants.TARGET_AUDITOR_APPOINTMENT]: AppointAuditor,
     [CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT]: AppointTaxAgent,
     [CompanyConstants.TARGET_CHANGE_BANK_SIGNATORY]: ChangeBankSignatory,
+    [CompanyConstants.TARGET_CLOSE_BANK_ACCOUNT]: BankAccountClosure,
     [CompanyConstants.TARGET_DIRECTOR_APPOINTMENT]: AppointDirector,
     [CompanyConstants.TARGET_DIRECTOR_PAYMENT]: PaymentToDirector,
     [CompanyConstants.TARGET_DIVIDEND_DECLARATION]: DividendDeclaration,
