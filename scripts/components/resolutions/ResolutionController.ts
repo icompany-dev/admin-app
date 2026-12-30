@@ -518,8 +518,6 @@ export abstract class ResolutionController<T> {
       this.isLoading.value //isLoading
     )
 
-    console.log(this.companyAddressOptions, "address")
-    console.log(this.company.value, "company")
     props.locationOptions = this.companyAddressOptions
     props.resolutionDate = this.lastSignatureDate
 

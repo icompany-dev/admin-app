@@ -63,7 +63,7 @@ export class PageDeveloperTemplateController {
       null,
       true,
       "DRAFT",
-      false,
+      true,
       false,
       "",
       BankConstants.BANK_ISLAM_DETAIL.id,
