@@ -75,7 +75,6 @@ export class ReceiptInvoiceController {
   }
 
   async setPaymentOrder(paymentOrder: PaymentOrder): Promise<void> {
-    console.log("yo???")
     this.isSettingPaymentOrder.value = true
     this.paymentOrder.value = new PaymentOrder(paymentOrder)
 
