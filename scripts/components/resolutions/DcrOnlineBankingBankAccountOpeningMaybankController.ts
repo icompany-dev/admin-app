@@ -442,17 +442,7 @@ export class DcrOnlineBankingBankAccountOpeningMaybankController extends OpenBan
     newOnlineAccessPerson.role = "checker"
     this.onlineAccessPersons.value.push(newOnlineAccessPerson)
 
-    if (this.onlineAccessPersons.value.length > 2) {
-      this.signatureStartOnPage.value = 2
-      this.maxSignatureOnFirstPage.value = 4
-    } else {
-      this.signatureStartOnPage.value = 1
-      this.maxSignatureOnFirstPage.value = 2
-    }
-
-    nextTick(() => {
-      this.setContent()
-    })
+    this.updateSignatureOnPage()
 
     this.emitEvents("updated")
   }
@@ -460,7 +450,19 @@ export class DcrOnlineBankingBankAccountOpeningMaybankController extends OpenBan
   remove(): void {
     this.onlineAccessPersons.value.pop()
 
-    if (this.onlineAccessPersons.value.length > 2) {
+    this.updateSignatureOnPage()
+    this.emitEvents("updated")
+  }
+
+  updateSignatureOnPage(): void {
+    if (
+      !StringUtil.isNullOrEmpty(this.application.value?.locationId ?? "") &&
+      this.onlineAccessPersons.value.length > 1
+    ) {
+      this.signatureStartOnPage.value = 2
+      this.maxSignatureOnFirstPage.value = 4
+      return
+    } else if (this.onlineAccessPersons.value.length > 2) {
       this.signatureStartOnPage.value = 2
       this.maxSignatureOnFirstPage.value = 4
     } else {
@@ -471,8 +473,6 @@ export class DcrOnlineBankingBankAccountOpeningMaybankController extends OpenBan
     nextTick(() => {
       this.setContent()
     })
-
-    this.emitEvents("updated")
   }
 
   attachEventListeners(): void {
@@ -556,6 +556,8 @@ export class DcrOnlineBankingBankAccountOpeningMaybankController extends OpenBan
       companyAddress
     )
 
+    props.locationId = this.application.value?.locationId ?? ""
+    props.locationOptions = this.companyAddressOptions
     props.additionalCssClass = "dcr-maybank-online-banking"
 
     return props

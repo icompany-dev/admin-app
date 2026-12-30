@@ -74,7 +74,7 @@ export abstract class ResolutionController<T> {
     this.emitEvents = emitEvents
     this.excludeResigningDirectors = excludeResigningDirectors
 
-    this.companyId.value = companyId
+    this.setCompanyId(companyId)
     this.applicationId.value = applicationId ?? ""
     this.isDcr.value = isDcr
     this.isMcr.value = isMcr
@@ -123,8 +123,16 @@ export abstract class ResolutionController<T> {
     this.getPersonsToSign()
   }
 
-  setCompanyId(companyId: string): void {
+  async setCompanyId(companyId: string): Promise<void> {
     this.companyId.value = companyId
+
+    if (StringUtil.isNullOrEmpty(this.companyId.value)) {
+      return
+    }
+
+    let repository = useCompanyStore()
+    let response = await repository.fetch(this.companyId.value)
+    this.company.value = new Company(response)
   }
 
   async setCurrentUser(): Promise<void> {
@@ -465,18 +473,40 @@ export abstract class ResolutionController<T> {
   }
 
   get companyAddressOptions(): Location[] {
-    let addresses: Location[] = []
+    const addresses: Location[] = []
 
-    if (this.company.value.businessAddressLocation !== null) {
-      addresses.push(this.company.value.businessAddressLocation)
+    if (this.company.value.businessAddressLocation) {
+      const location = new Location(this.company.value.businessAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Principal Business Address",
+      })
+
+      addresses.push(location)
     }
 
-    if (this.company.value.registeredAddressLocation !== null) {
-      addresses.push(this.company.value.registeredAddressLocation)
+    if (this.company.value.registeredAddressLocation) {
+      const location = new Location(this.company.value.registeredAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Registered Address",
+      })
+
+      addresses.push(location)
     }
 
-    this.company.value.branches.forEach((b: CompanyBranch) => {
-      addresses.push(b.location)
+    this.company.value.branches.forEach((branch: CompanyBranch) => {
+      if (!branch.location) {
+        return
+      }
+
+      const location = new Location(branch.location)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Branch Address",
+      })
+
+      addresses.push(location)
     })
 
     return addresses
@@ -505,6 +535,7 @@ export abstract class ResolutionController<T> {
       this.isLoading.value //isLoading
     )
 
+    props.locationOptions = this.companyAddressOptions
     props.resolutionDate = this.lastSignatureDate
 
     return props
