@@ -1,4 +1,3 @@
-// ~/scripts/components/command-centres/CalendarController.ts
 import { Filter } from "~/scripts/library/Filter"
 import type { CalendarOptions, EventInput } from "@fullcalendar/vue3"
 import dayGridPlugin from "@fullcalendar/vue3/daygrid"
@@ -12,9 +11,10 @@ import FullCalendar from "@fullcalendar/vue3"
 import { CompanyAnnualReturnRequest } from "~/scripts/models/CompanyAnnualReturnRequest"
 import { SelectOption } from "~/scripts/types/SelectOption"
 import type {
+  BOFilter,
+  BOStatus,
   CalendarMode,
   CalendarRecordStatus,
-  FinancialPeriodDisplayStatus,
   FinancialPeriodEventType,
   FinancialPeriodFilter,
   FyeDateClassification,
@@ -23,11 +23,14 @@ import type {
 import {
   STATUS_CONFIG,
   FINANCIAL_PERIOD_CONFIG,
+  BO_CONFIG,
   type NormalizedCalendarCompany,
   type AnnualReturnDetail,
   type FinancialPeriodDetail,
-  type DateContextMenu,
   type NormalizedFinancialPeriodEvent,
+  type NormalizedBORecord,
+  type BODetail,
+  type DateContextMenu,
 } from "~/scripts/types/calendars/Configs"
 import { ObjectUtil } from "~/scripts/utils/Object"
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
@@ -38,6 +41,7 @@ import {
   FinancialPeriodCalendarItemCompany,
 } from "~/scripts/models/FinancialPeriodCalendar"
 import type { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
+import { BOCalendar, BOCalendarItem, BOCalendarItemCompany } from "~/scripts/models/BOCalendar"
 
 type DatesSetArg = Parameters<NonNullable<CalendarOptions["datesSet"]>>[0]
 type EventClickArg = Parameters<NonNullable<CalendarOptions["eventClick"]>>[0]
@@ -57,12 +61,14 @@ export class CalendarController {
   calendarMode: Ref<CalendarMode> = ref<CalendarMode>("annual_return")
   selectedPaymentFilter: Ref<PaymentFilter> = ref<PaymentFilter>("paid")
   selectedFinancialPeriodFilter: Ref<FinancialPeriodFilter> = ref<FinancialPeriodFilter>("paid")
+  selectedBOFilter: Ref<BOFilter> = ref<BOFilter>("all")
 
   isLoading: Ref<boolean> = ref<boolean>(false)
   isFetchingSSMData: Ref<boolean> = ref<boolean>(false)
 
   activeDetail: Ref<AnnualReturnDetail | null> = ref<AnnualReturnDetail | null>(null)
   activeFinancialPeriodDetail: Ref<FinancialPeriodDetail | null> = ref<FinancialPeriodDetail | null>(null)
+  activeBODetail: Ref<BODetail | null> = ref<BODetail | null>(null)
   isPinned: Ref<boolean> = ref<boolean>(false)
   private closeTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -71,6 +77,7 @@ export class CalendarController {
 
   annualReturnCalendar: Ref<AnnualReturnCalendar> = ref<AnnualReturnCalendar>(new AnnualReturnCalendar("", "", []))
   financialPeriodCalendar = ref<FinancialPeriodCalendar>(new FinancialPeriodCalendar("", "", []))
+  boCalendar: Ref<BOCalendar> = ref<BOCalendar>(new BOCalendar("", "", []))
 
   isFetchingPaidAnnualReturnRequests: Ref<boolean> = ref<boolean>(false)
   paidAnnualReturnRequests = ref<CompanyAnnualReturnRequest[]>([])
@@ -90,7 +97,7 @@ export class CalendarController {
     this.isLoading.value = true
 
     try {
-      await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar()])
+      await Promise.all([this.fetchAnnualReturnCalendar(), this.fetchFinancialPeriodCalendar(), this.fetchBOCalendar()])
       this.fetchMydataDocuments()
     } catch (e) {
       console.error("Failed to fetch calendar data:", e)
@@ -117,6 +124,14 @@ export class CalendarController {
       this.endDate.value,
       response.data
     )
+  }
+
+  async fetchBOCalendar(): Promise<void> {
+    this.boCalendar.value = new BOCalendar(this.startDate.value, this.endDate.value, [])
+    const repository = useAdminToDoStore()
+    const response = await repository.fetchBoCalendar(this.filter)
+
+    this.boCalendar.value = new BOCalendar(this.startDate.value, this.endDate.value, response.data)
   }
 
   async fetchPaidAnnualReturnRequests(force = false): Promise<void> {
@@ -180,7 +195,9 @@ export class CalendarController {
 
     if (
       monthKey === this.activeMonthKey.value &&
-      (this.annualReturnCalendar.value.items.length > 0 || this.financialPeriodCalendar.value.items.length > 0)
+      (this.annualReturnCalendar.value.items.length > 0 ||
+        this.financialPeriodCalendar.value.items.length > 0 ||
+        this.boCalendar.value.items.length > 0)
     ) {
       return
     }
@@ -205,6 +222,11 @@ export class CalendarController {
   onFinancialPeriodFilterChanged(filter: FinancialPeriodFilter): void {
     this.closeDetail()
     this.selectedFinancialPeriodFilter.value = filter
+  }
+
+  onBOFilterChanged(filter: BOFilter): void {
+    this.closeDetail()
+    this.selectedBOFilter.value = filter
   }
 
   private parseDocumentDate(rawDate: string): ReturnType<typeof this.dayjs> | null {
@@ -385,6 +407,11 @@ export class CalendarController {
     }
   }
 
+  private formatBOStatusLabel(status: BOStatus): string {
+    const isMalay = this.language.isMalay()
+    return status === "completed" ? (isMalay ? "Selesai" : "Completed") : isMalay ? "Menunggu Serah Simpan" : "Pending"
+  }
+
   private deduceFinancialPeriodDates(
     eventType: FinancialPeriodEventType,
     dateStr: string,
@@ -398,7 +425,6 @@ export class CalendarController {
       const eotFye = format(eot.financialYearEndDate)
       const eotCirculate = format(eot.circulationDueDate)
 
-      // Derive missing statutory dates from whichever EOT base date is available
       const fyeDate =
         eotFye ?? (eotCirculate ? this.dayjs(eotCirculate).subtract(6, "month").format("YYYY-MM-DD") : null)
       const circulateDeadline =
@@ -412,7 +438,6 @@ export class CalendarController {
       }
     }
 
-    // Standard statutory math (only when there is no EOT record)
     const d = this.dayjs(dateStr)
 
     switch (eventType) {
@@ -468,8 +493,6 @@ export class CalendarController {
         const lodgedOn = c.lodgedOn || (parsedLodgedDate ? parsedLodgedDate.format("YYYY-MM-DD") : null)
 
         const paidAt = c.paymentReceivedAt
-        // const paidRequest = bucket === "paid" ? this.findPaidAnnualReturnRequest(c.id, annualReturnDate) : undefined
-        // const paidAt = (paidRequest as any)?.paidAt ?? null
 
         records.push({
           company: c,
@@ -493,7 +516,7 @@ export class CalendarController {
     const events: NormalizedFinancialPeriodEvent[] = []
 
     this.financialPeriodCalendar.value.items.forEach((data: any) => {
-      let item = new FinancialPeriodCalendarItem(data)
+      const item = new FinancialPeriodCalendarItem(data)
       const dateStr = this.dayjs(item.date).format("YYYY-MM-DD")
 
       const pushEvent = (company: FinancialPeriodCalendarItemCompany, eventType: FinancialPeriodEventType) => {
@@ -512,7 +535,7 @@ export class CalendarController {
           company,
           eventType,
           displayStatus: isLodged ? "lodged" : eventType,
-          paymentStatus: paymentStatus,
+          paymentStatus,
           date: dateStr,
           fyeDate,
           circulateDeadline,
@@ -532,6 +555,48 @@ export class CalendarController {
     })
 
     return events
+  })
+
+  private normalizedBORecords = computed<NormalizedBORecord[]>(() => {
+    const seen = new Set<string>()
+    const records: NormalizedBORecord[] = []
+
+    this.boCalendar.value.items.forEach((item: BOCalendarItem) => {
+      item.companies.forEach((c: BOCalendarItemCompany) => {
+        const incorporatedAt = c.incorporatedAt ? this.dayjs(c.incorporatedAt).format("YYYY-MM-DD") : ""
+        if (!incorporatedAt) return
+
+        const dedupeKey = `${c.id}-${incorporatedAt}`
+        if (seen.has(dedupeKey)) return
+        seen.add(dedupeKey)
+
+        const lastDateToSubmit = c.lastDateToSubmit
+          ? this.dayjs(c.lastDateToSubmit).format("YYYY-MM-DD")
+          : this.dayjs(incorporatedAt).add(60, "days").format("YYYY-MM-DD")
+
+        const rawCompleted = c.isCompleted as unknown
+        const isCompleted =
+          rawCompleted === true ||
+          rawCompleted === 1 ||
+          String(rawCompleted).trim().toLowerCase() === "1" ||
+          String(rawCompleted).trim().toLowerCase() === "true"
+
+        const status: BOStatus = isCompleted ? "completed" : "pending"
+        const completedAt =
+          c.completedAt && this.dayjs(c.completedAt).isValid() ? this.dayjs(c.completedAt).format("YYYY-MM-DD") : null
+
+        records.push({
+          company: c,
+          status,
+          incorporatedAt,
+          lastDateToSubmit,
+          isCompleted,
+          completedAt,
+        })
+      })
+    })
+
+    return records
   })
 
   private get activeMonthRange(): { start: string; endExclusive: string } {
@@ -704,8 +769,82 @@ export class CalendarController {
     return events
   }
 
+  private buildBOEventsForFilter(filter: BOFilter): EventInput[] {
+    const events: EventInput[] = []
+    const focusedKey = this.focusedEventKey.value
+
+    this.normalizedBORecords.value.forEach(({ company: c, status, incorporatedAt, lastDateToSubmit, completedAt }) => {
+      if (filter !== "all" && filter !== status) return
+      if (!this.matchesSearch(c.name)) return
+
+      const cfg = BO_CONFIG[status]
+      const key = `bo-${status}-${c.id}-${incorporatedAt}`
+      const isFocused = focusedKey === key
+
+      const sharedExtendedProps = {
+        mode: "bo" as CalendarMode,
+        companyId: c.id,
+        companyName: c.name,
+        incorporatedAt,
+        lastDateToSubmit,
+        status,
+        statusLabel: this.formatBOStatusLabel(status),
+        completedAt,
+      }
+
+      if (isFocused) {
+        if (this.isSpanInActiveMonth(incorporatedAt, lastDateToSubmit)) {
+          events.push({
+            id: key,
+            groupId: cfg.groupId,
+            title: `${c.name} SDN BHD (${this.dayjs(incorporatedAt).format("DD MMM")} – ${this.dayjs(lastDateToSubmit).format("DD MMM YYYY")})`,
+            start: incorporatedAt,
+            end: this.dayjs(lastDateToSubmit).add(1, "day").format("YYYY-MM-DD"),
+            allDay: true,
+            color: cfg.color,
+            contrastColor: cfg.contrastColor,
+            className: `bo-event ${cfg.className} is-focused-span`,
+            extendedProps: sharedExtendedProps,
+          })
+        }
+        return
+      }
+
+      if (this.isDateInActiveMonth(incorporatedAt)) {
+        events.push({
+          id: key,
+          groupId: cfg.groupId,
+          title: `INC: ${c.name} SDN BHD`,
+          start: incorporatedAt,
+          end: this.dayjs(incorporatedAt).add(1, "day").format("YYYY-MM-DD"),
+          allDay: true,
+          color: cfg.color,
+          contrastColor: cfg.contrastColor,
+          className: `bo-event ${cfg.className}`,
+          extendedProps: sharedExtendedProps,
+        })
+      }
+
+      if (cfg.showDeadlineMarker && this.isDateInActiveMonth(lastDateToSubmit)) {
+        events.push({
+          id: `bo-due-${c.id}-${lastDateToSubmit}`,
+          groupId: cfg.groupId,
+          title: `${cfg.deadlinePrefix} ${c.name} SDN BHD`,
+          start: lastDateToSubmit,
+          allDay: true,
+          color: cfg.color,
+          contrastColor: cfg.contrastColor,
+          className: `bo-event ${cfg.className} bo-deadline`,
+          extendedProps: sharedExtendedProps,
+        })
+      }
+    })
+
+    return events
+  }
+
   private getPopoverPosition(jsEvent: MouseEvent): { top: number; left: number; placement: "top" | "bottom" } {
-    const popoverWidth = 360 // Matches max-width + padding
+    const popoverWidth = 360
     const popoverHeight = 240
     const offset = 12
     const viewportPadding = 16
@@ -713,7 +852,6 @@ export class CalendarController {
     const viewportWidth = document.documentElement.clientWidth
     const viewportHeight = document.documentElement.clientHeight
 
-    // If hovering near the right edge, flip the popover to the left of the cursor
     const maxLeft = viewportWidth - popoverWidth - viewportPadding
     const left =
       jsEvent.clientX + offset + popoverWidth > viewportWidth - viewportPadding
@@ -829,11 +967,32 @@ export class CalendarController {
     }
   }
 
+  private buildBODetailFromEvent(event: EventClickArg["event"], jsEvent: MouseEvent): BODetail {
+    const rawCompletedAt = event.extendedProps.completedAt
+    return {
+      id: event.extendedProps.companyId,
+      companyName: event.extendedProps.companyName,
+      incorporatedAt: this.dayjs(event.extendedProps.incorporatedAt).format("D MMM YYYY"),
+      lastDateToSubmit: this.dayjs(event.extendedProps.lastDateToSubmit).format("D MMM YYYY"),
+      status: event.extendedProps.status,
+      statusLabel: event.extendedProps.statusLabel,
+      completedAt:
+        rawCompletedAt && this.dayjs(rawCompletedAt).isValid() ? this.dayjs(rawCompletedAt).format("D MMM YYYY") : null,
+      position: this.getPopoverPosition(jsEvent),
+    }
+  }
+
   onEventClicked(info: EventClickArg): void {
     this.clearCloseTimer()
     this.closeDateContextMenu()
 
     if (info.event.extendedProps.mode === "financial_period") {
+      return
+    }
+
+    if (info.event.extendedProps.mode === "bo") {
+      const boKey = `bo-${info.event.extendedProps.status}-${info.event.extendedProps.companyId}-${info.event.extendedProps.incorporatedAt}`
+      this.focusedEventKey.value = this.focusedEventKey.value === boKey ? null : boKey
       return
     }
 
@@ -847,11 +1006,20 @@ export class CalendarController {
     this.clearCloseTimer()
     if (info.event.extendedProps.mode === "financial_period") {
       this.activeDetail.value = null
+      this.activeBODetail.value = null
       this.activeFinancialPeriodDetail.value = this.buildFinancialPeriodDetailFromEvent(info.event, info.jsEvent)
       return
     }
 
+    if (info.event.extendedProps.mode === "bo") {
+      this.activeDetail.value = null
+      this.activeFinancialPeriodDetail.value = null
+      this.activeBODetail.value = this.buildBODetailFromEvent(info.event, info.jsEvent)
+      return
+    }
+
     this.activeFinancialPeriodDetail.value = null
+    this.activeBODetail.value = null
     this.activeDetail.value = this.buildDetailFromEvent(info.event, info.jsEvent)
   }
 
@@ -861,6 +1029,7 @@ export class CalendarController {
     this.closeTimer = setTimeout(() => {
       this.activeDetail.value = null
       this.activeFinancialPeriodDetail.value = null
+      this.activeBODetail.value = null
     }, 150)
   }
 
@@ -872,6 +1041,7 @@ export class CalendarController {
     if (this.isPinned.value) return
     this.activeDetail.value = null
     this.activeFinancialPeriodDetail.value = null
+    this.activeBODetail.value = null
   }
 
   closeDetail(): void {
@@ -879,6 +1049,7 @@ export class CalendarController {
     this.isPinned.value = false
     this.activeDetail.value = null
     this.activeFinancialPeriodDetail.value = null
+    this.activeBODetail.value = null
     this.focusedEventKey.value = null
   }
 
@@ -911,7 +1082,7 @@ export class CalendarController {
   }
 
   private formatEotMonths(days: number): string {
-    const months = Number((days / 30).toFixed(1)) // e.g. 90 -> 3, 45 -> 1.5
+    const months = Number((days / 30).toFixed(1))
     const isMalay = this.language.isMalay()
     const unit = isMalay ? "bulan" : months === 1 ? "month" : "months"
     return `+${months} ${unit}`
@@ -966,6 +1137,19 @@ export class CalendarController {
     return this.fpLodgedCount + this.fyeEndCount + this.circulateDueCount + this.lodgeDueCount
   }
 
+  // BO Counts
+  get boCompletedCount(): number {
+    return this.buildBOEventsForFilter("completed").length
+  }
+
+  get boPendingCount(): number {
+    return this.buildBOEventsForFilter("pending").length
+  }
+
+  get boTotalCount(): number {
+    return this.boCompletedCount + this.boPendingCount
+  }
+
   get calendarModeOptions(): Array<{ key: CalendarMode; label: string }> {
     const isMalay = this.language.isMalay()
     return [
@@ -975,7 +1159,11 @@ export class CalendarController {
       },
       {
         key: "financial_period",
-        label: isMalay ? "Tempoh Kewangan" : "Financial Period",
+        label: isMalay ? "Penyata Kewangan" : "Financial Statements",
+      },
+      {
+        key: "bo",
+        label: isMalay ? "Pemilikan Benefisial (BO)" : "Beneficial Ownership (BO)",
       },
     ]
   }
@@ -1042,6 +1230,27 @@ export class CalendarController {
     ]
   }
 
+  get boFilterOptions(): Array<{ key: BOFilter; label: string; count: number }> {
+    const isMalay = this.language.isMalay()
+    return [
+      {
+        key: "all",
+        label: isMalay ? "Semua" : "All",
+        count: this.boTotalCount,
+      },
+      {
+        key: "completed",
+        label: isMalay ? "Selesai" : "Completed",
+        count: this.boCompletedCount,
+      },
+      {
+        key: "pending",
+        label: isMalay ? "Menunggu" : "Pending",
+        count: this.boPendingCount,
+      },
+    ]
+  }
+
   calendarOptions = computed<CalendarOptions>(() => ({
     plugins: [dayGridPlugin, classicTheme],
     initialView: "dayGridMonth",
@@ -1070,6 +1279,9 @@ export class CalendarController {
     if (this.calendarMode.value === "financial_period") {
       return this.financialPeriodEvents
     }
+    if (this.calendarMode.value === "bo") {
+      return this.boEvents
+    }
     return this.annualReturnEvents
   }
 
@@ -1079,6 +1291,10 @@ export class CalendarController {
 
   get financialPeriodEvents(): EventInput[] {
     return this.buildFinancialPeriodEventsForFilter(this.selectedFinancialPeriodFilter.value)
+  }
+
+  get boEvents(): EventInput[] {
+    return this.buildBOEventsForFilter(this.selectedBOFilter.value)
   }
 
   get detailLabels() {
@@ -1118,6 +1334,16 @@ export class CalendarController {
       eotOriginalCirculationDue: isMalay ? "Edaran Asal" : "Original Circulate Due",
       eotDays: isMalay ? "bulan" : "months",
       eotReason: isMalay ? "Sebab" : "Reason",
+    }
+  }
+
+  get boDetailLabels() {
+    const isMalay = this.language.isMalay()
+    return {
+      incorporatedAt: isMalay ? "Tarikh Penubuhan" : "Incorporated Date",
+      lastDateToSubmit: isMalay ? "Tarikh Akhir Serah Simpan" : "Last Date to Submit",
+      status: isMalay ? "Status BO (Seksyen 60B)" : "BO Status (Section 60B)",
+      completedAt: isMalay ? "Tarikh Selesai" : "Completed On",
     }
   }
 
@@ -1266,8 +1492,6 @@ export class CalendarController {
     }
   }
 
-  // Add these getters & handlers inside CalendarController
-
   get selectedYear(): number {
     if (this.activeMonthKey.value) {
       return Number(this.activeMonthKey.value.split("-")[0])
@@ -1279,7 +1503,7 @@ export class CalendarController {
     if (this.activeMonthKey.value) {
       return Number(this.activeMonthKey.value.split("-")[1])
     }
-    return this.dayjs().month() + 1 // 1-12
+    return this.dayjs().month() + 1
   }
 
   get monthOptions(): Array<{ value: number; label: string }> {
@@ -1318,7 +1542,6 @@ export class CalendarController {
 
   get yearOptions(): number[] {
     const currentYear = this.dayjs().year()
-    // Range from 3 years back to 3 years forward (adjust as needed)
     return Array.from({ length: 7 }, (_, i) => currentYear - 3 + i)
   }
 

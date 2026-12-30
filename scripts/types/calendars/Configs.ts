@@ -4,9 +4,11 @@ import type {
   FinancialPeriodDisplayStatus,
   FinancialPeriodEventType,
   FyeDateClassification,
+  BOStatus,
 } from "./CalendarTypes"
 import type { FinancialPeriodCalendarItemCompany } from "~/scripts/models/FinancialPeriodCalendar"
 import type { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
+import type { BOCalendarItemCompany } from "~/scripts/models/BOCalendar"
 
 export interface StatusVisualConfig {
   groupId: string
@@ -181,4 +183,57 @@ export interface FinancialPeriodEotSummary {
   isLodgementOnlyEot: boolean
   hasCirculationEot: boolean
   hasLodgementEot: boolean
+}
+
+export const BO_CONFIG: Record<
+  BOStatus,
+  {
+    groupId: string
+    color: string
+    contrastColor: string
+    className: string
+    showDeadlineMarker: boolean
+    deadlinePrefix: string
+  }
+> = {
+  completed: {
+    groupId: "bo-completed",
+    color: "#dbeafe",
+    contrastColor: "#1e3a8a",
+    className: "bo-completed",
+    showDeadlineMarker: false, // Completed items only show on incorporation date
+    deadlinePrefix: "BO COMPLETED:",
+  },
+  pending: {
+    groupId: "bo-pending",
+    color: "#fef3c7",
+    contrastColor: "#92400e",
+    className: "bo-pending",
+    showDeadlineMarker: true,
+    deadlinePrefix: "BO DUE:",
+  },
+}
+
+export interface NormalizedBORecord {
+  company: BOCalendarItemCompany
+  status: BOStatus
+  incorporatedAt: string // YYYY-MM-DD
+  lastDateToSubmit: string // YYYY-MM-DD
+  isCompleted: boolean
+  completedAt: string | null
+}
+
+export interface BODetail {
+  id: string
+  companyName: string
+  incorporatedAt: string
+  lastDateToSubmit: string
+  status: BOStatus
+  statusLabel: string
+  completedAt: string | null
+  position: {
+    top: number
+    left: number
+    placement: "top" | "bottom"
+  }
 }
