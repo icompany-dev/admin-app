@@ -34,7 +34,6 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
   private documentTemplateId: string = "42c51e54-7c05-4dd6-89d0-fd8019628f56"
   private bankId: string = "7ccda4e9-d883-45bc-be47-6c62ac034065"
 
-  company: Ref<Company> = ref<Company>(new Company())
   bank = ref<Bank>(new Bank())
   bankBranches = ref<BankBranch[]>([])
 
@@ -107,10 +106,9 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
       if (e instanceof Error) {
         e.handle()
       } else {
-        let error: Error = new Error(
-          Error.ERROR_TYPE_API,
-          "Unable to fetch details of company. Please refresh the page and try again."
-        )
+        let error: Error = new Error()
+        error.type = Error.ERROR_TYPE_API
+        error.message = "Unable to fetch details of company. Please refresh the page and try again."
         error.handle()
       }
     }
@@ -172,10 +170,11 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
   updateMaxSignatureOnFirstPage(): void {
     this.maxSignatureOnFirstPage.value = 2
 
-    const totalRows = this.signatories.value.length + this.onlineAccessPersons.value.length
-    if (totalRows >= 4) {
-      this.maxSignatureOnFirstPage.value = 0
-    }
+    // It already start on second page
+    // const totalRows = this.signatories.value.length + this.onlineAccessPersons.value.length
+    // if (totalRows >= 4) {
+    //   this.maxSignatureOnFirstPage.value = 0
+    // }
   }
 
   async fetchDocumentTemplate(): Promise<void> {
@@ -191,7 +190,7 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
       if (e instanceof Error) {
         e.handle()
       } else {
-        let errorMessage: Error = new Error("", "")
+        let errorMessage: Error = new Error()
         errorMessage.setForFetch()
         errorMessage.handle()
       }
@@ -1052,7 +1051,7 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
       si.isSignatureEditable = false
     })
 
-    return new PropsResolution(
+    let props = new PropsResolution(
       this.companyName(), //companyName
       this.registrationNumberOld(), //registrationNumberOld
       this.registrationNumberNew(), //registrationNumberNew
@@ -1076,5 +1075,10 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
       "Wet Ink Required",
       this.companyAddressMultiline()
     )
+
+    props.locationId = this.application.value?.locationId ?? ""
+    props.locationOptions = this.companyAddressOptions
+
+    return props
   }
 }
