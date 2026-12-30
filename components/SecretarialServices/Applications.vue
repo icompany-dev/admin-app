@@ -107,6 +107,7 @@
   import { AppointTaxAgentsController } from "~/scripts/components/secretarial-services/AppointTaxAgentsController.js"
   import { AppointDirectorsController } from "~/scripts/components/secretarial-services/AppointDirectorsController"
   import { BankAccountOpeningsController } from "~/scripts/components/secretarial-services/BankAccountOpeningsController"
+  import { BankAccountClosuresController } from "~/scripts/components/secretarial-services/BankAccountClosuresController"
   import { ChangeBankSignatoriesController } from "~/scripts/components/secretarial-services/ChangeBankSignatoriesController"
   import { ChangeOfAddressesController } from "~/scripts/components/secretarial-services/ChangeOfAddressesController"
   import { ChangeOfBranchesController } from "~/scripts/components/secretarial-services/ChangeOfBranchesController"
@@ -155,6 +156,9 @@
       break
     case CompanyConstants.TARGET_AUDITOR_APPOINTMENT:
       controller = new AppointAuditorsController(props, emit)
+      break
+    case CompanyConstants.TARGET_CLOSE_BANK_ACCOUNT:
+      controller = new BankAccountClosuresController(props, emit)
       break
     case CompanyConstants.TARGET_TAX_AGENT_APPOINTMENT:
       controller = new AppointTaxAgentsController(props, emit)

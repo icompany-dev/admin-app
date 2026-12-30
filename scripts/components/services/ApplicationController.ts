@@ -166,6 +166,7 @@ export abstract class ApplicationController<Application> {
   setIsGeneratingReso(isGeneratingReso: boolean): void {
     if (this.isGeneratingReso.value && !isGeneratingReso) {
       this.uploadedDocumentChecker.value.fetchDocuments()
+      this.documentsAndForms.value.fetchDocuments()
     }
 
     this.isGeneratingReso.value = isGeneratingReso

@@ -58,12 +58,13 @@
                 :class="controller.getArrowClass()"
               />
             </th>
+            <th class="small"></th>
           </tr>
         </thead>
         <tbody v-if="controller.isNoSearchResultVisible() && !controller.isHidden.value">
           <tr class="alert-row no-record-alert-row">
             <td
-              colspan="5"
+              colspan="6"
               class="alert"
             >
               <div
@@ -92,7 +93,7 @@
         <tbody v-if="controller.isHidden.value">
           <tr class="alert-row">
             <td
-              colspan="5"
+              colspan="6"
               class="alert"
             >
               <div class="alert-heading">

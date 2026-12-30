@@ -111,6 +111,21 @@ export const useAdminToDoStore = defineStore("adminToDo", () => {
     }
   }
 
+  async function fetchBoCalendar(filter: Filter): Promise<any> {
+    isLoading.value = true
+    error.value = null
+
+    try {
+      let response = await $repositories.adminToDos.fetchBoCalendar(filter)
+      return response
+    } catch (e) {
+      console.error(e)
+      return null
+    } finally {
+      isLoading.value = false
+    }
+  }
+
   async function fetchActivityCalendar(filter: Filter): Promise<any> {
     isLoading.value = true
     error.value = null
@@ -154,6 +169,7 @@ export const useAdminToDoStore = defineStore("adminToDo", () => {
     fetchAnnualReturnCalendar,
     fetchAnnualReturnCompleteCalendar,
     fetchFyeCalendar,
+    fetchBoCalendar,
     fetchActivityCalendar,
     fetchPendingCounts,
   }

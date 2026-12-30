@@ -149,6 +149,13 @@ export class PageSidebar {
     false,
     CompanyConstants.TARGET_OPEN_BANK_ACCOUNT
   )
+  static closeBankAccount: Sidebar = new Sidebar(
+    "Close Bank Account",
+    "Tutup Akaun Bank",
+    "services/close-bank-account",
+    false,
+    CompanyConstants.TARGET_CLOSE_BANK_ACCOUNT
+  )
   static purchaseAssets: Sidebar = new Sidebar(
     "Purchase Asset",
     "Beli Aset",
@@ -270,6 +277,7 @@ export class PageSidebar {
     this.changeAddress,
     this.changeRegisteredAddress,
     this.openBankAccount,
+    this.closeBankAccount,
     this.appointDirector,
     this.resignDirector,
     this.paymentToDirectors,

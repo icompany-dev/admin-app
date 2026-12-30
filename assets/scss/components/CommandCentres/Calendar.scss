@@ -15,9 +15,10 @@
     backdrop-filter: blur(2px);
   }
 
-  // Shared event pill base (Annual Return + Financial Period)
+  // Shared event pill base (Annual Return + Financial Period + BO)
   .ar-event,
-  .fp-event {
+  .fp-event,
+  .bo-event {
     font-size: 0.9rem;
     font-weight: 600;
     padding: 2px 6px;
@@ -120,6 +121,46 @@
     border-style: dashed;
   }
 
+  // Beneficial Ownership (BO) events
+  .bo-event.bo-completed {
+    background-color: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    border-left: 3px solid #2563eb !important;
+    color: #1e3a8a !important;
+
+    .fc-event-title,
+    .fc-event-main,
+    .fc-event-main-frame {
+      color: #1e3a8a !important;
+    }
+  }
+
+  .bo-event.bo-pending {
+    background-color: #fffbeb !important;
+    border: 1px solid #fde68a !important;
+    border-left: 3px solid #f59e0b !important;
+    color: #92400e !important;
+
+    .fc-event-title,
+    .fc-event-main,
+    .fc-event-main-frame {
+      color: #92400e !important;
+    }
+  }
+
+  .bo-event.bo-deadline {
+    background-color: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    border-left: 3px solid #dc2626 !important;
+    color: #991b1b !important;
+
+    .fc-event-title,
+    .fc-event-main,
+    .fc-event-main-frame {
+      color: #991b1b !important;
+    }
+  }
+
   .calendar-toolbar-controls {
     display: flex;
     flex-wrap: wrap;
@@ -140,7 +181,7 @@
     }
   }
 
-  // Segmented mode toggle (Annual Return / Financial Period)
+  // Segmented mode toggle (Annual Return / Financial Period / BO)
   .calendar-mode-toggle {
     display: inline-flex;
     align-items: center;
@@ -243,7 +284,8 @@
       }
 
       // Status dots
-      &--lodged .status-dot {
+      &--lodged .status-dot,
+      &--bo-completed .status-dot {
         background-color: #2563eb;
       }
 
@@ -251,7 +293,8 @@
         background-color: #10b981;
       }
 
-      &--unpaid .status-dot {
+      &--unpaid .status-dot,
+      &--bo-pending .status-dot {
         background-color: #f59e0b;
       }
 
@@ -268,7 +311,8 @@
       }
 
       // Active states
-      &--all.is-active {
+      &--all.is-active,
+      &--bo-all.is-active {
         background-color: #1f2937;
         border-color: #1f2937;
         color: #ffffff;
@@ -279,7 +323,8 @@
         }
       }
 
-      &--lodged.is-active {
+      &--lodged.is-active,
+      &--bo-completed.is-active {
         background-color: #eff6ff;
         border-color: #2563eb;
         color: #1e3a8a;
@@ -301,7 +346,8 @@
         }
       }
 
-      &--unpaid.is-active {
+      &--unpaid.is-active,
+      &--bo-pending.is-active {
         background-color: #fffbeb;
         border-color: #f59e0b;
         color: #92400e;
@@ -335,6 +381,36 @@
       }
 
       &--lodge_due.is-active {
+        background-color: #fef2f2;
+        border-color: #dc2626;
+        color: #991b1b;
+
+        .filter-count {
+          background-color: #fecaca;
+          color: #991b1b;
+        }
+      }
+
+      &--bo-reminder_start .status-dot {
+        background-color: #f59e0b;
+      }
+
+      &--bo-due_date .status-dot {
+        background-color: #dc2626;
+      }
+
+      &--bo-reminder_start.is-active {
+        background-color: #fffbeb;
+        border-color: #f59e0b;
+        color: #92400e;
+
+        .filter-count {
+          background-color: #fde68a;
+          color: #92400e;
+        }
+      }
+
+      &--bo-due_date.is-active {
         background-color: #fef2f2;
         border-color: #dc2626;
         color: #991b1b;
@@ -527,13 +603,15 @@
       border: 1px solid #a7f3d0;
     }
 
-    &--unpaid {
+    &--unpaid,
+    &--bo-pending {
       background-color: #fffbeb;
       color: #92400e;
       border: 1px solid #fde68a;
     }
 
-    &--lodged {
+    &--lodged,
+    &--bo-completed {
       background-color: #eff6ff;
       color: #1e3a8a;
       border: 1px solid #bfdbfe;
