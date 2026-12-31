@@ -9,6 +9,7 @@ import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
   SofpDetailRowDef,
   SofpRowDef,
+  SoplRowDef,
   XbrlNavGroup,
   XbrlRowItem,
   XbrlTabId,
@@ -240,6 +241,16 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     })
   }
 
+  goToSoplDetail(sectionId: string): void {
+    this.activeTab.value = "sopl_details"
+    nextTick(() => {
+      const el = document.getElementById(sectionId)
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+    })
+  }
+
   // --- State Getters ---
 
   get isOcrRunning(): boolean {
@@ -460,6 +471,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           { id: "sofp", label: "SOFP CurNonCu" },
           { id: "sofp_details", label: "SOFP CurNonCu - Details" },
           { id: "sopl", label: "SOPL Function" },
+          { id: "sopl_details", label: "SOPL Function - Details" },
           { id: "ci", label: "CI - After Tax" },
           { id: "cash_flow", label: "Cash Flow - Indirect" },
           { id: "socie", label: "SOCIE" },
@@ -1318,6 +1330,102 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
     ]
+  }
+
+  get soplRows(): SoplRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      { id: "sec_cont", label: my ? "Operasi berterusan" : "Continuing operations", type: "section" },
+      {
+        id: "revenue",
+        label: my ? "Hasil" : "Revenue",
+        type: "item",
+        key: "revenue",
+        hasDetails: true,
+        detailSectionId: "detail-revenue",
+      },
+      {
+        id: "cost_of_sales",
+        label: my ? "Kos jualan" : "Cost of sales",
+        type: "item",
+        key: "costOfSales",
+        hasDetails: true,
+        detailSectionId: "detail-cost-of-sales",
+      },
+      {
+        id: "gross_profit",
+        label: my ? "Untung kasar" : "Gross profit",
+        type: "subtotal",
+        key: "grossProfit",
+      },
+      {
+        id: "other_income",
+        label: my ? "Pendapatan lain" : "Other income",
+        type: "item",
+        key: "otherIncome",
+        hasDetails: true,
+        detailSectionId: "detail-other-income",
+      },
+      {
+        id: "admin_exp",
+        label: my ? "Perbelanjaan pentadbiran" : "Administrative expenses",
+        type: "item",
+        key: "administrativeExpense",
+      },
+      {
+        id: "operating_profit",
+        label: my ? "Untung (rugi) daripada aktiviti operasi" : "Profit (loss) from operating activities",
+        type: "subtotal",
+        key: "profitLossFromOperatingActivities",
+      },
+      {
+        id: "finance_costs",
+        label: my ? "Kos kewangan" : "Finance costs",
+        type: "item",
+        key: "financeCosts",
+      },
+      {
+        id: "pbt",
+        label: my ? "Untung (rugi) sebelum cukai" : "Profit (loss) before tax",
+        type: "subtotal",
+        key: "profitLossBeforeTax",
+        hasDetails: true,
+        detailSectionId: "detail-pbt",
+      },
+      {
+        id: "tax_expense",
+        label: my ? "Perbelanjaan cukai" : "Tax expense",
+        type: "item",
+        key: "incomeTaxExpense",
+      },
+      {
+        id: "pat_cont",
+        label: my
+          ? "Untung (rugi) daripada operasi berterusan, bersih"
+          : "Profit (loss) from continuing operations, net",
+        type: "subtotal",
+        key: "profitLossFromContinuingOperations",
+      },
+
+      // Discontinued & Totals
+      { id: "sec_disc", label: my ? "Operasi dihentikan" : "Discontinued operations", type: "section" },
+      {
+        id: "total_pl",
+        label: my ? "Jumlah Untung (Rugi)" : "Total Profit (Loss)",
+        type: "total",
+        key: "profitLossFromContinuingOperations",
+      },
+    ]
+  }
+
+  get soplLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my ? "Analisis untung atau rugi" : "Analysis of profit or loss",
+      currentYear: my ? "Tahun Semasa" : "Current Year",
+      previousYear: my ? "Tahun Terdahulu" : "Previous Year",
+      seeDetails: my ? "Lihat butiran" : "See details",
+    }
   }
 
   get canAddMsicCode(): boolean {

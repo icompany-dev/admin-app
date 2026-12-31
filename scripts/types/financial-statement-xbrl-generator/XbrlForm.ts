@@ -12,6 +12,7 @@ export type XbrlTabId =
   | "sofp"
   | "sofp_details"
   | "sopl"
+  | "sopl_details"
   | "ci"
   | "cash_flow"
   | "socie"
@@ -58,4 +59,13 @@ export interface SofpDetailRowDef {
   type: "section" | "subsection" | "item" | "subtotal" | "total"
   level?: number // 0 = root, 1 = indented, 2 = deep
   key?: keyof MbrsFinancialData["current"]["balanceSheet"]
+}
+
+export interface SoplRowDef {
+  id: string
+  label: string
+  type: "section" | "item" | "subtotal" | "total"
+  key?: keyof MbrsFinancialData["current"]["incomeStatement"]
+  hasDetails?: boolean
+  detailSectionId?: string
 }

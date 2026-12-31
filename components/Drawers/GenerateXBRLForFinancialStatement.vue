@@ -1504,6 +1504,77 @@
                       </div>
                     </div>
 
+                    <!-- TAB 9: Statement of Profit or Loss (SOPL Function) -->
+                    <div
+                      v-show="controller.activeTab.value === 'sopl'"
+                      class="xbrl-panel"
+                    >
+                      <div class="panel-heading-row sofp-header">
+                        <h2 class="panel-heading">{{ controller.soplLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                        </div>
+                      </div>
+
+                      <div class="table-wrap">
+                        <table class="sofp-table">
+                          <thead>
+                            <tr>
+                              <th class="sofp-label-col"></th>
+                              <th class="sofp-num-col">{{ controller.soplLabels.currentYear }}</th>
+                              <th class="sofp-num-col">{{ controller.soplLabels.previousYear }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="row in controller.soplRows"
+                              :key="row.id"
+                              :class="`row-${row.type}`"
+                            >
+                              <template v-if="row.type === 'section'">
+                                <td
+                                  colspan="3"
+                                  class="sofp-section-cell"
+                                >
+                                  {{ row.label }}
+                                </td>
+                              </template>
+                              <template v-else-if="row.key">
+                                <td class="sofp-item-label">
+                                  <span>{{ row.label }}</span>
+                                  <button
+                                    v-if="row.hasDetails"
+                                    type="button"
+                                    class="btn-details-link"
+                                    @click="controller.goToSoplDetail(row.detailSectionId || 'detail-revenue')"
+                                  >
+                                    {{ controller.soplLabels.seeDetails }}
+                                  </button>
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="num-input"
+                                  />
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="num-input"
+                                  />
+                                </td>
+                              </template>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"
