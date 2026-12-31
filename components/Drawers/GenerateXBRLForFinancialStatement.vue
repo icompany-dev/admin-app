@@ -781,7 +781,7 @@
                             <select
                               :value="controller.mappedData.value.directors[1]?.name || ''"
                               class="form-control"
-                              @change="controller.onSelectDirector(0, ($event.target as HTMLSelectElement).value)"
+                              @change="controller.onSelectDirector(1, ($event.target as HTMLSelectElement).value)"
                             >
                               <option
                                 value=""
