@@ -53,7 +53,9 @@
   import BankIslamDocuments from "../Banks/Documents/BankIslamDocuments.vue"
   import AllianceBankDocuments from "../Banks/Documents/AllianceBankDocuments.vue"
   import AffinBankDocuments from "../Banks/Documents/AffinBankDocuments.vue"
+  import BankRakyatDocuments from "../Banks/Documents/BankRakyatDocuments.vue"
   import CimbBankDocuments from "../Banks/Documents/CimbBankDocuments.vue"
+  import PublicBankDocuments from "../Banks/Documents/PublicBankDocuments.vue"
   import RhbBankDocuments from "../Banks/Documents/RhbBankDocuments.vue"
   import { BankAccountOpeningController } from "~/scripts/components/service-wrappers/BankAccountOpeningController"
   import { BankConstants } from "~/scripts/constants/Banks"
@@ -91,7 +93,7 @@
     [BankConstants.UOB_DETAIL.id]: BankDocuments,
     [BankConstants.CIMB_DETAIL.id]: CimbBankDocuments,
     [BankConstants.AFFIN_BANK_DETAIL.id]: AffinBankDocuments,
-    [BankConstants.PUBLIC_BANK_DETAIL.id]: BankDocuments,
+    [BankConstants.PUBLIC_BANK_DETAIL.id]: PublicBankDocuments,
     [BankConstants.MUAMALAT_DETAIL.id]: BankDocuments,
     [BankConstants.RHB_BANK_DETAIL.id]: RhbBankDocuments,
     [BankConstants.HONG_LEONG_BANK_DETAIL.id]: HongLeongBankDocuments,
@@ -102,7 +104,7 @@
     [BankConstants.BANK_ISLAM_DETAIL.id]: BankIslamDocuments,
     [BankConstants.HSBC_DETAIL.id]: BankDocuments,
     [BankConstants.MBSB_DETAIL.id]: BankDocuments,
-    [BankConstants.BANK_RAKYAT_DETAIL.id]: BankDocuments,
+    [BankConstants.BANK_RAKYAT_DETAIL.id]: BankRakyatDocuments,
     [BankConstants.CDS_TRADING_DETAIL.id]: BankDocuments,
     [""]: BankDocuments,
   }
