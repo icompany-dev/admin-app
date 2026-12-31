@@ -1,0 +1,318 @@
+#dcr-online-bank-account-opening-public-bank {
+  .paper-tag {
+    width: fit-content;
+
+    &.authorised-operative-duty-table {
+      top: 190px;
+      right: -20mm;
+    }
+
+    &.authorised-online-banking-table {
+      top: 190px;
+      right: -20mm;
+    }
+  }
+}
+
+.dcr-online-public-bank {
+  div,
+  span,
+  li,
+  p {
+    font-size: 13px;
+    line-height: 18px;
+    text-align: justify;
+  }
+
+  th,
+  td,
+  .resolution-title {
+    text-align: justify;
+  }
+
+  p {
+    margin-block-start: 0;
+
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  ol {
+    padding-left: 15px;
+    list-style: lower-alpha;
+  }
+
+  .company-detail-head {
+    text-align: center;
+
+    .company-name {
+      text-align: center;
+    }
+
+    .company-registration-number {
+      text-align: center;
+    }
+
+    .company-incorporated-in-malaysia {
+      text-align: center;
+    }
+
+    .refer-as-company {
+      text-align: center;
+    }
+  }
+
+  .resolution-separator {
+    border: 0;
+    border-top: 1px solid var(--bs-black);
+    margin: 0 0 20px;
+    opacity: 1;
+  }
+
+  .resolution-title {
+    font-weight: 700;
+    margin-bottom: 0;
+  }
+
+  .section-heading {
+    margin-bottom: 15px;
+    text-decoration: underline;
+  }
+
+  .continuation-header {
+    text-align: left;
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .resolution-item {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+
+    .number {
+      width: 30px;
+    }
+
+    .content {
+      text-align: justify;
+      width: calc(100% - 40px);
+    }
+  }
+
+  .form-check {
+    gap: 15px;
+    margin-bottom: 5px;
+    width: 100%;
+
+    .form-check-input {
+      width: 14.95px;
+      height: 14.95px;
+    }
+
+    div {
+      width: calc(100% - 30px);
+    }
+  }
+
+  .signatory-details {
+    border-collapse: collapse;
+    width: 100%;
+
+    thead {
+      tr {
+        th {
+          background-color: #9d9d9d;
+          text-align: left;
+          padding: 5px;
+          border: 1px solid var(--bs-black);
+
+          &.authorised-identification {
+            width: 120px;
+          }
+
+          &.authorised-designation {
+            width: 90px;
+          }
+
+          &.authorised-signature {
+            width: 120px;
+          }
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        td {
+          padding: 5px;
+          vertical-align: middle;
+          text-align: left;
+          border: 1px solid var(--bs-black);
+
+          &:has(.placeholder) {
+            text-align: center;
+          }
+
+          .placeholder {
+            color: var(--bs-gray-500);
+            font-size: 11px;
+          }
+
+          .form-group {
+            margin-bottom: 5px;
+            height: 100%;
+
+            .label {
+              padding-right: 5px;
+            }
+
+            .form-control {
+              width: 80%;
+              height: 100%;
+              color: var(--bs-black);
+              font-weight: normal;
+              font-size: 12px;
+
+              &::placeholder {
+                border-bottom: 1px solid var(--bs-gray-200);
+                color: var(--bs-gray-500);
+                text-align: center;
+              }
+            }
+          }
+
+          .split-section {
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 10px;
+
+            .form-group {
+              margin-bottom: 0;
+
+              .form-control {
+                width: unset;
+              }
+            }
+          }
+
+          &.add-more-signatory {
+            border: none;
+            text-align: center;
+          }
+
+          &.authorised-representative {
+            position: relative;
+          }
+        }
+      }
+    }
+  }
+
+  .public-bank-signatories {
+    table-layout: fixed;
+    margin-bottom: 20px;
+
+    thead {
+      tr {
+        th {
+          background-color: #d9d9d9;
+          text-align: center;
+          vertical-align: middle;
+        }
+      }
+    }
+
+    tbody {
+      tr {
+        &.person-row {
+          td {
+            height: 65px;
+            text-align: center;
+
+            span {
+              width: 100%;
+              display: block;
+              text-align: center;
+              overflow-wrap: anywhere;
+
+              &:not(.placeholder) {
+                font-weight: 600;
+              }
+            }
+
+            .form-group {
+              margin-bottom: 0;
+
+              .form-control {
+                width: 100%;
+                padding: 0;
+                text-align: center;
+                background: transparent;
+                opacity: 1;
+                font-weight: 600;
+              }
+            }
+          }
+        }
+
+        &.signing-condition-row {
+          td {
+            padding: 0;
+          }
+        }
+      }
+    }
+
+    .signing-condition-option {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+
+      .condition-checkbox {
+        flex: 0 0 50px;
+        border-right: 1px solid var(--bs-black);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px;
+      }
+    }
+  }
+
+  .form-control {
+    &.name-input,
+    &.desigantion-input {
+      text-transform: uppercase;
+    }
+  }
+
+  .action-link {
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.7s ease;
+
+    &.add-more {
+      color: var(--bs-icompany-blue);
+    }
+
+    &.remove {
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--bs-danger);
+    }
+
+    &:hover {
+      font-weight: 600;
+    }
+  }
+}
