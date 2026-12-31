@@ -1751,6 +1751,98 @@
                       </div>
                     </div>
 
+                    <!-- TAB 12: Statement of Cash Flows (Cash Flow - Indirect) -->
+                    <div
+                      v-show="controller.activeTab.value === 'cash_flow'"
+                      class="xbrl-panel"
+                    >
+                      <div class="panel-heading-row sofp-header">
+                        <h2 class="panel-heading">{{ controller.cashFlowLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                        </div>
+                      </div>
+
+                      <div class="table-wrap">
+                        <table class="sofp-table">
+                          <thead>
+                            <tr>
+                              <th class="sofp-label-col"></th>
+                              <th class="sofp-num-col">{{ controller.cashFlowLabels.currentYear }}</th>
+                              <th class="sofp-num-col">{{ controller.cashFlowLabels.previousYear }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="row in controller.cashFlowRows"
+                              :id="row.id"
+                              :key="row.id"
+                              :class="`row-${row.type}`"
+                            >
+                              <template v-if="row.type === 'section' || row.type === 'subsection'">
+                                <td
+                                  colspan="3"
+                                  class="sofp-section-cell"
+                                  :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                >
+                                  {{ row.label }}
+                                </td>
+                              </template>
+                              <template v-else>
+                                <td
+                                  class="sofp-item-label"
+                                  :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                >
+                                  <span>{{ row.label }}</span>
+                                  <button
+                                    v-if="row.hasDetails && row.detailTab"
+                                    type="button"
+                                    class="btn-details-link"
+                                    @click="controller.setActiveTab(row.detailTab)"
+                                  >
+                                    {{ controller.cashFlowLabels.seeDetails }}
+                                  </button>
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-if="row.key"
+                                    v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                  />
+                                  <input
+                                    v-else
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                    placeholder="0.00"
+                                  />
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-if="row.key"
+                                    v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                  />
+                                  <input
+                                    v-else
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                    placeholder="0.00"
+                                  />
+                                </td>
+                              </template>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"

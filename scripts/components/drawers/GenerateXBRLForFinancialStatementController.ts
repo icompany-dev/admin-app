@@ -7,6 +7,7 @@ import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl
 import { Error } from "~/scripts/library/Error"
 import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
+  CashFlowRowDef,
   CiRowDef,
   SofpDetailRowDef,
   SofpRowDef,
@@ -1878,6 +1879,355 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my ? "Jumlah pendapatan komprehensif" : "Total comprehensive income",
         type: "total",
         key: "profitLossFromContinuingOperations",
+        level: 1,
+      },
+    ]
+  }
+
+  get cashFlowLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my ? "Penyata aliran tunai" : "Statement of cash flows",
+      currentYear: my ? "Tahun Semasa" : "Current Year",
+      previousYear: my ? "Tahun Terdahulu" : "Previous Year",
+      seeDetails: my ? "Lihat butiran" : "See details",
+    }
+  }
+
+  get cashFlowRows(): CashFlowRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      { id: "cf_sec_main", label: my ? "Penyata aliran tunai" : "Statement of cash flows", type: "section" },
+
+      // Operating Activities
+      {
+        id: "cf_op_sub",
+        label: my
+          ? "Aliran tunai daripada (digunakan dalam) aktiviti operasi"
+          : "Cash flows from (used in) operating activities",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "cf_pbt_cont",
+        label: my
+          ? "Untung (rugi) sebelum cukai, daripada operasi berterusan"
+          : "Profit (loss) before tax, from continuing operations",
+        type: "item",
+        key: "profitLossBeforeTax",
+        level: 2,
+        hasDetails: true,
+        detailTab: "sopl",
+      },
+      {
+        id: "cf_pbt_disc",
+        label: my
+          ? "Untung (rugi) sebelum cukai, daripada operasi dihentikan"
+          : "Profit (loss) before tax, from discontinued operation",
+        type: "item",
+        level: 2,
+        hasDetails: true,
+        detailTab: "sopl",
+      },
+      {
+        id: "cf_pbt_total",
+        label: my ? "Jumlah untung (rugi) sebelum cukai" : "Total profit (loss) before tax",
+        type: "subtotal",
+        key: "profitLossBeforeTax",
+        level: 2,
+      },
+
+      // Adjustments to reconcile profit (loss)
+      {
+        id: "cf_adj_sub",
+        label: my ? "Pelarasan untuk menyelaraskan untung (rugi)" : "Adjustments to reconcile profit (loss)",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "cf_adj_noncash_tax",
+        label: my
+          ? "Pelarasan untuk perbelanjaan cukai pendapatan bukan tunai"
+          : "Adjustments for non-cash income tax expense",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_noncash_fc",
+        label: my ? "Pelarasan untuk kos kewangan bukan tunai" : "Adjustments for non-cash finance costs",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_tax",
+        label: my ? "Pelarasan untuk perbelanjaan cukai pendapatan" : "Adjustments for income tax expense",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_fc",
+        label: my ? "Pelarasan untuk kos kewangan" : "Adjustments for finance costs",
+        type: "item",
+        key: "financeCosts",
+        level: 2,
+      },
+      {
+        id: "cf_adj_fi",
+        label: my ? "Pelarasan untuk pendapatan kewangan" : "Adjustments for finance income",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_inv",
+        label: my
+          ? "Pelarasan untuk penurunan (peningkatan) inventori"
+          : "Adjustments for decrease (increase) in inventories",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_rec",
+        label: my
+          ? "Pelarasan untuk penurunan (peningkatan) penghutang dagangan"
+          : "Adjustments for decrease (increase) in trade accounts receivable",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_other_rec",
+        label: my
+          ? "Pelarasan untuk penurunan (peningkatan) penghutang operasi lain"
+          : "Adjustments for decrease (increase) in other operating receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_pay",
+        label: my
+          ? "Pelarasan untuk peningkatan (penurunan) pemiutang dagangan"
+          : "Adjustments for increase (decrease) in trade accounts payable",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_other_pay",
+        label: my
+          ? "Pelarasan untuk peningkatan (penurunan) pemiutang operasi lain"
+          : "Adjustments for increase (decrease) in other operating payables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_div",
+        label: my ? "Pelarasan untuk pendapatan dividen" : "Adjustments for dividend income",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_depr",
+        label: my ? "Pelarasan untuk susut nilai" : "Adjustment for depreciation",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_amort",
+        label: my ? "Pelarasan untuk pelunasan" : "Adjustments for amortisation",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_imp_int",
+        label: my
+          ? "(Pembalikan) kerugian rosot nilai aset tidak ketara"
+          : "(Reversal of) impairment loss on intangible assets",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_imp_ppe",
+        label: my
+          ? "(Pembalikan) kerugian rosot nilai hartanah, loji dan peralatan"
+          : "(Reversal of) impairment loss on property, plant and equipment",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_prov",
+        label: my ? "Pelarasan untuk peruntukan" : "Adjustments for provisions",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_fx",
+        label: my
+          ? "Pelarasan untuk kerugian (keuntungan) pertukaran asing tidak direalisasi"
+          : "Adjustments for unrealised foreign exchange losses (gains)",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_sbp",
+        label: my ? "Pelarasan untuk bayaran berasaskan saham" : "Adjustments for share-based payments",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_fv",
+        label: my ? "Pelarasan untuk kerugian (keuntungan) nilai saksama" : "Adjustments for fair value losses (gains)",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_assoc",
+        label: my
+          ? "Pelarasan bahagian untung syarikat bersekutu & usaha sama"
+          : "Adjustments for share of profit of equity-accounted associates and joint ventures, net of tax",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_accrued",
+        label: my
+          ? "Pelarasan perbelanjaan (pendapatan) terakru"
+          : "Adjustments for accrued expenses (income) not yet paid (received)",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_other_nc",
+        label: my ? "Pelarasan lain bagi item bukan tunai" : "Other adjustments for non-cash items",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_disp_ppe",
+        label: my
+          ? "(Keuntungan) kerugian pelupusan hartanah, loji dan peralatan"
+          : "(Gain) loss on disposal of property, plant and equipment",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_disp_ip",
+        label: my
+          ? "(Keuntungan) kerugian pelupusan hartanah pelaburan"
+          : "(Gain) loss on disposal of investment properties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_disp_inv",
+        label: my ? "(Keuntungan) kerugian pelupusan pelaburan lain" : "(Gain) loss on disposal of other investments",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_inv_fin",
+        label: my
+          ? "Pelarasan lain yang kesan tunainya adalah aliran tunai pelaburan atau pembiayaan"
+          : "Other adjustments for which cash effects are investing or financing cash flow",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_other",
+        label: my ? "Pelarasan lain untuk menyelaraskan untung (rugi)" : "Other adjustments to reconcile profit (loss)",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_adj_total",
+        label: my
+          ? "Jumlah pelarasan untuk menyelaraskan untung (rugi)"
+          : "Total adjustments to reconcile profit (loss)",
+        type: "subtotal",
+        level: 2,
+      },
+
+      // Net Cash Flows
+      {
+        id: "cf_ops",
+        label: my ? "Aliran tunai daripada (digunakan dalam) operasi" : "Cash flows from (used in) operations",
+        type: "subtotal",
+        level: 1,
+      },
+      { id: "cf_interest_paid", label: my ? "Faedah dibayar" : "Interest paid", type: "item", level: 1 },
+      {
+        id: "cf_op_net",
+        label: my
+          ? "Aliran tunai bersih daripada (digunakan dalam) aktiviti operasi"
+          : "Cash flows from (used in) operating activities",
+        type: "total",
+        level: 1,
+      },
+
+      // Investing Activities
+      {
+        id: "cf_inv_sub",
+        label: my
+          ? "Aliran tunai daripada (digunakan dalam) aktiviti pelaburan"
+          : "Cash flows from (used in) investing activities",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "cf_inv_ppe",
+        label: my ? "Pembelian hartanah, loji dan peralatan" : "Purchase of property, plant and equipment",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_inv_net",
+        label: my
+          ? "Aliran tunai bersih daripada (digunakan dalam) aktiviti pelaburan"
+          : "Cash flows from (used in) investing activities",
+        type: "total",
+        level: 1,
+      },
+
+      // Financing Activities
+      {
+        id: "cf_fin_sub",
+        label: my
+          ? "Aliran tunai daripada (digunakan dalam) aktiviti pembiayaan"
+          : "Cash flows from (used in) financing activities",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "cf_fin_lease",
+        label: my ? "Bayaran liabiliti pajakan kewangan" : "Payments of finance lease liabilities",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "cf_fin_net",
+        label: my
+          ? "Aliran tunai bersih daripada (digunakan dalam) aktiviti pembiayaan"
+          : "Cash flows from (used in) financing activities",
+        type: "total",
+        level: 1,
+      },
+
+      // Summary
+      {
+        id: "cf_net_change",
+        label: my
+          ? "Peningkatan (penurunan) bersih tunai dan kesetaraan tunai"
+          : "Increase (decrease) in cash and cash equivalents",
+        type: "subtotal",
+        level: 1,
+      },
+      {
+        id: "cf_opening",
+        label: my ? "Tunai dan kesetaraan tunai pada awal tempoh" : "Cash and cash equivalents at beginning of period",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_closing",
+        label: my ? "Tunai dan kesetaraan tunai pada akhir tempoh" : "Cash and cash equivalents at end of period",
+        type: "total",
         level: 1,
       },
     ]

@@ -87,3 +87,13 @@ export interface CiRowDef {
   hasDetails?: boolean
   detailTab?: XbrlTabId
 }
+
+export interface CashFlowRowDef {
+  id: string
+  label: string
+  type: "section" | "subsection" | "item" | "subtotal" | "total"
+  level?: number
+  key?: keyof MbrsFinancialData["current"]["incomeStatement"]
+  hasDetails?: boolean
+  detailTab?: XbrlTabId
+}
