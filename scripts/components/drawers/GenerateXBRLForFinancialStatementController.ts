@@ -37,6 +37,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   isEditingStatementByDirectors: Ref<boolean> = ref<boolean>(false)
   isEditingBusinessReview: Ref<boolean> = ref<boolean>(false)
   isEditingAuditorsReport: Ref<boolean> = ref<boolean>(false)
+  editingTextBlocks: Ref<Record<string, boolean>> = ref<Record<string, boolean>>({})
 
   showAllSocieColumns: Ref<boolean> = ref<boolean>(false)
 
@@ -224,6 +225,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleSocieColumns(): void {
     this.showAllSocieColumns.value = !this.showAllSocieColumns.value
+  }
+
+  toggleTextBlock(key: string): void {
+    this.editingTextBlocks.value[key] = !this.editingTextBlocks.value[key]
   }
 
   onDirectorCountChanged(count: number): void {
@@ -2426,6 +2431,26 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         source: "closing",
       },
     ]
+  }
+
+  get noteCorporateLabels() {
+    const my = this.language.isMalay()
+    return {
+      corpHeading: my ? "Maklumat korporat" : "Corporate information",
+      corpInfo: my ? "Pendedahan maklumat korporat [blok teks]" : "Disclosure of corporate information [textblock]",
+      statusHeading: my ? "Status pelaporan kewangan" : "Financial reporting status",
+      restatement: my
+        ? "Penjelasan sebab bagi penyataan semula angka penyata kewangan terdahulu [blok teks]"
+        : "Explanation of reasons for the restatement of previous financial statements figures [textblock]",
+      reclassification: my
+        ? "Penjelasan sebab bagi pengelasan semula angka penyata kewangan terdahulu [blok teks]"
+        : "Explanation of reasons for the reclassification of previous financial statements figures [textblock]",
+      reportingPeriod: my
+        ? "Penjelasan sebab menggunakan tempoh pelaporan yang lebih panjang atau pendek [blok teks]"
+        : "Explanation of reasons for using longer or shorter reporting period [textblock]",
+      edit: my ? "Sunting" : "Edit",
+      done: my ? "Selesai" : "Done",
+    }
   }
 
   get canAddMsicCode(): boolean {

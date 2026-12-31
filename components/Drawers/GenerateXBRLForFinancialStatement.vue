@@ -1924,12 +1924,10 @@
                                   >
                                     <input
                                       :value="
-                                        controller
-                                          .getSocieCellValue(periodKey, row, col)
-                                          .toLocaleString('en-MY', {
-                                            minimumFractionDigits: 2,
-                                            maximumFractionDigits: 2,
-                                          })
+                                        controller.getSocieCellValue(periodKey, row, col).toLocaleString('en-MY', {
+                                          minimumFractionDigits: 2,
+                                          maximumFractionDigits: 2,
+                                        })
                                       "
                                       type="text"
                                       readonly
@@ -1940,6 +1938,150 @@
                               </tr>
                             </tbody>
                           </table>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- TAB 14: Note - Corporate Info -->
+                    <div
+                      v-show="controller.activeTab.value === 'note_corporate'"
+                      class="xbrl-panel"
+                    >
+                      <!-- Corporate information [abstract] -->
+                      <h2 class="panel-heading">{{ controller.noteCorporateLabels.corpHeading }}</h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.noteCorporateLabels.corpInfo }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>
+                                {{
+                                  controller.mappedData.value.explanatory.corporateInfoHtml ? "GENERAL INFORMATION" : ""
+                                }}
+                              </span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock('corporateInfo')"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value.corporateInfo
+                                    ? controller.noteCorporateLabels.done
+                                    : controller.noteCorporateLabels.edit
+                                }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.editingTextBlocks.value.corporateInfo"
+                              v-model="controller.mappedData.value.explanatory.corporateInfoHtml"
+                              class="text-block-textarea"
+                              rows="8"
+                              placeholder="<p>Enter Corporate Information HTML content...</p>"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Financial reporting status [abstract] -->
+                      <h2 class="panel-heading section-spacer">{{ controller.noteCorporateLabels.statusHeading }}</h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.noteCorporateLabels.restatement }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>
+                                {{
+                                  controller.mappedData.value.explanatory.restatementReasonHtml
+                                    ? "RESTATEMENT EXPLANATION"
+                                    : ""
+                                }}
+                              </span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock('restatementReason')"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value.restatementReason
+                                    ? controller.noteCorporateLabels.done
+                                    : controller.noteCorporateLabels.edit
+                                }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.editingTextBlocks.value.restatementReason"
+                              v-model="controller.mappedData.value.explanatory.restatementReasonHtml"
+                              class="text-block-textarea"
+                              rows="6"
+                              placeholder="<p>Enter explanation for restatement...</p>"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.noteCorporateLabels.reclassification }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>
+                                {{
+                                  controller.mappedData.value.explanatory.reclassificationReasonHtml
+                                    ? "RECLASSIFICATION EXPLANATION"
+                                    : ""
+                                }}
+                              </span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock('reclassificationReason')"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value.reclassificationReason
+                                    ? controller.noteCorporateLabels.done
+                                    : controller.noteCorporateLabels.edit
+                                }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.editingTextBlocks.value.reclassificationReason"
+                              v-model="controller.mappedData.value.explanatory.reclassificationReasonHtml"
+                              class="text-block-textarea"
+                              rows="6"
+                              placeholder="<p>Enter explanation for reclassification...</p>"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.noteCorporateLabels.reportingPeriod }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>
+                                {{
+                                  controller.mappedData.value.explanatory.reportingPeriodReasonHtml
+                                    ? "REPORTING PERIOD EXPLANATION"
+                                    : ""
+                                }}
+                              </span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock('reportingPeriodReason')"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value.reportingPeriodReason
+                                    ? controller.noteCorporateLabels.done
+                                    : controller.noteCorporateLabels.edit
+                                }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.editingTextBlocks.value.reportingPeriodReason"
+                              v-model="controller.mappedData.value.explanatory.reportingPeriodReasonHtml"
+                              class="text-block-textarea"
+                              rows="6"
+                              placeholder="<p>Enter explanation for longer or shorter reporting period...</p>"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
