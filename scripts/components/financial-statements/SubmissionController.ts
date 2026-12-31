@@ -20,6 +20,7 @@ import { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtens
 import { StatusConstants } from "~/scripts/constants/Status"
 import { PropsGenerateXBRLForFS } from "~/scripts/props/PropsGenerateXBRLForFS"
 import { MsicCode } from "~/scripts/models/MsicCode"
+import { Director } from "~/scripts/models/Director"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
@@ -27,6 +28,7 @@ export class SubmissionController {
   companyFinancialStatementSetup = ref<CompanyFinancialStatementSetup | null>(null)
   mydataDocument: Ref<MyDataDocument | null> = ref<MyDataDocument | null>(null)
   msicCodes: Ref<MsicCode[]> = ref<MsicCode[]>([])
+  directors: Ref<Director[]> = ref<Director[]>([])
 
   isShowingDetails: Ref<boolean> = ref<boolean>(false)
   isGeneratingUFS: Ref<boolean> = ref<boolean>(false)
@@ -91,6 +93,7 @@ export class SubmissionController {
       : null
     this.mydataDocument.value = props.mydataDocument
     this.msicCodes.value = props.msicCodes
+    this.directors.value = props.directors
 
     if (originalId !== this.companyFinancialPeriod.value.id) {
       this.fetchOngoingEOT()
@@ -1186,7 +1189,8 @@ export class SubmissionController {
       this.companyFinancialPeriod.value.financialStatement?.url ?? "",
       this.companyFinancialPeriod.value.financialStatement?.name ?? "",
       this.companyFinancialPeriod.value.xbrlAiResponse,
-      this.msicCodes.value
+      this.msicCodes.value,
+      this.directors.value
     )
   }
 }

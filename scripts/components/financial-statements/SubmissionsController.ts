@@ -337,7 +337,8 @@ export class SubmissionsController {
       this.getFinancialStatement(financialPeriod),
       this.getFinancialStatementSetup(financialPeriod),
       this.getMydataDocument(financialPeriod),
-      msicCodes
+      msicCodes,
+      this.directors.value
     )
   }
 

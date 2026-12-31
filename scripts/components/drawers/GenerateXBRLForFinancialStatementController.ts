@@ -26,11 +26,13 @@ import type {
   XbrlTabId,
   XbrlTabItem,
 } from "~/scripts/types/financial-statement-xbrl-generator/XbrlForm"
+import { Director } from "~/scripts/models/Director"
 
 export class GenerateXBRLForFinancialStatementController extends BaseDrawerController {
   fsFileUrl: Ref<string> = ref<string>("")
   fsFileName: Ref<string> = ref<string>("")
   msicCodes: Ref<MsicCode[]> = ref<MsicCode[]>([])
+  directors: Ref<Director[]> = ref<Director[]>([])
 
   xbrlGenerator = ref<FinancialStatementXBRLGenerator>(new FinancialStatementXBRLGenerator("MPERS"))
 
@@ -82,6 +84,24 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           isPrimarilyResponsibleForFinance: true,
         },
       ]
+
+      this.mappedData.value.directors = [
+        {
+          name: this.directors.value[0]?.name ?? "",
+          idType: this.directors.value[0]?.identificationType === "ic" ? "MyKad" : ("Passport" ?? "MyKad"),
+          idNumber: this.directors.value[0]?.identification ?? "",
+          isPrimarilyResponsibleForFinance: true,
+        },
+      ]
+
+      if (this.directors.value.length > 1) {
+        this.mappedData.value.directors.push({
+          name: this.directors.value[1]?.name ?? "",
+          idType: this.directors.value[1]?.identificationType === "ic" ? "MyKad" : ("Passport" ?? "MyKad"),
+          idNumber: this.directors.value[1]?.identification ?? "",
+          isPrimarilyResponsibleForFinance: true,
+        })
+      }
       return
     }
 
