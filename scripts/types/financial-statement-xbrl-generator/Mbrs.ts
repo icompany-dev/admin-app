@@ -53,6 +53,7 @@ export interface AuditorDetails {
   firmName: string
   addressOne: string
   addressTwo: string
+  addressThree: string
   postcode: string
   town: string
   state: string

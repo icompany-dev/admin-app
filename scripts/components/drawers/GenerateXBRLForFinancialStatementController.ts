@@ -28,6 +28,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   isEditingDirectorsReport: Ref<boolean> = ref<boolean>(false)
   isEditingStatementByDirectors: Ref<boolean> = ref<boolean>(false)
   isEditingBusinessReview: Ref<boolean> = ref<boolean>(false)
+  isEditingAuditorsReport: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -205,6 +206,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleBusinessReviewEdit(): void {
     this.isEditingBusinessReview.value = !this.isEditingBusinessReview.value
+  }
+
+  toggleAuditorsReportEdit(): void {
+    this.isEditingAuditorsReport.value = !this.isEditingAuditorsReport.value
   }
 
   onDirectorCountChanged(count: number): void {
@@ -696,6 +701,52 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         : "Disclosure of other business review applied",
       employeesHeading: my ? "Butiran pekerja syarikat" : "Details of company's employees",
       numberOfEmployees: my ? "Bilangan pekerja *" : "Number of employees *",
+      pleaseSelect: my ? "Sila Pilih" : "Please Select",
+    }
+  }
+
+  get malaysianStates(): string[] {
+    return [
+      "JOHOR",
+      "KEDAH",
+      "KELANTAN",
+      "MELAKA",
+      "NEGERI SEMBILAN",
+      "PAHANG",
+      "PERAK",
+      "PERLIS",
+      "PULAU PINANG",
+      "SABAH",
+      "SARAWAK",
+      "SELANGOR",
+      "TERENGGANU",
+      "W.P. KUALA LUMPUR",
+      "W.P. LABUAN",
+      "W.P. PUTRAJAYA",
+    ]
+  }
+
+  get auditorsReportLabels() {
+    const my = this.language.isMalay()
+    return {
+      reportHeading: my ? "Laporan Juruaudit" : "Auditor's report",
+      textBlock: my
+        ? "Pendedahan laporan juruaudit kepada ahli [blok teks] *"
+        : "Disclosure of auditor's report to members [text block] *",
+      editBtn: this.isEditingAuditorsReport.value ? (my ? "Selesai" : "Done") : my ? "Sunting" : "Edit",
+      opinionType: my ? "Jenis pendapat juruaudit *" : "Type of auditor's opinion *",
+      signingDate: my ? "Tarikh menandatangani laporan juruaudit *" : "Date of signing auditor's report *",
+      infoHeading: my ? "Maklumat juruaudit" : "Auditors information",
+      licenseNo: my ? "Nombor lesen juruaudit" : "License number of auditor",
+      auditorName: my ? "Nama juruaudit yang menandatangani laporan" : "Name of auditor signing report",
+      firmRegNo: my ? "Nombor pendaftaran firma audit" : "Registration number of audit firm",
+      firmName: my ? "Nama firma audit" : "Name of audit firm",
+      addressOne: my ? "Alamat baris 1" : "Address line 1",
+      addressTwo: my ? "Alamat baris 2" : "Address line 2",
+      addressThree: my ? "Alamat baris 3" : "Address line 3",
+      postcode: my ? "Poskod" : "Postcode",
+      town: my ? "Bandar" : "Town",
+      state: my ? "Negeri" : "State",
       pleaseSelect: my ? "Sila Pilih" : "Please Select",
     }
   }

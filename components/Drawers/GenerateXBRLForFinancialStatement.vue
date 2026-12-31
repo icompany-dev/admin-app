@@ -1156,17 +1156,186 @@
                       <!-- Details of company's employees [abstract] -->
                       <h2 class="panel-heading section-spacer">
                         {{ controller.businessReviewLabels.employeesHeading }}
-                        <span class="required"></span>
                       </h2>
                       <div class="form-rows">
                         <div class="form-row">
-                          <label>{{ controller.businessReviewLabels.numberOfEmployees }}</label>
+                          <label>
+                            {{ controller.businessReviewLabels.numberOfEmployees }}
+                            <span class="required"></span>
+                          </label>
                           <input
                             v-model.number="controller.mappedData.value.dei.numberOfEmployees"
                             type="number"
                             min="0"
                             class="form-control number"
                           />
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- TAB 6: Auditors Report -->
+                    <div
+                      v-show="controller.activeTab.value === 'auditors_report'"
+                      class="xbrl-panel"
+                    >
+                      <!-- Auditor's report [abstract] -->
+                      <h2 class="panel-heading">{{ controller.auditorsReportLabels.reportHeading }}</h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>
+                            {{ controller.auditorsReportLabels.textBlock }}
+                            <span class="required"></span>
+                          </label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>INDEPENDENT AUDITORS' REPORT TO...</span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleAuditorsReportEdit()"
+                              >
+                                {{ controller.auditorsReportLabels.editBtn }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.isEditingAuditorsReport.value"
+                              v-model="controller.mappedData.value.explanatory.auditorsReportHtml"
+                              class="text-block-textarea"
+                              rows="8"
+                              placeholder="<p>Enter Independent Auditors' Report HTML content...</p>"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.auditorsReportLabels.opinionType }}
+                            <span class="required"></span>
+                          </label>
+                          <select
+                            v-model="controller.mappedData.value.auditor.opinionType"
+                            class="form-control"
+                          >
+                            <option value="Unmodified opinion">Unmodified opinion</option>
+                            <option value="Qualified opinion">Qualified opinion</option>
+                            <option value="Adverse opinion">Adverse opinion</option>
+                            <option value="Disclaimer of opinion">Disclaimer of opinion</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.auditorsReportLabels.signingDate }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.dateOfReport"
+                            type="date"
+                            class="form-control date"
+                          />
+                        </div>
+                      </div>
+
+                      <!-- Auditors information [abstract] -->
+                      <h2 class="panel-heading section-spacer">{{ controller.auditorsReportLabels.infoHeading }}</h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.licenseNo }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.licenseNumber"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.auditorName }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.auditorName"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.firmRegNo }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.firmRegNumber"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.firmName }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.firmName"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.addressOne }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.addressOne"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.addressTwo }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.addressTwo"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.addressThree }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.addressThree"
+                            type="text"
+                            class="form-control"
+                            :placeholder="`Enter ${controller.auditorsReportLabels.addressThree}`"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.postcode }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.postcode"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.town }}</label>
+                          <input
+                            v-model="controller.mappedData.value.auditor.town"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.auditorsReportLabels.state }}</label>
+                          <select
+                            v-model="controller.mappedData.value.auditor.state"
+                            class="form-control"
+                          >
+                            <option value="">{{ controller.auditorsReportLabels.pleaseSelect }}</option>
+                            <option
+                              v-for="st in controller.malaysianStates"
+                              :key="st"
+                              :value="st"
+                            >
+                              {{ st }}
+                            </option>
+                          </select>
                         </div>
                       </div>
                     </div>
