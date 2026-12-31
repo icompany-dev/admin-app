@@ -42,6 +42,7 @@ export class DocumentTypes {
   static AUDITED_FINANCIAL_STATEMENTS_NAME: string = "Audited Financial Statements"
   static UNAUDITED_FINANCIAL_STATEMENTS: string = "unaudited-financial-statements"
   static UNAUDITED_FINANCIAL_STATEMENTS_NAME: string = "Unaudited Financial Statements"
+  static XBRL_FINANCIAL_STATEMENTS: string = "xbrl-financial_statements"
 
   static CATEGORY_FINANCIAL: string = "financial"
   static CATEGORY_COSEC: string = "cosec"
