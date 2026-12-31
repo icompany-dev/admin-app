@@ -17,8 +17,6 @@
       ref="wrapperRef"
       v-if="!controller.isLoading.value"
       v-bind="controller.serviceWrapperProps"
-      :pdf-url="props.pdfUrl"
-      :filename="props.filename"
       @go-to-page="controller.goToPage($event)"
       @back="controller.onBackButtonClicked()"
       @proceed="controller.onProceedClicked()"
@@ -239,6 +237,7 @@
   defineExpose({
     isDoneLoading: controller.isDoneLoading.bind(controller),
     onDownloadClicked: controller.onDownloadClicked.bind(controller),
+    onGenerateBlob: controller.onGenerateBlob.bind(controller),
   })
 </script>
 

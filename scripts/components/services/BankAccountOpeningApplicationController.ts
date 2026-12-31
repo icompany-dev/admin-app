@@ -21,6 +21,7 @@ import { StatutoryFormKeywords } from "~/scripts/constants/StatutoryForms"
 import type { Form } from "~/scripts/models/Form"
 import { DocumentUtil } from "~/scripts/utils/Document"
 import { GenerateDocumentDetails } from "~/scripts/types/GenerateDocumentDetails"
+import { BankConstants } from "~/scripts/constants/Banks"
 
 export class BankAccountOpeningApplicationController extends ApplicationController<CompanyBankAccountOpening> {
   resolutionsRef: any | null = null
@@ -146,6 +147,21 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     this.isShowCompleted.value = false
 
     this.emitEvents("documentSelected", DocumentTargets.TARGET_OPEN_BANK_ACCOUNT_RESOLUTIONS)
+  }
+
+  onGenerateClicked(): void {
+    if (!this.application.value) {
+      return
+    }
+
+    const bank = BankConstants.getBankDetailsById(this.application.value.bankId)
+    const bankName = bank.name?.trim()
+    const genericFilename = "DCR - Bank Account Opening.pdf"
+    const filename = bankName ? `DCR - ${bankName} Bank Account Opening.pdf` : genericFilename
+
+    let details = new GenerateDocumentDetails(filename, this.application.value.documentDate, 1)
+
+    this.emitEvents("generate", details)
   }
 
   async onDownloadClicked(): Promise<void> {
@@ -602,7 +618,7 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
   }
 
   get downloadLabel(): string {
-    return this.language.isMalay() ? "Muat Turun" : "Download"
+    return this.language.isMalay() ? "Jana Semula" : "Regenerate"
   }
 
   get shipLabel(): string {
