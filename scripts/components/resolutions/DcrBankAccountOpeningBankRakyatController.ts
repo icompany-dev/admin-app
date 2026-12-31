@@ -1181,4 +1181,8 @@ export class DcrBankAccountOpeningBankRakyatController extends OpenBankAccountRe
   get loaderSublabel(): string {
     return "Resolution"
   }
+
+  override resolutionDate(): string {
+    return this.application.value?.bankDocumentDateLabel ?? "To be determined"
+  }
 }

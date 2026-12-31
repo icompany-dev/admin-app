@@ -558,4 +558,8 @@ export class DcrOnlineBankAccountOpeningPublicBankController extends ResolutionC
       ? "Online Banking with Public Islamic Bank Berhad"
       : "Online Banking with Public Bank Berhad"
   }
+
+  override resolutionDate(): string {
+    return this.application.value?.bankDocumentDateLabel ?? "To be determined"
+  }
 }

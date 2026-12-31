@@ -55,6 +55,8 @@ export class DcrBankAccountOpeningAffinBankController extends ResolutionControll
 
   signaturePlaceholders: Ref<string[]> = ref<string[]>([])
 
+  editedMeetingDate: Ref<string | null> = ref<string | null>(null)
+
   constructor(props: IPropsResolutionDocument<CompanyBankAccountOpening>, emitEvents: any | null) {
     super(
       props.companyId,
@@ -778,5 +780,34 @@ export class DcrBankAccountOpeningAffinBankController extends ResolutionControll
     }
 
     return "any requirements"
+  }
+
+  get meetingDate(): string {
+    if (this.editedMeetingDate.value !== null) {
+      return this.editedMeetingDate.value
+    }
+
+    return this.application.value?.documentDateForInput ?? ""
+  }
+
+  set meetingDate(date: string) {
+    this.editedMeetingDate.value = date
+  }
+
+  override resolutionDate(): string {
+    if (!this.meetingDate) {
+      return ""
+    }
+
+    return this.dayjs(this.meetingDate).locale("en").format("D MMMM YYYY")
+  }
+
+  documentDatePart(format: "D" | "MMMM" | "YYYY" | "YY"): string {
+    const date = this.meetingDate
+    if (!date) {
+      return ""
+    }
+
+    return this.dayjs(date).locale("en").format(format)
   }
 }

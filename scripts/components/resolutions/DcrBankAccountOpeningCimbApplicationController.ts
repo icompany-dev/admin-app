@@ -169,12 +169,14 @@ export class DcrBankAccountOpeningCimbApplicationController extends ResolutionCo
 
   loadOtherDetails(): void {
     const saved = this.application.value?.cimbBankApplicationDetails
-    if (!saved) {
-      return
+    if (saved) {
+      this.cimbBankApplicationDetails.value = new CimbBankApplicationDetails(saved)
     }
 
-    this.cimbBankApplicationDetails.value = new CimbBankApplicationDetails(saved)
-    const date = this.cimbBankApplicationDetails.value.documentDate
+    let date = this.cimbBankApplicationDetails.value.documentDate
+    if (!date) {
+      date = this.application.value?.documentDateForInput ?? ""
+    }
     if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
       const [year, month, day] = date.split("-")
       this.documentDateDay.value = day

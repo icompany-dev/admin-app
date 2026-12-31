@@ -60,6 +60,7 @@ export class DcrBankAccountOpeningCimbBankController extends OpenBankAccountReso
       emitEvents
     )
 
+    this.selectedResolutionDate.value = this.application.value?.documentDateForInput ?? ""
     this.isDcr.value = true
     // this.bankId.value = props.bankId
 
@@ -79,6 +80,7 @@ export class DcrBankAccountOpeningCimbBankController extends OpenBankAccountReso
     let response = await this.companyBankAccountOpeningRepository.fetch(id)
     if (!this.companyBankAccountOpeningRepository.error && response !== null) {
       this.application.value = new CompanyBankAccountOpening(response)
+      this.selectedResolutionDate.value = this.application.value.documentDateForInput
 
       let companyRepository = useCompanyStore()
       let companyResponse = await companyRepository.fetch(this.application.value.companyId)

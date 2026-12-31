@@ -120,6 +120,8 @@ export class DeclarationBankAccountOpeningMaybankController extends SdnBhdLegalD
     let response = await this.companyBankAccountOpeningRepository.fetch(id)
     if (!this.companyBankAccountOpeningRepository.error && response !== null) {
       this.application.value = new CompanyBankAccountOpening(response)
+      let dayjs = useDayjs()
+      this.documentDate.value = dayjs(this.application.value.documentDate).format("YYYY-MM-DD")
     }
   }
 
