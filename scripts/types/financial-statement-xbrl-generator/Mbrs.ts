@@ -83,6 +83,42 @@ export interface BalanceSheetFacts {
   currentTaxLiabilitiesCurrent: number
   noncurrentBorrowings: number
   shorttermBorrowings: number
+
+  investmentProperties?: number
+  nonCurrentBiologicalAssets?: number
+  intangibleAssets?: number
+  investmentsInSubsidiaries?: number
+  investmentsInAssociates?: number
+  investmentsInJointVentures?: number
+  nonCurrentOtherInvestments?: number
+  tradeAndOtherNonCurrentReceivables?: number
+  deferredTaxAssets?: number
+
+  // Current assets
+  currentBiologicalAssets?: number
+  currentOtherInvestments?: number
+  currentDerivativeFinancialAssets?: number
+  otherCurrentAssets?: number
+
+  // Equity
+  treasuryShares?: number
+  reserves?: number
+  equityOtherComponents?: number
+  nonControllingInterests?: number
+  totalEquity?: number
+
+  // Non-current liabilities
+  nonCurrentEmployeeBenefits?: number
+  nonCurrentProvisions?: number
+  deferredTaxLiabilities?: number
+  tradeAndOtherNonCurrentPayables?: number
+  otherNonCurrentLiabilities?: number
+
+  // Current liabilities
+  currentEmployeeBenefits?: number
+  currentProvisions?: number
+  currentDerivativeFinancialLiabilities?: number
+  otherCurrentLiabilities?: number
 }
 
 export interface IncomeStatementFacts {
@@ -98,6 +134,18 @@ export interface IncomeStatementFacts {
   profitLossBeforeTax: number
   incomeTaxExpense: number
   profitLossFromContinuingOperations: number
+  sellingAndDistributionExpenses?: number
+  researchAndDevelopmentExpense?: number
+  otherExpenses?: number
+  financeIncome?: number
+  shareOfProfitOfAssociatesAndJointVentures?: number
+  contributionToZakat?: number
+  profitLossFromDiscontinuedOperations?: number
+  profitLoss?: number
+  profitLossAttributableToOwnersOfParent?: number
+  profitLossAttributableToEquityOtherComponents?: number
+  profitLossAttributableToNonControllingInterests?: number
+  totalProfitLoss?: number
 }
 
 export interface ExplanatoryHtmlBlocks {

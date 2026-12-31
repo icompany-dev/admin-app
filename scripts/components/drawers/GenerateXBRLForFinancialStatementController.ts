@@ -854,7 +854,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     return [
       { id: "sec_assets", label: my ? "Aset" : "Assets", type: "section" },
 
-      // Non-current assets
+      // --- Non-current assets ---
       { id: "sub_nca", label: my ? "Aset bukan semasa" : "Non-current assets", type: "subsection" },
       {
         id: "ppe",
@@ -863,6 +863,72 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "propertyPlantAndEquipment",
         hasDetails: true,
         detailSectionId: "detail-ppe",
+      },
+      {
+        id: "inv_prop",
+        label: my ? "Hartanah pelaburan" : "Investment properties",
+        type: "item",
+        key: "investmentProperties",
+        hasDetails: true,
+        detailSectionId: "detail-inv-prop",
+      },
+      {
+        id: "bio_assets_nc",
+        label: my ? "Aset biologi" : "Biological assets",
+        type: "item",
+        key: "nonCurrentBiologicalAssets",
+      },
+      {
+        id: "intangibles",
+        label: my ? "Aset tidak ketara" : "Intangible assets",
+        type: "item",
+        key: "intangibleAssets",
+        hasDetails: true,
+        detailSectionId: "detail-intangibles",
+      },
+      {
+        id: "inv_subsidiaries",
+        label: my ? "Pelaburan dalam anak syarikat" : "Investments in subsidiaries",
+        type: "item",
+        key: "investmentsInSubsidiaries",
+        hasDetails: true,
+        detailSectionId: "detail-investments",
+      },
+      {
+        id: "inv_associates",
+        label: my ? "Pelaburan dalam syarikat bersekutu" : "Investments in associates",
+        type: "item",
+        key: "investmentsInAssociates",
+        hasDetails: true,
+        detailSectionId: "detail-inv-associates",
+      },
+      {
+        id: "inv_jv",
+        label: my ? "Pelaburan dalam usaha sama" : "Investments in joint ventures",
+        type: "item",
+        key: "investmentsInJointVentures",
+        hasDetails: true,
+        detailSectionId: "detail-inv-jv",
+      },
+      {
+        id: "other_inv_nc",
+        label: my ? "Pelaburan lain" : "Other investments",
+        type: "item",
+        key: "nonCurrentOtherInvestments",
+      },
+      {
+        id: "nc_receivables",
+        label: my ? "Penghutang dagangan dan lain-lain bukan semasa" : "Trade and other non-current receivables",
+        type: "item",
+        key: "tradeAndOtherNonCurrentReceivables",
+        hasDetails: true,
+        detailSectionId: "detail-nc-receivables",
+      },
+      {
+        id: "deferred_tax_assets",
+        label: my ? "Aset cukai tertunda" : "Deferred tax assets",
+        type: "item",
+        key: "deferredTaxAssets",
       },
       {
         id: "other_nca",
@@ -877,7 +943,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "nonCurrentAssets",
       },
 
-      // Current assets
+      // --- Current assets ---
       { id: "sub_ca", label: my ? "Aset semasa" : "Current assets", type: "subsection" },
       {
         id: "inventories",
@@ -888,8 +954,20 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         detailSectionId: "detail-inventories",
       },
       {
+        id: "bio_assets_c",
+        label: my ? "Aset biologi" : "Biological assets",
+        type: "item",
+        key: "currentBiologicalAssets",
+      },
+      {
+        id: "other_inv_c",
+        label: my ? "Pelaburan lain" : "Other investments",
+        type: "item",
+        key: "currentOtherInvestments",
+      },
+      {
         id: "receivables",
-        label: my ? "Penghutang dagangan dan lain-lain" : "Trade and other current receivables",
+        label: my ? "Penghutang dagangan dan lain-lain semasa" : "Trade and other current receivables",
         type: "item",
         key: "tradeAndOtherCurrentReceivables",
         hasDetails: true,
@@ -902,6 +980,12 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "currentTaxAssetsCurrent",
       },
       {
+        id: "deriv_assets_c",
+        label: my ? "Aset kewangan derivatif" : "Derivative financial assets",
+        type: "item",
+        key: "currentDerivativeFinancialAssets",
+      },
+      {
         id: "cash",
         label: my ? "Tunai dan kesetaraan tunai" : "Cash and cash equivalents",
         type: "item",
@@ -910,15 +994,26 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         detailSectionId: "detail-cash",
       },
       {
+        id: "other_ca",
+        label: my ? "Aset semasa lain" : "Other current assets",
+        type: "item",
+        key: "otherCurrentAssets",
+      },
+      {
         id: "total_ca",
         label: my ? "Jumlah aset semasa" : "Total current assets",
         type: "subtotal",
         key: "currentAssets",
       },
 
-      { id: "total_assets", label: my ? "Jumlah aset" : "Total assets", type: "total", key: "assets" },
+      {
+        id: "total_assets",
+        label: my ? "Jumlah aset" : "Total assets",
+        type: "total",
+        key: "assets",
+      },
 
-      // Equity and liabilities
+      // --- Equity and liabilities ---
       { id: "sec_el", label: my ? "Ekuiti dan liabiliti" : "Equity and liabilities", type: "section" },
 
       // Equity
@@ -938,11 +1033,48 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "retainedEarnings",
       },
       {
-        id: "total_eq",
-        label: my ? "Jumlah ekuiti" : "Total equity",
+        id: "treasury_shares",
+        label: my ? "Saham perbendaharaan" : "Treasury shares",
+        type: "item",
+        key: "treasuryShares",
+      },
+      {
+        id: "reserves",
+        label: my ? "Rizab" : "Reserves",
+        type: "item",
+        key: "reserves",
+        hasDetails: true,
+        detailSectionId: "detail-reserves",
+      },
+      {
+        id: "total_eq_owners",
+        label: my ? "Jumlah ekuiti boleh diagihkan kepada pemilik" : "Total equity attributable to owners",
         type: "subtotal",
         key: "equityAttributableToOwners",
       },
+      {
+        id: "eq_other_components",
+        label: my ? "Ekuiti - komponen lain" : "Equity - other components",
+        type: "item",
+        key: "equityOtherComponents",
+        hasDetails: true,
+        detailSectionId: "detail-eq-other",
+      },
+      {
+        id: "nci",
+        label: my ? "Kepentingan bukan kawalan" : "Non-controlling interests",
+        type: "item",
+        key: "nonControllingInterests",
+      },
+      {
+        id: "total_eq",
+        label: my ? "Jumlah ekuiti" : "Total equity",
+        type: "subtotal",
+        key: "totalEquity",
+      },
+
+      // Liabilities
+      { id: "sub_liab_root", label: my ? "Liabiliti" : "Liabilities", type: "subsection" },
 
       // Non-current liabilities
       { id: "sub_ncl", label: my ? "Liabiliti bukan semasa" : "Non-current liabilities", type: "subsection" },
@@ -953,6 +1085,42 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "noncurrentBorrowings",
         hasDetails: true,
         detailSectionId: "detail-nc-borrowings",
+      },
+      {
+        id: "nc_emp_benefits",
+        label: my ? "Manfaat pekerja" : "Employee benefits",
+        type: "item",
+        key: "nonCurrentEmployeeBenefits",
+        hasDetails: true,
+        detailSectionId: "detail-nc-emp-benefits",
+      },
+      {
+        id: "nc_provisions",
+        label: my ? "Peruntukan" : "Provisions",
+        type: "item",
+        key: "nonCurrentProvisions",
+        hasDetails: true,
+        detailSectionId: "detail-nc-provisions",
+      },
+      {
+        id: "deferred_tax_liab",
+        label: my ? "Liabiliti cukai tertunda" : "Deferred tax liabilities",
+        type: "item",
+        key: "deferredTaxLiabilities",
+      },
+      {
+        id: "nc_payables",
+        label: my ? "Pemiutang dagangan dan lain-lain bukan semasa" : "Trade and other non-current payables",
+        type: "item",
+        key: "tradeAndOtherNonCurrentPayables",
+        hasDetails: true,
+        detailSectionId: "detail-nc-payables",
+      },
+      {
+        id: "other_ncl",
+        label: my ? "Liabiliti bukan semasa lain" : "Other non-current liabilities",
+        type: "item",
+        key: "otherNonCurrentLiabilities",
       },
       {
         id: "total_ncl",
@@ -972,8 +1140,24 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         detailSectionId: "detail-c-borrowings",
       },
       {
+        id: "c_emp_benefits",
+        label: my ? "Manfaat pekerja" : "Employee benefits",
+        type: "item",
+        key: "currentEmployeeBenefits",
+        hasDetails: true,
+        detailSectionId: "detail-c-emp-benefits",
+      },
+      {
+        id: "c_provisions",
+        label: my ? "Peruntukan" : "Provisions",
+        type: "item",
+        key: "currentProvisions",
+        hasDetails: true,
+        detailSectionId: "detail-c-provisions",
+      },
+      {
         id: "payables",
-        label: my ? "Pemiutang dagangan dan lain-lain" : "Trade and other current payables",
+        label: my ? "Pemiutang dagangan dan lain-lain semasa" : "Trade and other current payables",
         type: "item",
         key: "tradeAndOtherCurrentPayables",
         hasDetails: true,
@@ -984,6 +1168,18 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my ? "Liabiliti cukai semasa" : "Current tax liabilities",
         type: "item",
         key: "currentTaxLiabilitiesCurrent",
+      },
+      {
+        id: "deriv_liab_c",
+        label: my ? "Liabiliti kewangan derivatif" : "Derivative financial liabilities",
+        type: "item",
+        key: "currentDerivativeFinancialLiabilities",
+      },
+      {
+        id: "other_cl",
+        label: my ? "Liabiliti semasa lain" : "Other current liabilities",
+        type: "item",
+        key: "otherCurrentLiabilities",
       },
       {
         id: "total_cl",
@@ -1083,7 +1279,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         id: "ppe_cip",
         label: my
           ? "Pembinaan dalam kemajuan / Kerja dalam kemajuan"
-          : "Construction in progress / Asset work-in progress",
+          : "Construction in progress/Asset work-in progress",
         type: "item",
         level: 1,
       },
@@ -1122,6 +1318,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         id: "ip_total",
         label: my ? "Jumlah hartanah pelaburan" : "Total investment properties",
         type: "total",
+        key: "investmentProperties",
         level: 1,
       },
 
@@ -1140,85 +1337,324 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "int_copyrights",
         label: my
-          ? "Hak cipta, paten dan hak operasi"
+          ? "Hak cipta, paten dan hak harta perindustrian lain"
           : "Copyrights, patents and other industrial property rights, service and operating rights",
         type: "item",
         level: 2,
       },
       { id: "int_other", label: my ? "Aset tidak ketara lain" : "Other intangible assets", type: "item", level: 2 },
+      {
+        id: "int_other_total",
+        label: my ? "Jumlah aset tidak ketara selain muhibah" : "Total intangible assets other than goodwill",
+        type: "subtotal",
+        level: 2,
+      },
       { id: "int_goodwill", label: my ? "Muhibah" : "Goodwill", type: "item", level: 1 },
       {
         id: "int_total",
         label: my ? "Jumlah aset tidak ketara dan muhibah" : "Total intangible assets and goodwill",
         type: "total",
+        key: "intangibleAssets",
         level: 1,
       },
 
-      // 4. Investments in subsidiaries, associates & joint ventures
+      // 4. Investments in subsidiaries
       {
         id: "detail-investments",
-        label: my
-          ? "Pelaburan dalam anak syarikat, syarikat bersekutu & usaha sama"
-          : "Investments in subsidiaries, associates and joint ventures",
+        label: my ? "Pelaburan dalam anak syarikat" : "Investments in subsidiaries",
         type: "section",
       },
       {
-        id: "inv_subsidiaries",
-        label: my ? "Pelaburan dalam anak syarikat" : "Investments in subsidiaries",
+        id: "inv_sub_unquoted",
+        label: my
+          ? "Saham tidak disebut harga, bersih daripada kerugian rosot nilai"
+          : "Unquoted shares, net of impairment losses",
         type: "item",
         level: 1,
       },
       {
-        id: "inv_associates",
-        label: my ? "Pelaburan dalam syarikat bersekutu" : "Investments in associates",
+        id: "inv_sub_quoted_my",
+        label: my ? "Saham disebut harga di Malaysia" : "Quoted shares in Malaysia",
         type: "item",
         level: 1,
       },
       {
-        id: "inv_jv",
-        label: my ? "Pelaburan dalam usaha sama" : "Investments in joint ventures",
+        id: "inv_sub_quoted_out",
+        label: my ? "Saham disebut harga di luar Malaysia" : "Quoted shares outside Malaysia",
         type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_sub_other",
+        label: my ? "Pelaburan lain dalam anak syarikat" : "Other investments in subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_sub_total",
+        label: my ? "Jumlah pelaburan dalam anak syarikat" : "Total investments in subsidiaries",
+        type: "total",
+        key: "investmentsInSubsidiaries",
         level: 1,
       },
 
-      // 5. Trade and other non-current receivables
+      // 5. Investments in associates
+      {
+        id: "detail-inv-associates",
+        label: my ? "Pelaburan dalam syarikat bersekutu" : "Investments in associates",
+        type: "section",
+      },
+      {
+        id: "inv_assoc_unquoted",
+        label: my
+          ? "Saham tidak disebut harga, bersih daripada kerugian rosot nilai"
+          : "Unquoted shares, net of impairment losses",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_assoc_quoted_my",
+        label: my ? "Saham disebut harga di Malaysia" : "Quoted shares in Malaysia",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_assoc_quoted_out",
+        label: my ? "Saham disebut harga di luar Malaysia" : "Quoted shares outside Malaysia",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_assoc_post_acq",
+        label: my
+          ? "Bahagian keuntungan dan rizab pasca-pemerolehan"
+          : "Share of post-acquisition profits and reserves",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_assoc_other",
+        label: my ? "Pelaburan lain dalam syarikat bersekutu" : "Other investments in associates",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_assoc_total",
+        label: my ? "Jumlah pelaburan dalam syarikat bersekutu" : "Total investments in associates",
+        type: "total",
+        key: "investmentsInAssociates",
+        level: 1,
+      },
+
+      // 6. Investments in joint ventures
+      {
+        id: "detail-inv-jv",
+        label: my ? "Pelaburan dalam usaha sama" : "Investments in joint ventures",
+        type: "section",
+      },
+      {
+        id: "inv_jv_unquoted",
+        label: my
+          ? "Saham tidak disebut harga, bersih daripada kerugian rosot nilai"
+          : "Unquoted shares, net of impairment losses",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_jv_quoted_my",
+        label: my ? "Saham disebut harga di Malaysia" : "Quoted shares in Malaysia",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_jv_quoted_out",
+        label: my ? "Saham disebut harga di luar Malaysia" : "Quoted shares outside Malaysia",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_jv_post_acq",
+        label: my
+          ? "Bahagian keuntungan dan rizab pasca-pemerolehan"
+          : "Share of post-acquisition profits and reserves",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_jv_other",
+        label: my ? "Pelaburan lain dalam usaha sama" : "Other investments in joint ventures",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_jv_total",
+        label: my ? "Jumlah pelaburan dalam usaha sama" : "Total of investments in joint ventures",
+        type: "total",
+        key: "investmentsInJointVentures",
+        level: 1,
+      },
+
+      // 7. Trade and other non-current receivables
       {
         id: "detail-nc-receivables",
         label: my ? "Penghutang dagangan dan lain-lain bukan semasa" : "Trade and other non-current receivables",
         type: "section",
       },
       {
-        id: "nc_rec_trade",
+        id: "nc_rec_trade_sub",
         label: my ? "Penghutang dagangan bukan semasa" : "Non-current trade receivables",
-        type: "item",
+        type: "subsection",
         level: 1,
       },
       {
-        id: "nc_rec_related",
+        id: "nc_rec_t_holding",
+        label: my ? "Penghutang dagangan daripada syarikat induk" : "Trade receivables due from holding company",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_t_sub",
+        label: my ? "Penghutang dagangan daripada anak syarikat" : "Trade receivables due from subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_t_assoc",
+        label: my ? "Penghutang dagangan daripada syarikat bersekutu" : "Trade receivables from associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_t_jv",
+        label: my ? "Penghutang dagangan daripada usaha sama" : "Trade receivables due from joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_t_rp",
         label: my
-          ? "Terhutang daripada pihak berkaitan bukan semasa"
-          : "Other non-current receivables due from related parties",
+          ? "Penghutang dagangan daripada pihak berkaitan lain"
+          : "Trade receivables due from other related parties",
         type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_t_other",
+        label: my ? "Penghutang dagangan bukan semasa lain" : "Other non-current trade receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_t_total",
+        label: my ? "Jumlah penghutang dagangan bukan semasa" : "Total non-current trade receivables",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "nc_rec_other_sub",
+        label: my ? "Penghutang bukan semasa lain" : "Other non-current receivables",
+        type: "subsection",
         level: 1,
       },
       {
-        id: "nc_rec_nontrade",
+        id: "nc_rec_rp_sub",
+        label: my
+          ? "Penghutang bukan semasa lain daripada pihak berkaitan"
+          : "Other non-current receivables due from related parties",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "nc_rec_rp_holding",
+        label: my ? "Penghutang lain daripada syarikat induk" : "Other receivables due from holding company",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_rp_sub2",
+        label: my ? "Penghutang lain daripada anak syarikat" : "Other receivables due from subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_rp_assoc",
+        label: my ? "Penghutang lain daripada syarikat bersekutu" : "Other receivables due from associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_rp_jv",
+        label: my ? "Penghutang lain daripada usaha sama" : "Other receivables due from joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_rp_other",
+        label: my
+          ? "Penghutang lain daripada pihak berkaitan lain"
+          : "Other receivables due from other related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_rp_total",
+        label: my
+          ? "Jumlah penghutang bukan semasa lain daripada pihak berkaitan"
+          : "Total other non-current receivables due from related parties",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "nc_rec_nt_sub",
+        label: my ? "Penghutang bukan dagangan bukan semasa" : "Non-current non-trade receivables",
+        type: "subsection",
+        level: 2,
+      },
+      { id: "nc_rec_nt_accrued", label: my ? "Pendapatan terakru" : "Accrued income", type: "item", level: 2 },
+      {
+        id: "nc_rec_nt_lease",
+        label: my ? "Penghutang pajakan dan sewa beli" : "Lease and hire purchase receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_nt_other",
         label: my ? "Penghutang bukan dagangan bukan semasa lain" : "Other non-current non-trade receivables",
         type: "item",
+        level: 2,
+      },
+      {
+        id: "nc_rec_nt_total",
+        label: my
+          ? "Jumlah penghutang bukan dagangan bukan semasa lain"
+          : "Total other non-current non-trade receivables",
+        type: "subtotal",
+        level: 2,
+      },
+      {
+        id: "nc_rec_other_total",
+        label: my ? "Jumlah penghutang bukan semasa lain" : "Total other non-current receivables",
+        type: "subtotal",
         level: 1,
       },
       {
         id: "nc_rec_total",
-        label: my ? "Jumlah penghutang bukan semasa" : "Total non-current receivables",
+        label: my
+          ? "Jumlah penghutang dagangan dan lain-lain bukan semasa"
+          : "Total trade and other non-current receivables",
         type: "total",
+        key: "tradeAndOtherNonCurrentReceivables",
         level: 1,
       },
 
-      // 6. Inventories
+      // 8. Inventories
       { id: "detail-inventories", label: my ? "Inventori" : "Inventories", type: "section" },
       { id: "inv_raw", label: my ? "Bahan mentah" : "Raw materials", type: "item", level: 1 },
       { id: "inv_wip", label: my ? "Kerja dalam kemajuan" : "Work in progress", type: "item", level: 1 },
       { id: "inv_finished", label: my ? "Barang siap" : "Finished goods", type: "item", level: 1 },
+      { id: "inv_spares", label: my ? "Alat ganti" : "Spare parts", type: "item", level: 1 },
       { id: "inv_other", label: my ? "Inventori lain" : "Other inventories", type: "item", level: 1 },
       {
         id: "inv_total",
@@ -1228,35 +1664,174 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
 
-      // 7. Trade and other current receivables
+      // 9. Trade and other current receivables
       {
         id: "detail-receivables",
         label: my ? "Penghutang dagangan dan lain-lain semasa" : "Trade and other current receivables",
         type: "section",
       },
       {
-        id: "rec_trade",
+        id: "rec_trade_sub",
         label: my ? "Penghutang dagangan semasa" : "Current trade receivables",
-        type: "item",
+        type: "subsection",
         level: 1,
       },
       {
-        id: "rec_related",
-        label: my ? "Terhutang daripada pihak berkaitan" : "Other current receivables due from related parties",
+        id: "rec_t_contract",
+        label: my ? "Penghutang dagangan daripada pelanggan kontrak" : "Trade receivables due from contract customers",
         type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_holding",
+        label: my ? "Penghutang dagangan daripada syarikat induk" : "Trade receivables due from holding company",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_sub",
+        label: my ? "Penghutang dagangan daripada anak syarikat" : "Trade receivables due from subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_assoc",
+        label: my ? "Penghutang dagangan daripada syarikat bersekutu" : "Trade receivables due from associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_jv",
+        label: my ? "Penghutang dagangan daripada usaha sama" : "Trade receivables due from joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_rp",
+        label: my
+          ? "Penghutang dagangan daripada pihak berkaitan lain"
+          : "Trade receivables due from other related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_other",
+        label: my ? "Penghutang dagangan semasa lain" : "Other current trade receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_t_total",
+        label: my ? "Jumlah penghutang dagangan semasa" : "Total current trade receivables",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "rec_other_sub",
+        label: my ? "Penghutang semasa lain" : "Other current receivables",
+        type: "subsection",
         level: 1,
       },
       {
-        id: "rec_prepayments",
-        label: my ? "Prabayaran dan pendapatan terakru" : "Other current prepayments and accrued income",
-        type: "item",
-        level: 1,
+        id: "rec_rp_sub",
+        label: my
+          ? "Penghutang semasa lain daripada pihak berkaitan"
+          : "Current other receivables due from related parties",
+        type: "subsection",
+        level: 2,
       },
-      { id: "rec_deposits", label: my ? "Deposit" : "Other current non-trade deposits", type: "item", level: 1 },
       {
-        id: "rec_misc",
-        label: my ? "Penghutang bukan dagangan pelbagai lain" : "Other current miscellaneous non-trade receivables",
+        id: "rec_rp_holding",
+        label: my ? "Penghutang lain daripada syarikat induk" : "Other receivables due from holding company",
         type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_rp_sub2",
+        label: my ? "Penghutang lain daripada anak syarikat" : "Other receivables due from subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_rp_assoc",
+        label: my ? "Penghutang lain daripada syarikat bersekutu" : "Other receivables due from associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_rp_jv",
+        label: my ? "Penghutang lain daripada usaha sama" : "Other receivables due from joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_rp_other",
+        label: my
+          ? "Penghutang lain daripada pihak berkaitan lain"
+          : "Other receivables due from other related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_rp_total",
+        label: my
+          ? "Jumlah penghutang semasa lain daripada pihak berkaitan"
+          : "Total current other receivables due from related parties",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "rec_pre_sub",
+        label: my
+          ? "Prabayaran semasa dan pendapatan terakru semasa"
+          : "Current prepayments and current accrued income",
+        type: "subsection",
+        level: 2,
+      },
+      { id: "rec_prepayments", label: my ? "Prabayaran" : "Prepayments", type: "item", level: 2 },
+      { id: "rec_accrued", label: my ? "Pendapatan terakru" : "Accrued income", type: "item", level: 2 },
+      {
+        id: "rec_pre_total",
+        label: my
+          ? "Jumlah prabayaran semasa dan pendapatan terakru semasa"
+          : "Total current prepayments and current accrued income",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "rec_nt_sub",
+        label: my ? "Penghutang bukan dagangan semasa" : "Current non-trade receivables",
+        type: "subsection",
+        level: 2,
+      },
+      { id: "rec_nt_interest", label: my ? "Faedah belum terima" : "Interest receivable", type: "item", level: 2 },
+      { id: "rec_nt_deposits", label: my ? "Deposit" : "Deposits", type: "item", level: 2 },
+      { id: "rec_nt_dividend", label: my ? "Dividen belum terima" : "Dividend receivables", type: "item", level: 2 },
+      {
+        id: "rec_nt_lease",
+        label: my ? "Penghutang pajakan dan sewa beli" : "Lease and hire purchase receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_nt_other",
+        label: my ? "Penghutang bukan dagangan semasa lain" : "Other current non-trade receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rec_nt_total",
+        label: my ? "Jumlah penghutang bukan dagangan" : "Total non trade receivables",
+        type: "subtotal",
+        level: 2,
+      },
+      {
+        id: "rec_other_total",
+        label: my ? "Jumlah penghutang semasa lain" : "Total other current receivables",
+        type: "subtotal",
         level: 1,
       },
       {
@@ -1267,10 +1842,49 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
 
-      // 8. Cash and cash equivalents
+      // 10. Cash and cash equivalents
       { id: "detail-cash", label: my ? "Tunai dan kesetaraan tunai" : "Cash and cash equivalents", type: "section" },
-      { id: "cash_on_hand", label: my ? "Tunai di tangan" : "Cash", type: "item", level: 1 },
-      { id: "cash_equiv", label: my ? "Kesetaraan tunai" : "Cash equivalents", type: "item", level: 1 },
+      { id: "cash_sub", label: my ? "Tunai" : "Cash", type: "subsection", level: 1 },
+      { id: "cash_hand", label: my ? "Tunai di tangan" : "Cash in hand", type: "item", level: 2 },
+      { id: "cash_bank", label: my ? "Baki di bank" : "Balances with banks", type: "item", level: 2 },
+      { id: "cash_sub_total", label: my ? "Jumlah tunai" : "Total cash", type: "subtotal", level: 2 },
+
+      { id: "ce_sub", label: my ? "Kesetaraan tunai" : "Cash equivalents", type: "subsection", level: 1 },
+      {
+        id: "ce_licensed",
+        label: my ? "Deposit diletakkan dengan bank berlesen" : "Deposits placed with licensed banks",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ce_corp",
+        label: my ? "Deposit diletakkan dengan perbadanan lain" : "Deposit placed with other corporations",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ce_fd",
+        label: my ? "Deposit tetap dengan institusi kewangan" : "Fixed deposits with financial institutions",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ce_other_fi",
+        label: my
+          ? "Kesetaraan tunai dengan institusi kewangan lain"
+          : "Cash equivalents with other financial institutions",
+        type: "item",
+        level: 2,
+      },
+      { id: "ce_st_dep", label: my ? "Deposit jangka pendek" : "Short-term deposits", type: "item", level: 2 },
+      { id: "ce_st_inv", label: my ? "Pelaburan jangka pendek" : "Short-term investments", type: "item", level: 2 },
+      {
+        id: "ce_other_bank",
+        label: my ? "Pengaturan perbankan lain" : "Other banking arrangements",
+        type: "item",
+        level: 2,
+      },
+      { id: "ce_total", label: my ? "Jumlah kesetaraan tunai" : "Total cash equivalents", type: "subtotal", level: 2 },
       {
         id: "cash_other",
         label: my ? "Tunai dan kesetaraan tunai lain" : "Other cash and cash equivalents",
@@ -1279,17 +1893,31 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       },
       {
         id: "cash_total",
-        label: my ? "Jumlah tunai dan baki bank" : "Total cash and bank balances",
+        label: my ? "Jumlah tunai dan kesetaraan tunai" : "Total cash and cash equivalents",
         type: "total",
         key: "cashAndBankBalances",
         level: 1,
       },
 
-      // 9. Issued capital & Reserves
+      // 11. Issued capital
       { id: "detail-issued-capital", label: my ? "Modal diterbitkan" : "Issued capital", type: "section" },
       {
-        id: "cap_ordinary",
+        id: "cap_ord",
         label: my ? "Modal daripada saham biasa" : "Capital from ordinary shares",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cap_red_pref",
+        label: my ? "Modal daripada saham keutamaan boleh tebus" : "Capital from redeemable preference shares",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cap_nonred_pref",
+        label: my
+          ? "Modal daripada saham keutamaan tidak boleh tebus"
+          : "Capital from non-redeemable preference shares",
         type: "item",
         level: 1,
       },
@@ -1301,86 +1929,686 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
 
+      // 12. Reserves
       { id: "detail-reserves", label: my ? "Rizab" : "Reserves", type: "section" },
+      { id: "res_nd_sub", label: my ? "Tidak boleh diagihkan" : "Non-distributable", type: "subsection", level: 1 },
+      { id: "res_cap", label: my ? "Rizab modal" : "Capital reserve", type: "item", level: 2 },
       {
-        id: "res_nondist",
-        label: my ? "Rizab tidak boleh diagihkan" : "Non-distributable reserves",
+        id: "res_fx",
+        label: my ? "Rizab terjemahan mata wang asing" : "Foreign currency translation reserve",
+        type: "item",
+        level: 2,
+      },
+      { id: "res_reval", label: my ? "Lebihan penilaian semula" : "Revaluation surplus", type: "item", level: 2 },
+      {
+        id: "res_nd_other",
+        label: my ? "Rizab tidak boleh diagihkan lain" : "Other non-distributable reserves",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "res_nd_total",
+        label: my ? "Jumlah rizab tidak boleh diagihkan" : "Total non-distributable reserves",
+        type: "subtotal",
+        level: 2,
+      },
+      { id: "res_d_sub", label: my ? "Boleh diagihkan" : "Distributable", type: "subsection", level: 1 },
+      {
+        id: "res_d_other",
+        label: my ? "Rizab boleh diagihkan lain" : "Other distributable reserves",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "res_d_total",
+        label: my ? "Jumlah rizab boleh diagihkan" : "Total distributable reserves",
+        type: "subtotal",
+        level: 2,
+      },
+      { id: "res_total", label: my ? "Jumlah rizab" : "Total reserves", type: "total", key: "reserves", level: 1 },
+
+      // 13. Equity - other components
+      { id: "detail-eq-other", label: my ? "Ekuiti - komponen lain" : "Equity - others components", type: "section" },
+      { id: "eqo_sukuk", label: my ? "Sukuk Kekal" : "Perpetual Sukuk", type: "item", level: 1 },
+      {
+        id: "eqo_iculs",
+        label: my
+          ? "Komponen ekuiti ICULS"
+          : "Equity component of Irredeemable Convertible Unsecured Loan Stocks (ICULS)",
         type: "item",
         level: 1,
       },
-      { id: "res_dist", label: my ? "Rizab boleh diagihkan" : "Distributable reserves", type: "item", level: 1 },
-      { id: "res_other", label: my ? "Rizab lain" : "Other reserves", type: "item", level: 1 },
+      {
+        id: "eqo_pref",
+        label: my ? "Komponen ekuiti saham keutamaan" : "Equity component of preference shares",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "eqo_other",
+        label: my ? "Komponen ekuiti instrumen kewangan lain" : "Equity components of other financial instruments",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "eqo_total",
+        label: my ? "Jumlah ekuiti - komponen lain" : "Total equity - other components",
+        type: "total",
+        key: "equityOtherComponents",
+        level: 1,
+      },
 
-      // 10. Non-current borrowings (Loans & Finance Leases)
+      // 14. Non-current loans and borrowings
       {
         id: "detail-nc-borrowings",
         label: my ? "Pinjaman dan peminjaman bukan semasa" : "Non-current loans and borrowings",
         type: "section",
       },
+      { id: "ncb_sec_loan", label: my ? "Pinjaman bank bercagar" : "Secured bank loans", type: "item", level: 1 },
       {
-        id: "nc_fin_lease",
-        label: my
-          ? "Bahagian bukan semasa liabiliti pajakan kewangan"
-          : "Non-current portion of finance lease liabilities",
+        id: "ncb_unsec_loan",
+        label: my ? "Pinjaman bank tidak bercagar" : "Unsecured bank loans",
         type: "item",
         level: 1,
       },
       {
-        id: "nc_borr_total",
+        id: "ncb_sec_conv",
+        label: my ? "Nota boleh tukar bercagar" : "Secured convertible notes",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_unsec_conv",
+        label: my ? "Nota boleh tukar tidak bercagar" : "Unsecured convertible notes",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_rps",
+        label: my ? "Saham keutamaan boleh tebus" : "Redeemable preference shares",
+        type: "item",
+        level: 1,
+      },
+      { id: "ncb_fl", label: my ? "Liabiliti pajakan kewangan" : "Finance lease liabilities", type: "item", level: 1 },
+      {
+        id: "ncb_holding",
+        label: my ? "Pinjaman daripada syarikat induk" : "Loan from holding company",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_sub",
+        label: my ? "Pinjaman daripada anak syarikat" : "Loan from subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_assoc",
+        label: my ? "Pinjaman daripada syarikat bersekutu" : "Loan from associates",
+        type: "item",
+        level: 1,
+      },
+      { id: "ncb_jv", label: my ? "Pinjaman daripada usaha sama" : "Loan from joint ventures", type: "item", level: 1 },
+      {
+        id: "ncb_related",
+        label: my ? "Pinjaman daripada syarikat berkaitan lain" : "Loan from other related companies",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_other_sec",
+        label: my ? "Kemudahan bank bercagar lain" : "Other secured bank facilities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_other_unsec",
+        label: my ? "Kemudahan bank tidak bercagar lain" : "Other unsecured bank facilities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_other",
+        label: my ? "Pinjaman bukan semasa lain" : "Other non-current borrowings",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncb_total",
         label: my ? "Jumlah pinjaman bukan semasa" : "Total non-current borrowings",
         type: "total",
         key: "noncurrentBorrowings",
         level: 1,
       },
 
-      // 11. Current borrowings (Loans & Finance Leases)
+      // 15. Non-current employee benefits
       {
-        id: "detail-c-borrowings",
-        label: my ? "Pinjaman dan peminjaman semasa" : "Current loans and borrowings",
+        id: "detail-nc-emp-benefits",
+        label: my ? "Manfaat pekerja bukan semasa" : "Non-current employee benefits",
         type: "section",
       },
       {
-        id: "c_fin_lease",
-        label: my ? "Bahagian semasa liabiliti pajakan kewangan" : "Current portion of finance lease liabilities",
+        id: "nceb_sbp",
+        label: my
+          ? "Liabiliti bayaran berasaskan saham diselesaikan secara tunai"
+          : "Cash-settled share-based payment liability",
         type: "item",
         level: 1,
       },
       {
-        id: "c_borr_total",
-        label: my ? "Jumlah pinjaman jangka pendek" : "Total short-term borrowings",
+        id: "nceb_term",
+        label: my ? "Manfaat penamatan pekerjaan" : "Employment termination benefits",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "nceb_leave",
+        label: my ? "Peruntukan cuti belum digunakan" : "Provision for unconsumed leave",
+        type: "item",
+        level: 1,
+      },
+      { id: "nceb_dcp", label: my ? "Pelan sumbangan tertakrif" : "Defined contribution plan", type: "item", level: 1 },
+      { id: "nceb_dbp", label: my ? "Pelan manfaat tertakrif" : "Defined benefit plan", type: "item", level: 1 },
+      {
+        id: "nceb_other",
+        label: my ? "Manfaat pekerja bukan semasa lain" : "Other non-current employee benefits",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "nceb_total",
+        label: my ? "Jumlah manfaat pekerja bukan semasa" : "Total non-current employee benefits",
+        type: "total",
+        key: "nonCurrentEmployeeBenefits",
+        level: 1,
+      },
+
+      // 16. Non-current provisions
+      { id: "detail-nc-provisions", label: my ? "Peruntukan bukan semasa" : "Non-current provisions", type: "section" },
+      { id: "ncp_warranty", label: my ? "Peruntukan waranti" : "Warranty provision", type: "item", level: 1 },
+      {
+        id: "ncp_restruct",
+        label: my ? "Peruntukan penstrukturan semula" : "Restructuring provision",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncp_legal",
+        label: my ? "Peruntukan prosiding undang-undang" : "Legal proceedings provision",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncp_onerous",
+        label: my ? "Peruntukan kontrak membebankan" : "Onerous contracts provision",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncp_decomm",
+        label: my
+          ? "Peruntukan penyahtauliahan, pemulihan dan rehabilitasi"
+          : "Provision for decommissioning, restoration and rehabilitation costs",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncp_other",
+        label: my ? "Peruntukan bukan semasa lain" : "Other non-current provisions",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ncp_total",
+        label: my ? "Jumlah peruntukan bukan semasa" : "Total non-current provisions",
+        type: "total",
+        key: "nonCurrentProvisions",
+        level: 1,
+      },
+
+      // 17. Trade and other non-current payables
+      {
+        id: "detail-nc-payables",
+        label: my ? "Pemiutang dagangan dan lain-lain bukan semasa" : "Trade and other non-current payables",
+        type: "section",
+      },
+      {
+        id: "ncpay_trade_sub",
+        label: my ? "Pemiutang dagangan bukan semasa" : "Non-current trade payables",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "ncpay_t_holding",
+        label: my ? "Pemiutang dagangan kepada syarikat induk" : "Trade payables due to holding company",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_t_sub",
+        label: my ? "Pemiutang dagangan kepada anak syarikat" : "Trade payables due to subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_t_assoc",
+        label: my ? "Pemiutang dagangan kepada syarikat bersekutu" : "Trade payables due to associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_t_jv",
+        label: my ? "Pemiutang dagangan kepada usaha sama" : "Trade payables due to joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_t_rp",
+        label: my ? "Pemiutang dagangan kepada pihak berkaitan lain" : "Trade payables due to other related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_t_other",
+        label: my ? "Pemiutang dagangan bukan semasa lain" : "Other non-current trade payables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_t_total",
+        label: my ? "Jumlah pemiutang dagangan bukan semasa" : "Total non-current trade payables",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "ncpay_other_sub",
+        label: my ? "Pemiutang bukan semasa lain" : "Other non-current payables",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "ncpay_rp_sub",
+        label: my
+          ? "Pemiutang bukan semasa lain kepada pihak berkaitan"
+          : "Other non-current payables due to related parties",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ncpay_rp_holding",
+        label: my ? "Pemiutang lain kepada syarikat induk" : "Other payables due to holding company",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_rp_sub2",
+        label: my ? "Pemiutang lain kepada anak syarikat" : "Other payables due to subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_rp_assoc",
+        label: my ? "Pemiutang lain kepada syarikat bersekutu" : "Other payables due to associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_rp_jv",
+        label: my ? "Pemiutang lain kepada usaha sama" : "Other payables due to joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_rp_other",
+        label: my ? "Pemiutang lain kepada pihak berkaitan" : "Other payables due to related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_rp_total",
+        label: my
+          ? "Jumlah pemiutang bukan semasa lain kepada pihak berkaitan"
+          : "Total other non-current payables due to related parties",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "ncpay_nt_sub",
+        label: my ? "Pemiutang bukan dagangan bukan semasa" : "Non-current non-trade payables",
+        type: "subsection",
+        level: 2,
+      },
+      { id: "ncpay_nt_deferred", label: my ? "Pendapatan tertunda" : "Deferred income", type: "item", level: 2 },
+      { id: "ncpay_nt_accruals", label: my ? "Akruan" : "Accruals", type: "item", level: 2 },
+      { id: "ncpay_nt_retention", label: my ? "Tahanan belum bayar" : "Retention payable", type: "item", level: 2 },
+      {
+        id: "ncpay_nt_other",
+        label: my ? "Pemiutang bukan dagangan bukan semasa lain" : "Other non-current non-trade payables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ncpay_nt_total",
+        label: my ? "Jumlah pemiutang bukan dagangan bukan semasa" : "Total non-current non-trade payables",
+        type: "subtotal",
+        level: 2,
+      },
+      {
+        id: "ncpay_other_total",
+        label: my ? "Jumlah pemiutang bukan semasa lain" : "Total other non-current payables",
+        type: "subtotal",
+        level: 1,
+      },
+      {
+        id: "ncpay_total",
+        label: my
+          ? "Jumlah pemiutang dagangan dan lain-lain bukan semasa"
+          : "Total trade and other non-current payables",
+        type: "total",
+        key: "tradeAndOtherNonCurrentPayables",
+        level: 1,
+      },
+
+      // 18. Current borrowings
+      { id: "detail-c-borrowings", label: my ? "Pinjaman semasa" : "Current borrowings", type: "section" },
+      { id: "cb_sec_loan", label: my ? "Pinjaman bank bercagar" : "Secured bank loans", type: "item", level: 1 },
+      {
+        id: "cb_unsec_loan",
+        label: my ? "Pinjaman bank tidak bercagar" : "Unsecured bank loans",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_sec_conv",
+        label: my ? "Nota boleh tukar bercagar" : "Secured convertible notes",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_unsec_conv",
+        label: my ? "Nota boleh tukar tidak bercagar" : "Unsecured convertible notes",
+        type: "item",
+        level: 1,
+      },
+      { id: "cb_sec_od", label: my ? "Overdraf bank bercagar" : "Secured bank overdrafts", type: "item", level: 1 },
+      {
+        id: "cb_unsec_od",
+        label: my ? "Overdraf bank tidak bercagar" : "Unsecured bank overdrafts",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_rps",
+        label: my ? "Saham keutamaan boleh tebus" : "Redeemable preference shares",
+        type: "item",
+        level: 1,
+      },
+      { id: "cb_fl", label: my ? "Liabiliti pajakan kewangan" : "Finance lease liabilities", type: "item", level: 1 },
+      {
+        id: "cb_holding",
+        label: my ? "Pinjaman daripada syarikat induk" : "Loan from holding company",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_sub",
+        label: my ? "Pinjaman daripada anak syarikat" : "Loan from subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_assoc",
+        label: my ? "Pinjaman daripada syarikat bersekutu" : "Loan from associates",
+        type: "item",
+        level: 1,
+      },
+      { id: "cb_jv", label: my ? "Pinjaman daripada usaha sama" : "Loan from joint venture", type: "item", level: 1 },
+      {
+        id: "cb_related",
+        label: my ? "Pinjaman daripada syarikat berkaitan lain" : "Loan from other related companies",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_other_sec",
+        label: my ? "Kemudahan bank bercagar lain" : "Other secured bank facilities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cb_other_unsec",
+        label: my ? "Kemudahan bank tidak bercagar lain" : "Other unsecured bank facilities",
+        type: "item",
+        level: 1,
+      },
+      { id: "cb_other", label: my ? "Pinjaman semasa lain" : "Other current borrowings", type: "item", level: 1 },
+      {
+        id: "cb_total",
+        label: my ? "Jumlah pinjaman dan peminjaman semasa" : "Total current loans and borrowings",
         type: "total",
         key: "shorttermBorrowings",
         level: 1,
       },
 
-      // 12. Trade and other current payables
+      // 19. Current employee benefits
+      {
+        id: "detail-c-emp-benefits",
+        label: my ? "Manfaat pekerja semasa" : "Current employee benefits",
+        type: "section",
+      },
+      {
+        id: "ceb_sbp",
+        label: my
+          ? "Liabiliti bayaran berasaskan saham diselesaikan secara tunai"
+          : "Cash-settled share-based payment liability",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ceb_term",
+        label: my ? "Manfaat penamatan pekerjaan" : "Employment termination benefits",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ceb_leave",
+        label: my ? "Peruntukan cuti belum digunakan" : "Provision for unconsumed leave",
+        type: "item",
+        level: 1,
+      },
+      { id: "ceb_dcp", label: my ? "Pelan sumbangan tertakrif" : "Defined contribution plan", type: "item", level: 1 },
+      { id: "ceb_dbp", label: my ? "Pelan manfaat tertakrif" : "Defined benefit plan", type: "item", level: 1 },
+      {
+        id: "ceb_other",
+        label: my ? "Manfaat pekerja semasa lain" : "Other current employee benefits",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ceb_total",
+        label: my ? "Jumlah manfaat pekerja semasa" : "Total current employee benefits",
+        type: "total",
+        key: "currentEmployeeBenefits",
+        level: 1,
+      },
+
+      // 20. Current provisions
+      { id: "detail-c-provisions", label: my ? "Peruntukan semasa" : "Current provisions", type: "section" },
+      { id: "cp_warranty", label: my ? "Peruntukan waranti" : "Warranty provision", type: "item", level: 1 },
+      {
+        id: "cp_restruct",
+        label: my ? "Peruntukan penstrukturan semula" : "Restructuring provision",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cp_legal",
+        label: my ? "Peruntukan prosiding undang-undang" : "Legal proceedings provision",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cp_onerous",
+        label: my ? "Peruntukan kontrak membebankan" : "Onerous contracts provision",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cp_decomm",
+        label: my
+          ? "Peruntukan penyahtauliahan, pemulihan dan rehabilitasi"
+          : "Provision for decommissioning, restoration and rehabilitation costs",
+        type: "item",
+        level: 1,
+      },
+      { id: "cp_other", label: my ? "Peruntukan semasa lain" : "Other current provisions", type: "item", level: 1 },
+      {
+        id: "cp_total",
+        label: my ? "Jumlah peruntukan semasa" : "Total current provisions",
+        type: "total",
+        key: "currentProvisions",
+        level: 1,
+      },
+
+      // 21. Trade and other current payables
       {
         id: "detail-payables",
         label: my ? "Pemiutang dagangan dan lain-lain semasa" : "Trade and other current payables",
         type: "section",
       },
       {
-        id: "pay_trade",
+        id: "pay_trade_sub",
+        label: my ? "Pemiutang dagangan semasa" : "Current trade payables",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "pay_t_contract",
+        label: my ? "Pemiutang dagangan kepada pembekal kontrak" : "Trade payable due to contract suppliers",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_holding",
+        label: my ? "Pemiutang dagangan kepada syarikat induk" : "Trade payables due to holding company",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_sub",
+        label: my ? "Pemiutang dagangan kepada anak syarikat" : "Trade payables due to subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_assoc",
+        label: my ? "Pemiutang dagangan kepada syarikat bersekutu" : "Trade payables due to associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_jv",
+        label: my ? "Pemiutang dagangan kepada usaha sama" : "Trade payables due to joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_rp",
+        label: my ? "Pemiutang dagangan kepada pihak berkaitan lain" : "Trade payables due to other related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_other",
         label: my ? "Pemiutang dagangan semasa lain" : "Other current trade payables",
         type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_t_total",
+        label: my ? "Jumlah pemiutang dagangan semasa" : "Total current trade payables",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "pay_other_sub",
+        label: my ? "Pemiutang semasa lain" : "Other current payables",
+        type: "subsection",
         level: 1,
       },
       {
-        id: "pay_related",
-        label: my ? "Terhutang kepada pihak berkaitan" : "Other current payables due to other related parties",
+        id: "pay_rp_sub",
+        label: my ? "Pemiutang semasa lain kepada pihak berkaitan" : "Other current payables due to related parties",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "pay_rp_holding",
+        label: my ? "Pemiutang lain kepada syarikat induk" : "Other payables due to holding company",
         type: "item",
-        level: 1,
+        level: 2,
       },
       {
-        id: "pay_accruals",
-        label: my ? "Akruan bukan dagangan semasa" : "Current non-trade accruals",
+        id: "pay_rp_sub2",
+        label: my ? "Pemiutang lain kepada anak syarikat" : "Other payables due to subsidiaries",
         type: "item",
-        level: 1,
+        level: 2,
       },
       {
-        id: "pay_nontrade_other",
+        id: "pay_rp_assoc",
+        label: my ? "Pemiutang lain kepada syarikat bersekutu" : "Other payables due to associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_rp_jv",
+        label: my ? "Pemiutang lain kepada usaha sama" : "Other payables due to joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_rp_other",
+        label: my ? "Pemiutang lain kepada pihak berkaitan lain" : "Other payables due to other related parties",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_rp_total",
+        label: my
+          ? "Jumlah pemiutang semasa lain kepada pihak berkaitan"
+          : "Total other current payables due to related parties",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "pay_nt_sub",
+        label: my ? "Pemiutang bukan dagangan semasa" : "Current non-trade payables",
+        type: "subsection",
+        level: 2,
+      },
+      { id: "pay_nt_deferred", label: my ? "Pendapatan tertunda" : "Deferred income", type: "item", level: 2 },
+      { id: "pay_nt_accruals", label: my ? "Akruan" : "Accruals", type: "item", level: 2 },
+      { id: "pay_nt_retention", label: my ? "Tahanan belum bayar" : "Retention payable", type: "item", level: 2 },
+      {
+        id: "pay_nt_other",
         label: my ? "Pemiutang bukan dagangan semasa lain" : "Other current non-trade payables",
         type: "item",
+        level: 2,
+      },
+      {
+        id: "pay_nt_total",
+        label: my ? "Jumlah pemiutang bukan dagangan semasa" : "Total current non-trade payables",
+        type: "subtotal",
+        level: 2,
+      },
+      {
+        id: "pay_other_total",
+        label: my ? "Jumlah pemiutang semasa lain" : "Total other current payables",
+        type: "subtotal",
         level: 1,
       },
       {
@@ -1396,6 +2624,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   get soplRows(): SoplRowDef[] {
     const my = this.language.isMalay()
     return [
+      // --- Continuing operations ---
       { id: "sec_cont", label: my ? "Operasi berterusan" : "Continuing operations", type: "section" },
       {
         id: "revenue",
@@ -1428,10 +2657,30 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         detailSectionId: "detail-other-income",
       },
       {
+        id: "selling_dist_exp",
+        label: my ? "Perbelanjaan jualan dan pengedaran" : "Selling and distribution expenses",
+        type: "item",
+        key: "sellingAndDistributionExpenses",
+      },
+      {
         id: "admin_exp",
         label: my ? "Perbelanjaan pentadbiran" : "Administrative expenses",
         type: "item",
         key: "administrativeExpense",
+      },
+      {
+        id: "rd_exp",
+        label: my ? "Perbelanjaan penyelidikan dan pembangunan" : "Research and development expense",
+        type: "item",
+        key: "researchAndDevelopmentExpense",
+      },
+      {
+        id: "other_exp",
+        label: my ? "Perbelanjaan lain" : "Other expenses",
+        type: "item",
+        key: "otherExpenses",
+        hasDetails: true,
+        detailSectionId: "detail-other-expenses",
       },
       {
         id: "operating_profit",
@@ -1440,10 +2689,26 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "profitLossFromOperatingActivities",
       },
       {
+        id: "finance_income",
+        label: my ? "Pendapatan kewangan" : "Finance income",
+        type: "item",
+        key: "financeIncome",
+        hasDetails: true,
+        detailSectionId: "detail-finance-income",
+      },
+      {
         id: "finance_costs",
         label: my ? "Kos kewangan" : "Finance costs",
         type: "item",
         key: "financeCosts",
+      },
+      {
+        id: "share_profit_assoc_jv",
+        label: my
+          ? "Bahagian untung (rugi) syarikat bersekutu dan usaha sama mengikut kaedah ekuiti"
+          : "Share of profit (loss) of associates and joint ventures accounted for using equity method",
+        type: "item",
+        key: "shareOfProfitOfAssociatesAndJointVentures",
       },
       {
         id: "pbt",
@@ -1460,6 +2725,12 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "incomeTaxExpense",
       },
       {
+        id: "zakat",
+        label: my ? "Sumbangan kepada zakat" : "Contribution to zakat",
+        type: "item",
+        key: "contributionToZakat",
+      },
+      {
         id: "pat_cont",
         label: my
           ? "Untung (rugi) daripada operasi berterusan, bersih"
@@ -1468,13 +2739,60 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "profitLossFromContinuingOperations",
       },
 
-      // Discontinued & Totals
+      // --- Discontinued operations ---
       { id: "sec_disc", label: my ? "Operasi dihentikan" : "Discontinued operations", type: "section" },
+      {
+        id: "pat_disc",
+        label: my ? "Untung (rugi) daripada operasi dihentikan" : "Profit (loss) from discontinued operations",
+        type: "item",
+        key: "profitLossFromDiscontinuedOperations",
+        hasDetails: true,
+        detailSectionId: "detail-discontinued-ops",
+      },
+      {
+        id: "profit_loss",
+        label: my ? "Untung (rugi)" : "Profit (loss)",
+        type: "subtotal",
+        key: "profitLoss",
+        hasDetails: true,
+        detailSectionId: "detail-pbt",
+      },
+
+      // --- Attributable to ---
+      {
+        id: "sec_attr",
+        label: my ? "Untung (rugi), boleh diagihkan kepada" : "Profit (loss), attributable to",
+        type: "section",
+      },
+      {
+        id: "attr_owners",
+        label: my
+          ? "Untung (rugi), boleh diagihkan kepada pemilik induk"
+          : "Profit (loss), attributable to owners of parent",
+        type: "item",
+        key: "profitLossAttributableToOwnersOfParent",
+      },
+      {
+        id: "attr_other_eq",
+        label: my
+          ? "Untung (rugi), boleh diagihkan kepada komponen ekuiti lain"
+          : "Profit (loss), attributable to equity other components",
+        type: "item",
+        key: "profitLossAttributableToEquityOtherComponents",
+      },
+      {
+        id: "attr_nci",
+        label: my
+          ? "Untung (rugi), boleh diagihkan kepada kepentingan bukan kawalan"
+          : "Profit (loss), attributable to non-controlling interests",
+        type: "item",
+        key: "profitLossAttributableToNonControllingInterests",
+      },
       {
         id: "total_pl",
         label: my ? "Jumlah Untung (Rugi)" : "Total Profit (Loss)",
         type: "total",
-        key: "profitLossFromContinuingOperations",
+        key: "totalProfitLoss",
       },
     ]
   }
@@ -1513,45 +2831,47 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       },
       {
         id: "rev_goods_broadband",
-        label: my ? "Jualan jalur lebar dan telekomunikasi" : "Revenue from sale of broadband and telecommunication",
+        label: my
+          ? "Hasil daripada jualan jalur lebar dan telekomunikasi"
+          : "Revenue from sale of broadband and telecommunication",
         type: "item",
         level: 2,
       },
       {
         id: "rev_goods_property",
-        label: my ? "Pembangunan hartanah" : "Revenue from property development",
+        label: my ? "Hasil daripada pembangunan hartanah" : "Revenue from property development",
         type: "item",
         level: 2,
       },
       {
         id: "rev_goods_construction",
-        label: my ? "Kontrak pembinaan" : "Revenue from construction contracts",
+        label: my ? "Hasil daripada kontrak pembinaan" : "Revenue from construction contracts",
         type: "item",
         level: 2,
       },
       {
         id: "rev_goods_water",
         label: my
-          ? "Air bersih & rawatan air sisa"
+          ? "Hasil daripada jualan air bersih, rawatan dan pelupusan air sisa"
           : "Revenue from sale of clean water, treatment and disposal of waste water",
         type: "item",
         level: 2,
       },
       {
         id: "rev_goods_fb",
-        label: my ? "Makanan dan minuman" : "Revenue from sale of food and beverage",
+        label: my ? "Hasil daripada jualan makanan dan minuman" : "Revenue from sale of food and beverage",
         type: "item",
         level: 2,
       },
       {
         id: "rev_goods_agri",
-        label: my ? "Hasil pertanian" : "Revenue from sale of agricultural produce",
+        label: my ? "Hasil daripada jualan hasil pertanian" : "Revenue from sale of agricultural produce",
         type: "item",
         level: 2,
       },
       {
         id: "rev_goods_og",
-        label: my ? "Produk minyak dan gas" : "Revenue from sale of oil and gas products",
+        label: my ? "Hasil daripada jualan produk minyak dan gas" : "Revenue from sale of oil and gas products",
         type: "item",
         level: 2,
       },
@@ -1559,14 +2879,12 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         id: "rev_goods_other",
         label: my ? "Hasil daripada jualan barang lain" : "Revenue from sale of other goods",
         type: "item",
-        key: "revenue",
         level: 2,
       },
       {
         id: "rev_goods_total",
         label: my ? "Jumlah hasil daripada jualan barang" : "Total revenue from sale of goods",
         type: "subtotal",
-        key: "revenue",
         level: 2,
       },
 
@@ -1579,49 +2897,61 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       },
       {
         id: "rev_svc_ent",
-        label: my ? "Perkhidmatan hiburan" : "Revenue from rendering of entertainment services",
+        label: my
+          ? "Hasil daripada pemberian perkhidmatan hiburan"
+          : "Revenue from rendering of entertainment services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_telco",
-        label: my ? "Perkhidmatan telekomunikasi" : "Revenue from rendering of telecommunication services",
+        label: my
+          ? "Hasil daripada pemberian perkhidmatan telekomunikasi"
+          : "Revenue from rendering of telecommunication services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_transport",
-        label: my ? "Perkhidmatan pengangkutan" : "Revenue from rendering of transportation services",
+        label: my
+          ? "Hasil daripada pemberian perkhidmatan pengangkutan"
+          : "Revenue from rendering of transportation services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_it",
-        label: my ? "Perkhidmatan teknologi maklumat" : "Revenue from rendering of information technology services",
+        label: my
+          ? "Hasil daripada pemberian perkhidmatan teknologi maklumat"
+          : "Revenue from rendering of information technology services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_edu",
-        label: my ? "Perkhidmatan pendidikan" : "Revenue from rendering of educational services",
+        label: my
+          ? "Hasil daripada pemberian perkhidmatan pendidikan"
+          : "Revenue from rendering of educational services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_health",
-        label: my ? "Perkhidmatan kesihatan" : "Revenue from rendering of healthcare services",
+        label: my ? "Hasil daripada pemberian perkhidmatan kesihatan" : "Revenue from rendering of healthcare services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_ship",
-        label: my ? "Perkhidmatan perkapalan" : "Revenue from rendering of shipping and shipping related services",
+        label: my
+          ? "Hasil daripada pemberian perkhidmatan perkapalan"
+          : "Revenue from rendering of shipping and shipping related services",
         type: "item",
         level: 2,
       },
       {
         id: "rev_svc_other",
-        label: my ? "Perkhidmatan lain" : "Revenue from rendering of other services",
+        label: my ? "Hasil daripada pemberian perkhidmatan lain" : "Revenue from rendering of other services",
         type: "item",
         level: 2,
       },
@@ -1637,14 +2967,14 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "rev_int_loans",
         label: my
-          ? "Faedah ke atas pinjaman, pendahuluan dan pembiayaan"
+          ? "Pendapatan faedah ke atas pinjaman, pendahuluan dan pembiayaan"
           : "Interest income on loans, advances and financing",
         type: "item",
         level: 2,
       },
       {
         id: "rev_int_other",
-        label: my ? "Faedah ke atas aset kewangan lain" : "Interest income on other financial assets",
+        label: my ? "Pendapatan faedah ke atas aset kewangan lain" : "Interest income on other financial assets",
         type: "item",
         level: 2,
       },
@@ -1670,7 +3000,9 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       },
       {
         id: "rev_fee_underwriting",
-        label: my ? "Komisen taja jamin & pengurusan dana" : "Underwriting commissions and fund management income",
+        label: my
+          ? "Komisen taja jamin dan pendapatan pengurusan dana"
+          : "Underwriting commissions and fund management income",
         type: "item",
         level: 2,
       },
@@ -1689,17 +3021,27 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
       { id: "rev_dividend", label: my ? "Pendapatan dividen" : "Dividend income", type: "item", level: 1 },
       { id: "rev_rental", label: my ? "Pendapatan sewa" : "Rental income", type: "item", level: 1 },
+      { id: "rev_royalty", label: my ? "Pendapatan royalti" : "Royalty income", type: "item", level: 1 },
+      { id: "rev_other", label: my ? "Hasil lain" : "Other revenue", type: "item", level: 1 },
       { id: "rev_total", label: my ? "Jumlah hasil" : "Total revenue", type: "total", key: "revenue", level: 1 },
 
-      // 2. Cost of sales [abstract] (jump target from SOPL Function)
+      // 2. Cost of sales [abstract]
       { id: "detail-cost-of-sales", label: my ? "Kos jualan" : "Cost of sales", type: "section" },
+      { id: "cos_inventories", label: my ? "Kos inventori" : "Cost of inventories", type: "item", level: 1 },
       {
-        id: "cos_other",
-        label: my ? "Kos jualan lain" : "Other cost of sales",
+        id: "cos_construction",
+        label: my ? "Kos kontrak pembinaan" : "Construction contract costs",
         type: "item",
-        key: "costOfSales",
         level: 1,
       },
+      { id: "cos_energy", label: my ? "Kos tenaga" : "Energy costs", type: "item", level: 1 },
+      {
+        id: "cos_property_dev",
+        label: my ? "Kos pembangunan hartanah" : "Property development costs",
+        type: "item",
+        level: 1,
+      },
+      { id: "cos_other", label: my ? "Kos jualan lain" : "Other cost of sales", type: "item", level: 1 },
       {
         id: "cos_total",
         label: my ? "Jumlah kos jualan" : "Total cost of sales",
@@ -1708,33 +3050,244 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
 
-      // 3. Other income [abstract] (jump target from SOPL Function)
+      // 3. Other income [abstract]
       { id: "detail-other-income", label: my ? "Pendapatan lain" : "Other income", type: "section" },
+      { id: "oi_deferred", label: my ? "Pendapatan tertunda" : "Deferred income", type: "item", level: 1 },
+      { id: "oi_bad_debts", label: my ? "Hutang lapuk dipulihkan" : "Bad debts recovered", type: "item", level: 1 },
+      { id: "oi_dividend", label: my ? "Dividen, pendapatan lain" : "Dividend, other income", type: "item", level: 1 },
+
+      // Foreign exchange gain
       {
-        id: "oi_fx_gain",
-        label: my ? "Keuntungan pertukaran asing" : "Gains on foreign exchange",
-        type: "item",
+        id: "oi_fx_sub",
+        label: my ? "Keuntungan pertukaran asing" : "Foreign exchange gain",
+        type: "subsection",
         level: 1,
       },
       {
-        id: "oi_disposal",
+        id: "oi_fx_realised",
+        label: my ? "Keuntungan direalisasi atas pertukaran asing" : "Realised gain on foreign exchange",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_fx_unrealised",
+        label: my ? "Keuntungan tidak direalisasi atas pertukaran asing" : "Unrealised gain on foreign exchange",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_fx_total",
+        label: my ? "Jumlah keuntungan pertukaran asing" : "Total foreign exchange gain",
+        type: "subtotal",
+        level: 2,
+      },
+
+      // Gain on disposal of subsidiaries, associates and joint ventures
+      {
+        id: "oi_disp_sub",
         label: my
-          ? "Keuntungan pelupusan anak syarikat / usaha sama"
-          : "Gains on disposal of subsidiary, joint ventures and associates",
+          ? "Keuntungan pelupusan anak syarikat, syarikat bersekutu dan usaha sama"
+          : "Gain on disposal of subsidiaries, associates and joint ventures",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "oi_disp_subs",
+        label: my ? "Keuntungan pelupusan anak syarikat" : "Gain on disposal of subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_disp_assoc",
+        label: my ? "Keuntungan pelupusan syarikat bersekutu" : "Gain on disposal of associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_disp_jv",
+        label: my ? "Keuntungan pelupusan usaha sama" : "Gain on disposal of joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_disp_total",
+        label: my
+          ? "Jumlah keuntungan pelupusan anak syarikat, syarikat bersekutu dan usaha sama"
+          : "Total gain on disposal of subsidiaries, associates and joint ventures",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "oi_disp_other_inv",
+        label: my ? "Keuntungan pelupusan pelaburan lain" : "Gain on disposal from other investments",
         type: "item",
         level: 1,
       },
       {
-        id: "oi_impairment_rev",
-        label: my ? "Pembalikan kerugian rosot nilai" : "Reversal of impairment loss recognised in profit or loss",
+        id: "oi_disp_ppe",
+        label: my
+          ? "Keuntungan pelupusan hartanah, loji dan peralatan"
+          : "Gain on disposals of property, plant and equipment",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_disp_nca",
+        label: my ? "Keuntungan pelupusan aset bukan semasa lain" : "Gains on disposal of other non-current assets",
+        type: "item",
+        level: 1,
+      },
+      { id: "oi_reval", label: my ? "Keuntungan penilaian semula" : "Gain on revaluation", type: "item", level: 1 },
+      { id: "oi_interest", label: my ? "Pendapatan faedah" : "Interest income", type: "item", level: 1 },
+      {
+        id: "oi_mgmt_fees",
+        label: my ? "Yuran pengurusan, pendapatan lain" : "Management fees, other income",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_fv_deriv",
+        label: my ? "Keuntungan nilai saksama bersih atas derivatif" : "Net fair value gain on derivatives",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_fv_forex_rec",
+        label: my
+          ? "Keuntungan nilai saksama bersih atas kitar semula rizab forex semasa pelupusan anak syarikat"
+          : "Net fair value gain on recycle of forex reserve upon disposal of subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_other_fee",
+        label: my ? "Yuran dan komisen lain, pendapatan lain" : "Other fee and commission, other income",
+        type: "item",
+        level: 1,
+      },
+      { id: "oi_other_rental", label: my ? "Pendapatan sewa lain" : "Other rental income", type: "item", level: 1 },
+      {
+        id: "oi_rental_lb",
+        label: my ? "Pendapatan sewa atas tanah dan bangunan" : "Rental income on land and buildings",
+        type: "item",
+        level: 1,
+      },
+
+      // Reversal of impairment loss recognised in profit or loss
+      {
+        id: "oi_rev_imp_sub",
+        label: my
+          ? "Pembalikan kerugian rosot nilai diiktiraf dalam untung atau rugi"
+          : "Reversal of impairment loss recognised in profit or loss",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "oi_rev_imp_rec",
+        label: my ? "Pembalikan kerugian rosot nilai atas penghutang" : "Reversal of impairment loss on receivables",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_int",
+        label: my
+          ? "Pembalikan kerugian rosot nilai atas aset tidak ketara selain muhibah"
+          : "Reversal of impairment loss on intangible assets other than goodwill",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_gw",
+        label: my ? "Pembalikan kerugian rosot nilai atas muhibah" : "Reversal of impairment loss on goodwill",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_ppe",
+        label: my
+          ? "Pembalikan kerugian rosot nilai atas hartanah, loji dan peralatan"
+          : "Reversal of impairment loss on property, plant and equipment",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_assoc",
+        label: my
+          ? "Pembalikan kerugian rosot nilai atas pelaburan dalam syarikat bersekutu"
+          : "Reversal of impairment loss on investment in associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_jv",
+        label: my
+          ? "Pembalikan kerugian rosot nilai atas pelaburan dalam usaha sama"
+          : "Reversal of impairment loss on investment in joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_other",
+        label: my ? "Pembalikan kerugian rosot nilai atas aset lain" : "Reversal of impairment loss on other assets",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oi_rev_imp_total",
+        label: my
+          ? "Jumlah pembalikan kerugian rosot nilai diiktiraf dalam untung atau rugi"
+          : "Total reversal of impairment loss recognised in profit or loss",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "oi_royalty",
+        label: my ? "Pendapatan royalti/francais" : "Royalty/franchise income",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_grant_my",
+        label: my
+          ? "Geran atau insentif daripada kerajaan Malaysia atau agensinya"
+          : "Grant or incentives by Malaysian government or it's agencies",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_grant_foreign",
+        label: my
+          ? "Geran atau insentif daripada kerajaan asing atau agensinya"
+          : "Grant or incentives by foreign government or it's agencies",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_contrib_local",
+        label: my ? "Sumbangan atau derma oleh penyumbang tempatan" : "Contributions or donations by local contributor",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_contrib_foreign",
+        label: my ? "Sumbangan atau derma oleh penyumbang asing" : "Contributions or donations by foreign contributor",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_contrib_unknown",
+        label: my
+          ? "Sumbangan atau derma oleh penyumbang tidak diketahui"
+          : "Contributions or donations by unknown contributor",
         type: "item",
         level: 1,
       },
       {
         id: "oi_misc",
-        label: my ? "Pendapatan pelbagai lain" : "Other miscellaneous income",
+        label: my ? "Pendapatan operasi pelbagai lain" : "Miscellaneous other operating income",
         type: "item",
-        key: "otherIncome",
         level: 1,
       },
       {
@@ -1745,21 +3298,234 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
 
-      // 4. Profit (loss) before tax details [abstract] (jump target from SOPL Function)
+      // 4. Other expenses [abstract]
+      { id: "detail-other-expenses", label: my ? "Perbelanjaan lain" : "Other expenses", type: "section" },
+
+      // Auditor's remuneration
+      { id: "oe_aud_sub", label: my ? "Ganjaran juruaudit" : "Auditor's remuneration", type: "subsection", level: 1 },
       {
-        id: "detail-pbt",
-        label: my ? "Butiran untung (rugi) sebelum cukai" : "Profit (loss) before tax details",
-        type: "section",
+        id: "oe_aud_audit",
+        label: my ? "Ganjaran juruaudit bagi perkhidmatan audit" : "Auditor's remuneration for audit services",
+        type: "item",
+        level: 2,
       },
-      { id: "pbt_auditors_rem", label: my ? "Ganjaran juruaudit" : "Auditors' remuneration", type: "item", level: 1 },
       {
-        id: "pbt_employee_benefits",
-        label: my ? "Perbelanjaan manfaat pekerja" : "Employee benefits expense",
+        id: "oe_aud_other",
+        label: my ? "Ganjaran juruaudit bagi perkhidmatan lain" : "Auditor's remuneration for other services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_aud_total",
+        label: my ? "Jumlah ganjaran juruaudit" : "Total auditor's remuneration",
+        type: "subtotal",
+        level: 2,
+      },
+
+      { id: "oe_amort", label: my ? "Belanja pelunasan" : "Amortisation expense", type: "item", level: 1 },
+      {
+        id: "oe_depr_ppe",
+        label: my ? "Susut nilai hartanah, loji dan peralatan" : "Depreciation of property, plant and equipment",
         type: "item",
         level: 1,
       },
-      { id: "pbt_directors_rem", label: my ? "Ganjaran pengarah" : "Directors' remuneration", type: "item", level: 1 },
-      { id: "pbt_depreciation", label: my ? "Belanja susut nilai" : "Depreciation expense", type: "item", level: 1 },
+      {
+        id: "oe_disaster",
+        label: my ? "Perbelanjaan berkaitan bencana alam" : "Natural disaster related expenses",
+        type: "item",
+        level: 1,
+      },
+
+      // Loss on disposal of subsidiaries, associates and joint ventures
+      {
+        id: "oe_loss_disp_sub",
+        label: my
+          ? "Kerugian pelupusan anak syarikat, syarikat bersekutu dan usaha sama"
+          : "Loss on disposal of subsidiaries, associates and joint ventures",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "oe_loss_disp_subs",
+        label: my ? "Kerugian pelupusan anak syarikat" : "Loss on disposal of subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_loss_disp_assoc",
+        label: my ? "Kerugian pelupusan syarikat bersekutu" : "Loss on disposal of associates",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_loss_disp_jv",
+        label: my ? "Kerugian pelupusan usaha sama" : "Loss on disposal of joint ventures",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_loss_disp_total",
+        label: my
+          ? "Jumlah kerugian pelupusan anak syarikat, syarikat bersekutu dan usaha sama"
+          : "Total loss on disposal of subsidiaries, associates and joint ventures",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "oe_loss_other_inv",
+        label: my ? "Kerugian pelupusan pelaburan lain" : "Loss on disposal from other investments",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oe_loss_ppe",
+        label: my
+          ? "Kerugian pelupusan hartanah, loji dan peralatan"
+          : "Loss on disposal of property, plant and equipment",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oe_loss_nca",
+        label: my ? "Kerugian pelupusan aset bukan semasa lain" : "Loss on disposal of other non-current assets",
+        type: "item",
+        level: 1,
+      },
+      { id: "oe_loss_reval", label: my ? "Kerugian penilaian semula" : "Loss on revaluation", type: "item", level: 1 },
+      {
+        id: "oe_prov_liab",
+        label: my ? "Peruntukan bagi liabiliti dan caj" : "Provision for liabilities and charges",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oe_prov_warr",
+        label: my ? "Peruntukan waranti dan jaminan" : "Provision of warranties and guarantees",
+        type: "item",
+        level: 1,
+      },
+      { id: "oe_rental", label: my ? "Perbelanjaan sewa" : "Rental expenses", type: "item", level: 1 },
+      { id: "oe_royalty", label: my ? "Perbelanjaan royalti" : "Royalty expenses", type: "item", level: 1 },
+
+      // Employee benefits expense
+      {
+        id: "oe_emp_sub",
+        label: my ? "Perbelanjaan manfaat pekerja" : "Employee benefits expense",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "oe_emp_wages",
+        label: my ? "Upah, gaji dan lain-lain" : "Wages, salaries and others",
+        type: "item",
+        level: 2,
+      },
+      { id: "oe_emp_bonus", label: my ? "Bonus" : "Bonus", type: "item", level: 2 },
+      {
+        id: "oe_emp_sbc",
+        label: my ? "Perbelanjaan pampasan berasaskan saham" : "Share-based compensation expense",
+        type: "item",
+        level: 2,
+      },
+      { id: "oe_emp_so", label: my ? "Perbelanjaan opsyen saham" : "Share option expenses", type: "item", level: 2 },
+      {
+        id: "oe_emp_socso",
+        label: my ? "Sumbangan keselamatan sosial" : "Social security contributions",
+        type: "item",
+        level: 2,
+      },
+      { id: "oe_emp_term", label: my ? "Manfaat penamatan" : "Termination benefits", type: "item", level: 2 },
+      {
+        id: "oe_emp_dcp",
+        label: my ? "Pelan sumbangan tertakrif" : "Defined contribution plans",
+        type: "item",
+        level: 2,
+      },
+      { id: "oe_emp_dbp", label: my ? "Pelan manfaat tertakrif" : "Defined benefit plans", type: "item", level: 2 },
+      {
+        id: "oe_emp_other_lt",
+        label: my ? "Manfaat pekerja jangka panjang lain" : "Other long-term employee benefits",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_emp_other_st",
+        label: my ? "Manfaat pekerja jangka pendek lain" : "Other short-term employee benefits",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_emp_other",
+        label: my ? "Perbelanjaan pekerja lain" : "Other employee expense",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "oe_emp_total",
+        label: my ? "Jumlah perbelanjaan manfaat pekerja" : "Total employee benefits expense",
+        type: "subtotal",
+        level: 2,
+      },
+
+      // Director's remuneration
+      { id: "oe_dir_sub", label: my ? "Ganjaran pengarah" : "Director's remuneration", type: "subsection", level: 1 },
+      {
+        id: "oe_dir_salaries",
+        label: my ? "Gaji dan emolumen lain" : "Salaries and other emoluments",
+        type: "item",
+        level: 2,
+      },
+      { id: "oe_dir_bonus", label: my ? "Bonus" : "Bonus", type: "item", level: 2 },
+      { id: "oe_dir_so", label: my ? "Perbelanjaan opsyen saham" : "Share option expenses", type: "item", level: 2 },
+      { id: "oe_dir_bik", label: my ? "Manfaat berupa barangan" : "Benefits-in-kind", type: "item", level: 2 },
+      { id: "oe_dir_fees", label: my ? "Yuran" : "Fees", type: "item", level: 2 },
+      { id: "oe_dir_perf", label: my ? "Insentif prestasi" : "Performance incentives", type: "item", level: 2 },
+      {
+        id: "oe_dir_dcp",
+        label: my ? "Pelan sumbangan tertakrif" : "Defined contribution plans",
+        type: "item",
+        level: 2,
+      },
+      { id: "oe_dir_dbp", label: my ? "Pelan manfaat tertakrif" : "Defined benefit plans", type: "item", level: 2 },
+      { id: "oe_dir_other", label: my ? "Emolumen lain" : "Other emoluments", type: "item", level: 2 },
+      {
+        id: "oe_dir_total",
+        label: my ? "Jumlah ganjaran pengarah" : "Total Director's remuneration",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "oe_misc",
+        label: my ? "Perbelanjaan pelbagai lain" : "Other miscellaneous expenses",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oe_total",
+        label: my ? "Jumlah perbelanjaan lain" : "Total other expenses",
+        type: "total",
+        key: "otherExpenses",
+        level: 1,
+      },
+
+      // 5. Finance income [abstract]
+      { id: "detail-finance-income", label: my ? "Pendapatan kewangan" : "Finance income", type: "section" },
+      {
+        id: "fi_rp",
+        label: my ? "Pendapatan kewangan daripada pihak berkaitan" : "Finance income due from related parties",
+        type: "item",
+        level: 1,
+      },
+      { id: "fi_other", label: my ? "Pendapatan kewangan lain" : "Other finance income", type: "item", level: 1 },
+      {
+        id: "fi_total",
+        label: my ? "Jumlah pendapatan kewangan" : "Total finance income",
+        type: "total",
+        key: "financeIncome",
+        level: 1,
+      },
     ]
   }
 
@@ -1957,7 +3723,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     return [
       { id: "cf_sec_main", label: my ? "Penyata aliran tunai" : "Statement of cash flows", type: "section" },
 
-      // Operating Activities
+      // --- Operating Activities ---
       {
         id: "cf_op_sub",
         label: my
@@ -2038,7 +3804,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_inv",
         label: my
-          ? "Pelarasan untuk penurunan (peningkatan) inventori"
+          ? "Pelarasan untuk penurunan (peningkatan) dalam inventori"
           : "Adjustments for decrease (increase) in inventories",
         type: "item",
         level: 2,
@@ -2046,7 +3812,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_rec",
         label: my
-          ? "Pelarasan untuk penurunan (peningkatan) penghutang dagangan"
+          ? "Pelarasan untuk penurunan (peningkatan) dalam akaun penghutang dagangan"
           : "Adjustments for decrease (increase) in trade accounts receivable",
         type: "item",
         level: 2,
@@ -2054,7 +3820,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_other_rec",
         label: my
-          ? "Pelarasan untuk penurunan (peningkatan) penghutang operasi lain"
+          ? "Pelarasan untuk penurunan (peningkatan) dalam penghutang operasi lain"
           : "Adjustments for decrease (increase) in other operating receivables",
         type: "item",
         level: 2,
@@ -2062,7 +3828,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_pay",
         label: my
-          ? "Pelarasan untuk peningkatan (penurunan) pemiutang dagangan"
+          ? "Pelarasan untuk peningkatan (penurunan) dalam akaun pemiutang dagangan"
           : "Adjustments for increase (decrease) in trade accounts payable",
         type: "item",
         level: 2,
@@ -2070,7 +3836,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_other_pay",
         label: my
-          ? "Pelarasan untuk peningkatan (penurunan) pemiutang operasi lain"
+          ? "Pelarasan untuk peningkatan (penurunan) dalam pemiutang operasi lain"
           : "Adjustments for increase (decrease) in other operating payables",
         type: "item",
         level: 2,
@@ -2096,16 +3862,16 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_imp_int",
         label: my
-          ? "(Pembalikan) kerugian rosot nilai aset tidak ketara"
-          : "(Reversal of) impairment loss on intangible assets",
+          ? "(Pembalikan)/Kerugian rosot nilai atas aset tidak ketara"
+          : "(Reversal of)/Impairment loss on intangible assets",
         type: "item",
         level: 2,
       },
       {
         id: "cf_adj_imp_ppe",
         label: my
-          ? "(Pembalikan) kerugian rosot nilai hartanah, loji dan peralatan"
-          : "(Reversal of) impairment loss on property, plant and equipment",
+          ? "(Pembalikan)/Kerugian rosot nilai atas hartanah, loji dan peralatan"
+          : "(Reversal of)/Impairment loss on property, plant and equipment",
         type: "item",
         level: 2,
       },
@@ -2138,7 +3904,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_assoc",
         label: my
-          ? "Pelarasan bahagian untung syarikat bersekutu & usaha sama"
+          ? "Pelarasan bahagian untung syarikat bersekutu dan usaha sama mengikut kaedah ekuiti, bersih cukai"
           : "Adjustments for share of profit of equity-accounted associates and joint ventures, net of tax",
         type: "item",
         level: 2,
@@ -2146,7 +3912,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "cf_adj_accrued",
         label: my
-          ? "Pelarasan perbelanjaan (pendapatan) terakru"
+          ? "Pelarasan perbelanjaan (pendapatan) terakru belum dibayar (diterima)"
           : "Adjustments for accrued expenses (income) not yet paid (received)",
         type: "item",
         level: 2,
@@ -2202,24 +3968,42 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 2,
       },
 
-      // Net Cash Flows
       {
-        id: "cf_ops",
-        label: my ? "Aliran tunai daripada (digunakan dalam) operasi" : "Cash flows from (used in) operations",
+        id: "cf_op_gen",
+        label: my
+          ? "Tunai dijana daripada (digunakan dalam) aktiviti operasi"
+          : "Cash generated from (used in) operating activities",
         type: "subtotal",
         level: 1,
       },
-      { id: "cf_interest_paid", label: my ? "Faedah dibayar" : "Interest paid", type: "item", level: 1 },
+      { id: "cf_op_div_paid", label: my ? "Dividen dibayar" : "Dividends paid", type: "item", level: 1 },
+      { id: "cf_op_div_recv", label: my ? "Dividen diterima" : "Dividends received", type: "item", level: 1 },
+      { id: "cf_op_int_paid", label: my ? "Faedah dibayar" : "Interest paid", type: "item", level: 1 },
+      { id: "cf_op_int_recv", label: my ? "Faedah diterima" : "Interest received", type: "item", level: 1 },
+      {
+        id: "cf_op_tax",
+        label: my ? "Bayaran balik (bayaran) cukai pendapatan" : "Income taxes refund (paid)",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_op_other",
+        label: my
+          ? "Aliran masuk (keluar) tunai lain daripada aktiviti operasi"
+          : "Other cash inflows (outflows) from operating activities",
+        type: "item",
+        level: 1,
+      },
       {
         id: "cf_op_net",
         label: my
           ? "Aliran tunai bersih daripada (digunakan dalam) aktiviti operasi"
-          : "Cash flows from (used in) operating activities",
+          : "Net cash flows from (used in) operating activities",
         type: "total",
         level: 1,
       },
 
-      // Investing Activities
+      // --- Investing Activities ---
       {
         id: "cf_inv_sub",
         label: my
@@ -2229,21 +4013,139 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
       {
-        id: "cf_inv_ppe",
+        id: "cf_inv_proc_sub",
+        label: my ? "Hasil daripada pelupusan anak syarikat" : "Proceeds from disposal of subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_acq_sub",
+        label: my
+          ? "Pemerolehan dan langganan saham dalam anak syarikat"
+          : "Acquisition and subscription of shares in subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_proc_jv",
+        label: my ? "Hasil daripada pelupusan usaha sama" : "Proceeds from disposal of joint ventures",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_acq_jv",
+        label: my
+          ? "Pemerolehan dan langganan saham dalam usaha sama"
+          : "Acquisition and subscription of shares in joint ventures",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_proc_eq_debt",
+        label: my
+          ? "Penerimaan tunai lain daripada jualan instrumen ekuiti atau hutang entiti lain"
+          : "Other cash receipts from sales of equity or debt instruments of other entities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_acq_eq_debt",
+        label: my
+          ? "Bayaran tunai lain untuk memperoleh instrumen ekuiti atau hutang entiti lain"
+          : "Other cash payments to acquire equity or debt instruments of other entities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_proc_ppe",
+        label: my
+          ? "Hasil daripada jualan hartanah, loji dan peralatan"
+          : "Proceeds from sales of property, plant and equipment",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_pur_ppe",
         label: my ? "Pembelian hartanah, loji dan peralatan" : "Purchase of property, plant and equipment",
         type: "item",
-        level: 2,
+        level: 1,
+      },
+      {
+        id: "cf_inv_proc_int",
+        label: my ? "Hasil daripada jualan aset tidak ketara" : "Proceeds from sales of intangible assets",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_pur_int",
+        label: my ? "Pembelian aset tidak ketara" : "Purchase of intangible assets",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_proc_lt",
+        label: my ? "Hasil daripada jualan aset jangka panjang lain" : "Proceeds from sales of other long-term assets",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_pur_lt",
+        label: my ? "Pembelian aset jangka panjang lain" : "Purchase of other long-term assets",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_adv_loans",
+        label: my
+          ? "Pendahuluan tunai dan pinjaman diberikan kepada pihak lain"
+          : "Cash advances and loans made to other parties",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_repay_loans",
+        label: my
+          ? "Penerimaan tunai daripada bayaran balik pendahuluan dan pinjaman kepada pihak lain"
+          : "Cash receipts from repayment of advances and loans made to other parties",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_pay_deriv",
+        label: my
+          ? "Bayaran tunai bagi kontrak niaga hadapan, hadapan, opsyen dan swap"
+          : "Cash payments for futures contracts, forward contracts, option contracts and swap contracts",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_inv_recv_deriv",
+        label: my
+          ? "Penerimaan tunai bagi kontrak niaga hadapan, hadapan, opsyen dan swap"
+          : "Cash receipts from futures contracts, forward contracts, option contracts and swap contracts",
+        type: "item",
+        level: 1,
+      },
+      { id: "cf_inv_div_recv", label: my ? "Dividen diterima" : "Dividends received", type: "item", level: 1 },
+      { id: "cf_inv_int_recv", label: my ? "Faedah diterima" : "Interest received", type: "item", level: 1 },
+      {
+        id: "cf_inv_other",
+        label: my
+          ? "Aliran masuk (keluar) tunai lain daripada aktiviti pelaburan"
+          : "Other cash inflows (outflows) from investing activities",
+        type: "item",
+        level: 1,
       },
       {
         id: "cf_inv_net",
         label: my
           ? "Aliran tunai bersih daripada (digunakan dalam) aktiviti pelaburan"
-          : "Cash flows from (used in) investing activities",
+          : "Net cash flows from (used in) investing activities",
         type: "total",
         level: 1,
       },
 
-      // Financing Activities
+      // --- Financing Activities ---
       {
         id: "cf_fin_sub",
         label: my
@@ -2253,26 +4155,96 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         level: 1,
       },
       {
+        id: "cf_fin_issue_shares",
+        label: my ? "Hasil daripada terbitan saham" : "Proceeds from issuing shares",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_fin_issue_other_eq",
+        label: my ? "Hasil daripada terbitan instrumen ekuiti lain" : "Proceeds from issuing other equity instruments",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_fin_acq_shares",
+        label: my
+          ? "Bayaran untuk memperoleh atau menebus saham entiti"
+          : "Payments to acquire or redeem entity's shares",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_fin_pay_other_eq",
+        label: my ? "Bayaran bagi instrumen ekuiti lain" : "Payments of other equity instruments",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_fin_proc_borr",
+        label: my ? "Hasil daripada pinjaman" : "Proceeds from borrowings",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_fin_repay_borr",
+        label: my ? "Bayaran balik pinjaman" : "Repayments of borrowings",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_fin_repay_assoc",
+        label: my ? "Bayaran balik pinjaman daripada syarikat bersekutu" : "Repayment of loan from associate",
+        type: "item",
+        level: 1,
+      },
+      {
         id: "cf_fin_lease",
         label: my ? "Bayaran liabiliti pajakan kewangan" : "Payments of finance lease liabilities",
         type: "item",
-        level: 2,
+        level: 1,
+      },
+      { id: "cf_fin_div_paid", label: my ? "Dividen dibayar" : "Dividends paid", type: "item", level: 1 },
+      { id: "cf_fin_int_paid", label: my ? "Faedah dibayar" : "Interest paid", type: "item", level: 1 },
+      {
+        id: "cf_fin_other",
+        label: my
+          ? "Aliran masuk (keluar) tunai lain daripada aktiviti pembiayaan"
+          : "Other cash inflows (outflows) from financing activities",
+        type: "item",
+        level: 1,
       },
       {
         id: "cf_fin_net",
         label: my
           ? "Aliran tunai bersih daripada (digunakan dalam) aktiviti pembiayaan"
-          : "Cash flows from (used in) financing activities",
+          : "Net cash flows from (used in) financing activities",
         type: "total",
         level: 1,
       },
 
-      // Summary
+      // --- Summary ---
+      {
+        id: "cf_net_before_fx",
+        label: my
+          ? "Peningkatan (penurunan) bersih tunai dan kesetaraan tunai sebelum kesan perubahan kadar pertukaran"
+          : "Net increase (decrease) in cash and cash equivalents before effect of exchange rate changes",
+        type: "subtotal",
+        level: 1,
+      },
+      {
+        id: "cf_fx_effect",
+        label: my
+          ? "Kesan perubahan kadar pertukaran ke atas tunai dan kesetaraan tunai"
+          : "Effect of exchange rate changes on cash and cash equivalents",
+        type: "item",
+        level: 1,
+      },
       {
         id: "cf_net_change",
         label: my
           ? "Peningkatan (penurunan) bersih tunai dan kesetaraan tunai"
-          : "Increase (decrease) in cash and cash equivalents",
+          : "Net increase (decrease) in cash and cash equivalents",
         type: "subtotal",
         level: 1,
       },
@@ -2284,6 +4256,32 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       },
       {
         id: "cf_closing",
+        label: my ? "Tunai dan kesetaraan tunai pada akhir tempoh" : "Cash and cash equivalents at end of period",
+        type: "total",
+        level: 1,
+      },
+
+      // --- Details of cash flows ---
+      { id: "cf_det_sec", label: my ? "Butiran aliran tunai" : "Details of cash flows", type: "section" },
+      {
+        id: "cf_det_cash_bank",
+        label: my ? "Tunai dan baki bank" : "Cash and bank balances",
+        type: "item",
+        level: 1,
+        hasDetails: true,
+        detailTab: "sofp_details",
+      },
+      { id: "cf_det_overdrafts", label: my ? "Overdraf bank" : "Bank overdrafts", type: "item", level: 1 },
+      {
+        id: "cf_det_other_adj",
+        label: my
+          ? "Pelarasan lain untuk menyelaraskan tunai dan kesetaraan tunai"
+          : "Other adjustments to reconcile cash and cash equivalents",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cf_det_closing",
         label: my ? "Tunai dan kesetaraan tunai pada akhir tempoh" : "Cash and cash equivalents at end of period",
         type: "total",
         level: 1,
