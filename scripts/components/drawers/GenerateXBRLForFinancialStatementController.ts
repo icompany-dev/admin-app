@@ -7,6 +7,7 @@ import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl
 import { Error } from "~/scripts/library/Error"
 import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
+  CiRowDef,
   SofpDetailRowDef,
   SofpRowDef,
   SoplDetailRowDef,
@@ -1700,6 +1701,185 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       },
       { id: "pbt_directors_rem", label: my ? "Ganjaran pengarah" : "Directors' remuneration", type: "item", level: 1 },
       { id: "pbt_depreciation", label: my ? "Belanja susut nilai" : "Depreciation expense", type: "item", level: 1 },
+    ]
+  }
+
+  get ciLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my ? "Pendapatan komprehensif bersih selepas cukai" : "Comprehensive income net of tax",
+      currentYear: my ? "Tahun Semasa" : "Current Year",
+      previousYear: my ? "Tahun Terdahulu" : "Previous Year",
+      seeDetails: my ? "Lihat butiran" : "See details",
+    }
+  }
+
+  get ciRows(): CiRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      {
+        id: "ci_sec_main",
+        label: my ? "Penyata pendapatan komprehensif" : "Statement of comprehensive income",
+        type: "section",
+      },
+      {
+        id: "ci_profit_loss",
+        label: my ? "Untung (rugi)" : "Profit (loss)",
+        type: "item",
+        key: "profitLossFromContinuingOperations",
+        level: 1,
+        hasDetails: true,
+        detailTab: "sopl",
+      },
+
+      // Other comprehensive income
+      {
+        id: "ci_oci_sub",
+        label: my ? "Pendapatan komprehensif lain" : "Other comprehensive income",
+        type: "subsection",
+        level: 1,
+      },
+
+      // Not reclassified to profit or loss
+      {
+        id: "ci_oci_not_reclass",
+        label: my
+          ? "Komponen pendapatan komprehensif lain yang tidak akan dikelaskan semula kepada untung atau rugi, bersih selepas cukai"
+          : "Components of other comprehensive income that will not be reclassified to profit or loss, net of tax",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ci_nr_fx",
+        label: my
+          ? "Perbezaan pertukaran atas terjemahan"
+          : "Other comprehensive income, net of tax, exchange differences on translation",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_nr_actuarial",
+        label: my
+          ? "Keuntungan (kerugian) aktuari pelan manfaat tertakrif"
+          : "Other comprehensive income, net of tax, actuarial gains (losses) on defined benefit plans",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_nr_reval",
+        label: my
+          ? "Keuntungan (kerugian) penilaian semula"
+          : "Other comprehensive income, net of tax, gains (losses) on revaluation",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_nr_assoc",
+        label: my
+          ? "Bahagian pendapatan komprehensif lain syarikat bersekutu & usaha sama"
+          : "Share of other comprehensive income of associates and joint ventures accounted for using equity method",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_nr_total",
+        label: my
+          ? "Jumlah pendapatan komprehensif lain yang tidak akan dikelaskan semula"
+          : "Total other comprehensive income that will not be reclassified to profit or loss, net of tax",
+        type: "subtotal",
+        level: 2,
+      },
+
+      // Will be reclassified to profit or loss
+      {
+        id: "ci_oci_reclass",
+        label: my
+          ? "Komponen pendapatan komprehensif lain yang akan dikelaskan semula kepada untung atau rugi, bersih selepas cukai"
+          : "Components of other comprehensive income that will be reclassified to profit or loss, net of tax",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ci_r_fx",
+        label: my
+          ? "Perbezaan pertukaran atas terjemahan"
+          : "Other comprehensive income, net of tax, exchange differences on translation",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_r_hedge",
+        label: my
+          ? "Perubahan nilai saksama instrumen lindung nilai"
+          : "Other comprehensive income, net of tax, change in fair value of hedging instrument",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_r_assoc",
+        label: my
+          ? "Bahagian pendapatan komprehensif lain syarikat bersekutu & usaha sama"
+          : "Share of other comprehensive income of associates and joint ventures accounted for using equity method",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ci_r_total",
+        label: my
+          ? "Jumlah pendapatan komprehensif lain yang akan dikelaskan semula"
+          : "Total other comprehensive income that will be reclassified to profit or loss, net of tax",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "ci_oci_others",
+        label: my
+          ? "Pendapatan komprehensif lain, bersih selepas cukai, perkara lain"
+          : "Others comprehensive income, net of tax, gains (losses) on other items",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ci_oci_total",
+        label: my ? "Jumlah pendapatan komprehensif lain" : "Total other comprehensive income",
+        type: "subtotal",
+        level: 1,
+      },
+      {
+        id: "ci_total",
+        label: my ? "Jumlah pendapatan komprehensif" : "Total comprehensive income",
+        type: "total",
+        key: "profitLossFromContinuingOperations",
+        level: 1,
+      },
+
+      // Attributable to
+      {
+        id: "ci_attr_sec",
+        label: my ? "Pendapatan komprehensif yang boleh diagihkan kepada" : "Comprehensive income attributable to",
+        type: "section",
+      },
+      {
+        id: "ci_attr_owners",
+        label: my ? "Pemilik syarikat induk" : "Comprehensive income, attributable to owners of parent",
+        type: "item",
+        key: "profitLossFromContinuingOperations",
+        level: 1,
+      },
+      {
+        id: "ci_attr_nci",
+        label: my ? "Kepentingan bukan kawalan" : "Comprehensive income, attributable to non-controlling interests",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ci_attr_total",
+        label: my ? "Jumlah pendapatan komprehensif" : "Total comprehensive income",
+        type: "total",
+        key: "profitLossFromContinuingOperations",
+        level: 1,
+      },
     ]
   }
 
