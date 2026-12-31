@@ -15,7 +15,7 @@
             <div class="drawer-content">
               <div class="xbrl-generator">
                 <!-- Standard Toggle (MPERS / MFRS) -->
-                <div
+                <!-- <div
                   class="xbrl-toolbar"
                   v-if="controller.isOcrRunning"
                 >
@@ -48,7 +48,7 @@
                   >
                     {{ controller.retryOcrLabel }}
                   </button>
-                </div>
+                </div> -->
 
                 <!-- OCR Error Banner -->
                 <div
@@ -720,11 +720,25 @@
                               {{ controller.directorsReportLabels.firstName }}
                               <span class="required"></span>
                             </label>
-                            <input
-                              v-model="controller.mappedData.value.directors[0].name"
-                              type="text"
+                            <select
+                              :value="controller.mappedData.value.directors[0]?.name || ''"
+                              @change="controller.onSelectDirector(0, ($event.target as HTMLSelectElement).value)"
                               class="form-control"
-                            />
+                            >
+                              <option
+                                value=""
+                                disabled
+                              >
+                                Select a director
+                              </option>
+                              <option
+                                v-for="name in controller.availableDirectorNames"
+                                :key="name"
+                                :value="name"
+                              >
+                                {{ name }}
+                              </option>
+                            </select>
                           </div>
                           <div class="form-row">
                             <label>
@@ -735,8 +749,13 @@
                               v-model="controller.mappedData.value.directors[0].idType"
                               class="form-control"
                             >
-                              <option value="MyKad">MyKad</option>
-                              <option value="Passport">Passport</option>
+                              <option
+                                v-for="t in controller.directorsReportOptions.idTypes"
+                                :key="t"
+                                :value="t"
+                              >
+                                {{ t }}
+                              </option>
                             </select>
                           </div>
                           <div class="form-row">
@@ -759,11 +778,25 @@
                               {{ controller.directorsReportLabels.secondName }}
                               <span class="required"></span>
                             </label>
-                            <input
-                              v-model="controller.mappedData.value.directors[1].name"
-                              type="text"
+                            <select
+                              :value="controller.mappedData.value.directors[1]?.name || ''"
                               class="form-control"
-                            />
+                              @change="controller.onSelectDirector(0, ($event.target as HTMLSelectElement).value)"
+                            >
+                              <option
+                                value=""
+                                disabled
+                              >
+                                Select a director
+                              </option>
+                              <option
+                                v-for="name in controller.availableDirectorNames"
+                                :key="name"
+                                :value="name"
+                              >
+                                {{ name }}
+                              </option>
+                            </select>
                           </div>
                           <div class="form-row">
                             <label>
@@ -774,8 +807,13 @@
                               v-model="controller.mappedData.value.directors[1].idType"
                               class="form-control"
                             >
-                              <option value="MyKad">MyKad</option>
-                              <option value="Passport">Passport</option>
+                              <option
+                                v-for="t in controller.directorsReportOptions.idTypes"
+                                :key="t"
+                                :value="t"
+                              >
+                                {{ t }}
+                              </option>
                             </select>
                           </div>
                           <div class="form-row">
@@ -793,59 +831,72 @@
 
                         <!-- Statutory Disclosure Dropdowns -->
                         <div class="form-row">
-                          <label>
-                            {{ controller.directorsReportLabels.dividendStatus }}
-                            <span class="required"></span>
-                          </label>
+                          <label>Disclosure of status of dividend (final dividend) *</label>
                           <select
-                            disabled
+                            v-model="controller.directorsReportData.dividendStatus"
                             class="form-control"
                           >
-                            <option value="Mentioned but not recommended">Mentioned but not recommended</option>
-                            <option value="Mentioned and recommended">Mentioned and recommended</option>
-                            <option value="Not mentioned">Not mentioned</option>
+                            <option
+                              v-for="opt in controller.directorsReportOptions.dividendStatus"
+                              :key="opt"
+                              :value="opt"
+                            >
+                              {{ opt }}
+                            </option>
                           </select>
                         </div>
-
                         <div class="form-row">
                           <label>
-                            {{ controller.directorsReportLabels.contingentLiability }}
-                            <span class="required"></span>
+                            Disclosure of contingent or other liability being enforceable within twelve months after the
+                            end of financial year *
                           </label>
                           <select
-                            disabled
+                            v-model="controller.directorsReportData.contingentLiabilityWithin12Months"
                             class="form-control"
                           >
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
+                            <option
+                              v-for="opt in controller.directorsReportOptions.yesNoNa"
+                              :key="opt"
+                              :value="opt"
+                            >
+                              {{ opt }}
+                            </option>
                           </select>
                         </div>
-
                         <div class="form-row">
                           <label>
-                            {{ controller.directorsReportLabels.materialItems }}
-                            <span class="required"></span>
+                            Disclosure of occurrence of any substantial, material or unusual in nature items,
+                            transactions or events *
                           </label>
                           <select
-                            disabled
+                            v-model="controller.directorsReportData.materialUnusualItemsOccurred"
                             class="form-control"
                           >
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
+                            <option
+                              v-for="opt in controller.directorsReportOptions.yesNoNa"
+                              :key="opt"
+                              :value="opt"
+                            >
+                              {{ opt }}
+                            </option>
                           </select>
                         </div>
-
                         <div class="form-row">
                           <label>
-                            {{ controller.directorsReportLabels.directorsBenefits }}
-                            <span class="required"></span>
+                            Disclosure of directors received or become entitled to receive other benefits by reason of
+                            contract made by company or related corporation *
                           </label>
                           <select
-                            disabled
+                            v-model="controller.directorsReportData.directorsOtherBenefitsByContract"
                             class="form-control"
                           >
-                            <option value="Yes">Yes</option>
-                            <option value="No">No</option>
+                            <option
+                              v-for="opt in controller.directorsReportOptions.yesNoNa"
+                              :key="opt"
+                              :value="opt"
+                            >
+                              {{ opt }}
+                            </option>
                           </select>
                         </div>
 

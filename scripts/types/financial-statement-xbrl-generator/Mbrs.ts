@@ -10,6 +10,14 @@ export interface BusinessActivity {
   businessDescription: string
 }
 
+export interface DirectorsReportDisclosures {
+  dividendStatus: "Mentioned but not recommended" | "Declared and paid" | "Recommended" | "Not applicable"
+  contingentLiabilityWithin12Months: "Yes" | "No" | "Not applicable"
+  materialUnusualItemsOccurred: "Yes" | "No" | "Not applicable"
+  directorsOtherBenefitsByContract: "Yes" | "No" | "Not applicable"
+  dateOfSigning?: string
+}
+
 export interface DeiAndMeta {
   standard: AccountingStandard
   newRegNo: string
@@ -168,6 +176,7 @@ export interface FootnoteItem {
 export interface MbrsFinancialData {
   dei: DeiAndMeta
   directors: DirectorSigner[]
+  directorsReport?: DirectorsReportDisclosures
   auditor: AuditorDetails
   current: {
     balanceSheet: BalanceSheetFacts

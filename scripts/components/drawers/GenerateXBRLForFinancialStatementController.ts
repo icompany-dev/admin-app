@@ -3,7 +3,10 @@ import { BaseDrawerController } from "./BaseDrawerController"
 import { FinancialStatementXBRLGenerator } from "~/scripts/library/FinancialStatementXBRLGenerator"
 import type { AccountingStandard } from "~/scripts/types/AnnualReturnXBRLGenerator"
 import { StringUtil } from "~/scripts/utils/String"
-import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl-generator/Mbrs"
+import type {
+  DirectorsReportDisclosures,
+  MbrsFinancialData,
+} from "~/scripts/types/financial-statement-xbrl-generator/Mbrs"
 import { Error } from "~/scripts/library/Error"
 import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
@@ -66,6 +69,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     this.fsFileName.value = props.fsFileName
     this.mappedData.value = props.mappedData
     this.msicCodes.value = props.msicCodes
+    this.directors.value = props.directors
 
     if (this.mappedData.value !== null) {
       this.mappedData.value.dei.businessActivities = this.msicCodes.value.map((msicCode: MsicCode) => {
@@ -74,34 +78,6 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           businessDescription: msicCode.descriptionEn,
         }
       })
-
-      // Need to get from financially authorised persons
-      this.mappedData.value.directors = [
-        {
-          name: "",
-          idType: "MyKad",
-          idNumber: "",
-          isPrimarilyResponsibleForFinance: true,
-        },
-      ]
-
-      this.mappedData.value.directors = [
-        {
-          name: this.directors.value[0]?.name ?? "",
-          idType: this.directors.value[0]?.identificationType === "ic" ? "MyKad" : ("Passport" ?? "MyKad"),
-          idNumber: this.directors.value[0]?.identification ?? "",
-          isPrimarilyResponsibleForFinance: true,
-        },
-      ]
-
-      if (this.directors.value.length > 1) {
-        this.mappedData.value.directors.push({
-          name: this.directors.value[1]?.name ?? "",
-          idType: this.directors.value[1]?.identificationType === "ic" ? "MyKad" : ("Passport" ?? "MyKad"),
-          idNumber: this.directors.value[1]?.identification ?? "",
-          isPrimarilyResponsibleForFinance: true,
-        })
-      }
       return
     }
 
@@ -330,6 +306,51 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       return p.balanceSheet.equityAttributableToOwners
     }
     return 0
+  }
+
+  setDirectorCount(count: number): void {
+    if (!this.mappedData.value) {
+      return
+    }
+
+    const dirs = this.mappedData.value.directors
+    if (count === 2 && dirs.length < 2) {
+      this.mappedData.value.directors.push({
+        name: "",
+        idType: "MyKad",
+        idNumber: "",
+        isPrimarilyResponsibleForFinance: false,
+      })
+    } else if (count === 1 && dirs.length > 1) {
+      this.mappedData.value.directors.splice(1)
+    }
+  }
+
+  onSelectDirector(index: number, selectedName: string): void {
+    if (!this.mappedData.value) {
+      return
+    }
+
+    const dirs = this.mappedData.value.directors
+    if (!dirs[index]) {
+      dirs[index] = {
+        name: "",
+        idType: "MyKad",
+        idNumber: "",
+        isPrimarilyResponsibleForFinance: index === 0,
+      }
+    }
+
+    dirs[index].name = selectedName
+
+    const match = (this.directors.value || []).find((d) => d?.name === selectedName)
+    if (match) {
+      dirs[index].idType = match.identificationType?.toLowerCase() === "passport" ? "Passport" : "MyKad"
+      dirs[index].idNumber = match.identification ?? ""
+    } else {
+      dirs[index].idType = "MyKad"
+      dirs[index].idNumber = ""
+    }
   }
 
   // --- State Getters ---
@@ -5700,5 +5721,42 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   get numberOfDirectorsSigning(): number {
     return this.mappedData.value?.directors?.length === 2 ? 2 : 1
+  }
+
+  get directorsReportOptions() {
+    return {
+      dividendStatus: ["Mentioned but not recommended", "Declared and paid", "Recommended", "Not applicable"],
+      yesNoNa: ["Yes", "No", "Not applicable"],
+      idTypes: ["MyKad", "Passport"],
+      directorCounts: [1, 2],
+    }
+  }
+
+  get directorsReportData(): DirectorsReportDisclosures {
+    if (!this.mappedData.value) {
+      return {
+        dividendStatus: "Not applicable",
+        contingentLiabilityWithin12Months: "No",
+        materialUnusualItemsOccurred: "No",
+        directorsOtherBenefitsByContract: "No",
+        dateOfSigning: "",
+      }
+    }
+    if (!this.mappedData.value.directorsReport) {
+      this.mappedData.value.directorsReport = {
+        dividendStatus: "Not applicable",
+        contingentLiabilityWithin12Months: "No",
+        materialUnusualItemsOccurred: "No",
+        directorsOtherBenefitsByContract: "No",
+        dateOfSigning: this.mappedData.value.dei.dates.boardApproval || "",
+      }
+    }
+    return this.mappedData.value.directorsReport
+  }
+
+  get availableDirectorNames(): string[] {
+    return (this.directors.value || [])
+      .map((d) => d?.name)
+      .filter((name): name is string => Boolean(name && name.trim()))
   }
 }
