@@ -30,13 +30,6 @@
       :show-watermark="props.showWatermark"
       :watermark-text="props.watermarkText"
     >
-      <template
-        v-if="controller.isDocumentEditable() && props.isShowTags"
-        #paperMargins
-      >
-        <div class="paper-tag point-right select-branch"><span>Insert Information</span></div>
-        <div class="paper-tag point-right signatory-type"><span>Insert Information</span></div>
-      </template>
       <template #paperContent>
         <div class="letter-head company-details align-center">
           <div class="name">
