@@ -125,3 +125,17 @@ export interface OtherNoteRowDef {
   label: string
   preview?: string
 }
+
+export interface IssuedCapitalColumnDef {
+  id: string
+  label: string
+  defaultVisible: boolean
+}
+
+export interface IssuedCapitalRowDef {
+  id: string
+  label: string
+  type: "section" | "subsection" | "item" | "subtotal"
+  level?: number
+  source?: "issuedShares" | "openingAmount" | "closingAmount" | "issuedAmount"
+}

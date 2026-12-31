@@ -2181,6 +2181,125 @@
                       </div>
                     </div>
 
+                    <!-- TAB 17: Note - Issued Capital -->
+                    <div
+                      v-show="controller.activeTab.value === 'note_issued_capital'"
+                      class="xbrl-panel"
+                    >
+                      <!-- Text Block -->
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.noteIssuedCapitalLabels.textBlock }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>7 SHARE CAPITAL</span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock('issuedCapital')"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value.issuedCapital
+                                    ? controller.noteIssuedCapitalLabels.done
+                                    : controller.noteIssuedCapitalLabels.edit
+                                }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.editingTextBlocks.value.issuedCapital"
+                              class="text-block-textarea"
+                              rows="6"
+                              :placeholder="controller.noteIssuedCapitalLabels.placeholder"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Matrix Header -->
+                      <div class="panel-heading-row sofp-header section-spacer">
+                        <h2 class="panel-heading">{{ controller.noteIssuedCapitalLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                        </div>
+                      </div>
+
+                      <div class="socie-period-header">
+                        <span class="socie-period-title">
+                          {{ controller.noteIssuedCapitalLabels.period }}:
+                          {{ controller.mappedData.value.dei.dates.currentStart }} to
+                          {{ controller.mappedData.value.dei.dates.currentEnd }},
+                          {{ controller.mappedData.value.dei.natureOfFS }}
+                        </span>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline"
+                          @click="controller.toggleIssuedCapitalColumns()"
+                        >
+                          {{ controller.noteIssuedCapitalLabels.showAllCols }}
+                        </button>
+                      </div>
+
+                      <!-- Issued Capital Matrix Table -->
+                      <div class="table-wrap">
+                        <table class="sofp-table socie-matrix">
+                          <thead>
+                            <tr>
+                              <th class="sofp-label-col">{{ controller.noteIssuedCapitalLabels.components }}</th>
+                              <th
+                                v-for="col in controller.issuedCapitalColumns"
+                                :key="col.id"
+                                class="socie-col-header"
+                              >
+                                {{ col.label }}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="row in controller.issuedCapitalRows"
+                              :key="row.id"
+                              :class="`row-${row.type}`"
+                            >
+                              <template v-if="row.type === 'section' || row.type === 'subsection'">
+                                <td
+                                  :colspan="controller.issuedCapitalColumns.length + 1"
+                                  class="sofp-section-cell"
+                                  :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                >
+                                  {{ row.label }}
+                                </td>
+                              </template>
+                              <template v-else>
+                                <td
+                                  class="sofp-item-label"
+                                  :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                >
+                                  <span>{{ row.label }}</span>
+                                </td>
+                                <td
+                                  v-for="col in controller.issuedCapitalColumns"
+                                  :key="`${row.id}-${col.id}`"
+                                  class="sofp-input-cell"
+                                >
+                                  <input
+                                    :value="
+                                      controller
+                                        .getIssuedCapitalCellValue(row, col.id)
+                                        .toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                                    "
+                                    type="text"
+                                    :readonly="col.id === 'total'"
+                                    class="form-control price"
+                                  />
+                                </td>
+                              </template>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"

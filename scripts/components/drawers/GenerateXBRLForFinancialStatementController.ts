@@ -10,6 +10,8 @@ import type {
   AccountingPolicyRowDef,
   CashFlowRowDef,
   CiRowDef,
+  IssuedCapitalColumnDef,
+  IssuedCapitalRowDef,
   OtherNoteRowDef,
   SocieColumnDef,
   SocieRowDef,
@@ -42,6 +44,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   editingTextBlocks: Ref<Record<string, boolean>> = ref<Record<string, boolean>>({})
 
   showAllSocieColumns: Ref<boolean> = ref<boolean>(false)
+  showAllIssuedCapitalColumns: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -231,6 +234,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleTextBlock(key: string): void {
     this.editingTextBlocks.value[key] = !this.editingTextBlocks.value[key]
+  }
+
+  toggleIssuedCapitalColumns(): void {
+    this.showAllIssuedCapitalColumns.value = !this.showAllIssuedCapitalColumns.value
   }
 
   onDirectorCountChanged(count: number): void {
@@ -2781,6 +2788,285 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           : "Disclosure of effect of changes in foreign exchange rates [text block]",
       },
     ]
+  }
+
+  get noteIssuedCapitalLabels() {
+    const my = this.language.isMalay()
+    return {
+      textBlock: my ? "Pendedahan modal diterbitkan [blok teks]" : "Disclosure of issued capital [text block]",
+      heading: my ? "Modal Diterbitkan" : "Issued Capital",
+      period: my ? "Tempoh" : "Period",
+      components: my ? "Komponen" : "Components",
+      showAllCols: this.showAllIssuedCapitalColumns.value
+        ? my
+          ? "Sembunyikan Lajur Kosong"
+          : "Hide Empty Columns"
+        : my
+          ? "Tunjukkan Semua Lajur"
+          : "Show All Columns",
+      edit: my ? "Sunting" : "Edit",
+      done: my ? "Selesai" : "Done",
+      placeholder: my
+        ? "<p>Masukkan kandungan HTML nota modal diterbitkan...</p>"
+        : "<p>Enter issued capital HTML content...</p>",
+    }
+  }
+
+  get issuedCapitalColumns(): IssuedCapitalColumnDef[] {
+    const my = this.language.isMalay()
+    const cols: IssuedCapitalColumnDef[] = [
+      { id: "ordinary", label: my ? "Saham biasa [ahli]" : "Ordinary shares [member]", defaultVisible: true },
+      { id: "preference", label: my ? "Saham keutamaan [ahli]" : "Preference shares [member]", defaultVisible: false },
+      { id: "total", label: my ? "Jumlah" : "Total", defaultVisible: true },
+    ]
+    return this.showAllIssuedCapitalColumns.value ? cols : cols.filter((c) => c.defaultVisible)
+  }
+
+  get issuedCapitalRows(): IssuedCapitalRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      { id: "ic_sec_root", label: my ? "Modal diterbitkan" : "Issued capital", type: "section" },
+
+      // 1. Shares issued and fully paid
+      {
+        id: "ic_sec_fp",
+        label: my ? "Saham diterbitkan dan dibayar penuh" : "Shares issued and fully paid",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "ic_fp_num_sub",
+        label: my ? "Bilangan saham diterbitkan dan dibayar penuh" : "Number of shares issued and fully paid",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ic_fp_num",
+        label: my ? "Bilangan saham diterbitkan dan dibayar penuh" : "Number of shares issued and fully paid",
+        type: "item",
+        level: 2,
+        source: "issuedShares",
+      },
+      {
+        id: "ic_fp_num_other",
+        label: my
+          ? "Perubahan lain dalam bilangan saham diterbitkan dan dibayar penuh"
+          : "Other changes in number of shares issued and fully paid",
+        type: "item",
+        level: 2,
+      },
+
+      {
+        id: "ic_fp_amt_sub",
+        label: my ? "Amaun saham diterbitkan dan dibayar penuh" : "Amount of shares issued and fully paid",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ic_fp_amt_open",
+        label: my ? "Baki pada awal tempoh (pembukaan)" : "Balance at the beginning of period (opening)",
+        type: "item",
+        level: 2,
+        source: "openingAmount",
+      },
+      {
+        id: "ic_fp_amt_esos",
+        label: my ? "Amaun saham diterbitkan untuk tunai di bawah ESOS" : "Amount of shares issued for cash under ESOS",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_fp_amt_pp",
+        label: my
+          ? "Amaun saham diterbitkan untuk tunai di bawah penempatan persendirian"
+          : "Amount of shares issued for cash under private placement",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_fp_amt_iculs_sur",
+        label: my
+          ? "Amaun saham terhasil daripada penukaran ICULS secara pilihan serahan"
+          : "Amount of shares arising from conversion of ICULS by surrender option",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_fp_amt_iculs_man",
+        label: my
+          ? "Amaun saham terhasil daripada penukaran ICULS secara wajib"
+          : "Amount of shares arising from conversion of ICULS by mandatory conversion",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_fp_amt_issued",
+        label: my
+          ? "Jumlah amaun saham diterbitkan semasa tahun kewangan"
+          : "Total amount of shares issued during financial year",
+        type: "item",
+        level: 2,
+        source: "issuedAmount",
+      },
+      {
+        id: "ic_fp_amt_other",
+        label: my
+          ? "Perubahan lain dalam amaun saham diterbitkan dan dibayar penuh"
+          : "Other changes in amount of shares issued and fully paid",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_fp_amt_close",
+        label: my ? "Baki pada akhir tempoh (penutup)" : "Balance at the end of period (closing)",
+        type: "subtotal",
+        level: 2,
+        source: "closingAmount",
+      },
+
+      // 2. Shares issued but not fully paid
+      {
+        id: "ic_sec_nfp",
+        label: my ? "Saham diterbitkan tetapi belum dibayar penuh" : "Shares issued but not fully paid",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "ic_nfp_num_sub",
+        label: my
+          ? "Bilangan saham diterbitkan tetapi belum dibayar penuh"
+          : "Number of shares issued but not fully paid",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ic_nfp_num",
+        label: my
+          ? "Bilangan saham diterbitkan tetapi belum dibayar penuh"
+          : "Number of shares issued but not fully paid",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_nfp_num_other",
+        label: my
+          ? "Perubahan lain dalam bilangan saham diterbitkan tetapi belum dibayar penuh"
+          : "Other changes in number of shares issued but not fully paid",
+        type: "item",
+        level: 2,
+      },
+
+      {
+        id: "ic_nfp_amt_sub",
+        label: my ? "Amaun saham diterbitkan tetapi belum dibayar penuh" : "Amount of shares issued but not fully paid",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ic_nfp_amt",
+        label: my ? "Amaun saham diterbitkan tetapi belum dibayar penuh" : "Amount of shares issued but not fully paid",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_nfp_amt_other",
+        label: my
+          ? "Perubahan lain dalam amaun saham diterbitkan tetapi belum dibayar penuh"
+          : "Other changes in amount of shares issued but not fully paid",
+        type: "item",
+        level: 2,
+      },
+
+      // 3. Shares outstanding
+      { id: "ic_sec_out", label: my ? "Saham belum tebus" : "Shares outstanding", type: "subsection", level: 1 },
+      {
+        id: "ic_out_num_sub",
+        label: my ? "Bilangan saham belum tebus" : "Number of shares outstanding",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ic_out_num_open",
+        label: my
+          ? "Bilangan saham belum tebus pada awal tempoh (pembukaan)"
+          : "Number of shares outstanding at beginning of period (opening)",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_out_num_issued",
+        label: my
+          ? "Bilangan saham belum tebus diterbitkan semasa tahun kewangan"
+          : "Number of outstanding shares issued during financial year",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_out_num_other",
+        label: my ? "Perubahan lain dalam bilangan saham belum tebus" : "Other changes in number of shares outstanding",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_out_num_close",
+        label: my
+          ? "Bilangan saham belum tebus pada akhir tempoh (penutup)"
+          : "Number of shares outstanding at end of period (closing)",
+        type: "subtotal",
+        level: 2,
+      },
+
+      {
+        id: "ic_out_amt_sub",
+        label: my ? "Amaun saham belum tebus" : "Amount of shares outstanding",
+        type: "subsection",
+        level: 2,
+      },
+      {
+        id: "ic_out_amt_open",
+        label: my
+          ? "Amaun saham belum tebus pada awal tempoh (pembukaan)"
+          : "Amount of shares outstanding at beginning of period (opening)",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_out_amt_issued",
+        label: my
+          ? "Amaun saham belum tebus diterbitkan semasa tempoh"
+          : "Amount of outstanding shares issued during period",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_out_amt_other",
+        label: my ? "Perubahan lain dalam amaun saham belum tebus" : "Other changes in amount of shares outstanding",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ic_out_amt_close",
+        label: my
+          ? "Amaun saham belum tebus pada akhir tempoh (penutup)"
+          : "Amount of shares outstanding at end of period (closing)",
+        type: "subtotal",
+        level: 2,
+      },
+    ]
+  }
+
+  getIssuedCapitalCellValue(row: IssuedCapitalRowDef, colId: string): number {
+    if (!this.mappedData.value || !row.source) return 0
+    if (colId === "preference") return 0
+
+    const cur = this.mappedData.value.current
+    const prev = this.mappedData.value.prior
+
+    if (row.source === "issuedShares") return cur.balanceSheet.issuedCapital
+    if (row.source === "openingAmount") return prev.balanceSheet.issuedCapital
+    if (row.source === "issuedAmount") return cur.sharesIssuedDuringPeriodAmount || 0
+    if (row.source === "closingAmount") return cur.balanceSheet.issuedCapital
+    return 0
   }
 
   get canAddMsicCode(): boolean {
