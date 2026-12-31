@@ -517,6 +517,32 @@
     //   }
     // }
   }
+
+  .socie-period-block {
+    margin-bottom: 24px;
+  }
+
+  .socie-period-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+
+    .socie-period-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--bs-icompany-purple);
+    }
+  }
+
+  .socie-matrix {
+    .socie-col-header {
+      width: 145px;
+      text-align: right;
+      font-size: 13px;
+    }
+  }
 }
 
 //   .xbrl-generator {

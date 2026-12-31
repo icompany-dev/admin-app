@@ -97,3 +97,18 @@ export interface CashFlowRowDef {
   hasDetails?: boolean
   detailTab?: XbrlTabId
 }
+
+export interface SocieColumnDef {
+  id: string
+  label: string
+  field: "issuedCapital" | "retainedEarnings" | "equityAttributableToOwners" | "totalEquity"
+  defaultVisible: boolean
+}
+
+export interface SocieRowDef {
+  id: string
+  label: string
+  type: "section" | "subsection" | "item" | "subtotal" | "total"
+  level?: number
+  source?: "opening" | "profitLoss" | "issue" | "closing"
+}

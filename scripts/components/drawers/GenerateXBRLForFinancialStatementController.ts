@@ -9,6 +9,8 @@ import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
   CashFlowRowDef,
   CiRowDef,
+  SocieColumnDef,
+  SocieRowDef,
   SofpDetailRowDef,
   SofpRowDef,
   SoplDetailRowDef,
@@ -35,6 +37,8 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   isEditingStatementByDirectors: Ref<boolean> = ref<boolean>(false)
   isEditingBusinessReview: Ref<boolean> = ref<boolean>(false)
   isEditingAuditorsReport: Ref<boolean> = ref<boolean>(false)
+
+  showAllSocieColumns: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -218,6 +222,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     this.isEditingAuditorsReport.value = !this.isEditingAuditorsReport.value
   }
 
+  toggleSocieColumns(): void {
+    this.showAllSocieColumns.value = !this.showAllSocieColumns.value
+  }
+
   onDirectorCountChanged(count: number): void {
     if (!this.mappedData.value) return
     const list = this.mappedData.value.directors
@@ -252,6 +260,35 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         el.scrollIntoView({ behavior: "smooth", block: "start" })
       }
     })
+  }
+
+  getSocieCellValue(period: "current" | "prior", row: SocieRowDef, col: SocieColumnDef): number {
+    if (!this.mappedData.value || !row.source) return 0
+    const p = this.mappedData.value[period]
+    const prev = this.mappedData.value.prior
+
+    if (row.source === "opening") {
+      if (period === "prior") return 0
+      if (col.field === "issuedCapital") return prev.balanceSheet.issuedCapital
+      if (col.field === "retainedEarnings") return prev.balanceSheet.retainedEarnings
+      return prev.balanceSheet.equityAttributableToOwners
+    }
+    if (row.source === "profitLoss") {
+      if (col.field === "issuedCapital") return 0
+      return p.incomeStatement.profitLossFromContinuingOperations
+    }
+    if (row.source === "issue") {
+      if (period === "prior") return 0
+      const issued = this.mappedData.value.current.sharesIssuedDuringPeriodAmount
+      if (col.field === "retainedEarnings") return 0
+      return issued
+    }
+    if (row.source === "closing") {
+      if (col.field === "issuedCapital") return p.balanceSheet.issuedCapital
+      if (col.field === "retainedEarnings") return p.balanceSheet.retainedEarnings
+      return p.balanceSheet.equityAttributableToOwners
+    }
+    return 0
   }
 
   // --- State Getters ---
@@ -2229,6 +2266,164 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my ? "Tunai dan kesetaraan tunai pada akhir tempoh" : "Cash and cash equivalents at end of period",
         type: "total",
         level: 1,
+      },
+    ]
+  }
+
+  get socieLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my ? "Penyata perubahan dalam ekuiti" : "Statement of changes in equity",
+      period: my ? "Tempoh" : "Period",
+      showAllCols: this.showAllSocieColumns.value
+        ? my
+          ? "Sembunyikan Lajur Kosong"
+          : "Hide Empty Columns"
+        : my
+          ? "Tunjukkan Semua Lajur"
+          : "Show All Columns",
+    }
+  }
+
+  get socieColumns(): SocieColumnDef[] {
+    const my = this.language.isMalay()
+    return [
+      {
+        id: "issuedCapital",
+        label: my ? "Modal diterbitkan [ahli]" : "Issued capital [member]",
+        field: "issuedCapital",
+        defaultVisible: true,
+      },
+      {
+        id: "retainedEarnings",
+        label: my ? "Perolehan tertahan [ahli]" : "Retained earnings [member]",
+        field: "retainedEarnings",
+        defaultVisible: true,
+      },
+      {
+        id: "ownersParent",
+        label: my
+          ? "Ekuiti boleh diagihkan kepada pemilik induk [ahli]"
+          : "Equity attributable to owners of parent [member]",
+        field: "equityAttributableToOwners",
+        defaultVisible: true,
+      },
+      {
+        id: "totalEquity",
+        label: my ? "Ekuiti [ahli]" : "Equity [member]",
+        field: "totalEquity",
+        defaultVisible: true,
+      },
+    ]
+  }
+
+  get socieRows(): SocieRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      {
+        id: "eq_opening",
+        label: my ? "Ekuiti pada awal tempoh" : "Equity at beginning of period",
+        type: "item",
+        source: "opening",
+      },
+      {
+        id: "eq_policy_impact",
+        label: my ? "Kesan perubahan dalam dasar perakaunan" : "Impact of changes in accounting policies",
+        type: "item",
+      },
+      {
+        id: "eq_opening_restated",
+        label: my ? "Ekuiti pada awal tempoh, dinyatakan semula" : "Equity at beginning of period, restated",
+        type: "subtotal",
+        source: "opening",
+      },
+
+      { id: "eq_sec_changes", label: my ? "Perubahan dalam ekuiti" : "Changes in equity", type: "section" },
+      { id: "eq_sub_ci", label: my ? "Pendapatan komprehensif" : "Comprehensive income", type: "subsection", level: 1 },
+      { id: "eq_pl", label: my ? "Untung (rugi)" : "Profit (loss)", type: "item", level: 2, source: "profitLoss" },
+      {
+        id: "eq_oci",
+        label: my ? "Jumlah pendapatan komprehensif lain" : "Total other comprehensive income",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "eq_ci_total",
+        label: my ? "Jumlah pendapatan komprehensif" : "Total comprehensive income",
+        type: "subtotal",
+        level: 2,
+        source: "profitLoss",
+      },
+
+      {
+        id: "eq_sub_owners",
+        label: my ? "Sumbangan dan agihan kepada pemilik" : "Contributions by and distributions to owners",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "eq_acq_sub",
+        label: my
+          ? "Pengambilalihan (pencairan) kepentingan ekuiti"
+          : "Acquisition (dilution) of equity interest in subsidiaries",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "eq_iculs",
+        label: my
+          ? "Penukaran ICULS"
+          : "Arising from conversion of Irredeemable Convertible Unsecured Loan Stock (ICULS)",
+        type: "item",
+        level: 2,
+      },
+      { id: "eq_dividends", label: my ? "Dividen dibayar" : "Dividends paid", type: "item", level: 2 },
+      { id: "eq_issue", label: my ? "Terbitan saham" : "Issuance of shares", type: "item", level: 2, source: "issue" },
+      {
+        id: "eq_conv_notes",
+        label: my ? "Terbitan nota boleh tukar" : "Issue of convertible notes, net of tax",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "eq_sbp",
+        label: my
+          ? "Transaksi bayaran berasaskan saham"
+          : "Increase (decrease) through share-based payment transactions, equity",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "eq_treasury",
+        label: my ? "Transaksi saham perbendaharaan" : "Treasury shares transactions",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "eq_other_owners",
+        label: my ? "Transaksi lain dengan pemilik" : "Other transactions with owners",
+        type: "item",
+        level: 2,
+      },
+
+      {
+        id: "eq_other_changes",
+        label: my ? "Perubahan lain, ekuiti" : "Increase (decrease) through other changes, equity",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "eq_total_changes",
+        label: my ? "Jumlah peningkatan (penurunan) dalam ekuiti" : "Total increase (decrease) in equity",
+        type: "subtotal",
+        level: 1,
+        source: "profitLoss",
+      },
+      {
+        id: "eq_closing",
+        label: my ? "Ekuiti pada akhir tempoh" : "Equity at end of period",
+        type: "total",
+        source: "closing",
       },
     ]
   }

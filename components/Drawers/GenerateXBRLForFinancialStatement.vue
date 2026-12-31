@@ -1843,6 +1843,107 @@
                       </div>
                     </div>
 
+                    <!-- TAB 13: Statement of Changes in Equity (SOCIE) -->
+                    <div
+                      v-show="controller.activeTab.value === 'socie'"
+                      class="xbrl-panel"
+                    >
+                      <div class="panel-heading-row sofp-header">
+                        <h2 class="panel-heading">{{ controller.socieLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                        </div>
+                      </div>
+
+                      <!-- Render Current Period & Prior Period Matrices -->
+                      <div
+                        v-for="periodKey in ['current', 'prior'] as const"
+                        :key="periodKey"
+                        class="socie-period-block"
+                      >
+                        <div class="socie-period-header">
+                          <span class="socie-period-title">
+                            {{ controller.socieLabels.period }}:
+                            {{
+                              periodKey === "current"
+                                ? `${controller.mappedData.value.dei.dates.currentStart} to ${controller.mappedData.value.dei.dates.currentEnd}`
+                                : `${controller.mappedData.value.dei.dates.priorStart} to ${controller.mappedData.value.dei.dates.priorEnd}`
+                            }},
+                            {{ controller.mappedData.value.dei.natureOfFS }}
+                          </span>
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline"
+                            @click="controller.toggleSocieColumns()"
+                          >
+                            {{ controller.socieLabels.showAllCols }}
+                          </button>
+                        </div>
+
+                        <div class="table-wrap">
+                          <table class="sofp-table socie-matrix">
+                            <thead>
+                              <tr>
+                                <th class="sofp-label-col"></th>
+                                <th
+                                  v-for="col in controller.socieColumns"
+                                  :key="col.id"
+                                  class="socie-col-header"
+                                >
+                                  {{ col.label }}
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr
+                                v-for="row in controller.socieRows"
+                                :key="`${periodKey}-${row.id}`"
+                                :class="`row-${row.type}`"
+                              >
+                                <template v-if="row.type === 'section' || row.type === 'subsection'">
+                                  <td
+                                    :colspan="controller.socieColumns.length + 1"
+                                    class="sofp-section-cell"
+                                    :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                  >
+                                    {{ row.label }}
+                                  </td>
+                                </template>
+                                <template v-else>
+                                  <td
+                                    class="sofp-item-label"
+                                    :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                  >
+                                    <span>{{ row.label }}</span>
+                                  </td>
+                                  <td
+                                    v-for="col in controller.socieColumns"
+                                    :key="`${periodKey}-${row.id}-${col.id}`"
+                                    class="sofp-input-cell"
+                                  >
+                                    <input
+                                      :value="
+                                        controller
+                                          .getSocieCellValue(periodKey, row, col)
+                                          .toLocaleString('en-MY', {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                          })
+                                      "
+                                      type="text"
+                                      readonly
+                                      class="form-control price"
+                                    />
+                                  </td>
+                                </template>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"
