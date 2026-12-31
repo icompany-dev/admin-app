@@ -14,6 +14,8 @@ import { StatusConstants } from "~/scripts/constants/Status"
 import { PropsResolution } from "~/scripts/props/PropsResolution"
 import { TemplateProcessor } from "~/scripts/library/TemplateProcessor"
 import { PdfPaperUtil } from "~/scripts/utils/PdfPaper"
+import { Location } from "~/scripts/models/Location"
+import type { CompanyBranch } from "~/scripts/models/CompanyBranch"
 
 export abstract class OpenBankAccountResolutionController<T> {
   companyId: Ref<string> = ref<string>("")
@@ -405,6 +407,51 @@ export abstract class OpenBankAccountResolutionController<T> {
   }
 
   abstract totalPages(): number
+
+  get companyAddressOptions(): Location[] {
+    let company = this.application.value.company
+    if (!company) {
+      return []
+    }
+
+    const addresses: Location[] = []
+
+    if (company.businessAddressLocation) {
+      const location = new Location(company.businessAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Principal Business Address",
+      })
+
+      addresses.push(location)
+    }
+
+    if (company.registeredAddressLocation) {
+      const location = new Location(company.registeredAddressLocation)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Registered Address",
+      })
+
+      addresses.push(location)
+    }
+
+    company.branches.forEach((branch: CompanyBranch) => {
+      if (!branch.location) {
+        return
+      }
+
+      const location = new Location(branch.location)
+
+      Object.assign(location, {
+        resolutionAddressTypeLabel: "Branch Address",
+      })
+
+      addresses.push(location)
+    })
+
+    return addresses
+  }
 
   get resolutionProps() {
     return new PropsResolution(

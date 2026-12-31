@@ -1,11 +1,15 @@
+import { BankConstants } from "../constants/Banks"
 import type { DocumentsAndForms } from "../library/DocumentsAndForms"
 import { Filter } from "../library/Filter"
 import { Company } from "../models/Company"
 import { Director } from "../models/Director"
+import { PropsResolutionDocument } from "../props/PropsResolutionDocument"
 
 export class PageDeveloperTemplateController {
   companies: Ref<Company[]> = ref<Company[]>([])
   directors: Ref<Director[]> = ref<Director[]>([])
+
+  companyId: string = "003c8f18-5d4c-4025-b49d-9b38be2a4db7" // BAHTERA KELOLA SDN BHD
 
   companyDocuments: Record<string, DocumentsAndForms> = {}
   uploaded201: Record<string, string[]> = {}
@@ -50,5 +54,25 @@ export class PageDeveloperTemplateController {
     return this.companies.value.map((c: Company) => {
       return c.id
     })
+  }
+
+  get resolutionDocumentProps() {
+    let props = new PropsResolutionDocument<any>(
+      this.companyId,
+      null,
+      null,
+      true,
+      "DRAFT",
+      true,
+      false,
+      "",
+      BankConstants.BANK_ISLAM_DETAIL.id,
+      [],
+      "2026"
+    )
+
+    props.companyBankId = "e0297afb-6b79-484c-929d-c4ae346bbc94"
+
+    return props
   }
 }

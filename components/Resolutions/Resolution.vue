@@ -46,10 +46,13 @@
             </div>
             (Incorporated in Malaysia)
             <br />
-            <br v-if="props.companyAddressMultiline" />
-            <div
-              v-if="props.companyAddressMultiline"
-              v-html="props.companyAddressMultiline"
+            <br />
+
+            <AddressSelector
+              :location-id="controller.locationId.value"
+              :location-options="controller.availableLocations.value"
+              :is-document-editable="page <= 1"
+              @location-selected="controller.onSelectAddress($event)"
             />
             <br />
             <div>
@@ -157,6 +160,10 @@
               (Incorporated in Malaysia)
               <br />
               <br />
+              <AddressSelector
+                :location-id="controller.locationId.value"
+                :location-options="controller.availableLocations.value"
+              />
               <div>
                 (also referred to as the “
                 <b>Company</b>
@@ -180,6 +187,7 @@
   import StatementAccompanyingMcr from "./StatementAccompanyingMcr.vue"
   import { ResolutionSignaturesController } from "~/scripts/components/resolutions/ResolutionSignaturesController"
   import type { IPropsResolution } from "~/scripts/props/PropsResolution"
+  import AddressSelector from "../DocumentHeaderAddress/AddressSelector.vue"
 
   const props = defineProps<IPropsResolution>()
 
@@ -193,7 +201,9 @@
     props.maxSignatureOnFirstPage,
     props.maxSignatureOnOtherPage,
     props.signatureStartOnPage,
-    props.resolutionDate
+    props.locationId ?? "",
+    props.resolutionDate,
+    props.locationOptions
   )
 
   watch(
@@ -222,6 +232,21 @@
     () => props.signatureStartOnPage,
     (newVal) => {
       controller.signatureStartPage.value = newVal
+    }
+  )
+
+  watch(
+    () => props.locationOptions,
+    (newVal) => {
+      controller.setAvailableLocations(newVal ?? [])
+    },
+    { deep: true }
+  )
+
+  watch(
+    () => props.locationId,
+    (newVal) => {
+      controller.locationId.value = newVal ?? ""
     }
   )
 

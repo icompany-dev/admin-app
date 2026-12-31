@@ -394,6 +394,10 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
             url: this.getBankFormUrl(StatutoryFormKeywords.S15),
           }),
           new ItemToPrepare({
+            name: "Section 17 - Certificate of Incorporation",
+            url: this.getBankFormUrl(StatutoryFormKeywords.COI),
+          }),
+          new ItemToPrepare({
             name: "Section 51 - Register of Members",
             url: this.getBankDocumentUrl(StatutoryFormKeywords.S51),
           }),

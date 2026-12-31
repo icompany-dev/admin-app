@@ -1,4 +1,5 @@
 import type { SignatureItem } from "../types/SignatureItem"
+import { Location } from "../models/Location"
 
 export interface IPropsResolution {
   companyName: string
@@ -24,6 +25,9 @@ export interface IPropsResolution {
   signatureTintLabel: string
   additionalCssClass: string
   companyAddressMultiline: string
+
+  locationId: string | null
+  locationOptions: Location[]
 }
 
 export class PropsResolution implements IPropsResolution {
@@ -50,6 +54,9 @@ export class PropsResolution implements IPropsResolution {
   signatureTintLabel: string
   additionalCssClass: string = ""
   companyAddressMultiline: string = ""
+
+  locationId: string | null = null
+  locationOptions: Location[] = []
 
   constructor(
     companyName: string,

@@ -58,7 +58,7 @@
         </div>
 
         <div
-          v-else
+          v-else-if="controller.calendarMode.value === 'financial_period'"
           class="calendar-filter-bar"
         >
           <button
@@ -71,6 +71,30 @@
               { 'is-active': controller.selectedFinancialPeriodFilter.value === option.key },
             ]"
             @click="controller.onFinancialPeriodFilterChanged(option.key)"
+          >
+            <span
+              v-if="option.key !== 'all'"
+              class="status-dot"
+            />
+            <span class="filter-label">{{ option.label }}</span>
+            <span class="filter-count">{{ option.count }}</span>
+          </button>
+        </div>
+
+        <div
+          v-else
+          class="calendar-filter-bar"
+        >
+          <button
+            v-for="option in controller.boFilterOptions"
+            :key="option.key"
+            type="button"
+            class="filter-pill"
+            :class="[
+              `filter-pill--bo-${option.key}`,
+              { 'is-active': controller.selectedBOFilter.value === option.key },
+            ]"
+            @click="controller.onBOFilterChanged(option.key)"
           >
             <span
               v-if="option.key !== 'all'"
@@ -459,42 +483,71 @@
                 <dd>{{ controller.activeFinancialPeriodDetail.value.eot.reasons }}</dd>
               </div>
             </template>
-            <!-- <template v-if="controller.activeFinancialPeriodDetail.value.isFirst">
-              <div
-                v-if="controller.activeFinancialPeriodDetail.value.fyeClassificationLabel"
-                class="detail-row"
+          </dl>
+        </div>
+
+        <!-- Beneficial Ownership (BO) Detail Popover -->
+        <div
+          v-if="controller.activeBODetail.value"
+          class="ar-detail-popover bo-detail-popover"
+          :style="{
+            top: `${controller.activeBODetail.value.position.top}px`,
+            left: `${controller.activeBODetail.value.position.left}px`,
+          }"
+          @mouseenter="controller.onPopoverMouseEnter()"
+          @mouseleave="controller.onPopoverMouseLeave()"
+        >
+          <div class="popover-header">
+            <h4 class="company-name">
+              {{ controller.activeBODetail.value.companyName }} SDN BHD &nbsp;
+              <NuxtLink
+                :to="`/sdnbhds/${controller.activeBODetail.value.id}`"
+                target="_blank"
               >
-                <dt>{{ controller.financialPeriodDetailLabels.fyeBasis }}</dt>
-                <dd>
-                  <span
-                    class="status-badge"
-                    :class="`status-badge--${controller.activeFinancialPeriodDetail.value.fyeClassification}`"
-                  >
-                    {{ controller.activeFinancialPeriodDetail.value.fyeClassificationLabel }}
-                  </span>
-                </dd>
-              </div>
+                <i class="fa-regular fa-arrow-up-right-from-square"></i>
+              </NuxtLink>
+            </h4>
+            <button
+              v-if="controller.isPinned.value"
+              type="button"
+              class="close-btn"
+              aria-label="Close details"
+              @click="controller.closeDetail()"
+            >
+              &times;
+            </button>
+          </div>
 
-              <div class="detail-row">
-                <dt>{{ controller.financialPeriodDetailLabels.directorFyeDate }}</dt>
-                <dd>
-                  {{
-                    controller.activeFinancialPeriodDetail.value.directorFyeDate ??
-                    controller.financialPeriodDetailLabels.notSet
-                  }}
-                </dd>
-              </div>
+          <dl class="detail-list">
+            <div class="detail-row">
+              <dt>{{ controller.boDetailLabels.incorporatedAt }}</dt>
+              <dd>{{ controller.activeBODetail.value.incorporatedAt }}</dd>
+            </div>
 
-              <div class="detail-row">
-                <dt>{{ controller.financialPeriodDetailLabels.statutoryFyeDate }}</dt>
-                <dd>
-                  {{
-                    controller.activeFinancialPeriodDetail.value.statutoryFyeDate ??
-                    controller.financialPeriodDetailLabels.notSet
-                  }}
-                </dd>
-              </div>
-            </template> -->
+            <div class="detail-row">
+              <dt>{{ controller.boDetailLabels.lastDateToSubmit }}</dt>
+              <dd class="deadline-text">{{ controller.activeBODetail.value.lastDateToSubmit }}</dd>
+            </div>
+
+            <div class="detail-row">
+              <dt>{{ controller.boDetailLabels.status }}</dt>
+              <dd>
+                <span
+                  class="status-badge"
+                  :class="`status-badge--bo-${controller.activeBODetail.value.status}`"
+                >
+                  {{ controller.activeBODetail.value.statusLabel }}
+                </span>
+              </dd>
+            </div>
+
+            <div
+              v-if="controller.activeBODetail.value.completedAt"
+              class="detail-row"
+            >
+              <dt>{{ controller.boDetailLabels.completedAt }}</dt>
+              <dd>{{ controller.activeBODetail.value.completedAt }}</dd>
+            </div>
           </dl>
         </div>
 
