@@ -10,6 +10,7 @@ import type {
   AccountingPolicyRowDef,
   CashFlowRowDef,
   CiRowDef,
+  OtherNoteRowDef,
   SocieColumnDef,
   SocieRowDef,
   SofpDetailRowDef,
@@ -2636,6 +2637,148 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           ? "Penerangan dasar perakaunan bagi cukai pendapatan [blok teks]"
           : "Description of accounting policy for income tax [text block]",
         preview: "(i) Income tax",
+      },
+    ]
+  }
+
+  get noteOtherLabels() {
+    const my = this.language.isMalay()
+    return {
+      edit: my ? "Sunting" : "Edit",
+      done: my ? "Selesai" : "Done",
+      placeholder: my ? "<p>Masukkan kandungan HTML nota...</p>" : "<p>Enter note HTML content...</p>",
+    }
+  }
+
+  get otherNotesRows(): OtherNoteRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      {
+        id: "noteAcquisitionDisposal",
+        label: my
+          ? "Pendedahan pemerolehan dan pelupusan anak syarikat [blok teks]"
+          : "Disclosure of acquisition and disposal of subsidiary [text block]",
+      },
+      {
+        id: "noteAuditorsRemuneration",
+        label: my ? "Pendedahan ganjaran juruaudit [blok teks]" : "Disclosure of auditors' remuneration [text block]",
+      },
+      {
+        id: "noteAuthorisation",
+        label: my
+          ? "Pendedahan kebenaran penyata kewangan [blok teks]"
+          : "Disclosure of authorisation of financial statements [text block]",
+        preview: "15 AUTHORISATION OF FINANCIAL...",
+      },
+      {
+        id: "noteBasisOfPreparation",
+        label: my
+          ? "Pendedahan asas penyediaan penyata kewangan [blok teks]"
+          : "Disclosure of basis of preparation of financial statements [text block]",
+        preview: "2 BASIS OF PREPARATION OF THE...",
+      },
+      {
+        id: "noteBiologicalAssets",
+        label: my ? "Pendedahan aset biologi [blok teks]" : "Disclosure of biological assets [text block]",
+      },
+      {
+        id: "noteBorrowings",
+        label: my ? "Pendedahan pinjaman [blok teks]" : "Disclosure of borrowings [text block]",
+        preview: "8 HIRE PURCHASE CREDITORS",
+      },
+      {
+        id: "noteCapitalAndReserves",
+        label: my ? "Pendedahan modal dan rizab [blok teks]" : "Disclosure of capital and reserves [text block]",
+      },
+      {
+        id: "noteCashAndEquivalents",
+        label: my
+          ? "Pendedahan tunai dan kesetaraan tunai [blok teks]"
+          : "Disclosure of cash and cash equivalents [text block]",
+      },
+      {
+        id: "noteChangesInPolicies",
+        label: my
+          ? "Pendedahan perubahan dasar perakaunan, anggaran & kesilapan [blok teks]"
+          : "Disclosure of changes in accounting policies, accounting estimates and errors [text block]",
+      },
+      {
+        id: "noteClaimsAndBenefits",
+        label: my
+          ? "Pendedahan tuntutan dan manfaat dibayar [blok teks]"
+          : "Disclosure of claims and benefits paid [text block]",
+      },
+      { id: "noteCollateral", label: my ? "Pendedahan cagaran [blok teks]" : "Disclosure of collateral [text block]" },
+      {
+        id: "noteCommitments",
+        label: my ? "Pendedahan komitmen [blok teks]" : "Disclosure of commitments [text block]",
+      },
+      {
+        id: "noteContingentAssetsLiab",
+        label: my
+          ? "Pendedahan aset luar jangka dan liabiliti luar jangka [blok teks]"
+          : "Disclosure of contingent assets and contingent liabilities [text block]",
+      },
+      {
+        id: "noteConvertibleNotes",
+        label: my ? "Pendedahan nota boleh tukar [blok teks]" : "Disclosure of convertible notes [text block]",
+      },
+      {
+        id: "noteCostOfSales",
+        label: my ? "Pendedahan kos jualan [blok teks]" : "Disclosure of cost of sales [text block]",
+      },
+      {
+        id: "noteCreditRisk",
+        label: my ? "Pendedahan risiko kredit [blok teks]" : "Disclosure of credit risk [text block]",
+      },
+      {
+        id: "noteCurrentTax",
+        label: my
+          ? "Pendedahan aset cukai semasa atau liabiliti cukai semasa [blok teks]"
+          : "Disclosure of current tax assets or current tax liabilities [text block]",
+      },
+      {
+        id: "noteDeferredIncome",
+        label: my ? "Pendedahan pendapatan tertunda [blok teks]" : "Disclosure of deferred income [text block]",
+      },
+      {
+        id: "noteDeferredTax",
+        label: my
+          ? "Pendedahan aset/(liabiliti) cukai tertunda [blok teks]"
+          : "Disclosure of deferred tax assets/(liabilities) [text block]",
+      },
+      {
+        id: "noteDepositsFromBanks",
+        label: my ? "Pendedahan deposit daripada bank [blok teks]" : "Disclosure of deposits from banks [text block]",
+      },
+      {
+        id: "noteDepreciationAmort",
+        label: my
+          ? "Pendedahan belanja susut nilai dan pelunasan [blok teks]"
+          : "Disclosure of depreciation and amortisation expense [text block]",
+      },
+      {
+        id: "noteDerivatives",
+        label: my
+          ? "Pendedahan instrumen kewangan derivatif [blok teks]"
+          : "Disclosure of derivative financial instruments [text block]",
+      },
+      {
+        id: "noteDiscontinuedOps",
+        label: my ? "Pendedahan operasi dihentikan [blok teks]" : "Disclosure of discontinued operations [text block]",
+      },
+      { id: "noteDividends", label: my ? "Pendedahan dividen [blok teks]" : "Disclosure of dividends [text block]" },
+      {
+        id: "noteEps",
+        label: my
+          ? "Pendedahan pendapatan/(kerugian) sesaham [blok teks]"
+          : "Disclosure of earnings/loss per share [text block]",
+      },
+      {
+        id: "noteForeignExchange",
+        label: my
+          ? "Pendedahan kesan perubahan kadar pertukaran asing [blok teks]"
+          : "Disclosure of effect of changes in foreign exchange rates [text block]",
       },
     ]
   }

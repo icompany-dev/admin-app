@@ -2142,6 +2142,45 @@
                       </div>
                     </div>
 
+                    <!-- TAB 16: Note - Other -->
+                    <div
+                      v-show="controller.activeTab.value === 'note_other'"
+                      class="xbrl-panel"
+                    >
+                      <div class="form-rows">
+                        <div
+                          v-for="row in controller.otherNotesRows"
+                          :key="row.id"
+                          class="form-row"
+                        >
+                          <label>{{ row.label }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>{{ row.preview || "" }}</span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock(row.id)"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value[row.id]
+                                    ? controller.noteOtherLabels.done
+                                    : controller.noteOtherLabels.edit
+                                }}
+                              </button>
+                            </div>
+
+                            <textarea
+                              v-if="controller.editingTextBlocks.value[row.id]"
+                              class="text-block-textarea"
+                              rows="5"
+                              :placeholder="controller.noteOtherLabels.placeholder"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"

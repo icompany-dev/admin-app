@@ -119,3 +119,9 @@ export interface AccountingPolicyRowDef {
   preview?: string
   isPrimary?: boolean
 }
+
+export interface OtherNoteRowDef {
+  id: string
+  label: string
+  preview?: string
+}
