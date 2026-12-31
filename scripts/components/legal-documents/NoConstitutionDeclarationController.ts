@@ -18,6 +18,10 @@ export class NoConstitutionDeclarationController extends SdnBhdLegalDocumentCont
   templateId: string = "a75e1690-8790-45ce-86e2-dd5da65b48be"
   documentTemplate = ref<DocumentTemplate>(new DocumentTemplate())
 
+  providedDocumentDate: Ref<string> = ref<string>("")
+  recipientName: Ref<string> = ref<string>("")
+  recipientAddress: Ref<string> = ref<string>("")
+
   originalTitle: Ref<string> = ref<string>("")
   isEditDetails: Ref<boolean> = ref<boolean>(false)
 
@@ -66,6 +70,48 @@ export class NoConstitutionDeclarationController extends SdnBhdLegalDocumentCont
 
   setDeclarationRef(declarationRef: any): void {
     this.declarationRef = declarationRef
+  }
+
+  setDocumentDate(documentDate: string): void {
+    this.providedDocumentDate.value = documentDate
+    this.application.value.createdAt = documentDate
+  }
+
+  setRecipient(recipientName: string, branchName: string, recipientAddress: string): void {
+    this.recipientName.value = recipientName.trim().toUpperCase()
+
+    const parts = (recipientAddress ?? "")
+      .replace(/<br\s*\/?>|\r?\n/gi, ", ")
+      .split(/,\s*/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+
+    const maxLength = Math.max(35, Math.ceil(parts.join(", ").length / 4))
+    const lines: string[] = []
+    let line = ""
+
+    for (const part of parts) {
+      let next = part
+
+      if (line) {
+        next = `${line}, ${part}`
+      }
+
+      if (line && next.length > maxLength && lines.length < 3) {
+        lines.push(line)
+        line = part
+      } else {
+        line = next
+      }
+    }
+
+    if (line) {
+      lines.push(line)
+    }
+
+    const address = lines.join("\n")
+
+    this.recipientAddress.value = [branchName, address].filter(Boolean).join("\n")
   }
 
   async fetchApplication(): Promise<void> {
@@ -131,6 +177,10 @@ export class NoConstitutionDeclarationController extends SdnBhdLegalDocumentCont
   }
 
   isDocumentEditable(): boolean {
+    if (!StringUtil.isNullOrEmpty(this.providedDocumentDate.value)) {
+      return false
+    }
+
     return this.application.value.status !== StatusConstants.PAID
   }
 
@@ -168,7 +218,7 @@ export class NoConstitutionDeclarationController extends SdnBhdLegalDocumentCont
         )
       } else {
         this.documentTemplate.value.title = this.originalTitle.value
-        let addressTo = `To Whom It May Concern,`
+        let addressTo = `Dear Sir/Madam,`
 
         this.documentTemplate.value.title = this.documentTemplate.value.title.replace(
           "<p>$textarea.&lt;name=toAddress&gt;$</p>",
@@ -184,11 +234,11 @@ export class NoConstitutionDeclarationController extends SdnBhdLegalDocumentCont
       if (this.isDocumentEditable()) {
         this.documentTemplate.value.title = this.originalTitle.value
         if (StringUtil.isNullOrEmpty(this.application.value.toWhom)) {
-          this.application.value.toWhom = "To Whom It May Concern"
+          this.application.value.toWhom = "Dear Sir/Madam,"
         }
       } else {
         this.documentTemplate.value.title = this.originalTitle.value
-        let addressTo = `To Whom It May Concern,`
+        let addressTo = `Dear Sir/Madam,`
 
         this.documentTemplate.value.title = this.documentTemplate.value.title.replace(
           "<p>$textarea.&lt;name=toAddress&gt;$</p>",

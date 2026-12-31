@@ -279,6 +279,37 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     //
   }
 
+  async onGenerateNoConstitutionDeclaration(): Promise<void> {
+    if (!this.application.value) {
+      return
+    }
+    const filename = "Letter - No Constitution Declaration.pdf"
+    let details = new GenerateDocumentDetails(filename, this.application.value.documentDate, 1)
+
+    this.emitEvents("generateNoConstitution", details)
+  }
+
+  async onDownloadGeneratedDcr(): Promise<void> {
+    if (!this.hasGeneratedDcr || !this.generatedDcr || this.isDownloadingDcr.value) {
+      return
+    }
+
+    this.isDownloadingDcr.value = true
+    try {
+      await DocumentUtil.download(this.dcrFileUrl, this.dcrFileName)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingDcr.value = false
+    }
+  }
+
   async onShippedClicked(): Promise<void> {
     if (this.shipApplicationRef) {
       this.shipApplicationRef.show()
@@ -347,27 +378,6 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
 
   get applicationDetailsSublabel(): string {
     return this.language.isMalay() ? "Bank, Cawangan & Penandatangan" : "Bank, Branch & Authorised Signatories"
-  }
-
-  async onDownloadGeneratedDcr(): Promise<void> {
-    if (!this.hasGeneratedDcr || !this.generatedDcr || this.isDownloadingDcr.value) {
-      return
-    }
-
-    this.isDownloadingDcr.value = true
-    try {
-      await DocumentUtil.download(this.dcrFileUrl, this.dcrFileName)
-    } catch (e) {
-      if (e instanceof Error) {
-        e.handle()
-      } else {
-        let error = new Error()
-        error.setForDocumentDownload()
-        error.handle()
-      }
-    } finally {
-      this.isDownloadingDcr.value = false
-    }
   }
 
   get bankLabel(): string {
@@ -484,6 +494,10 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
         })
 
         items.push(...statutoryDocuments)
+      } else if (StringUtil.contains(poim.serviceName, "Declaration of No Constitution")) {
+        items.push(
+          new ItemToPrepare({ name: StringUtil.capitalize(poim.serviceName), actionId: "no-constitution-declaration" })
+        )
       } else {
         items.push(new ItemToPrepare({ name: StringUtil.capitalize(poim.serviceName) }))
       }

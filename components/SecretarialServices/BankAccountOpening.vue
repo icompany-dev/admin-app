@@ -11,6 +11,7 @@
         @documentSelected="controller.onDocumentTargetSelected($event)"
         @download="controller.onDownloadClicked()"
         @generate="controller.onGenerateClicked($event)"
+        @generate-no-constitution="controller.onGenerateNoConstitutionClicked($event)"
       />
     </div>
     <div class="document-container">
@@ -27,6 +28,15 @@
         :filename="controller.generatedDocumentName"
       />
     </div>
+
+    <div class="no-constitution-document-container">
+      <NoConstitutionDeclaration
+        v-if="controller.companyId.value"
+        ref="noConstitutionDeclarationRef"
+        :company-id="controller.companyId.value"
+        :is-in-preview-mode="false"
+      />
+    </div>
   </div>
 </template>
 
@@ -37,12 +47,14 @@
   import { BankAccountOpeningController } from "~/scripts/components/secretarial-services/BankAccountOpeningController"
   import type { IPropsSecretarialService } from "~/scripts/props/PropsSecretarialService"
   import { DocumentTargets } from "~/scripts/constants/DocumentTargets"
+  import NoConstitutionDeclaration from "../LegalDocuments/NoConstitutionDeclaration.vue"
 
   const props = defineProps<IPropsSecretarialService>()
 
   const emit = defineEmits(["company", "paymentOrderId"])
 
   const documentRef = ref(null)
+  const noConstitutionDeclarationRef = ref(null)
 
   const controller = new BankAccountOpeningController(props, emit)
 
@@ -64,6 +76,14 @@
     documentRef,
     (newVal) => {
       controller.setDocumentRef(newVal)
+    },
+    { immediate: true }
+  )
+
+  watch(
+    noConstitutionDeclarationRef,
+    (newVal) => {
+      controller.setNoConstitutionDeclarationRef(newVal)
     },
     { immediate: true }
   )

@@ -183,6 +183,16 @@
                       class="action-icon fa-solid fa-link"
                     />
                   </a>
+
+                  <span
+                    v-if="item.actionId === 'no-constitution-declaration'"
+                    @click="controller.onGenerateNoConstitutionDeclaration()"
+                  >
+                    <i
+                      v-if="!item.isLoading"
+                      class="action-icon fa-solid fa-download"
+                    />
+                  </span>
                 </li>
               </ol>
 
@@ -337,7 +347,7 @@
   const serviceApplicationRef = ref(null)
   const addBankAccountRef = ref(null)
 
-  const emit = defineEmits(EmitMessages.APPLICATION_SERVICES)
+  const emit = defineEmits([...EmitMessages.APPLICATION_SERVICES, "generateNoConstitution"])
 
   const controller = new BankAccountOpeningApplicationController(props, emit)
 
