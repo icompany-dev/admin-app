@@ -126,7 +126,7 @@
         @updated="emit('updated')"
       />
 
-      <template v-if="props.isShowAllDocuments">
+      <template v-if="controller.showAllResolutions(props.isShowAllResolutions, props.isShowAllDocuments)">
         <DcrBankAccountOpeningCimbOmnibus
           v-if="controller.isShowCimbApplication"
           ref="omnibusRef"
@@ -139,6 +139,8 @@
           v-bind="props.resolutionDocument"
           @updated="emit('updated')"
         />
+      </template>
+      <template v-if="props.isShowAllDocuments">
         <NoConstitutionDeclaration
           ref="noConstiDeclarationRef"
           :company-id="controller.companyId.value"
@@ -194,27 +196,14 @@
 <script lang="ts" setup>
   import NoConstitutionDeclaration from "~/components/LegalDocuments/NoConstitutionDeclaration.vue"
   import DcrBankAccountOpeningCimbBank from "~/components/Resolutions/DcrBankAccountOpeningCimbBank.vue"
-  import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
-  import { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
   import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
   import DcrBankAccountOpeningCimbApplication from "~/components/Resolutions/DcrBankAccountOpeningCimbApplication.vue"
   import DcrBankAccountOpeningCimbOmnibus from "~/components/Resolutions/DcrBankAccountOpeningCimbOmnibus.vue"
   import { CimbBankDocumentsController } from "~/scripts/components/banks/documents/CimbBankDocumentsController"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps({
-    companyId: {
-      type: String,
-      required: true,
-    },
-    resolutionDocument: {
-      type: PropsResolutionDocument<CompanyBankAccountOpening>,
-      required: true,
-    },
-    isShowAllDocuments: {
-      type: Boolean,
-      default: false,
-    },
-  })
+  const props = defineProps<IPropsBankDocument>()
+
   const emit = defineEmits(["updated"])
 
   const applicationRef = ref(null)

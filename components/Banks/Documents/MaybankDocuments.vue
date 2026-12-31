@@ -15,7 +15,7 @@
         :is-show-company-address="props.resolutionDocument.isShowCompanyAddress"
         @updated="emit('updated')"
       />
-      <template v-if="props.isShowAllDocuments">
+      <template v-if="controller.showAllResolutions(props.isShowAllResolutions, props.isShowAllDocuments)">
         <DcrOnlineBankingBankAccountOpeningMaybank
           ref="onlineBankingRef"
           v-bind="props.resolutionDocument"
@@ -37,6 +37,8 @@
           :is-in-preview-mode="props.resolutionDocument.isInPreviewMode"
           :is-show-company-address="props.resolutionDocument.isShowCompanyAddress"
         />
+      </template>
+      <template v-if="props.isShowAllDocuments">
         <NoConstitutionDeclaration
           ref="noConstiDeclarationRef"
           :company-id="controller.companyId.value"
@@ -97,23 +99,9 @@
   import DeclarationBankAccountOpeningMaybank from "@/components/LegalDocuments/DeclarationBankAccountOpeningMaybank.vue"
   import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
   import { MaybankDocumentsController } from "~/scripts/components/banks/documents/MaybankDocumentsController"
-  import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
-  import { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps({
-    companyId: {
-      type: String,
-      required: true,
-    },
-    resolutionDocument: {
-      type: PropsResolutionDocument<CompanyBankAccountOpening>,
-      required: true,
-    },
-    isShowAllDocuments: {
-      type: Boolean,
-      default: false,
-    },
-  })
+  const props = defineProps<IPropsBankDocument>()
 
   const emit = defineEmits(["updated"])
 

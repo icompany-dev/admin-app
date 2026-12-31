@@ -58,23 +58,10 @@
   import DcrBankAccountOpeningHongLeongBank from "~/components/Resolutions/DcrBankAccountOpeningHongLeongBank.vue"
   import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
   import { HongLeongBankDocumentsController } from "~/scripts/components/banks/documents/HongLeongBankDocumentsController"
-  import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
-  import { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps({
-    companyId: {
-      type: String,
-      required: true,
-    },
-    resolutionDocument: {
-      type: PropsResolutionDocument<CompanyBankAccountOpening>,
-      required: true,
-    },
-    isShowAllDocuments: {
-      type: Boolean,
-      default: false,
-    },
-  })
+  const props = defineProps<IPropsBankDocument>()
+
   const emit = defineEmits(["updated"])
 
   const dcrRef = ref(null)

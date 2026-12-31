@@ -18,12 +18,17 @@ import { PropsManagementAccountDocument } from "~/scripts/props/PropsManagementA
 import { PropsUploadDocument } from "~/scripts/props/PropsUploadDocument"
 import { CompanyAuditExtensionOfTime } from "~/scripts/models/CompanyAuditExtensionOfTime"
 import { StatusConstants } from "~/scripts/constants/Status"
+import { PropsGenerateXBRLForFS } from "~/scripts/props/PropsGenerateXBRLForFS"
+import { MsicCode } from "~/scripts/models/MsicCode"
+import { Director } from "~/scripts/models/Director"
 
 export class SubmissionController {
   companyFinancialPeriod: Ref<CompanyFinancialPeriod> = ref<CompanyFinancialPeriod>(new CompanyFinancialPeriod())
   companyFinancialStatement = ref<CompanyFinancialStatement>(new CompanyFinancialStatement())
   companyFinancialStatementSetup = ref<CompanyFinancialStatementSetup | null>(null)
   mydataDocument: Ref<MyDataDocument | null> = ref<MyDataDocument | null>(null)
+  msicCodes: Ref<MsicCode[]> = ref<MsicCode[]>([])
+  directors: Ref<Director[]> = ref<Director[]>([])
 
   isShowingDetails: Ref<boolean> = ref<boolean>(false)
   isGeneratingUFS: Ref<boolean> = ref<boolean>(false)
@@ -62,6 +67,7 @@ export class SubmissionController {
   fileInputRef: any | null = null
   xbrlFileInputRef: any | null = null
   uploadDocumentRef: any | null = null
+  generateXbrlForFsRef: any | null = null
 
   emitEvents: any | null = null
 
@@ -86,6 +92,8 @@ export class SubmissionController {
       ? new CompanyFinancialStatementSetup(props.companyFinancialStatementSetup)
       : null
     this.mydataDocument.value = props.mydataDocument
+    this.msicCodes.value = props.msicCodes
+    this.directors.value = props.directors
 
     if (originalId !== this.companyFinancialPeriod.value.id) {
       this.fetchOngoingEOT()
@@ -110,6 +118,10 @@ export class SubmissionController {
 
   setUploadDocumentRef(uploadDocumentRef: any): void {
     this.uploadDocumentRef = uploadDocumentRef
+  }
+
+  setGenerateXbrlForFsRef(generateXbrlForFsRef: any): void {
+    this.generateXbrlForFsRef = generateXbrlForFsRef
   }
 
   hideDetails(): void {
@@ -753,6 +765,14 @@ export class SubmissionController {
     this.hideAllOptions()
   }
 
+  onGenerateXBRLClicked(): void {
+    if (!this.generateXbrlForFsRef) {
+      return
+    }
+
+    this.generateXbrlForFsRef.show()
+  }
+
   hideAllOptions(): void {
     this.isShowEmailOptions.value = false
     this.isShowStatusOptions.value = false
@@ -775,6 +795,15 @@ export class SubmissionController {
     }
 
     this.hideAllOptions()
+  }
+
+  async onFsXBRLDataMapped(mappedData: any): Promise<void> {
+    this.companyFinancialPeriod.value.xbrlAiResponse = mappedData
+    if (StringUtil.isNullOrEmpty(this.companyFinancialPeriod.value.id)) {
+      await this.companyFinancialPeriod.value.create(useCompanyFinancialPeriodStore())
+    } else {
+      await this.companyFinancialPeriod.value.update(useCompanyFinancialPeriodStore())
+    }
   }
 
   get startDate(): string {
@@ -1153,5 +1182,15 @@ export class SubmissionController {
 
   get xbrlPackageUrl(): string {
     return this.xbrlPackage.url
+  }
+
+  get generateXbrlForFsProps(): PropsGenerateXBRLForFS {
+    return new PropsGenerateXBRLForFS(
+      this.companyFinancialPeriod.value.financialStatement?.url ?? "",
+      this.companyFinancialPeriod.value.financialStatement?.name ?? "",
+      this.companyFinancialPeriod.value.xbrlAiResponse,
+      this.msicCodes.value,
+      this.directors.value
+    )
   }
 }

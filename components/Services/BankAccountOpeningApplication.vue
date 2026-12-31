@@ -183,6 +183,16 @@
                       class="action-icon fa-solid fa-link"
                     />
                   </a>
+
+                  <span
+                    v-if="item.actionId === 'no-constitution-declaration'"
+                    @click="controller.onGenerateNoConstitutionDeclaration()"
+                  >
+                    <i
+                      v-if="!item.isLoading"
+                      class="action-icon fa-solid fa-download"
+                    />
+                  </span>
                 </li>
               </ol>
 
@@ -244,10 +254,26 @@
           <template #nodeOptions>
             <button
               class="btn btn-pill btn-primary"
-              @click="controller.onDownloadClicked()"
+              :class="{ 'is-loading': controller.isGeneratingReso.value }"
+              :disabled="controller.isGeneratingReso.value"
+              @click="controller.onGenerateClicked()"
             >
               {{ controller.downloadLabel }}
             </button>
+
+            <template v-if="controller.hasGeneratedDcr">
+              <br />
+              <span
+                class="action-link"
+                @click="controller.onDownloadGeneratedDcr()"
+              >
+                <i
+                  class="fa-regular"
+                  :class="controller.isDownloadingDcr.value ? 'fa-spin fa-spinner' : 'fa-cloud-arrow-up'"
+                ></i>
+                &nbsp;{{ controller.dcrFileName }}
+              </span>
+            </template>
           </template>
           <template #nodeActions>
             <button
@@ -321,7 +347,7 @@
   const serviceApplicationRef = ref(null)
   const addBankAccountRef = ref(null)
 
-  const emit = defineEmits(EmitMessages.APPLICATION_SERVICES)
+  const emit = defineEmits([...EmitMessages.APPLICATION_SERVICES, "generateNoConstitution"])
 
   const controller = new BankAccountOpeningApplicationController(props, emit)
 
@@ -362,6 +388,13 @@
       controller.setAddBankAccountRef(newVal)
     },
     { immediate: true }
+  )
+
+  watch(
+    () => props.isGenerating,
+    (newVal) => {
+      controller.setIsGeneratingReso(newVal)
+    }
   )
 
   defineExpose({

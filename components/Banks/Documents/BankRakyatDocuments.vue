@@ -52,23 +52,9 @@
   import NoConstitutionDeclaration from "~/components/LegalDocuments/NoConstitutionDeclaration.vue"
   import DcrBankAccountOpeningBankRakyat from "@/components/Resolutions/DcrBankAccountOpeningBankRakyat.vue"
   import { BankRakyatDocumentsController } from "~/scripts/components/banks/documents/BankRakyatDocumentsController"
-  import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
-  import { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps({
-    companyId: {
-      type: String,
-      required: true,
-    },
-    resolutionDocument: {
-      type: PropsResolutionDocument<CompanyBankAccountOpening>,
-      required: true,
-    },
-    isShowAllDocuments: {
-      type: Boolean,
-      default: false,
-    },
-  })
+  const props = defineProps<IPropsBankDocument>()
 
   const emit = defineEmits(["updated"])
 
@@ -104,6 +90,7 @@
     getSignatoryType: controller.getSignatoryType.bind(controller),
     getAuthorisedPersonsForOnlineBanking: controller.getAuthorisedPersonsForOnlineBanking.bind(controller),
     getOtherDetails: controller.getOtherDetails.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller),
   })
 </script>
 

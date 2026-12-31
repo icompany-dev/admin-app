@@ -30,6 +30,10 @@
     align-items: stretch;
     gap: 20px;
 
+    &.big {
+      width: 75%;
+    }
+
     .drawer-title {
       background-color: var(--bs-icompany-purple);
       color: var(--bs-white);
