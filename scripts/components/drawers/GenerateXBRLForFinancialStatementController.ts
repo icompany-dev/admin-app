@@ -26,6 +26,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   activeTab: Ref<XbrlTabId> = ref<XbrlTabId>("filing_info")
   isYearEndEditable: Ref<boolean> = ref<boolean>(false)
   isEditingDirectorsReport: Ref<boolean> = ref<boolean>(false)
+  isEditingStatementByDirectors: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -195,6 +196,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleDirectorsReportEdit(): void {
     this.isEditingDirectorsReport.value = !this.isEditingDirectorsReport.value
+  }
+
+  toggleStatementByDirectorsEdit(): void {
+    this.isEditingStatementByDirectors.value = !this.isEditingStatementByDirectors.value
   }
 
   onDirectorCountChanged(count: number): void {
@@ -606,6 +611,64 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         ? "Pendedahan pengarah menerima atau berhak menerima manfaat lain melalui kontrak"
         : "Disclosure of directors received or become entitled to receive other benefits by reason of contract made by company or related corporation",
       signingDate: my ? "Tarikh menandatangani laporan pengarah" : "Date of signing director's report",
+    }
+  }
+
+  get statementByDirectorsLabels() {
+    const my = this.language.isMalay()
+    return {
+      sectionTitle: my ? "Penyata oleh Pengarah" : "Statement by Directors",
+      textBlock: my
+        ? "Pendedahan Penyata oleh Pengarah [blok teks] *"
+        : "Disclosure of Statement by Directors [text block] *",
+      editBtn: this.isEditingStatementByDirectors.value ? (my ? "Selesai" : "Done") : my ? "Sunting" : "Edit",
+      directorsOpinion: my
+        ? "Pendedahan pendapat pengarah bahawa penyata kewangan disediakan mengikut piawaian perakaunan yang diluluskan *"
+        : "Disclosure of directors opinion that the financial statements or consolidated financial statements are drawn up in accordance with approved accounting standards and reflect true and fair view of financial position and performance of the company and the group *",
+      numDirectors: my
+        ? "Bilangan pengarah yang menandatangani Penyata oleh Pengarah *"
+        : "Number of directors signing Statement by Directors *",
+      firstName: my
+        ? "Nama pengarah pertama yang menandatangani Penyata oleh Pengarah *"
+        : "Name of first director who signed Statement by Directors *",
+      firstFinanceResp: my
+        ? "Pendedahan sama ada pengarah pertama juga bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat *"
+        : "Disclosure whether the first director is also primarily responsible for financial management of the company *",
+      firstIdType: my
+        ? "Jenis pengenalan pengarah pertama *"
+        : "Type of identification of first director who signed Statement by Directors *",
+      firstIdNo: my
+        ? "Nombor pengenalan pengarah pertama *"
+        : "Identification number of the first director who signed Statement by Directors *",
+      secondName: my
+        ? "Nama pengarah kedua yang menandatangani Penyata oleh Pengarah"
+        : "Name of second director who signed Statement by Directors",
+      secondFinanceResp: my
+        ? "Pendedahan sama ada pengarah kedua juga bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
+        : "Disclosure whether the second director is also primarily responsible for financial management of the company",
+      secondIdType: my
+        ? "Jenis pengenalan pengarah kedua"
+        : "Type of identification of second director who signed Statement by Directors",
+      secondIdNo: my
+        ? "Nombor pengenalan pengarah kedua"
+        : "Identification number of second director who signed Statement by Directors",
+      otherPersonName: my
+        ? "Nama individu lain yang bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
+        : "Name of other person primarily responsible for financial management of the company",
+      otherPersonIdType: my
+        ? "Jenis pengenalan individu lain tersebut"
+        : "Type of identification of other person primarily responsible for financial management of the company",
+      otherPersonIdNo: my
+        ? "Nombor pengenalan individu lain tersebut"
+        : "Identification number of other person primarily responsible for financial management of the company",
+      signingDate: my ? "Tarikh menandatangani penyata oleh pengarah *" : "Date of signing statement by directors *",
+      respYes: my
+        ? "Bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
+        : "Primarily responsible for financial management of the company",
+      respNo: my
+        ? "Tidak bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
+        : "Not primarily responsible for financial management of the company",
+      pleaseSelect: my ? "Sila Pilih" : "Please Select",
     }
   }
 

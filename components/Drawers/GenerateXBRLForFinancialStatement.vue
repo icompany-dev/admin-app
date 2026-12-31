@@ -863,6 +863,207 @@
                       </div>
                     </div>
 
+                    <!-- TAB 4: Statement By Directors -->
+                    <div
+                      v-show="controller.activeTab.value === 'statement_by_directors'"
+                      class="xbrl-panel"
+                    >
+                      <h2 class="panel-heading">{{ controller.statementByDirectorsLabels.sectionTitle }}</h2>
+
+                      <div class="form-rows">
+                        <!-- Text Block with Edit toggle -->
+                        <div class="form-row">
+                          <label>
+                            {{ controller.statementByDirectorsLabels.textBlock }}
+                            <span class="required"></span>
+                          </label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>STATEMENT BY DIRECTORS PURSUANT...</span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleStatementByDirectorsEdit()"
+                              >
+                                {{ controller.statementByDirectorsLabels.editBtn }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.isEditingStatementByDirectors.value"
+                              v-model="controller.mappedData.value.explanatory.statementByDirectorsHtml"
+                              class="text-block-textarea"
+                              rows="8"
+                              placeholder="<p>Enter Statement by Directors HTML content...</p>"
+                            />
+                          </div>
+                        </div>
+
+                        <!-- Directors' Opinion -->
+                        <div class="form-row">
+                          <label>
+                            {{ controller.statementByDirectorsLabels.directorsOpinion }}
+                            <span class="required"></span>
+                          </label>
+                          <select
+                            disabled
+                            class="form-control"
+                          >
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        <!-- Number of directors signing -->
+                        <div class="form-row">
+                          <label>
+                            {{ controller.statementByDirectorsLabels.numDirectors }}
+                            <span class="required"></span>
+                          </label>
+                          <select
+                            class="form-control"
+                            :value="controller.numberOfDirectorsSigning"
+                            @change="
+                              controller.onDirectorCountChanged(Number(($event.target as HTMLSelectElement).value))
+                            "
+                          >
+                            <option :value="1">1</option>
+                            <option :value="2">2</option>
+                          </select>
+                        </div>
+
+                        <!-- First Director -->
+                        <template v-if="controller.mappedData.value.directors[0]">
+                          <div class="form-row">
+                            <label>
+                              {{ controller.statementByDirectorsLabels.firstName }}
+                              <span class="required"></span>
+                            </label>
+                            <input
+                              v-model="controller.mappedData.value.directors[0].name"
+                              type="text"
+                              class="form-control"
+                            />
+                          </div>
+                          <div class="form-row">
+                            <label>
+                              {{ controller.statementByDirectorsLabels.firstFinanceResp }}
+                              <span class="required"></span>
+                            </label>
+                            <select
+                              v-model="controller.mappedData.value.directors[0].isPrimarilyResponsibleForFinance"
+                              class="form-control"
+                            >
+                              <option :value="true">{{ controller.statementByDirectorsLabels.respYes }}</option>
+                              <option :value="false">{{ controller.statementByDirectorsLabels.respNo }}</option>
+                            </select>
+                          </div>
+                          <div class="form-row">
+                            <label>
+                              {{ controller.statementByDirectorsLabels.firstIdType }}
+                              <span class="required"></span>
+                            </label>
+                            <select
+                              v-model="controller.mappedData.value.directors[0].idType"
+                              class="form-control"
+                            >
+                              <option value="MyKad">MyKad</option>
+                              <option value="Passport">Passport</option>
+                            </select>
+                          </div>
+                          <div class="form-row">
+                            <label>
+                              {{ controller.statementByDirectorsLabels.firstIdNo }}
+                              <span class="required"></span>
+                            </label>
+                            <input
+                              v-model="controller.mappedData.value.directors[0].idNumber"
+                              type="text"
+                              class="form-control"
+                            />
+                          </div>
+                        </template>
+
+                        <!-- Second Director (shown when count === 2) -->
+                        <template v-if="controller.mappedData.value.directors[1]">
+                          <div class="form-row">
+                            <label>{{ controller.statementByDirectorsLabels.secondName }}</label>
+                            <input
+                              v-model="controller.mappedData.value.directors[1].name"
+                              type="text"
+                              class="form-control"
+                            />
+                          </div>
+                          <div class="form-row">
+                            <label>{{ controller.statementByDirectorsLabels.secondFinanceResp }}</label>
+                            <select
+                              v-model="controller.mappedData.value.directors[1].isPrimarilyResponsibleForFinance"
+                              class="form-control"
+                            >
+                              <option :value="true">{{ controller.statementByDirectorsLabels.respYes }}</option>
+                              <option :value="false">{{ controller.statementByDirectorsLabels.respNo }}</option>
+                            </select>
+                          </div>
+                          <div class="form-row">
+                            <label>{{ controller.statementByDirectorsLabels.secondIdType }}</label>
+                            <select
+                              v-model="controller.mappedData.value.directors[1].idType"
+                              class="form-control"
+                            >
+                              <option value="MyKad">MyKad</option>
+                              <option value="Passport">Passport</option>
+                            </select>
+                          </div>
+                          <div class="form-row">
+                            <label>{{ controller.statementByDirectorsLabels.secondIdNo }}</label>
+                            <input
+                              v-model="controller.mappedData.value.directors[1].idNumber"
+                              type="text"
+                              class="form-control"
+                            />
+                          </div>
+                        </template>
+
+                        <!-- Other person primarily responsible for financial management -->
+                        <div class="form-row">
+                          <label>{{ controller.statementByDirectorsLabels.otherPersonName }}</label>
+                          <input
+                            type="text"
+                            :placeholder="controller.statementByDirectorsLabels.otherPersonName"
+                            class="form-control"
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.statementByDirectorsLabels.otherPersonIdType }}</label>
+                          <select class="form-control">
+                            <option value="">{{ controller.statementByDirectorsLabels.pleaseSelect }}</option>
+                            <option value="MyKad">MyKad</option>
+                            <option value="Passport">Passport</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.statementByDirectorsLabels.otherPersonIdNo }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            :placeholder="controller.statementByDirectorsLabels.otherPersonIdNo"
+                          />
+                        </div>
+
+                        <!-- Date of signing -->
+                        <div class="form-row">
+                          <label>
+                            {{ controller.statementByDirectorsLabels.signingDate }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.statutoryDeclaration"
+                            type="date"
+                            class="form-control date"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"
