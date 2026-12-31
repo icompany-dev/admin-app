@@ -1,3 +1,5 @@
+import type { MbrsFinancialData } from "./Mbrs"
+
 export type XbrlNavSection = "disclosure" | "statements" | "notes"
 
 export type XbrlTabId =
@@ -8,6 +10,7 @@ export type XbrlTabId =
   | "business_review"
   | "auditors_report"
   | "sofp"
+  | "sofp_details"
   | "sopl"
   | "ci"
   | "cash_flow"
@@ -38,4 +41,12 @@ export interface XbrlRowItem<K extends string = string> {
   key: K
   label: string
   bold: boolean
+}
+
+export interface SofpRowDef {
+  id: string
+  label: string
+  type: "section" | "subsection" | "item" | "subtotal" | "total"
+  key?: keyof MbrsFinancialData["current"]["balanceSheet"]
+  hasDetails?: boolean
 }

@@ -7,6 +7,7 @@ import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl
 import { Error } from "~/scripts/library/Error"
 import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
+  SofpRowDef,
   XbrlNavGroup,
   XbrlRowItem,
   XbrlTabId,
@@ -700,7 +701,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         ? "Pendedahan semakan perniagaan lain yang diguna pakai"
         : "Disclosure of other business review applied",
       employeesHeading: my ? "Butiran pekerja syarikat" : "Details of company's employees",
-      numberOfEmployees: my ? "Bilangan pekerja *" : "Number of employees *",
+      numberOfEmployees: my ? "Bilangan pekerja" : "Number of employees",
       pleaseSelect: my ? "Sila Pilih" : "Please Select",
     }
   }
@@ -731,11 +732,11 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     return {
       reportHeading: my ? "Laporan Juruaudit" : "Auditor's report",
       textBlock: my
-        ? "Pendedahan laporan juruaudit kepada ahli [blok teks] *"
-        : "Disclosure of auditor's report to members [text block] *",
+        ? "Pendedahan laporan juruaudit kepada ahli [blok teks]"
+        : "Disclosure of auditor's report to members [text block]",
       editBtn: this.isEditingAuditorsReport.value ? (my ? "Selesai" : "Done") : my ? "Sunting" : "Edit",
-      opinionType: my ? "Jenis pendapat juruaudit *" : "Type of auditor's opinion *",
-      signingDate: my ? "Tarikh menandatangani laporan juruaudit *" : "Date of signing auditor's report *",
+      opinionType: my ? "Jenis pendapat juruaudit" : "Type of auditor's opinion",
+      signingDate: my ? "Tarikh menandatangani laporan juruaudit" : "Date of signing auditor's report",
       infoHeading: my ? "Maklumat juruaudit" : "Auditors information",
       licenseNo: my ? "Nombor lesen juruaudit" : "License number of auditor",
       auditorName: my ? "Nama juruaudit yang menandatangani laporan" : "Name of auditor signing report",
@@ -749,6 +750,158 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       state: my ? "Negeri" : "State",
       pleaseSelect: my ? "Sila Pilih" : "Please Select",
     }
+  }
+
+  get sofpLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my ? "Penyata kedudukan kewangan" : "Statement of financial position",
+      currentYear: my ? "Tahun Semasa" : "Current Year",
+      previousYear: my ? "Tahun Terdahulu" : "Previous Year",
+      seeDetails: my ? "Lihat butiran" : "See details",
+      balanced: my ? "Seimbang" : "Balanced",
+      outOfBalance: my ? "Tidak Seimbang" : "Out of Balance",
+    }
+  }
+
+  get sofpRows(): SofpRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      { id: "sec_assets", label: my ? "Aset" : "Assets", type: "section" },
+
+      // Non-current assets
+      { id: "sub_nca", label: my ? "Aset bukan semasa" : "Non-current assets", type: "subsection" },
+      {
+        id: "ppe",
+        label: my ? "Hartanah, loji dan peralatan" : "Property, plant and equipment",
+        type: "item",
+        key: "propertyPlantAndEquipment",
+        hasDetails: true,
+      },
+      {
+        id: "other_nca",
+        label: my ? "Aset bukan semasa lain" : "Other non-current assets",
+        type: "item",
+        key: "otherNonCurrentAssets",
+      },
+      {
+        id: "total_nca",
+        label: my ? "Jumlah aset bukan semasa" : "Total non-current assets",
+        type: "subtotal",
+        key: "nonCurrentAssets",
+      },
+
+      // Current assets
+      { id: "sub_ca", label: my ? "Aset semasa" : "Current assets", type: "subsection" },
+      {
+        id: "inventories",
+        label: my ? "Inventori" : "Inventories",
+        type: "item",
+        key: "inventoriesTotal",
+        hasDetails: true,
+      },
+      {
+        id: "receivables",
+        label: my ? "Penghutang dagangan dan lain-lain" : "Trade and other current receivables",
+        type: "item",
+        key: "tradeAndOtherCurrentReceivables",
+        hasDetails: true,
+      },
+      {
+        id: "tax_assets",
+        label: my ? "Aset cukai semasa" : "Current tax assets",
+        type: "item",
+        key: "currentTaxAssetsCurrent",
+      },
+      {
+        id: "cash",
+        label: my ? "Tunai dan kesetaraan tunai" : "Cash and cash equivalents",
+        type: "item",
+        key: "cashAndBankBalances",
+        hasDetails: true,
+      },
+      {
+        id: "total_ca",
+        label: my ? "Jumlah aset semasa" : "Total current assets",
+        type: "subtotal",
+        key: "currentAssets",
+      },
+
+      { id: "total_assets", label: my ? "Jumlah aset" : "Total assets", type: "total", key: "assets" },
+
+      // Equity and liabilities
+      { id: "sec_el", label: my ? "Ekuiti dan liabiliti" : "Equity and liabilities", type: "section" },
+
+      // Equity
+      { id: "sub_eq", label: my ? "Ekuiti" : "Equity", type: "subsection" },
+      {
+        id: "issued_cap",
+        label: my ? "Modal diterbitkan" : "Issued capital",
+        type: "item",
+        key: "issuedCapital",
+        hasDetails: true,
+      },
+      { id: "retained", label: my ? "Perolehan tertahan" : "Retained earnings", type: "item", key: "retainedEarnings" },
+      {
+        id: "total_eq",
+        label: my ? "Jumlah ekuiti" : "Total equity",
+        type: "subtotal",
+        key: "equityAttributableToOwners",
+      },
+
+      // Non-current liabilities
+      { id: "sub_ncl", label: my ? "Liabiliti bukan semasa" : "Non-current liabilities", type: "subsection" },
+      {
+        id: "nc_borrowings",
+        label: my ? "Pinjaman dan peminjaman" : "Loans and borrowings",
+        type: "item",
+        key: "noncurrentBorrowings",
+        hasDetails: true,
+      },
+      {
+        id: "total_ncl",
+        label: my ? "Jumlah liabiliti bukan semasa" : "Total non-current liabilities",
+        type: "subtotal",
+        key: "nonCurrentLiabilities",
+      },
+
+      // Current liabilities
+      { id: "sub_cl", label: my ? "Liabiliti semasa" : "Current liabilities", type: "subsection" },
+      {
+        id: "c_borrowings",
+        label: my ? "Pinjaman dan peminjaman" : "Loans and borrowings",
+        type: "item",
+        key: "shorttermBorrowings",
+        hasDetails: true,
+      },
+      {
+        id: "payables",
+        label: my ? "Pemiutang dagangan dan lain-lain" : "Trade and other current payables",
+        type: "item",
+        key: "tradeAndOtherCurrentPayables",
+        hasDetails: true,
+      },
+      {
+        id: "tax_liab",
+        label: my ? "Liabiliti cukai semasa" : "Current tax liabilities",
+        type: "item",
+        key: "currentTaxLiabilitiesCurrent",
+      },
+      {
+        id: "total_cl",
+        label: my ? "Jumlah liabiliti semasa" : "Total current liabilities",
+        type: "subtotal",
+        key: "currentLiabilities",
+      },
+
+      { id: "total_liab", label: my ? "Jumlah liabiliti" : "Total liabilities", type: "subtotal", key: "liabilities" },
+      {
+        id: "total_el",
+        label: my ? "Jumlah ekuiti dan liabiliti" : "Total equity and liabilities",
+        type: "total",
+        key: "equityAndLiabilities",
+      },
+    ]
   }
 
   get canAddMsicCode(): boolean {

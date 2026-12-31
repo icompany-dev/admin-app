@@ -1340,6 +1340,90 @@
                       </div>
                     </div>
 
+                    <!-- TAB 7: Statement of Financial Position (SOFP CurNonCu) -->
+                    <div
+                      v-show="controller.activeTab.value === 'sofp'"
+                      class="xbrl-panel"
+                    >
+                      <div class="panel-heading-row sofp-header">
+                        <h2 class="panel-heading">{{ controller.sofpLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                          <span
+                            class="badge"
+                            :class="controller.isCurrentBalanced ? 'badge-ok' : 'badge-warn'"
+                          >
+                            {{
+                              controller.isCurrentBalanced
+                                ? controller.sofpLabels.balanced
+                                : controller.sofpLabels.outOfBalance
+                            }}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="table-wrap">
+                        <table class="sofp-table">
+                          <thead>
+                            <tr>
+                              <th class="sofp-label-col"></th>
+                              <th class="sofp-num-col">{{ controller.sofpLabels.currentYear }}</th>
+                              <th class="sofp-num-col">{{ controller.sofpLabels.previousYear }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="row in controller.sofpRows"
+                              :key="row.id"
+                              :class="`row-${row.type}`"
+                            >
+                              <!-- Section / Subsection headers -->
+                              <template v-if="row.type === 'section' || row.type === 'subsection'">
+                                <td
+                                  colspan="3"
+                                  class="sofp-section-cell"
+                                >
+                                  {{ row.label }}
+                                </td>
+                              </template>
+
+                              <!-- Data / Subtotal / Total rows -->
+                              <template v-else-if="row.key">
+                                <td class="sofp-item-label">
+                                  <span>{{ row.label }}</span>
+                                  <button
+                                    v-if="row.hasDetails"
+                                    type="button"
+                                    class="btn-details-link"
+                                    @click="controller.setActiveTab('sofp')"
+                                  >
+                                    {{ controller.sofpLabels.seeDetails }}
+                                  </button>
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-model.number="controller.mappedData.value.current.balanceSheet[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                  />
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-model.number="controller.mappedData.value.prior.balanceSheet[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                  />
+                                </td>
+                              </template>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"

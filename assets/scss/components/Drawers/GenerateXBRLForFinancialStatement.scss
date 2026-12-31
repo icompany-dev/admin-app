@@ -10,6 +10,32 @@
     align-items: flex-start;
     gap: 20px;
     width: 100%;
+    max-height: 95%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 10px;
+      transition: background 0.3s ease;
+    }
+
+    &:hover {
+      &::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.2); // Visible thumb
+      }
+
+      scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    }
 
     .xbrl-toolbar {
       width: 100%;
@@ -114,6 +140,7 @@
 
   .xbrl-main {
     min-width: 0;
+    width: calc(100% - 30px);
 
     .panel-heading {
       margin: 0 0 12px;
@@ -196,7 +223,8 @@
     }
 
     &.price {
-      text-align: left;
+      padding-right: 10px;
+      text-align: right;
     }
   }
 
@@ -337,6 +365,153 @@
         border-color: var(--bs-gray-500);
       }
     }
+  }
+
+  .sofp-header {
+    margin-top: 0;
+
+    .sofp-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 3px 8px;
+      border: 1px solid var(--bs-gray-200);
+      border-radius: 4px;
+      background: var(--bs-gray-100);
+      color: var(--bs-gray-500);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+
+      &.badge-ok {
+        background: #f0fdf4;
+        color: var(--bs-icompany-green);
+      }
+
+      &.badge-warn {
+        background: #fef2f2;
+        color: var(--bs-danger);
+      }
+    }
+  }
+
+  .sofp-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    thead th {
+      background: var(--bs-icompany-purple);
+      color: var(--bs-white);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      text-align: left;
+
+      &.sofp-num-col {
+        width: 190px;
+        text-align: right;
+      }
+    }
+
+    td {
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--bs-gray-200);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .row-section .sofp-section-cell {
+      background: var(--bs-gray-100);
+      // color: #0f172a;
+      font-weight: 600;
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    .row-subsection .sofp-section-cell {
+      color: var(--bs-icompany-purple);
+      font-weight: 600;
+      padding-left: 16px;
+      padding-top: 8px;
+    }
+
+    .row-item .sofp-item-label {
+      padding-left: 26px;
+    }
+
+    .row-subtotal {
+      background: var(--bs-gray-200);
+
+      .sofp-item-label {
+        padding-left: 26px;
+        font-weight: 600;
+      }
+
+      .num-input {
+        font-weight: 600;
+      }
+    }
+
+    .row-total {
+      background: var(--bs-gray-300);
+
+      .sofp-item-label {
+        padding-left: 16px;
+        font-weight: 600;
+      }
+
+      .num-input {
+        font-weight: 700;
+        border-color: var(--bs-gray-500);
+      }
+    }
+
+    .sofp-item-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-details-link {
+      border: 0;
+      background: transparent;
+      color: var(--bs-icompany-blue);
+      font-size: 0.72rem;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .sofp-input-cell {
+      text-align: right;
+    }
+
+    // .num-input {
+    //   width: 100%;
+    //   padding: 4px 8px;
+    //   border: 1px solid #cbd5e1;
+    //   border-radius: 4px;
+    //   background: #f8fafc;
+    //   text-align: right;
+    //   font-size: 0.82rem;
+    //   font-variant-numeric: tabular-nums;
+
+    //   &:focus {
+    //     outline: none;
+    //     background: #ffffff;
+    //     border-color: #0f766e;
+    //   }
+    // }
   }
 }
 
