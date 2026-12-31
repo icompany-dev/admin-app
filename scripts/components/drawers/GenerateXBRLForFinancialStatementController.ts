@@ -7,6 +7,7 @@ import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl
 import { Error } from "~/scripts/library/Error"
 import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
+  AccountingPolicyRowDef,
   CashFlowRowDef,
   CiRowDef,
   SocieColumnDef,
@@ -2451,6 +2452,192 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       edit: my ? "Sunting" : "Edit",
       done: my ? "Selesai" : "Done",
     }
+  }
+
+  get noteAccountingLabels() {
+    const my = this.language.isMalay()
+    return {
+      edit: my ? "Sunting" : "Edit",
+      done: my ? "Selesai" : "Done",
+      placeholder: my
+        ? "<p>Masukkan kandungan HTML dasar perakaunan...</p>"
+        : "<p>Enter accounting policy HTML content...</p>",
+    }
+  }
+
+  get accountingPolicyRows(): AccountingPolicyRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      {
+        id: "accountingPoliciesHtml",
+        label: my
+          ? "Pendedahan dasar perakaunan penting [blok teks]"
+          : "Disclosure of significant accounting policies [text block]",
+        preview: "3 SIGNIFICANT ACCOUNTING POLICIES",
+        isPrimary: true,
+      },
+      {
+        id: "policyAmortisation",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pelunasan [blok teks]"
+          : "Description of accounting policy for amortisation [text block]",
+      },
+      {
+        id: "policyBiologicalAssets",
+        label: my
+          ? "Penerangan dasar perakaunan bagi aset biologi [blok teks]"
+          : "Description of accounting policy for biological assets [text block]",
+      },
+      {
+        id: "policyBorrowingCosts",
+        label: my
+          ? "Penerangan dasar perakaunan bagi kos pinjaman [blok teks]"
+          : "Description of accounting policy for borrowing costs [text block]",
+      },
+      {
+        id: "policyBorrowings",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pinjaman [blok teks]"
+          : "Description of accounting policy for borrowings [text block]",
+      },
+      {
+        id: "policyBusinessCombinations",
+        label: my
+          ? "Penerangan dasar perakaunan bagi gabungan perniagaan [blok teks]"
+          : "Description of accounting policy for business combinations [text block]",
+      },
+      {
+        id: "policyCashAndEquivalents",
+        label: my
+          ? "Penerangan dasar perakaunan bagi tunai dan kesetaraan tunai [blok teks]"
+          : "Description of accounting policy for cash and cash equivalents [text block]",
+        preview: "(e) Cash and cash equivalents",
+      },
+      {
+        id: "policyCollateral",
+        label: my
+          ? "Penerangan dasar perakaunan bagi cagaran [blok teks]"
+          : "Description of accounting policy for collateral [text block]",
+      },
+      {
+        id: "policyConstructionContracts",
+        label: my
+          ? "Penerangan dasar perakaunan bagi kontrak pembinaan [blok teks]"
+          : "Description of accounting policy for construction contracts [text block]",
+      },
+      {
+        id: "policyContingentAssets",
+        label: my
+          ? "Penerangan dasar perakaunan bagi aset luar jangka [blok teks]"
+          : "Description of accounting policy for contingent assets [text block]",
+      },
+      {
+        id: "policyContingentLiabilities",
+        label: my
+          ? "Penerangan dasar perakaunan bagi liabiliti luar jangka [blok teks]"
+          : "Description of accounting policy for contingent liabilities [text block]",
+      },
+      {
+        id: "policyDecommissioning",
+        label: my
+          ? "Penerangan dasar perakaunan bagi peruntukan penyahtauliahan [blok teks]"
+          : "Description of accounting policy for decommissioning, restoration and rehabilitation provisions [text block]",
+      },
+      {
+        id: "policyDeferredTax",
+        label: my
+          ? "Penerangan dasar perakaunan bagi cukai pendapatan tertunda [blok teks]"
+          : "Description of accounting policy for deferred income tax [text block]",
+      },
+      {
+        id: "policyDepreciation",
+        label: my
+          ? "Penerangan dasar perakaunan bagi belanja susut nilai [blok teks]"
+          : "Description of accounting policy for depreciation expense [text block]",
+      },
+      {
+        id: "policyDividendIncome",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pendapatan dividen [blok teks]"
+          : "Description of accounting policy for dividend income [text block]",
+      },
+      {
+        id: "policyEps",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pendapatan sesaham [blok teks]"
+          : "Description of accounting policy for earnings per share [text block]",
+      },
+      {
+        id: "policyEmployeeBenefits",
+        label: my
+          ? "Penerangan dasar perakaunan bagi manfaat pekerja [blok teks]"
+          : "Description of accounting policy for employee benefits [text block]",
+        preview: "(h) Employment benefits",
+      },
+      {
+        id: "policyEquityInstruments",
+        label: my
+          ? "Penerangan dasar perakaunan bagi instrumen ekuiti [blok teks]"
+          : "Description of accounting policy for equity instruments [text block]",
+        preview: "(f) Share capital",
+      },
+      {
+        id: "policyFeeCommission",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pendapatan dan belanja yuran & komisen [blok teks]"
+          : "Description of accounting policy for fee and commission income and expense [text block]",
+      },
+      {
+        id: "policyFinancialInstruments",
+        label: my
+          ? "Penerangan dasar perakaunan bagi instrumen kewangan [blok teks]"
+          : "Description of accounting policy for financial instruments [text block]",
+        preview: "(c) Financial assets",
+      },
+      {
+        id: "policyForeignCurrency",
+        label: my
+          ? "Penerangan dasar perakaunan bagi mata wang asing [blok teks]"
+          : "Description of accounting policy for foreign currency [text block]",
+      },
+      {
+        id: "policyFunctionalCurrency",
+        label: my
+          ? "Penerangan dasar perakaunan bagi mata wang fungsian dan persembahan [blok teks]"
+          : "Description of accounting policy for functional and presentation currency [text block]",
+      },
+      {
+        id: "policyGoodsSold",
+        label: my
+          ? "Penerangan dasar perakaunan bagi barang dijual [blok teks]"
+          : "Description of accounting policy for goods sold [text block]",
+      },
+      {
+        id: "policyGoodwill",
+        label: my
+          ? "Penerangan dasar perakaunan bagi muhibah [blok teks]"
+          : "Description of accounting policy for goodwill [text block]",
+      },
+      {
+        id: "policyGovernmentGrants",
+        label: my
+          ? "Penerangan dasar perakaunan bagi geran kerajaan [blok teks]"
+          : "Description of accounting policy for government grants [text block]",
+      },
+      {
+        id: "policyImpairmentNonFinancial",
+        label: my
+          ? "Penerangan dasar perakaunan bagi rosot nilai aset bukan kewangan [blok teks]"
+          : "Description of accounting policy for impairment of non-financial assets [text block]",
+      },
+      {
+        id: "policyIncomeTax",
+        label: my
+          ? "Penerangan dasar perakaunan bagi cukai pendapatan [blok teks]"
+          : "Description of accounting policy for income tax [text block]",
+        preview: "(i) Income tax",
+      },
+    ]
   }
 
   get canAddMsicCode(): boolean {

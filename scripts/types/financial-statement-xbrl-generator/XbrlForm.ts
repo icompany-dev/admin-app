@@ -112,3 +112,10 @@ export interface SocieRowDef {
   level?: number
   source?: "opening" | "profitLoss" | "issue" | "closing"
 }
+
+export interface AccountingPolicyRowDef {
+  id: string
+  label: string
+  preview?: string
+  isPrimary?: boolean
+}

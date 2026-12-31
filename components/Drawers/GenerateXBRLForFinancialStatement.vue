@@ -2086,6 +2086,62 @@
                       </div>
                     </div>
 
+                    <!-- TAB 15: Note - Accounting Policy -->
+                    <div
+                      v-show="controller.activeTab.value === 'note_accounting'"
+                      class="xbrl-panel"
+                    >
+                      <div class="form-rows">
+                        <div
+                          v-for="row in controller.accountingPolicyRows"
+                          :key="row.id"
+                          class="form-row"
+                        >
+                          <label>{{ row.label }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>
+                                {{
+                                  row.isPrimary
+                                    ? controller.mappedData.value.explanatory.accountingPoliciesHtml
+                                      ? row.preview
+                                      : ""
+                                    : row.preview || ""
+                                }}
+                              </span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock(row.id)"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value[row.id]
+                                    ? controller.noteAccountingLabels.done
+                                    : controller.noteAccountingLabels.edit
+                                }}
+                              </button>
+                            </div>
+
+                            <!-- Primary summary block binds directly to XBRL explanatory field -->
+                            <textarea
+                              v-if="controller.editingTextBlocks.value[row.id] && row.isPrimary"
+                              v-model="controller.mappedData.value.explanatory.accountingPoliciesHtml"
+                              class="text-block-textarea"
+                              rows="8"
+                              :placeholder="controller.noteAccountingLabels.placeholder"
+                            />
+                            <!-- Individual sub-policy blocks -->
+                            <textarea
+                              v-else-if="controller.editingTextBlocks.value[row.id]"
+                              class="text-block-textarea"
+                              rows="5"
+                              :placeholder="controller.noteAccountingLabels.placeholder"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"
