@@ -916,4 +916,12 @@ export class DcrBankAccountOpeningController extends ResolutionController<Compan
       "Wet Ink Required"
     )
   }
+
+  override resolutionDate(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    return this.application.value.documentDateForInput
+  }
 }

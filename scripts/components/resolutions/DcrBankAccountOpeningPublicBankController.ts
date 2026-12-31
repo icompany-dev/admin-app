@@ -604,4 +604,8 @@ export class DcrBankAccountOpeningPublicBankController extends ResolutionControl
       ? `COMPANY'S CONSTITUTION`
       : "PARAGRAPH 15 OF THE THIRD SCHEDULE OF THE COMPANIES ACT 2016"
   }
+
+  override resolutionDate(): string {
+    return this.application.value?.bankDocumentDateLabel ?? "To be determined"
+  }
 }

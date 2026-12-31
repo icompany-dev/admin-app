@@ -61,7 +61,7 @@
                 passed the
                 <br />
                 following resolution on
-                <span class="prefilled-field document-full-date">5 October 2026</span>
+                <span class="prefilled-field document-full-date">{{ controller.resolutionDate() }}</span>
                 <b style="margin-left: 4px">:</b>
                 -
               </p>
@@ -580,10 +580,10 @@
               </p>
               <p>
                 Dated this
-                <span class="prefilled-field document-date">5</span>
+                <span class="prefilled-field document-date">{{ controller.documentDatePart('D') }}</span>
                 day of
-                <span class="prefilled-field document-month">October</span>
-                <span class="prefilled-field document-year">2026</span>
+                <span class="prefilled-field document-month">{{ controller.documentDatePart('MMMM') }}</span>
+                <span class="prefilled-field document-year">{{ controller.documentDatePart('YYYY') }}</span>
               </p>
               <div class="signatures-section">
                 <div
@@ -596,7 +596,7 @@
                     {{ index !== 1 ? "Director" : "Company Secretary" }}
                   </div>
                   <div class="name">Name: {{ signature }}</div>
-                  <div class="date">Date: 5 October 2026</div>
+                  <div class="date">Date: {{ controller.resolutionDate() }}</div>
                 </div>
               </div>
             </div>
@@ -647,11 +647,11 @@
               </p>
               <p v-if="!controller.isShowSignaturesOnLastSignatoryPage">
                 Dated this
-                <span class="prefilled-field document-date"></span>
+                <span class="prefilled-field document-date">{{ controller.documentDatePart('D') }}</span>
                 day of
-                <span class="prefilled-field document-month"></span>
+                <span class="prefilled-field document-month">{{ controller.documentDatePart('MMMM') }}</span>
                 20
-                <span class="prefilled-field document-year"></span>
+                <span class="prefilled-field document-year">{{ controller.documentDatePart('YY') }}</span>
               </p>
               <div class="signatures-section">
                 <div
@@ -664,7 +664,7 @@
                     {{ index !== 1 ? "Director" : "Company Secretary" }}
                   </div>
                   <div class="name">Name: {{ signature }}</div>
-                  <div class="date">Date:</div>
+                  <div class="date">Date: {{ controller.resolutionDate() }}</div>
                 </div>
               </div>
             </div>

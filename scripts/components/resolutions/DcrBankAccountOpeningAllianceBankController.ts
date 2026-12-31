@@ -541,4 +541,8 @@ export class DcrBankAccountOpeningAllianceBankController extends ResolutionContr
   get isBranchPlaceholder(): boolean {
     return this.selectedBranch === null
   }
+
+  override resolutionDate(): string {
+    return this.application.value?.bankDocumentDateLabel ?? "To be determined"
+  }
 }

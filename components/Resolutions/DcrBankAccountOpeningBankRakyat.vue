@@ -69,7 +69,7 @@
           >
             <b>Dated:</b>
             <br />
-            <span class="date unknown">to be determined</span>
+            <span class="date">{{ controller.resolutionDate() }}</span>
           </div>
           <div
             class="signature-section"
@@ -124,7 +124,7 @@
           >
             <b>Dated:</b>
             <br />
-            <span class="date unknown">to be determined</span>
+            <span class="date">{{ controller.resolutionDate() }}</span>
           </div>
           <div class="signature-section">
             <div

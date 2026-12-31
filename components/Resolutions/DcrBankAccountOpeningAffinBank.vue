@@ -46,6 +46,7 @@
               DIRECTORS' RESOLUTION PURSUANT TO A BOARD OF DIRECTORS’ MEETING HELD ON
               <b>
                 <input
+                  v-model="controller.meetingDate"
                   type="date"
                   class="form-control in-resolution"
                 />
@@ -917,11 +918,11 @@
             </p>
             <p v-if="controller.firstPageSignature === 3">
               Dated this
-              <span class="empty-input-field small"></span>
+              <span class="empty-input-field small">{{ controller.documentDatePart('D') }}</span>
               day of
-              <span class="empty-input-field small"></span>
+              <span class="empty-input-field small">{{ controller.documentDatePart('MMMM') }}</span>
               , 20
-              <span class="empty-input-field small"></span>
+              <span class="empty-input-field small">{{ controller.documentDatePart('YY') }}</span>
             </p>
             <p v-if="controller.firstPageSignature === 3">Certified Correct</p>
             <div
@@ -954,11 +955,11 @@
           <div class="resolution-content">
             <p v-if="controller.firstPageSignature === 4 && i === 0">
               Dated this
-              <span class="empty-input-field small"></span>
+              <span class="empty-input-field small">{{ controller.documentDatePart('D') }}</span>
               day of
-              <span class="empty-input-field small"></span>
+              <span class="empty-input-field small">{{ controller.documentDatePart('MMMM') }}</span>
               , 20
-              <span class="empty-input-field small"></span>
+              <span class="empty-input-field small">{{ controller.documentDatePart('YY') }}</span>
             </p>
             <p v-if="controller.firstPageSignature === 4 && i === 0">Certified Correct</p>
             <div class="signature-section">

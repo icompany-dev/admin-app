@@ -315,7 +315,10 @@ export class DcrBankAccountOpeningCimbOmnibusController extends ResolutionContro
   }
 
   loadDateParts(field: "boardResolutionDate" | "extractPassedDate" | "extractCertificationDate"): void {
-    const date = this.cimbBankApplicationDetails.value[field]
+    let date = this.cimbBankApplicationDetails.value[field]
+    if (!date && field !== "extractCertificationDate") {
+      date = this.application.value?.documentDateForInput ?? ""
+    }
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return
     const [year, month, day] = date.split("-")
     Object.assign(this.datePartsFor(field), { day, month, year })

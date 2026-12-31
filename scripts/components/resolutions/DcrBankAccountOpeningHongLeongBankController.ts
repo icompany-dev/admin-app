@@ -513,4 +513,17 @@ export class DcrBankAccountOpeningHongLeongBankController extends ResolutionCont
 
     return numberOfSignatoryOnPage <= 5
   }
+
+  override resolutionDate(): string {
+    return this.application.value?.bankDocumentDateLabel ?? "To be determined"
+  }
+
+  documentDatePart(format: "D" | "MMMM" | "YYYY" | "YY"): string {
+    const date = this.application.value?.documentDateForInput
+    if (!date) {
+      return ""
+    }
+
+    return this.dayjs(date).locale("en").format(format)
+  }
 }

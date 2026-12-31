@@ -258,4 +258,32 @@ export class CompanyBankAccountOpening
 
     return response
   }
+
+  get documentDateForInput(): string {
+    if (!this.documentDate) {
+      return ""
+    }
+
+    const date = this.documentDate.trim().split(/[T ]/)[0]
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return ""
+    }
+
+    const parsedDate = new Date(date)
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+      return ""
+    }
+
+    return date
+  }
+
+  get bankDocumentDateLabel(): string {
+    const date = this.documentDateForInput
+    if (!date) {
+      return "To be determined"
+    }
+
+    const dayjs = useDayjs()
+    return dayjs(date).locale("en").format("D MMMM YYYY")
+  }
 }

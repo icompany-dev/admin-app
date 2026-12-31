@@ -44,8 +44,8 @@
             <span class="prefilled-input">{{ controller.companyName() }}</span>
             ["The Company"]
             <br />
-            passed the following resolution on [Date]
-            <span class="empty-input-field"></span>
+            passed the following resolution on
+            <span class="empty-input-field">{{ controller.resolutionDate() }}</span>
           </div>
           <p>Resolved:</p>
           <div class="resolution-item">
@@ -548,7 +548,7 @@
           <p><br /></p>
           <p>
             Dated:
-            <span class="empty-input-field"></span>
+            <span class="empty-input-field">{{ controller.resolutionDate() }}</span>
           </p>
           <div class="sign-off">Signed by:</div>
           <div class="signature-section">
