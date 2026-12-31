@@ -528,6 +528,14 @@ export class DcrOnlineBankingBankAccountOpeningMaybankController extends OpenBan
     return this.onlineAccessPersons.value
   }
 
+  override resolutionDate(): string {
+    if (!this.application.value || StringUtil.isNullOrEmpty(this.application.value.documentDate)) {
+      return ""
+    }
+
+    return this.dayjs(this.application.value.documentDate).format("YYYY-MM-DD")
+  }
+
   override get resolutionProps() {
     let companyAddress = this.isShowCompanyAddres.value ? this.companyAddressMultiline() : ""
 

@@ -23,6 +23,7 @@ export class AuthorisedSignatoriesBankAccountOpeningMaybankController extends Sd
   documentTemplateRepository = useDocumentTemplateStore()
   bankRepository = useBankStore()
   directorRepository = useDirectorStore()
+  dayjs = useDayjs()
 
   directors = ref<Director[]>([])
   directorDetails = ref<string[]>([])
@@ -138,6 +139,7 @@ export class AuthorisedSignatoriesBankAccountOpeningMaybankController extends Sd
     let response = await this.companyBankAccountOpeningRepository.fetch(id)
     if (!this.companyBankAccountOpeningRepository.error && response !== null) {
       this.application.value = new CompanyBankAccountOpening(response)
+      this.approvedResolutionDate.value = this.dayjs(this.application.value.documentDate).format("YYYY-MM-DD")
       this.signatories.value = this.application.value.signatories.map((d: any) => {
         return new CompanyBankSignatory(d)
       })
@@ -364,13 +366,30 @@ export class AuthorisedSignatoriesBankAccountOpeningMaybankController extends Sd
   }
 
   getApprovedResolutionDate(): string {
+    let dayjs = useDayjs()
+    let date = this.approvedResolutionDate.value
+
+    if (StringUtil.isNullOrEmpty(date)) {
+      date = this.application.value.documentDate
+    }
+
+    if (!StringUtil.isNullOrEmpty(date) && dayjs(date).isValid()) {
+      date = dayjs(date).format("YYYY-MM-DD")
+    } else {
+      date = ""
+    }
+
     if (this.isDocumentEditable()) {
-      return `<input type='date' class='form-control in-resolution approved-resolution' value='${this.approvedResolutionDate.value}' >`
+      return `<input type='date' class='form-control in-resolution approved-resolution' value='${date}' >`
+    }
+
+    if (StringUtil.isNullOrEmpty(date)) {
+      return ""
     }
 
     let time = useLocalTime()
 
-    return time.formatDateOnlyFull(this.approvedResolutionDate.value)
+    return time.formatDateOnlyFull(date)
   }
 
   setContent(): void {
