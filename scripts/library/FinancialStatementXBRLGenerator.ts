@@ -46,7 +46,7 @@ export class FinancialStatementXBRLGenerator {
   private mappedData: MbrsFinancialData | null = null
   private pollingTimers: Map<string, ReturnType<typeof setInterval>> = new Map()
 
-  public isOcrRunning: Ref<boolean> = ref<boolean>(false)
+  public isOcrRunning: boolean = false
   public geminiAi: GeminiAi = new GeminiAi()
   public jobIds: string[] = []
   public ocrResult: OcrResult = { rawText: "" }
@@ -68,9 +68,11 @@ export class FinancialStatementXBRLGenerator {
     filename: string,
     onComplete?: (data: MbrsFinancialData | null, error?: string) => void
   ): Promise<void> {
-    if (this.isOcrRunning.value) return
+    if (this.isOcrRunning) {
+      return
+    }
 
-    this.isOcrRunning.value = true
+    this.isOcrRunning = true
 
     try {
       const prompt = OcrPrompt.buildMbrsExtractionPrompt("", this.standard)
@@ -92,7 +94,7 @@ export class FinancialStatementXBRLGenerator {
         }
       )
     } catch (err: any) {
-      this.isOcrRunning.value = false
+      this.isOcrRunning = false
       onComplete?.(null, err?.message || "Failed to start OCR job.")
     }
   }
@@ -155,7 +157,7 @@ export class FinancialStatementXBRLGenerator {
     } catch (err: any) {
       onComplete?.(null, err?.message || "Failed to parse OCR JSON response.")
     } finally {
-      this.isOcrRunning.value = false
+      this.isOcrRunning = false
     }
   }
 
@@ -307,6 +309,7 @@ export class FinancialStatementXBRLGenerator {
         firmName: raw.reportsAndNotes?.auditorsReport?.auditFirmName || "",
         addressOne: "",
         addressTwo: "",
+        addressThree: "",
         postcode: "",
         town: "",
         state: "",

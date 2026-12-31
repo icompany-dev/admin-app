@@ -63,96 +63,193 @@ export class OcrPrompt {
 
   static buildMbrsExtractionPrompt(rawOcrText: string, standard: AccountingStandard): string {
     return `
-      You are a Malaysian Chartered Accountant and SSM MBRS XBRL specialist.
-      Extract financial data from the provided OCR text of an audited financial statement prepared under ${standard}.
+      You are an expert Malaysian Chartered Accountant and SSM MBRS (MPERS / MFRS taxonomy) XBRL data extraction engine.
+
+      Extract ALL financial statement data, disclosures, directors' & auditor details, and explanatory text blocks from the provided financial statements PDF/images.
       
-      STRICT RULES:
-      1. Return ONLY valid JSON matching the exact schema below. Do not include markdown fences (\`\`\`json) or commentary.
-      2. Convert all monetary values to raw numbers (strip commas, "RM", spaces). Treat bracketed values like (12,500) as negative numbers (-12500).
-      3. Detect if figures are in exact RM (roundingUnit: "0") or thousands RM'000 (roundingUnit: "-3").
-      4. Extract BOTH currentPeriod (latest financial year) AND comparativePeriod (prior financial year).
-      5. If a field or comparative figure is absent or unreadable, use 0 for numbers, "" for strings, and [] for arrays. Do NOT fabricate numbers.
-      6. Format all dates strictly as YYYY-MM-DD.
+      ### STRICT OUTPUT RULES
+      1. Return ONLY a single valid JSON object matching the exact schema below. No markdown fences, no commentary.
+      2. Numeric rules:
+        - Output raw numbers only (no commas, no currency symbols).
+        - Bracketed figures or losses/outflows must be negative (e.g., \`(12,345)\` -> \`-12345\`).
+        - Default any missing/unmentioned numeric field to \`0\`.
+        - Keep numbers at the document's \`roundingLevel\` ("Actuals" with \`decimals: "0"\`, or "Thousands" with \`decimals: "-3"\`). Do NOT rescale.
+      3. Date rules:
+        - Use ISO format \`YYYY-MM-DD\` for all dates. If unavailable, use \`""\`.
+      4. HTML / Text block rules:
+        - Preserve headings, paragraphs, lists, and tables as clean semantic HTML (\`<p>\`, \`<ul>\`, \`<li>\`, \`<table>\`, \`<tr>\`, \`<td>\`).
+        - Escape double quotes properly for valid JSON.
+        - Default any missing text block to \`""\`.
+      5. Dual-period extraction:
+        - Extract BOTH \`current\` (latest financial year) and \`prior\` (comparative previous financial year).
       
-      JSON SCHEMA:
+      ### EXACT JSON SCHEMA
       {
-        "meta": {
-          "standard": "${standard}",
+        "dei": {
+          "standard": "MPERS | MFRS",
+          "newRegNo": "string (12-digit SSM registration number, e.g. 201501000696)",
+          "oldRegNo": "string (legacy reg no, e.g. 1126028-X)",
           "entityName": "string",
-          "ssmRegistrationNumber": "string",
+          "origin": "string",
+          "status": "string",
+          "type": "string",
+          "auditStatus": "Audited | Unaudited",
+          "natureOfFS": "SeparateMember | ConsolidatedMember",
           "currency": "MYR",
-          "roundingUnit": "0" | "-3"
+          "roundingLevel": "Actuals | Thousands",
+          "decimals": "0 | -3",
+          "businessActivities": [
+            {
+              "msicCode": "string (e.g. 70209)",
+              "businessDescription": "string"
+            }
+          ],
+          "numberOfEmployees": 0,
+          "dates": {
+            "currentStart": "YYYY-MM-DD",
+            "currentEnd": "YYYY-MM-DD",
+            "priorStart": "YYYY-MM-DD",
+            "priorEnd": "YYYY-MM-DD",
+            "openingBalanceDate": "YYYY-MM-DD",
+            "boardApproval": "YYYY-MM-DD",
+            "circulation": "YYYY-MM-DD",
+            "statutoryDeclaration": "YYYY-MM-DD"
+          }
         },
-        "currentPeriod": {
-          "startDate": "YYYY-MM-DD",
-          "endDate": "YYYY-MM-DD",
+        "directors": [
+          {
+            "name": "string",
+            "idType": "MyKad | Passport",
+            "idNumber": "string",
+            "isPrimarilyResponsibleForFinance": false
+          }
+        ],
+        "auditor": {
+          "opinionType": "Unmodified opinion | Qualified opinion | Adverse opinion | Disclaimer of opinion",
+          "dateOfReport": "YYYY-MM-DD",
+          "licenseNumber": "string",
+          "auditorName": "string",
+          "firmRegNumber": "string",
+          "firmName": "string",
+          "addressOne": "string",
+          "addressTwo": "string",
+          "addressThree": "string",
+          "postcode": "string",
+          "town": "string",
+          "state": "string"
+        },
+        "current": {
           "balanceSheet": {
-            "nonCurrentAssets": { "propertyPlantAndEquipment": 0, "otherNonCurrentAssets": 0, "total": 0 },
-            "currentAssets": { "inventories": 0, "tradeAndOtherReceivables": 0, "cashAndBankBalances": 0, "otherCurrentAssets": 0, "total": 0 },
-            "totalAssets": 0,
-            "equity": { "shareCapital": 0, "retainedEarnings": 0, "otherReserves": 0, "total": 0 },
-            "nonCurrentLiabilities": { "borrowings": 0, "otherNonCurrentLiabilities": 0, "total": 0 },
-            "currentLiabilities": { "tradeAndOtherPayables": 0, "borrowings": 0, "taxLiabilities": 0, "otherCurrentLiabilities": 0, "total": 0 },
-            "totalLiabilities": 0
+            "nonCurrentAssets": 0,
+            "otherNonCurrentAssets": 0,
+            "currentAssets": 0,
+            "assets": 0,
+            "propertyPlantAndEquipment": 0,
+            "inventoriesTotal": 0,
+            "tradeAndOtherCurrentReceivables": 0,
+            "otherCurrentNontradeReceivables": 0,
+            "cashAndBankBalances": 0,
+            "issuedCapital": 0,
+            "retainedEarnings": 0,
+            "equityAttributableToOwners": 0,
+            "nonCurrentLiabilities": 0,
+            "currentLiabilities": 0,
+            "liabilities": 0,
+            "equityAndLiabilities": 0,
+            "tradeAndOtherCurrentPayables": 0,
+            "otherCurrentPayablesDueToRelatedParties": 0,
+            "currentNontradeAccruals": 0,
+            "currentTaxAssetsCurrent": 0,
+            "currentTaxLiabilitiesCurrent": 0,
+            "noncurrentBorrowings": 0,
+            "shorttermBorrowings": 0,
+            "investmentProperties": 0,
+            "nonCurrentBiologicalAssets": 0,
+            "intangibleAssets": 0,
+            "investmentsInSubsidiaries": 0,
+            "investmentsInAssociates": 0,
+            "investmentsInJointVentures": 0,
+            "nonCurrentOtherInvestments": 0,
+            "tradeAndOtherNonCurrentReceivables": 0,
+            "deferredTaxAssets": 0,
+            "currentBiologicalAssets": 0,
+            "currentOtherInvestments": 0,
+            "currentDerivativeFinancialAssets": 0,
+            "otherCurrentAssets": 0,
+            "treasuryShares": 0,
+            "reserves": 0,
+            "equityOtherComponents": 0,
+            "nonControllingInterests": 0,
+            "totalEquity": 0,
+            "nonCurrentEmployeeBenefits": 0,
+            "nonCurrentProvisions": 0,
+            "deferredTaxLiabilities": 0,
+            "tradeAndOtherNonCurrentPayables": 0,
+            "otherNonCurrentLiabilities": 0,
+            "currentEmployeeBenefits": 0,
+            "currentProvisions": 0,
+            "currentDerivativeFinancialLiabilities": 0,
+            "otherCurrentLiabilities": 0
           },
           "incomeStatement": {
             "revenue": 0,
+            "otherRevenue": 0,
             "costOfSales": 0,
+            "otherCostOfSales": 0,
             "grossProfit": 0,
-            "otherOperatingIncome": 0,
-            "administrativeExpenses": 0,
+            "otherIncome": 0,
+            "administrativeExpense": 0,
+            "profitLossFromOperatingActivities": 0,
             "financeCosts": 0,
-            "profitBeforeTax": 0,
-            "taxExpense": 0,
-            "profitAfterTax": 0
-          }
+            "profitLossBeforeTax": 0,
+            "incomeTaxExpense": 0,
+            "profitLossFromContinuingOperations": 0,
+            "sellingAndDistributionExpenses": 0,
+            "researchAndDevelopmentExpense": 0,
+            "otherExpenses": 0,
+            "financeIncome": 0,
+            "shareOfProfitOfAssociatesAndJointVentures": 0,
+            "contributionToZakat": 0,
+            "profitLossFromDiscontinuedOperations": 0,
+            "profitLoss": 0,
+            "profitLossAttributableToOwnersOfParent": 0,
+            "profitLossAttributableToEquityOtherComponents": 0,
+            "profitLossAttributableToNonControllingInterests": 0,
+            "totalProfitLoss": 0
+          },
+          "sharesIssuedUnits": 0,
+          "sharesIssuedDuringPeriodUnits": 0,
+          "sharesIssuedDuringPeriodAmount": 0
         },
-        "comparativePeriod": {
-          "startDate": "YYYY-MM-DD",
-          "endDate": "YYYY-MM-DD",
-          "balanceSheet": {
-            "nonCurrentAssets": { "propertyPlantAndEquipment": 0, "otherNonCurrentAssets": 0, "total": 0 },
-            "currentAssets": { "inventories": 0, "tradeAndOtherReceivables": 0, "cashAndBankBalances": 0, "otherCurrentAssets": 0, "total": 0 },
-            "totalAssets": 0,
-            "equity": { "shareCapital": 0, "retainedEarnings": 0, "otherReserves": 0, "total": 0 },
-            "nonCurrentLiabilities": { "borrowings": 0, "otherNonCurrentLiabilities": 0, "total": 0 },
-            "currentLiabilities": { "tradeAndOtherPayables": 0, "borrowings": 0, "taxLiabilities": 0, "otherCurrentLiabilities": 0, "total": 0 },
-            "totalLiabilities": 0
-          },
-          "incomeStatement": {
-            "revenue": 0,
-            "costOfSales": 0,
-            "grossProfit": 0,
-            "otherOperatingIncome": 0,
-            "administrativeExpenses": 0,
-            "financeCosts": 0,
-            "profitBeforeTax": 0,
-            "taxExpense": 0,
-            "profitAfterTax": 0
-          }
+        "prior": {
+          "balanceSheet": { "_note": "Exact same keys as current.balanceSheet" },
+          "incomeStatement": { "_note": "Exact same keys as current.incomeStatement" },
+          "sharesIssuedAmount": 0
         },
-        "reportsAndNotes": {
-          "directorsReport": {
-            "directorsNames": ["string"],
-            "principalActivities": "string",
-            "recommendedDividend": 0,
-            "dateOfReport": "YYYY-MM-DD"
-          },
-          "auditorsReport": {
-            "auditFirmName": "string",
-            "auditFirmNumber": "string",
-            "auditorOpinion": "Unqualified" | "Qualified" | "Adverse" | "Disclaimer",
-            "keyAuditMattersPresent": false,
-            "dateOfReport": "YYYY-MM-DD"
-          },
-          "notesHighlights": {
-            "numberOfEmployees": 0,
-            "depreciationCharge": 0,
-            "directorsRemuneration": 0,
-            "contingentLiabilities": 0
+        "explanatory": {
+          "directorsReportHtml": "string",
+          "statementByDirectorsHtml": "string",
+          "auditorsReportHtml": "string",
+          "corporateInfoHtml": "string",
+          "accountingPoliciesHtml": "string",
+          "businessReviewHtml": "string",
+          "restatementReasonHtml": "string",
+          "reclassificationReasonHtml": "string",
+          "reportingPeriodReasonHtml": "string"
+        },
+        "footnotes": [
+          {
+            "factId": "string",
+            "label": "string"
           }
-        }
+        ]
       }
+      
+      ### VALIDATION CHECKS
+      1. \`balanceSheet.assets === balanceSheet.nonCurrentAssets + balanceSheet.currentAssets\`
+      2. \`balanceSheet.assets === balanceSheet.equityAndLiabilities\`
+      3. \`incomeStatement.grossProfit === incomeStatement.revenue - incomeStatement.costOfSales\`
+      4. \`prior\` must contain the exact same \`balanceSheet\` and \`incomeStatement\` keys as \`current\`.
       
       OCR TEXT:
       """
