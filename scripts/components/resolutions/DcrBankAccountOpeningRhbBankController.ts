@@ -200,4 +200,12 @@ export class DcrBankAccountOpeningRhbBankController extends OpenBankAccountResol
       this.isLoading.value = false
     }
   }
+
+  override resolutionDate(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    return this.application.value.documentDateForInput
+  }
 }

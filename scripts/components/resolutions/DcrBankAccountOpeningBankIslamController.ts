@@ -617,10 +617,15 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
       onlineBankingReplacement
     )
 
-    let dayjs = useDayjs()
+    const date = this.resolutionDate()
+    let formattedDate = ""
+    if (date) {
+      formattedDate = this.time.formatDateOnlyFull(date)
+    }
+
     this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
       "$date.&lt;name=documentDate&gt;$",
-      this.time.formatDateOnlyFull(dayjs().format("YYYY-MM-DD"))
+      formattedDate
     )
 
     this.documentTemplate.value.content = this.documentTemplate.value.content.replace(
@@ -1080,5 +1085,13 @@ export class DcrBankAccountOpeningBankIslamController extends ResolutionControll
     props.locationOptions = this.companyAddressOptions
 
     return props
+  }
+
+  override resolutionDate(): string {
+    if (!this.application.value) {
+      return ""
+    }
+
+    return this.application.value.documentDateForInput
   }
 }

@@ -49,7 +49,7 @@
           </div>
           <div class="resolution-title">
             DIRECTOR’S RESOLUTION PASSED ON
-            <span class="value-placeholder">DATE TO BE DETERMINED</span>
+            <span>{{ controller.resolutionDate() }}</span>
             PURSUANT TO
             {{ controller.constitutionResolutionTitle }}
           </div>
