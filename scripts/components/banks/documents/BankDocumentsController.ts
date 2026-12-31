@@ -252,6 +252,14 @@ export class BankDocumentsController {
     }
   }
 
+  showAllResolutions(isShowAllResolutions: boolean, isShowAllDocuments: boolean): boolean {
+    if (isShowAllDocuments) {
+      return true
+    }
+
+    return isShowAllResolutions
+  }
+
   //getters
   get documentsToDisplay(): string[] {
     if (this.documentFetcher.value.isLoading || StringUtil.isNullOrEmpty(this.companyId.value)) {

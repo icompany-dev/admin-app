@@ -9,8 +9,9 @@
         v-bind="props.resolutionDocument"
         @updated="emit('updated')"
       />
-      <template v-if="props.isShowAllDocuments">
+      <template v-if="controller.showAllResolutions(props.isShowAllResolutions, props.isShowAllDocuments)">
         <DcrAuthorisedBankAccountOpeningPublicBank
+          ref="dcrAuthorisedRef"
           v-bind="props.resolutionDocument"
           @updated="emit('updated')"
         />
@@ -65,27 +66,15 @@
   import DcrAuthorisedBankAccountOpeningPublicBank from "~/components/Resolutions/DcrAuthorisedBankAccountOpeningPublicBank.vue"
   import DcrOnlineBankAccountOpeningPublicBank from "~/components/Resolutions/DcrOnlineBankAccountOpeningPublicBank.vue"
   import { PublicBankDocumentsController } from "~/scripts/components/banks/documents/PublicBankDocumentsController"
-  import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
-  import { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps({
-    companyId: {
-      type: String,
-      required: true,
-    },
-    resolutionDocument: {
-      type: PropsResolutionDocument<CompanyBankAccountOpening>,
-      required: true,
-    },
-    isShowAllDocuments: {
-      type: Boolean,
-      default: false,
-    },
-  })
+  const props = defineProps<IPropsBankDocument>()
+
   const emit = defineEmits(["updated"])
 
   const dcrRef = ref(null)
   const dcrOnlineRef = ref(null)
+  const dcrAuthorisedRef = ref(null)
 
   const controller = new PublicBankDocumentsController(props.companyId, emit)
 
@@ -119,12 +108,21 @@
     { immediate: true }
   )
 
+  watch(
+    dcrAuthorisedRef,
+    (newVal) => {
+      controller.setDcrAuthorisedRef(newVal)
+    },
+    { immediate: true }
+  )
+
   defineExpose({
     getBranchId: controller.getBranchId.bind(controller),
     getSignatories: controller.getSignatories.bind(controller),
     getSignatoryType: controller.getSignatoryType.bind(controller),
     getAuthorisedPersonsForOnlineBanking: controller.getAuthorisedPersonsForOnlineBanking.bind(controller),
     getOtherDetails: controller.getOtherDetails.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller),
   })
 </script>
 

@@ -17,8 +17,6 @@
       ref="wrapperRef"
       v-if="!controller.isLoading.value"
       v-bind="controller.serviceWrapperProps"
-      :pdf-url="props.pdfUrl"
-      :filename="props.filename"
       @go-to-page="controller.goToPage($event)"
       @back="controller.onBackButtonClicked()"
       @proceed="controller.onProceedClicked()"
@@ -44,6 +42,7 @@
             :company-id="controller.companyId"
             :resolution-document="controller.resolutionDocumentProps"
             :is-show-all-documents="controller.bankId.value === BankConstants.CIMB_DETAIL.id"
+            :is-show-all-resolutions="true"
           />
         </TransitionGroup>
       </template>
@@ -239,6 +238,7 @@
   defineExpose({
     isDoneLoading: controller.isDoneLoading.bind(controller),
     onDownloadClicked: controller.onDownloadClicked.bind(controller),
+    onGenerateBlob: controller.onGenerateBlob.bind(controller),
   })
 </script>
 

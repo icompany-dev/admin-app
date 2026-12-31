@@ -338,6 +338,8 @@
   watch(
     resolutionContent,
     (newVal) => {
+      controller.setDocumentRef(newVal)
+
       if (newVal) {
         controller.setResolutionContentRef(newVal)
       }
@@ -381,6 +383,7 @@
     getSignatories: controller.getSignatories.bind(controller),
     getBranchId: controller.getBranchId.bind(controller),
     getOtherDetails: controller.getOtherDetails.bind(controller),
+    getPdfPages: controller.getPdfPages.bind(controller),
   })
 </script>
 

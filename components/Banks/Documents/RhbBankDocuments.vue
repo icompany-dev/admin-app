@@ -16,14 +16,9 @@
 <script lang="ts" setup>
   import DcrBankAccountOpeningRhbBank from "~/components/Resolutions/DcrBankAccountOpeningRhbBank.vue"
   import { RhbBankDocumentsController } from "~/scripts/components/banks/documents/RhbBankDocumentsController"
-  import type { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
-  import type { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps<{
-    companyId: string
-    resolutionDocument: PropsResolutionDocument<CompanyBankAccountOpening>
-    isShowAllDocuments?: boolean
-  }>()
+  const props = defineProps<IPropsBankDocument>()
 
   const emit = defineEmits(["updated"])
 

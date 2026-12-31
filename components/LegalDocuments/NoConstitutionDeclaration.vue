@@ -12,24 +12,10 @@
       :page-number="1"
     >
       <template #paperContent>
-        <div
-          class="document-header"
-          style="text-align: center"
-        >
-          <b class="company-name">{{ SecretaryInformation.FIRM_NAME }}</b>
-          <br />
-          Company No: {{ SecretaryInformation.FIRM_REGISTRATION_NO_NEW }} ({{
-            SecretaryInformation.FIRM_REGISTRATION_NO_OLD
-          }})
-          <br />
-          <br />
-          <div v-html="SecretaryInformation.FIRM_ADDRESS.getMultilineAddress()" />
-        </div>
         <br />
         <br />
 
         <div class="document-date">
-          <b>Dated:</b>
           <input
             type="date"
             v-model="controller.application.value.createdAt"
@@ -41,6 +27,21 @@
           >
             {{ controller.documentDate() }}
           </span>
+        </div>
+
+        <br />
+        <div>
+          <b>TO WHOM IT MAY CONCERN</b>
+        </div>
+        <div v-if="controller.recipientName.value">
+          <b>{{ controller.recipientName.value }}</b>
+        </div>
+        <div
+          v-if="controller.recipientAddress.value"
+          class="recipient-address"
+          style="white-space: pre-line"
+        >
+          {{ controller.recipientAddress.value }}
         </div>
         <div
           class="letter-title"
@@ -134,6 +135,8 @@
   )
 
   defineExpose({
+    setDocumentDate: controller.setDocumentDate.bind(controller),
+    setRecipient: controller.setRecipient.bind(controller),
     getPaperElements: controller.getPaperElements.bind(controller),
     getPdfPages: controller.getPdfPages.bind(controller),
   })

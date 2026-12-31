@@ -6,9 +6,14 @@ import type { PublicBankApplicationDetails } from "~/scripts/types/banks/PublicB
 export class PublicBankDocumentsController extends BankDocumentsController {
   bankId: string = BankConstants.PUBLIC_BANK_DETAIL.id
   dcrOnlineRef: any | null = null
+  dcrAuthorisedRef: any | null = null
 
   setDcrOnlineRef(dcrOnlineRef: any | null): void {
     this.dcrOnlineRef = dcrOnlineRef
+  }
+
+  setDcrAuthorisedRef(dcrAuthorisedRef: any | null): void {
+    this.dcrAuthorisedRef = dcrAuthorisedRef
   }
 
   override getAuthorisedPersonsForOnlineBanking(): OnlineBanking[] {
@@ -30,5 +35,21 @@ export class PublicBankDocumentsController extends BankDocumentsController {
     publicBankApplicationDetails.generalOperationAuthorisedPersons = onlineDetails.generalOperationAuthorisedPersons
 
     return publicBankApplicationDetails
+  }
+
+  override async getPdfPages(): Promise<HTMLElement[]> {
+    let pages = await super.getPdfPages()
+
+    if (this.dcrAuthorisedRef) {
+      let docPages = await this.dcrAuthorisedRef.getPdfPages()
+      pages = pages.concat(docPages)
+    }
+
+    if (this.dcrOnlineRef) {
+      let docPages = await this.dcrOnlineRef.getPdfPages()
+      pages = pages.concat(docPages)
+    }
+
+    return pages
   }
 }
