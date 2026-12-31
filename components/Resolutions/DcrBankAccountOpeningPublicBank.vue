@@ -28,13 +28,6 @@
         :show-watermark="props.showWatermark"
         :watermark-text="props.watermarkText"
       >
-        <template
-          #paperMargins
-          v-if="props.isShowTag"
-        >
-          <div class="paper-tag point-left account-type">Insert Information</div>
-          <div class="paper-tag point-right branch-input">Insert Information</div>
-        </template>
         <template #paperContent>
           <div class="company-detail-head">
             <div class="company-name">
@@ -195,12 +188,6 @@
         :show-watermark="props.showWatermark"
         :watermark-text="props.watermarkText"
       >
-        <template
-          #paperMargins
-          v-if="props.isShowTag"
-        >
-          <div class="paper-tag point-left signatory-table">Insert Information</div>
-        </template>
         <template #paperContent>
           <div class="resolution-header continuation-header">
             <b>{{ controller.companyName() }}</b>

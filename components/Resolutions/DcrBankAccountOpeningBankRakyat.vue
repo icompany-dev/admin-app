@@ -25,32 +25,6 @@
         :show-watermark="props.showWatermark"
         :watermark-text="props.watermarkText"
       >
-        <template
-          #paperMargins
-          v-if="controller.isDocumentEditable()"
-        >
-          <div
-            v-if="index === 0"
-            class="paper-tag point-left select-branch"
-          >
-            <span>Insert Information</span>
-          </div>
-
-          <div
-            v-if="index === 0"
-            class="paper-tag point-right signatory-type"
-          >
-            <span>Insert Information</span>
-          </div>
-
-          <div
-            v-if="index === 1"
-            class="paper-tag point-left authorised-signatory"
-          >
-            <span>Insert Information</span>
-          </div>
-        </template>
-
         <template #paperContent>
           <div
             class="company-detail-head"
