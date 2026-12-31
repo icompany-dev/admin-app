@@ -2300,12 +2300,118 @@
                       </div>
                     </div>
 
-                    <!-- Placeholder for next tabs as you share screenshots -->
+                    <!-- TAB 18: Note - Related Party -->
                     <div
-                      v-if="controller.activeTab.value !== 'filing_info'"
-                      class="state-box"
+                      v-show="controller.activeTab.value === 'note_related_party'"
+                      class="xbrl-panel"
                     >
-                      <p class="state-hint">Coming next: {{ controller.activeTab.value }}</p>
+                      <!-- Text Block -->
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.noteRelatedPartyLabels.textBlock }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>10 AMOUNT DUE TO DIRECTORS</span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleTextBlock('relatedParty')"
+                              >
+                                {{
+                                  controller.editingTextBlocks.value.relatedParty
+                                    ? controller.noteRelatedPartyLabels.done
+                                    : controller.noteRelatedPartyLabels.edit
+                                }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.editingTextBlocks.value.relatedParty"
+                              class="text-block-textarea"
+                              rows="6"
+                              :placeholder="controller.noteRelatedPartyLabels.placeholder"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Matrix Header -->
+                      <div class="panel-heading-row sofp-header section-spacer">
+                        <h2 class="panel-heading">{{ controller.noteRelatedPartyLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                        </div>
+                      </div>
+
+                      <div class="socie-period-header">
+                        <span class="socie-period-title">
+                          {{ controller.noteRelatedPartyLabels.period }}:
+                          {{ controller.mappedData.value.dei.dates.currentStart }} to
+                          {{ controller.mappedData.value.dei.dates.currentEnd }},
+                          {{ controller.mappedData.value.dei.natureOfFS }}
+                        </span>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline"
+                          @click="controller.toggleRelatedPartyColumns()"
+                        >
+                          {{ controller.noteRelatedPartyLabels.showAllCols }}
+                        </button>
+                      </div>
+
+                      <!-- Related Party Matrix Table -->
+                      <div class="table-wrap">
+                        <table class="sofp-table socie-matrix">
+                          <thead>
+                            <tr>
+                              <th class="sofp-label-col">{{ controller.noteRelatedPartyLabels.components }}</th>
+                              <th
+                                v-for="col in controller.relatedPartyColumns"
+                                :key="col.id"
+                                class="socie-col-header"
+                              >
+                                {{ col.label }}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="row in controller.relatedPartyRows"
+                              :key="row.id"
+                              :class="`row-${row.type}`"
+                            >
+                              <template v-if="row.type === 'section'">
+                                <td
+                                  :colspan="controller.relatedPartyColumns.length + 1"
+                                  class="sofp-section-cell"
+                                >
+                                  {{ row.label }}
+                                </td>
+                              </template>
+                              <template v-else>
+                                <td class="sofp-item-label">
+                                  <div class="sofp-label-inner">
+                                    <span>{{ row.label }}</span>
+                                  </div>
+                                </td>
+                                <td
+                                  v-for="col in controller.relatedPartyColumns"
+                                  :key="`${row.id}-${col.id}`"
+                                  class="sofp-input-cell"
+                                >
+                                  <input
+                                    type="number"
+                                    step="any"
+                                    placeholder="0.00"
+                                    :readonly="col.id === 'total'"
+                                    class="form-control price"
+                                  />
+                                </td>
+                              </template>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </main>
                 </div>

@@ -480,13 +480,15 @@
       }
     }
 
-    .sofp-item-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    // .sofp-item-label {
+    // display: flex;
+    // align-items: center;
+    // gap: 8px;
+    // }
 
     .btn-details-link {
+      display: inline-block;
+      margin-left: 10px;
       border: 0;
       background: transparent;
       color: var(--bs-icompany-blue);

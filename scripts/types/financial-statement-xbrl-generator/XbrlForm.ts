@@ -139,3 +139,16 @@ export interface IssuedCapitalRowDef {
   level?: number
   source?: "issuedShares" | "openingAmount" | "closingAmount" | "issuedAmount"
 }
+
+export interface RelatedPartyColumnDef {
+  id: string
+  label: string
+  defaultVisible: boolean
+}
+
+export interface RelatedPartyRowDef {
+  id: string
+  label: string
+  type: "section" | "item"
+  defaultAmount?: number
+}

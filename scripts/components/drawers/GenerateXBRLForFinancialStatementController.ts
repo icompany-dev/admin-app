@@ -13,6 +13,8 @@ import type {
   IssuedCapitalColumnDef,
   IssuedCapitalRowDef,
   OtherNoteRowDef,
+  RelatedPartyColumnDef,
+  RelatedPartyRowDef,
   SocieColumnDef,
   SocieRowDef,
   SofpDetailRowDef,
@@ -45,6 +47,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   showAllSocieColumns: Ref<boolean> = ref<boolean>(false)
   showAllIssuedCapitalColumns: Ref<boolean> = ref<boolean>(false)
+  showAllRelatedPartyColumns: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -238,6 +241,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleIssuedCapitalColumns(): void {
     this.showAllIssuedCapitalColumns.value = !this.showAllIssuedCapitalColumns.value
+  }
+
+  toggleRelatedPartyColumns(): void {
+    this.showAllRelatedPartyColumns.value = !this.showAllRelatedPartyColumns.value
   }
 
   onDirectorCountChanged(count: number): void {
@@ -3051,6 +3058,145 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           : "Amount of shares outstanding at end of period (closing)",
         type: "subtotal",
         level: 2,
+      },
+    ]
+  }
+
+  get noteRelatedPartyLabels() {
+    const my = this.language.isMalay()
+    return {
+      textBlock: my
+        ? "Pendedahan transaksi antara pihak berkaitan [blok teks]"
+        : "Disclosure of transactions between related parties [text block]",
+      heading: my
+        ? "Pendedahan transaksi antara pihak berkaitan"
+        : "Disclosure of transactions between related parties",
+      period: my ? "Tempoh" : "Period",
+      components: my ? "Komponen" : "Components",
+      showAllCols: this.showAllRelatedPartyColumns.value
+        ? my
+          ? "Sembunyikan Lajur Kosong"
+          : "Hide Empty Columns"
+        : my
+          ? "Tunjukkan Semua Lajur"
+          : "Show All Columns",
+      edit: my ? "Sunting" : "Edit",
+      done: my ? "Selesai" : "Done",
+      placeholder: my
+        ? "<p>Masukkan kandungan HTML nota pihak berkaitan...</p>"
+        : "<p>Enter related party disclosure HTML content...</p>",
+    }
+  }
+
+  get relatedPartyColumns(): RelatedPartyColumnDef[] {
+    const my = this.language.isMalay()
+    const cols: RelatedPartyColumnDef[] = [
+      {
+        id: "kmp",
+        label: my
+          ? "Kakitangan pengurusan utama entiti atau induk [ahli]"
+          : "Key management personnel of entity or parent [member]",
+        defaultVisible: true,
+      },
+      { id: "subsidiaries", label: my ? "Anak syarikat [ahli]" : "Subsidiaries [member]", defaultVisible: false },
+      { id: "associates", label: my ? "Syarikat bersekutu [ahli]" : "Associates [member]", defaultVisible: false },
+      { id: "total", label: my ? "Jumlah" : "Total", defaultVisible: true },
+    ]
+    return this.showAllRelatedPartyColumns.value ? cols : cols.filter((c) => c.defaultVisible)
+  }
+
+  get relatedPartyRows(): RelatedPartyRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      { id: "rp_sec_tx", label: my ? "Transaksi pihak berkaitan" : "Related party transactions", type: "section" },
+      { id: "rp_contrib_fund", label: my ? "Sumbangan kepada dana" : "Contribution to fund", type: "item" },
+      { id: "rp_disposal_sub", label: my ? "Pelupusan anak syarikat" : "Disposal of subsidiaries", type: "item" },
+      { id: "rp_dividend_inc", label: my ? "Pendapatan dividen" : "Dividend income", type: "item" },
+      { id: "rp_interest_inc", label: my ? "Pendapatan faedah" : "Interest income", type: "item" },
+      {
+        id: "rp_issue_bonds",
+        label: my ? "Terbitan saham bagi bon boleh tukar" : "Issue of shares for exchangeable bonds",
+        type: "item",
+      },
+      {
+        id: "rp_kmp_comp",
+        label: my ? "Pampasan kakitangan pengurusan utama" : "Key management personnel compensation",
+        type: "item",
+      },
+      {
+        id: "rp_kmp_fee",
+        label: my ? "Yuran perkhidmatan kakitangan pengurusan utama" : "Key management personnel services fee",
+        type: "item",
+      },
+      { id: "rp_mgmt_fee", label: my ? "Yuran pengurusan" : "Management fees", type: "item" },
+      { id: "rp_other_exp", label: my ? "Perbelanjaan lain" : "Other expenses", type: "item" },
+      {
+        id: "rp_other_kmp",
+        label: my ? "Kakitangan pengurusan utama lain" : "Other key management personnel",
+        type: "item",
+      },
+      { id: "rp_other_rev", label: my ? "Hasil lain" : "Other revenue", type: "item" },
+      {
+        id: "rp_edu_training",
+        label: my
+          ? "Penyediaan perkhidmatan pendidikan & latihan kakitangan"
+          : "Provision of education and staff training services",
+        type: "item",
+      },
+      {
+        id: "rp_leasing_hp",
+        label: my ? "Penyediaan kemudahan pajakan dan sewa beli" : "Provision of leasing and hire purchase facilities",
+        type: "item",
+      },
+      { id: "rp_purchase_goods", label: my ? "Pembelian barang" : "Purchases of goods", type: "item" },
+      {
+        id: "rp_purchase_ppe",
+        label: my ? "Pembelian hartanah dan aset lain" : "Purchases of property and other assets",
+        type: "item",
+      },
+      { id: "rp_rental_exp", label: my ? "Belanja sewa" : "Rental expense", type: "item" },
+      { id: "rp_rental_inc", label: my ? "Pendapatan sewa" : "Rental income", type: "item" },
+      {
+        id: "rp_rev_services",
+        label: my ? "Hasil daripada pemberian perkhidmatan" : "Revenue from rendering of services",
+        type: "item",
+      },
+      { id: "rp_rev_goods", label: my ? "Hasil daripada jualan barang" : "Revenue from sale of goods", type: "item" },
+      { id: "rp_royalty_exp", label: my ? "Belanja royalti" : "Royalty expense", type: "item" },
+      { id: "rp_royalty_inc", label: my ? "Pendapatan royalti" : "Royalty income", type: "item" },
+      {
+        id: "rp_sales_ppe",
+        label: my ? "Jualan hartanah dan aset lain" : "Sales of property and other assets",
+        type: "item",
+      },
+      { id: "rp_services_recv", label: my ? "Perkhidmatan diterima" : "Services received", type: "item" },
+      { id: "rp_share_opt", label: my ? "Opsyen saham dicaj semula" : "Share options recharged", type: "item" },
+      {
+        id: "rp_sbp",
+        label: my ? "Transaksi bayaran berasaskan saham" : "Share-based payment transactions",
+        type: "item",
+      },
+      {
+        id: "rp_supp_bonus",
+        label: my ? "Bayaran tambahan dan bonus tandatangan" : "Supplemental payments and signature bonus",
+        type: "item",
+      },
+      {
+        id: "rp_shareholders_gov",
+        label: my ? "Transaksi dengan pemegang saham dan kerajaan" : "Transactions with shareholders and governments",
+        type: "item",
+      },
+      {
+        id: "rp_other_tx",
+        label: my ? "Transaksi pihak berkaitan lain" : "Other related parties transactions",
+        type: "item",
+      },
+      {
+        id: "rp_sec_balances",
+        label: my
+          ? "Baki belum jelas bagi transaksi pihak berkaitan"
+          : "Outstanding balances for related party transactions",
+        type: "section",
       },
     ]
   }
