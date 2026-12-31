@@ -4524,7 +4524,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my
           ? "Penerangan dasar perakaunan bagi tunai dan kesetaraan tunai [blok teks]"
           : "Description of accounting policy for cash and cash equivalents [text block]",
-        preview: "(e) Cash and cash equivalents",
+        preview: "(d) Cash and cash equivalents",
       },
       {
         id: "policyCollateral",
@@ -4553,7 +4553,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "policyDecommissioning",
         label: my
-          ? "Penerangan dasar perakaunan bagi peruntukan penyahtauliahan [blok teks]"
+          ? "Penerangan dasar perakaunan bagi peruntukan penyahtauliahan, pemulihan dan rehabilitasi [blok teks]"
           : "Description of accounting policy for decommissioning, restoration and rehabilitation provisions [text block]",
       },
       {
@@ -4592,7 +4592,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my
           ? "Penerangan dasar perakaunan bagi instrumen ekuiti [blok teks]"
           : "Description of accounting policy for equity instruments [text block]",
-        preview: "(f) Share capital",
+        preview: "(h) Share capital",
       },
       {
         id: "policyFeeCommission",
@@ -4650,6 +4650,155 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           : "Description of accounting policy for income tax [text block]",
         preview: "(i) Income tax",
       },
+      {
+        id: "policyIntangibleAssets",
+        label: my
+          ? "Penerangan dasar perakaunan bagi aset tidak ketara [blok teks]"
+          : "Description of accounting policy for intangible assets [text block]",
+      },
+      {
+        id: "policyInterestIncomeExpense",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pendapatan dan perbelanjaan faedah [blok teks]"
+          : "Description of accounting policy for interest income and expense [text block]",
+      },
+      {
+        id: "policyInventories",
+        label: my
+          ? "Penerangan dasar perakaunan bagi inventori [blok teks]"
+          : "Description of accounting policy for inventories [text block]",
+        preview: "(a) Inventories",
+      },
+      {
+        id: "policyInvestmentInAssociates",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pelaburan dalam syarikat bersekutu [blok teks]"
+          : "Description of accounting policy for investment in associates [text block]",
+      },
+      {
+        id: "policyInvestmentsInSubsidiaries",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pelaburan dalam anak syarikat [blok teks]"
+          : "Description of accounting policy for investments in subsidiaries [text block]",
+      },
+      {
+        id: "policyInvestmentProperty",
+        label: my
+          ? "Penerangan dasar perakaunan bagi hartanah pelaburan [blok teks]"
+          : "Description of accounting policy for investment property [text block]",
+      },
+      {
+        id: "policyInvestmentsInJointVentures",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pelaburan dalam usaha sama [blok teks]"
+          : "Description of accounting policy for investments in joint ventures [text block]",
+      },
+      {
+        id: "policyIssueExpenses",
+        label: my
+          ? "Penerangan dasar perakaunan bagi perbelanjaan terbitan [blok teks]"
+          : "Description of accounting policy for issue expenses [text block]",
+      },
+      {
+        id: "policyLeases",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pajakan [blok teks]"
+          : "Description of accounting policy for leases [text block]",
+      },
+      {
+        id: "policyNonCurrentAssetsHeldForSale",
+        label: my
+          ? "Penerangan dasar perakaunan bagi aset bukan semasa atau kumpulan pelupusan dikelaskan sebagai dipegang untuk jualan dan operasi dihentikan [blok teks]"
+          : "Description of accounting policy for non-current assets or disposal groups classified as held for sale and discontinued operations [text block]",
+      },
+      {
+        id: "policyOnerousContracts",
+        label: my
+          ? "Penerangan dasar perakaunan bagi kontrak membebankan [blok teks]"
+          : "Description of accounting policy for onerous contracts [text block]",
+      },
+      {
+        id: "policyPreferenceShareCapital",
+        label: my
+          ? "Penerangan dasar perakaunan bagi modal saham keutamaan [blok teks]"
+          : "Description of accounting policy for preference share capital [text block]",
+      },
+      {
+        id: "policyPpe",
+        label: my
+          ? "Penerangan dasar perakaunan bagi hartanah, loji dan peralatan [blok teks]"
+          : "Description of accounting policy for property, plant and equipment [text block]",
+        preview: "(a) Property, plant and equipment",
+      },
+      {
+        id: "policyProvisions",
+        label: my
+          ? "Penerangan dasar perakaunan bagi peruntukan [blok teks]"
+          : "Description of accounting policy for provisions [text block]",
+        preview: "(g) Provisions",
+      },
+      {
+        id: "policyRentalIncome",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pendapatan sewa [blok teks]"
+          : "Description of accounting policy for rental income [text block]",
+      },
+      {
+        id: "policyRestructuring",
+        label: my
+          ? "Penerangan dasar perakaunan bagi penstrukturan semula [blok teks]"
+          : "Description of accounting policy for restructuring [text block]",
+      },
+      {
+        id: "policyRevenueAndOtherIncome",
+        label: my
+          ? "Penerangan dasar perakaunan bagi hasil dan pendapatan lain [blok teks]"
+          : "Description of accounting policy for revenue and other income [text block]",
+        preview: "(g) Revenue",
+      },
+      {
+        id: "policySegmentReporting",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pelaporan segmen [blok teks]"
+          : "Description of accounting policy for segment reporting [text block]",
+      },
+      {
+        id: "policyStatePlans",
+        label: my
+          ? "Penerangan dasar perakaunan bagi pelan negeri [blok teks]"
+          : "Description of accounting policy for state plans [text block]",
+      },
+      {
+        id: "policyRelatedParties",
+        label: my
+          ? "Penerangan dasar perakaunan bagi transaksi dengan pihak berkaitan [blok teks]"
+          : "Description of accounting policy for transactions with related parties [text block]",
+      },
+      {
+        id: "policyWarranties",
+        label: my
+          ? "Penerangan dasar perakaunan bagi waranti [blok teks]"
+          : "Description of accounting policy for warranties [text block]",
+      },
+      {
+        id: "policyOtherSignificant",
+        label: my
+          ? "Penerangan dasar perakaunan penting lain yang berkaitan dengan pemahaman penyata kewangan [blok teks]"
+          : "Description of other significant accounting policies relevant to understanding of financial statements [text block]",
+        preview: "(e) Liabilities and Equity",
+      },
+      {
+        id: "policyBasisOfConsolidation",
+        label: my
+          ? "Penerangan dasar perakaunan bagi asas penyatuan [blok teks]"
+          : "Description of accounting policy for basis of consolidation [text block]",
+      },
+      {
+        id: "policyBasisOfPreparation",
+        label: my
+          ? "Penerangan dasar perakaunan bagi asas penyediaan penyata kewangan [blok teks]"
+          : "Description of accounting policy for basis of preparation of financial statements [text block]",
+      },
     ]
   }
 
@@ -4680,14 +4829,14 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my
           ? "Pendedahan kebenaran penyata kewangan [blok teks]"
           : "Disclosure of authorisation of financial statements [text block]",
-        preview: "15 AUTHORISATION OF FINANCIAL...",
+        preview: "15 AUTHORISATION OF FINANCIAL STATEMENTS",
       },
       {
         id: "noteBasisOfPreparation",
         label: my
           ? "Pendedahan asas penyediaan penyata kewangan [blok teks]"
           : "Disclosure of basis of preparation of financial statements [text block]",
-        preview: "2 BASIS OF PREPARATION OF THE...",
+        preview: "2 BASIS OF PREPARATION",
       },
       {
         id: "noteBiologicalAssets",
@@ -4791,6 +4940,305 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my
           ? "Pendedahan kesan perubahan kadar pertukaran asing [blok teks]"
           : "Disclosure of effect of changes in foreign exchange rates [text block]",
+      },
+      {
+        id: "noteEmpTerminationBenefits",
+        label: my
+          ? "Pendedahan manfaat penamatan pekerjaan [blok teks]"
+          : "Disclosure of employment termination benefits [text block]",
+      },
+      {
+        id: "noteOperatingSegments",
+        label: my
+          ? "Pendedahan segmen operasi entiti [blok teks]"
+          : "Disclosure of entity's operating segments [text block]",
+      },
+      {
+        id: "noteTransitionMpers",
+        label: my
+          ? "Pendedahan penjelasan peralihan kepada MPERS [blok teks]"
+          : "Disclosure of explanation of transition to the MPERS [text block]",
+      },
+      {
+        id: "noteFeeCommission",
+        label: my
+          ? "Pendedahan pendapatan (perbelanjaan) yuran dan komisen [blok teks]"
+          : "Disclosure of fee and commission income (expense) [text block]",
+      },
+      {
+        id: "noteFinanceCosts",
+        label: my ? "Pendedahan kos kewangan [blok teks]" : "Disclosure of finance costs [text block]",
+      },
+      {
+        id: "noteFinanceIncome",
+        label: my ? "Pendedahan pendapatan kewangan [blok teks]" : "Disclosure of finance income [text block]",
+      },
+      {
+        id: "noteFinancialInstruments",
+        label: my ? "Pendedahan instrumen kewangan [blok teks]" : "Disclosure of financial instruments [text block]",
+        preview: "14 FINANCIAL INSTRUMENTS",
+      },
+      {
+        id: "noteFiAmortisedCost",
+        label: my
+          ? "Pendedahan instrumen kewangan diukur pada kos terlunas [blok teks]"
+          : "Disclosure of financial instrument measured at amortised cost [text block]",
+      },
+      {
+        id: "noteFiFvtpl",
+        label: my
+          ? "Pendedahan instrumen kewangan pada nilai saksama melalui untung atau rugi [blok teks]"
+          : "Disclosure of financial instruments at fair value through profit or loss [text block]",
+      },
+      {
+        id: "noteFirstTimeAdoption",
+        label: my
+          ? "Pendedahan penerimaan pakai kali pertama [blok teks]"
+          : "Disclosure of first-time adoption [text block]",
+      },
+      {
+        id: "noteForeignCurrency",
+        label: my ? "Pendedahan mata wang asing [blok teks]" : "Disclosure of foreign currency [text block]",
+      },
+      {
+        id: "noteGeneralInfo",
+        label: my
+          ? "Pendedahan maklumat am mengenai penyata kewangan [blok teks]"
+          : "Disclosure of general information about financial statements [text block]",
+        preview: "1 GENERAL INFORMATION",
+      },
+      {
+        id: "noteGoingConcern",
+        label: my ? "Pendedahan usaha berterusan [blok teks]" : "Disclosure of going concern [text block]",
+      },
+      {
+        id: "noteGovernmentGrants",
+        label: my ? "Pendedahan geran kerajaan [blok teks]" : "Disclosure of government grants [text block]",
+      },
+      {
+        id: "noteHedgingActivities",
+        label: my ? "Pendedahan aktiviti lindung nilai [blok teks]" : "Disclosure of hedging activities [text block]",
+      },
+      {
+        id: "noteImpairmentOfAssets",
+        label: my ? "Pendedahan rosot nilai aset [blok teks]" : "Disclosure of impairment of assets [text block]",
+      },
+      {
+        id: "noteIncomeTaxExpense",
+        label: my
+          ? "Pendedahan perbelanjaan cukai pendapatan [blok teks]"
+          : "Disclosure of income tax expense [text block]",
+        preview: "13 INCOME TAX EXPENSE",
+      },
+      {
+        id: "noteIntangibleAssets",
+        label: my ? "Pendedahan aset tidak ketara [blok teks]" : "Disclosure of intangible assets [text block]",
+      },
+      {
+        id: "noteInterestExpense",
+        label: my ? "Pendedahan perbelanjaan faedah [blok teks]" : "Disclosure of interest expense [text block]",
+      },
+      {
+        id: "noteInterestAssocJv",
+        label: my
+          ? "Pendedahan kepentingan dalam syarikat bersekutu, usaha sama atau operasi dikawal bersama [blok teks]"
+          : "Disclosure of interest in associates, joint ventures or jointly controlled operation [text block]",
+      },
+      {
+        id: "noteInterestIncome",
+        label: my ? "Pendedahan pendapatan faedah [blok teks]" : "Disclosure of interest income [text block]",
+      },
+      {
+        id: "noteInventories",
+        label: my ? "Pendedahan inventori [blok teks]" : "Disclosure of inventories [text block]",
+        preview: "5 INVENTORIES",
+      },
+      {
+        id: "noteInvJce",
+        label: my
+          ? "Pendedahan pelaburan dalam entiti dikawal bersama [blok teks]"
+          : "Disclosure of investment in jointly controlled entities [text block]",
+      },
+      {
+        id: "noteInvSubsidiaries",
+        label: my
+          ? "Pendedahan pelaburan dalam anak syarikat [blok teks]"
+          : "Disclosure of investment in subsidiaries [text block]",
+      },
+      {
+        id: "noteInvestmentProperty",
+        label: my ? "Pendedahan hartanah pelaburan [blok teks]" : "Disclosure of investment property [text block]",
+      },
+      {
+        id: "noteInvAssociates",
+        label: my
+          ? "Pendedahan pelaburan dalam syarikat bersekutu [blok teks]"
+          : "Disclosure of investment in associates [text block]",
+      },
+      { id: "noteLeases", label: my ? "Pendedahan pajakan [blok teks]" : "Disclosure of leases [text block]" },
+      {
+        id: "noteLiquidityRisk",
+        label: my ? "Pendedahan risiko kecairan [blok teks]" : "Disclosure of liquidity risk [text block]",
+      },
+      {
+        id: "noteLoansAdvancesBanks",
+        label: my
+          ? "Pendedahan pinjaman dan pendahuluan kepada bank [blok teks]"
+          : "Disclosure of loans and advances to banks [text block]",
+      },
+      {
+        id: "noteMarketRisk",
+        label: my ? "Pendedahan risiko pasaran [blok teks]" : "Disclosure of market risk [text block]",
+      },
+      {
+        id: "noteNonAdjustingEvents",
+        label: my
+          ? "Pendedahan peristiwa bukan pelarasan selepas akhir tempoh pelaporan [blok teks]"
+          : "Disclosure of non-adjusting events after the end of reporting period [text block]",
+      },
+      {
+        id: "noteNci",
+        label: my
+          ? "Pendedahan kepentingan bukan kawalan [blok teks]"
+          : "Disclosure of non-controlling interests [text block]",
+      },
+      {
+        id: "noteNcaHeldForSale",
+        label: my
+          ? "Pendedahan aset bukan semasa atau kumpulan pelupusan dikelaskan sebagai dipegang untuk jualan [blok teks]"
+          : "Disclosure of non-current assets or disposal groups classified as held for sale [text block]",
+      },
+      {
+        id: "noteOci",
+        label: my
+          ? "Pendedahan pendapatan komprehensif lain [blok teks]"
+          : "Disclosure of other comprehensive income [text block]",
+      },
+      {
+        id: "noteOtherCurrentAssets",
+        label: my ? "Pendedahan aset semasa lain [blok teks]" : "Disclosure of other current assets [text block]",
+      },
+      {
+        id: "noteOtherCurrentLiab",
+        label: my
+          ? "Pendedahan liabiliti semasa lain [blok teks]"
+          : "Disclosure of other current liabilities [text block]",
+      },
+      {
+        id: "noteOtherIncome",
+        label: my ? "Pendedahan pendapatan lain [blok teks]" : "Disclosure of other income [text block]",
+      },
+      {
+        id: "noteOtherInvestments",
+        label: my ? "Pendedahan pelaburan lain [blok teks]" : "Disclosure of other investments [text block]",
+      },
+      {
+        id: "noteOtherLtEmpBenefits",
+        label: my
+          ? "Pendedahan manfaat pekerjaan jangka panjang lain [blok teks]"
+          : "Disclosure of other long-term employment benefits [text block]",
+      },
+      {
+        id: "noteOtherNonCurrentAssets",
+        label: my
+          ? "Pendedahan aset bukan semasa lain [blok teks]"
+          : "Disclosure of other non-current assets [text block]",
+      },
+      {
+        id: "noteOtherNonCurrentLiab",
+        label: my
+          ? "Pendedahan liabiliti bukan semasa lain [blok teks]"
+          : "Disclosure of other non-current liabilities [text block]",
+      },
+      {
+        id: "noteOtherNotesToAccounts",
+        label: my
+          ? "Pendedahan nota lain kepada akaun [blok teks]"
+          : "Disclosure of other notes to accounts [text block]",
+      },
+      {
+        id: "noteOtherOperatingExpense",
+        label: my
+          ? "Pendedahan perbelanjaan operasi lain [blok teks]"
+          : "Disclosure of other operating expense [text block]",
+      },
+      {
+        id: "noteOtherReserves",
+        label: my ? "Pendedahan rizab lain [blok teks]" : "Disclosure of other reserves [text block]",
+      },
+      {
+        id: "notePerpetualSukuk",
+        label: my ? "Pendedahan sukuk kekal [blok teks]" : "Disclosure of perpetual sukuk [text block]",
+      },
+      {
+        id: "notePostEmploymentBenefit",
+        label: my
+          ? "Pendedahan obligasi manfaat pasca pekerjaan [blok teks]"
+          : "Disclosure of post employment benefit obligation [text block]",
+      },
+      {
+        id: "noteProfitOrLossForYear",
+        label: my
+          ? "Pendedahan untung atau rugi bagi tahun tersebut [blok teks]"
+          : "Disclosure of profit or loss for the year [text block]",
+        preview: "12 PROFIT/(LOSS) BEFORE TAX",
+      },
+      {
+        id: "notePpe",
+        label: my
+          ? "Pendedahan hartanah, loji dan peralatan [blok teks]"
+          : "Disclosure of property, plant and equipment [text block]",
+        preview: "4 PROPERTY, PLANT AND EQUIPMENT",
+      },
+      {
+        id: "noteProvisions",
+        label: my ? "Pendedahan peruntukan [blok teks]" : "Disclosure of provisions [text block]",
+      },
+      {
+        id: "noteRedeemablePrefShares",
+        label: my
+          ? "Pendedahan saham keutamaan boleh tebus [blok teks]"
+          : "Disclosure of redeemable preference shares [text block]",
+      },
+      {
+        id: "noteRevenue",
+        label: my ? "Pendedahan hasil [blok teks]" : "Disclosure of revenue [text block]",
+        preview: "11 REVENUE",
+      },
+      {
+        id: "noteServiceConcession",
+        label: my
+          ? "Pendedahan pengaturan konsesi perkhidmatan [blok teks]"
+          : "Disclosure of service concession arrangements [text block]",
+      },
+      {
+        id: "noteShareCapital",
+        label: my ? "Pendedahan modal saham [blok teks]" : "Disclosure of share capital [text block]",
+        preview: "7 SHARE CAPITAL",
+      },
+      {
+        id: "noteShareBasedPayment",
+        label: my
+          ? "Pendedahan pengaturan bayaran berasaskan saham [blok teks]"
+          : "Disclosure of share-based payment arrangements [text block]",
+      },
+      {
+        id: "noteSubsequentEvent",
+        label: my ? "Pendedahan peristiwa susulan [blok teks]" : "Disclosure of subsequent event [text block]",
+      },
+      {
+        id: "noteTradeAndOtherPayables",
+        label: my
+          ? "Pendedahan pemiutang dagangan dan lain-lain [blok teks]"
+          : "Disclosure of trade and other payables [text block]",
+        preview: "9 PAYABLES",
+      },
+      {
+        id: "noteTradeAndOtherReceivables",
+        label: my
+          ? "Pendedahan penghutang dagangan dan lain-lain [blok teks]"
+          : "Disclosure of trade and other receivables [text block]",
+        preview: "6 RECEIVABLES",
       },
     ]
   }
@@ -5106,6 +5554,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   get relatedPartyRows(): RelatedPartyRowDef[] {
     const my = this.language.isMalay()
     return [
+      // --- Related party transactions [abstract] ---
       { id: "rp_sec_tx", label: my ? "Transaksi pihak berkaitan" : "Related party transactions", type: "section" },
       { id: "rp_contrib_fund", label: my ? "Sumbangan kepada dana" : "Contribution to fund", type: "item" },
       { id: "rp_disposal_sub", label: my ? "Pelupusan anak syarikat" : "Disposal of subsidiaries", type: "item" },
@@ -5120,6 +5569,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         id: "rp_kmp_comp",
         label: my ? "Pampasan kakitangan pengurusan utama" : "Key management personnel compensation",
         type: "item",
+        defaultAmount: 180000,
       },
       {
         id: "rp_kmp_fee",
@@ -5137,7 +5587,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       {
         id: "rp_edu_training",
         label: my
-          ? "Penyediaan perkhidmatan pendidikan & latihan kakitangan"
+          ? "Penyediaan perkhidmatan pendidikan dan latihan kakitangan"
           : "Provision of education and staff training services",
         type: "item",
       },
@@ -5189,6 +5639,8 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         label: my ? "Transaksi pihak berkaitan lain" : "Other related parties transactions",
         type: "item",
       },
+
+      // --- Outstanding balances for related party transactions [abstract] ---
       {
         id: "rp_sec_balances",
         label: my
@@ -5196,6 +5648,14 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           : "Outstanding balances for related party transactions",
         type: "section",
       },
+      {
+        id: "rp_bal_payable",
+        label: my ? "Amaun belum bayar" : "Amounts payable",
+        type: "item",
+        defaultAmount: 345884,
+      },
+      { id: "rp_bal_receivable", label: my ? "Amaun belum terima" : "Amounts receivable", type: "item" },
+      { id: "rp_bal_other", label: my ? "Baki belum jelas lain" : "Other outstanding balances", type: "item" },
     ]
   }
 
