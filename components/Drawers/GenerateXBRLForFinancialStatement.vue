@@ -1557,7 +1557,7 @@
                                     v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
                                     type="number"
                                     step="any"
-                                    class="num-input"
+                                    class="form-control price"
                                   />
                                 </td>
                                 <td class="sofp-input-cell">
@@ -1565,7 +1565,7 @@
                                     v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
                                     type="number"
                                     step="any"
-                                    class="num-input"
+                                    class="form-control price"
                                   />
                                 </td>
                               </template>
