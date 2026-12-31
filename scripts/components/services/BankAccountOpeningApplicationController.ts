@@ -18,6 +18,9 @@ import type { PaymentOrderItemMandatory } from "~/scripts/models/PaymentOrderIte
 import type { PaymentOrderItemOptional } from "~/scripts/models/PaymentOrderItemOptional"
 import { ItemToPrepare } from "~/scripts/types/ItemToPrepare"
 import { StatutoryFormKeywords } from "~/scripts/constants/StatutoryForms"
+import type { Form } from "~/scripts/models/Form"
+import { DocumentUtil } from "~/scripts/utils/Document"
+import { GenerateDocumentDetails } from "~/scripts/types/GenerateDocumentDetails"
 
 export class BankAccountOpeningApplicationController extends ApplicationController<CompanyBankAccountOpening> {
   resolutionsRef: any | null = null
@@ -30,6 +33,8 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
   editableDocumentDate: Ref<string> = ref<string>("")
   isEditDocumentDate: Ref<boolean> = ref<boolean>(false)
   isUpdating: Ref<boolean> = ref<boolean>(false)
+
+  isDownloadingDcr: Ref<boolean> = ref<boolean>(false)
 
   downloadingUrls: Ref<Set<string>> = ref(new Set<string>())
   downloadedUrls: Ref<Set<string>> = ref(new Set<string>())
@@ -292,12 +297,61 @@ export class BankAccountOpeningApplicationController extends ApplicationControll
     return new PropsServiceApplicationNode(this.hasPaid, this.isShipped, this.isShowResolutions.value)
   }
 
+  get generatedDcr(): Form | null {
+    return (
+      this.documentsAndForms.value.forms.find((f: Form) => {
+        if (!this.application.value) {
+          return false
+        }
+
+        return f.applicationTargetType === this.target.value && f.applicationTargetId === this.application.value.id
+      }) ?? null
+    )
+  }
+
+  get hasGeneratedDcr(): boolean {
+    return this.generatedDcr !== null
+  }
+
+  get dcrFileName(): string {
+    if (!this.generatedDcr) {
+      return this.language.isMalay() ? "DCR belum dijana" : "DCR is not generated"
+    }
+
+    return this.generatedDcr.file?.name ?? ""
+  }
+
+  get dcrFileUrl(): string {
+    return this.generatedDcr?.file?.url ?? ""
+  }
+
   get applicationDetailsLabel(): string {
     return this.language.isMalay() ? "Butiran Permohonan" : "Application Details"
   }
 
   get applicationDetailsSublabel(): string {
     return this.language.isMalay() ? "Bank, Cawangan & Penandatangan" : "Bank, Branch & Authorised Signatories"
+  }
+
+  async onDownloadGeneratedDcr(): Promise<void> {
+    if (!this.hasGeneratedDcr || !this.generatedDcr || this.isDownloadingDcr.value) {
+      return
+    }
+
+    this.isDownloadingDcr.value = true
+    try {
+      await DocumentUtil.download(this.dcrFileUrl, this.dcrFileName)
+    } catch (e) {
+      if (e instanceof Error) {
+        e.handle()
+      } else {
+        let error = new Error()
+        error.setForDocumentDownload()
+        error.handle()
+      }
+    } finally {
+      this.isDownloadingDcr.value = false
+    }
   }
 
   get bankLabel(): string {
