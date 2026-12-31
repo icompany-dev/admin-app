@@ -5,28 +5,32 @@ export interface OcrResult {
   blocks?: any[]
 }
 
+export interface BusinessActivity {
+  msicCode: string
+  businessDescription: string
+}
+
 export interface DeiAndMeta {
   standard: AccountingStandard
-  newRegNo: string // e.g., '202301049856'
-  oldRegNo: string // e.g., '1543770-W'
-  entityName: string // e.g., 'SPORT SPARK SDN. BHD.'
-  origin: string // 'Incorporated in Malaysia'
-  status: string // 'Private company'
-  type: string // 'Company limited by shares'
+  newRegNo: string
+  oldRegNo: string
+  entityName: string
+  origin: string
+  status: string
+  type: string
   auditStatus: "Audited" | "Unaudited"
   natureOfFS: "SeparateMember" | "ConsolidatedMember"
-  currency: string // 'MYR'
+  currency: string
   roundingLevel: "Actuals" | "Thousands"
   decimals: "0" | "-3"
-  businessActivities: BusinessActivity[]
-  businessDescription: string
+  businessActivities: BusinessActivity[] // Replaces msicCode & businessDescription
   numberOfEmployees: number
   dates: {
-    currentStart: string // YYYY-MM-DD
-    currentEnd: string // YYYY-MM-DD
-    priorStart: string // YYYY-MM-DD
-    priorEnd: string // YYYY-MM-DD
-    openingBalanceDate: string // Day before priorStart (e.g., '2023-12-13')
+    currentStart: string
+    currentEnd: string
+    priorStart: string
+    priorEnd: string
+    openingBalanceDate: string
     boardApproval: string
     circulation: string
     statutoryDeclaration: string
@@ -48,6 +52,7 @@ export interface AuditorDetails {
   firmRegNumber: string
   firmName: string
   addressOne: string
+  addressTwo: string
   postcode: string
   town: string
   state: string
@@ -73,6 +78,10 @@ export interface BalanceSheetFacts {
   tradeAndOtherCurrentPayables: number
   otherCurrentPayablesDueToRelatedParties: number
   currentNontradeAccruals: number
+  currentTaxAssetsCurrent: number
+  currentTaxLiabilitiesCurrent: number
+  noncurrentBorrowings: number
+  shorttermBorrowings: number
 }
 
 export interface IncomeStatementFacts {
@@ -105,7 +114,7 @@ export interface FootnoteItem {
 
 export interface MbrsFinancialData {
   dei: DeiAndMeta
-  director: DirectorSigner
+  directors: DirectorSigner[]
   auditor: AuditorDetails
   current: {
     balanceSheet: BalanceSheetFacts

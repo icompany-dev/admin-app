@@ -5,30 +5,26 @@ import type { AccountingStandard } from "~/scripts/types/AnnualReturnXBRLGenerat
 import { StringUtil } from "~/scripts/utils/String"
 import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl-generator/Mbrs"
 import { Error } from "~/scripts/library/Error"
-
-export type XbrlTabId = "dei" | "bs" | "is" | "signers"
-
-export interface XbrlTabItem {
-  id: XbrlTabId
-  label: string
-}
-
-export interface XbrlRowItem<K extends string = string> {
-  key: K
-  label: string
-  bold: boolean
-}
+import { MsicCode } from "~/scripts/models/MsicCode"
+import type {
+  XbrlNavGroup,
+  XbrlRowItem,
+  XbrlTabId,
+  XbrlTabItem,
+} from "~/scripts/types/financial-statement-xbrl-generator/XbrlForm"
 
 export class GenerateXBRLForFinancialStatementController extends BaseDrawerController {
   fsFileUrl: Ref<string> = ref<string>("")
   fsFileName: Ref<string> = ref<string>("")
+  msicCodes: Ref<MsicCode[]> = ref<MsicCode[]>([])
 
   xbrlGenerator = ref<FinancialStatementXBRLGenerator>(new FinancialStatementXBRLGenerator("MPERS"))
 
   isUseMpers: Ref<boolean> = ref<boolean>(true)
   isGeneratingXBRL: Ref<boolean> = ref<boolean>(false)
 
-  activeTab: Ref<XbrlTabId> = ref<XbrlTabId>("bs")
+  activeTab: Ref<XbrlTabId> = ref<XbrlTabId>("filing_info")
+  isYearEndEditable: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -44,8 +40,15 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     this.fsFileUrl.value = props.fsFileUrl
     this.fsFileName.value = props.fsFileName
     this.mappedData.value = props.mappedData
+    this.msicCodes.value = props.msicCodes
 
     if (this.mappedData.value !== null) {
+      this.mappedData.value.dei.businessActivities = this.msicCodes.value.map((msicCode: MsicCode) => {
+        return {
+          msicCode: msicCode.code,
+          businessDescription: msicCode.descriptionEn,
+        }
+      })
       return
     }
 
@@ -173,6 +176,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     link.click()
     document.body.removeChild(link)
     URL.revokeObjectURL(url)
+  }
+
+  toggleYearEndEdit(): void {
+    this.isYearEndEditable.value = !this.isYearEndEditable.value
   }
 
   // --- State Getters ---
@@ -304,15 +311,15 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     }
   }
 
-  get tabs(): XbrlTabItem[] {
-    const my = this.language.isMalay()
-    return [
-      { id: "dei", label: my ? "Entiti & DEI" : "Entity & DEI" },
-      { id: "bs", label: my ? "Kunci Kira-Kira" : "Balance Sheet" },
-      { id: "is", label: my ? "Penyata Pendapatan" : "Income Statement" },
-      { id: "signers", label: my ? "Pengarah & Juruaudit" : "Director & Auditor" },
-    ]
-  }
+  // get tabs(): XbrlTabItem[] {
+  //   const my = this.language.isMalay()
+  //   return [
+  //     { id: "dei", label: my ? "Entiti & DEI" : "Entity & DEI" },
+  //     { id: "bs", label: my ? "Kunci Kira-Kira" : "Balance Sheet" },
+  //     { id: "is", label: my ? "Penyata Pendapatan" : "Income Statement" },
+  //     { id: "signers", label: my ? "Pengarah & Juruaudit" : "Director & Auditor" },
+  //   ]
+  // }
 
   get balanceSheetRows(): XbrlRowItem<keyof MbrsFinancialData["current"]["balanceSheet"]>[] {
     const my = this.language.isMalay()
@@ -371,6 +378,161 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         bold: true,
       },
     ]
+  }
+
+  get navGroups(): XbrlNavGroup[] {
+    const my = this.language.isMalay()
+    return [
+      {
+        id: "disclosure",
+        title: my ? "PENDEDAHAN" : "DISCLOSURE",
+        items: [
+          { id: "filing_info", label: my ? "Maklumat Pemfailan" : "Filing Information" },
+          { id: "scope_of_filing", label: my ? "Skop Pemfailan" : "Scope Of Filing" },
+          { id: "directors_report", label: my ? "Laporan Pengarah" : "Directors Report" },
+          { id: "statement_by_directors", label: my ? "Penyata Pengarah" : "Statement By Directors" },
+          { id: "business_review", label: my ? "Semakan Perniagaan" : "Business Review" },
+          { id: "auditors_report", label: my ? "Laporan Juruaudit" : "Auditors Report" },
+        ],
+      },
+      {
+        id: "statements",
+        title: my ? "PENYATA" : "STATEMENTS",
+        items: [
+          { id: "sofp", label: "SOFP CurNonCu" },
+          { id: "sopl", label: "SOPL Function" },
+          { id: "ci", label: "CI - After Tax" },
+          { id: "cash_flow", label: "Cash Flow - Indirect" },
+          { id: "socie", label: "SOCIE" },
+        ],
+      },
+      {
+        id: "notes",
+        title: my ? "NOTA" : "NOTES",
+        items: [
+          { id: "note_corporate", label: "Note - Corporate Info" },
+          { id: "note_accounting", label: "Note - Accounting Policy" },
+          { id: "note_other", label: "Note - Other" },
+          { id: "note_issued_capital", label: "Note - Issued Capital" },
+          { id: "note_related_party", label: "Note - Related Party" },
+        ],
+      },
+    ]
+  }
+
+  get filingInfoLabels() {
+    const my = this.language.isMalay()
+    return {
+      sectionTitle: my ? "Maklumat Pemfailan Am" : "General Filing Information",
+      warningBadge: my ? "Penting" : "Important",
+      warningText: my
+        ? "Sahkan tarikh akhir tahun dahulu — mengubahnya kemudian mungkin menjejaskan suntingan lain."
+        : "Verify the year-end dates first — changing them later may affect your other edits.",
+      modifyYearEnd: this.isYearEndEditable.value
+        ? my
+          ? "Kunci Tarikh"
+          : "Lock Year End"
+        : my
+          ? "Ubah Tarikh Akhir"
+          : "Modify Year End",
+      newRegNo: my ? "No. Pendaftaran Syarikat Baru" : "New Company registration number",
+      oldRegNo: my ? "No. Pendaftaran Syarikat" : "Company registration number",
+      entityName: my ? "Nama syarikat" : "Name of company",
+      origin: my ? "Asal syarikat" : "Origin of company",
+      status: my ? "Status syarikat" : "Status of company",
+      type: my ? "Jenis syarikat" : "Types of company",
+      application: my ? "Permohonan penyerahan" : "Application of submission",
+      currentStart: my ? "Tarikh mula tahun kewangan semasa" : "Company's current financial year start date",
+      currentEnd: my ? "Tarikh tamat tahun kewangan semasa" : "Company's current financial year end date",
+      priorStart: my ? "Tarikh mula tahun kewangan terdahulu" : "Company's previous financial year start date",
+      priorEnd: my ? "Tarikh tamat tahun kewangan terdahulu" : "Company's previous financial year end date",
+      auditStatus: my ? "Status audit penyata kewangan" : "Disclosure of financial statements audit status",
+      basis: my ? "Asas piawaian perakaunan" : "Basis of accounting standards applied",
+      submissionType: my ? "Jenis penyerahan" : "Type of submission",
+      natureOfFS: my ? "Sifat penyata kewangan" : "Nature of financial statements",
+      currency: my ? "Mata wang persembahan" : "Description of presentation currency",
+      functionalCurrency: my ? "Mata wang fungsian" : "Description of functional currency",
+      rounding: my ? "Tahap pembundaran" : "Level of rounding used in financial statements",
+      software: my ? "Nama dan versi perisian" : "Name and version of software used to generate XBRL file",
+      taxonomyVersion: my ? "Versi taksonomi" : "Taxonomy version",
+    }
+  }
+
+  get scopeOfFilingLabels() {
+    const my = this.language.isMalay()
+    return {
+      // Section 1
+      particularsHeading: my
+        ? "Butiran Penyata Kewangan dan Laporan"
+        : "Particulars of Financial Statements and Reports",
+      boardApproval: my
+        ? "Tarikh penyata kewangan diluluskan oleh Lembaga Pengarah *"
+        : "Date of financial statements approved by Board of Directors *",
+      circulation: my
+        ? "Tarikh edaran penyata kewangan dan laporan kepada ahli *"
+        : "Date of circulation of financial statements and reports to members *",
+      agmDate: my
+        ? "Tarikh penyata kewangan dan laporan dibentangkan di AGM"
+        : "Date of financial statements and reports laid in annual general meeting",
+      statutoryDeclaration: my ? "Tarikh Akuan Berkanun *" : "Date of Statutory Declaration *",
+      stockExchange: my
+        ? "Pendedahan sama ada saham syarikat didagangkan di bursa saham"
+        : "Disclosure on whether company's shares are traded on any official stock exchange",
+      incorporationReg: my
+        ? "Pendedahan peraturan yang diguna pakai semasa pemerbadanan"
+        : "Disclosure of the regulation applied during incorporation of the company",
+      interestScheme: my
+        ? "Pendedahan penglibatan sebagai syarikat pengurusan di bawah Akta Skim Kepentingan 2016"
+        : "Disclosure on whether company involved as management company under Interest Scheme Act 2016",
+      bnmRegulated: my
+        ? "Pendedahan sama ada syarikat dikawal selia oleh Bank Negara Malaysia"
+        : "Disclosure of whether company regulated by Bank Negara Malaysia at the financial year end",
+
+      // Section 2
+      natureOfBusinessHeading: my ? "Sifat perniagaan" : "Nature of business",
+      msicCode: my ? "Kod MSIC" : "MSIC Code",
+      businessDescription: my ? "Keterangan perniagaan" : "Description of business",
+      addMsic: my ? "+ Tambah Perniagaan" : "+ Add Business",
+      removeMsic: my ? "Buang" : "Remove",
+
+      // Section 3
+      approvedAppHeading: my
+        ? "Permohonan Diluluskan Daripada Pendaftar Atau Menteri"
+        : "Approved Application From The Registrar Or Minister",
+      exemptionWaiver: my
+        ? "Penerangan sama ada syarikat memohon pengecualian, penepian atau lanjutan masa"
+        : "Description on whether company had applied for any exemption, waiver, relief or extension of time",
+      sofpMethod: my
+        ? "Kaedah penyediaan Penyata Kedudukan Kewangan"
+        : "Method used for preparing Statement of Financial Position",
+      soplMethod: my
+        ? "Kaedah penyediaan Penyata Untung atau Rugi"
+        : "Method used for preparing Statement of Profit or Loss",
+      ciMethod: my
+        ? "Kaedah penyediaan Penyata Pendapatan Komprehensif"
+        : "Method used for preparing Statement of Comprehensive Income",
+      socieMethod: my
+        ? "Kaedah mewakili perubahan dalam ekuiti entiti"
+        : "Method used for representing changes in an entity's equity",
+      cfMethod: my ? "Kaedah penyediaan Penyata Aliran Tunai" : "Method used for preparing Statement of Cash Flows",
+
+      // Section 4
+      changesHeading: my
+        ? "Perubahan Daripada Pemfailan Penyata Kewangan XBRL Terkemudian"
+        : "Changes From Subsequent XBRL Financial Statements Filing",
+      restated: my
+        ? "Pendedahan sama ada nilai tempoh perbandingan dinyatakan semula *"
+        : "Disclosure on whether comparative period values are restated *",
+      openingChanged: my
+        ? "Pendedahan sama ada penyata pembukaan berubah akibat piawaian perakaunan *"
+        : "Disclosure on whether opening statements changed due to changes in accounting standards *",
+      reclassChanged: my
+        ? "Pendedahan sama ada pengelasan semula penyata kewangan terdahulu berubah *"
+        : "Disclosure on whether reclassification of previous financial statements changed *",
+      durationChanged: my
+        ? "Penerangan sama ada syarikat menukar tempoh pelaporan kewangan *"
+        : "Description on whether company changed the duration of financial reporting period *",
+    }
   }
 
   get canAddMsicCode(): boolean {

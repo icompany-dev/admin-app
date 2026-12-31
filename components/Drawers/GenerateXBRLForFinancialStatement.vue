@@ -15,7 +15,10 @@
             <div class="drawer-content">
               <div class="xbrl-generator">
                 <!-- Standard Toggle (MPERS / MFRS) -->
-                <div class="xbrl-toolbar">
+                <div
+                  class="xbrl-toolbar"
+                  v-if="controller.isOcrRunning"
+                >
                   <div class="xbrl-standard-toggle">
                     <button
                       type="button"
@@ -93,335 +96,581 @@
                 <!-- State 3: Confirmation Form -->
                 <div
                   v-else
-                  class="confirm-form"
+                  class="xbrl-layout"
                 >
-                  <nav class="xbrl-tabs">
-                    <button
-                      v-for="tab in controller.tabs"
-                      :key="tab.id"
-                      type="button"
-                      class="tab-btn"
-                      :class="{ active: controller.activeTab.value === tab.id }"
-                      @click="controller.setActiveTab(tab.id)"
+                  <!-- Left Sidebar Navigation -->
+                  <aside class="xbrl-sidebar">
+                    <div
+                      v-for="group in controller.navGroups"
+                      :key="group.id"
+                      class="nav-group"
                     >
-                      {{ tab.label }}
-                    </button>
-                  </nav>
+                      <div class="nav-group-title">{{ group.title }}</div>
+                      <button
+                        v-for="item in group.items"
+                        :key="item.id"
+                        type="button"
+                        class="nav-item"
+                        :class="{ active: controller.activeTab.value === item.id }"
+                        @click="controller.setActiveTab(item.id)"
+                      >
+                        {{ item.label }}
+                      </button>
+                    </div>
+                  </aside>
 
-                  <!-- Tab: Entity & DEI -->
-                  <div
-                    v-show="controller.activeTab.value === 'dei'"
-                    class="form-grid"
-                  >
-                    <div class="field">
-                      <label>{{ controller.deiLabels.entityName }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.entityName"
-                        type="text"
-                        class="form-control"
-                      />
+                  <!-- Right Main Content -->
+                  <main class="xbrl-main">
+                    <!-- TAB 1: Filing Information -->
+                    <div
+                      v-show="controller.activeTab.value === 'filing_info'"
+                      class="xbrl-panel"
+                    >
+                      <h2 class="panel-heading">{{ controller.filingInfoLabels.sectionTitle }}</h2>
+
+                      <!-- Important Year-End Notice Banner -->
+                      <div class="notice-banner">
+                        <div class="notice-left">
+                          <span class="notice-badge">{{ controller.filingInfoLabels.warningBadge }}</span>
+                          <span class="notice-text">{{ controller.filingInfoLabels.warningText }}</span>
+                        </div>
+                        <button
+                          type="button"
+                          class="btn-link"
+                          @click="controller.toggleYearEndEdit()"
+                        >
+                          {{ controller.filingInfoLabels.modifyYearEnd }}
+                        </button>
+                      </div>
+
+                      <!-- 2-Column Horizontal Form -->
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.newRegNo }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.newRegNo"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.oldRegNo }}
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.oldRegNo"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.entityName }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.entityName"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.origin }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.origin"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.status }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.status"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.type }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.type"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.application }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="Ordinary filing"
+                            disabled
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.currentStart }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.currentStart"
+                            type="date"
+                            class="form-control date"
+                            :disabled="!controller.isYearEndEditable.value"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.currentEnd }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.currentEnd"
+                            type="date"
+                            class="form-control date"
+                            :disabled="!controller.isYearEndEditable.value"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.priorStart }}
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.priorStart"
+                            type="date"
+                            class="form-control date"
+                            :disabled="!controller.isYearEndEditable.value"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.priorEnd }}
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.priorEnd"
+                            type="date"
+                            class="form-control date"
+                            :disabled="!controller.isYearEndEditable.value"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.auditStatus }}
+                            <span class="required"></span>
+                          </label>
+                          <select
+                            class="form-control"
+                            v-model="controller.mappedData.value.dei.auditStatus"
+                          >
+                            <option value="Audited">Audited</option>
+                            <option value="Unaudited">Unaudited</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.basis }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            :value="
+                              controller.isUseMpers.value
+                                ? 'Malaysian Private Entities Reporting Standards'
+                                : 'Malaysian Financial Reporting Standards'
+                            "
+                            disabled
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.submissionType }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            :value="controller.isUseMpers.value ? 'FS-MPERS' : 'FS-MFRS'"
+                            disabled
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.natureOfFS }}
+                            <span class="required"></span>
+                          </label>
+                          <select
+                            class="form-control"
+                            v-model="controller.mappedData.value.dei.natureOfFS"
+                          >
+                            <option value="SeparateMember">Separate</option>
+                            <option value="ConsolidatedMember">Consolidated</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.currency }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.currency"
+                            type="text"
+                            class="form-control"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.functionalCurrency }}
+                          </label>
+                          <input
+                            v-model="controller.mappedData.value.dei.currency"
+                            type="text"
+                            class="form-control"
+                            disabled
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.rounding }}
+                          </label>
+                          <select
+                            class="form-control"
+                            v-model="controller.mappedData.value.dei.roundingLevel"
+                          >
+                            <option value="Actuals">Actuals</option>
+                            <option value="Thousands">Thousands</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.software }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="MBRS_Preparation_Tool v2.2"
+                            disabled
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>
+                            {{ controller.filingInfoLabels.taxonomyVersion }}
+                            <span class="required"></span>
+                          </label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="SSMxT_2022v1.0"
+                            disabled
+                          />
+                        </div>
+                      </div>
                     </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.newRegNo }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.newRegNo"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.oldRegNo }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.oldRegNo"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div>
-                    <!-- <div class="field">
-                      <label>{{ controller.deiLabels.msicCode }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.msicCode"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div> -->
-                    <div class="field field-full">
-                      <div class="msic-header">
-                        <label>{{ controller.deiLabels.msicHeading }}</label>
+
+                    <!-- TAB 2: Scope Of Filing -->
+                    <div
+                      v-show="controller.activeTab.value === 'scope_of_filing'"
+                      class="xbrl-panel"
+                    >
+                      <!-- Section 1: Particulars of Financial Statements and Reports -->
+                      <h2 class="panel-heading">{{ controller.scopeOfFilingLabels.particularsHeading }}</h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.boardApproval }}</label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.boardApproval"
+                            type="date"
+                            class="form-control date"
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.circulation }}</label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.circulation"
+                            type="date"
+                            class="form-control date"
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.agmDate }}</label>
+                          <input
+                            type="date"
+                            class="form-control date"
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.statutoryDeclaration }}</label>
+                          <input
+                            v-model="controller.mappedData.value.dei.dates.statutoryDeclaration"
+                            type="date"
+                            class="form-control date"
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.stockExchange }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="Not-listed">Not-listed</option>
+                            <option value="Listed">Listed</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.incorporationReg }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="Companies Act 1965 or 2016">Companies Act 1965 or 2016</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.interestScheme }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="Not management company under Interest Scheme Act 2016">
+                              Not management company under Interest Scheme Act 2016
+                            </option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.bnmRegulated }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="Company not regulated by Bank Negara Malaysia">
+                              Company not regulated by Bank Negara Malaysia
+                            </option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <!-- Section 2: Nature of business [table] -->
+                      <div class="panel-heading-row">
+                        <h2 class="panel-heading">{{ controller.scopeOfFilingLabels.natureOfBusinessHeading }}</h2>
                         <button
                           v-if="controller.canAddMsicCode"
                           type="button"
-                          class="btn btn-sm"
+                          class="btn btn-sm btn-outline"
                           @click="controller.addMsicCode()"
                         >
-                          {{ controller.deiLabels.addMsic }}
+                          {{ controller.scopeOfFilingLabels.addMsic }}
                         </button>
                       </div>
 
-                      <div
-                        v-for="(item, idx) in controller.mappedData.value.dei.businessActivities"
-                        :key="idx"
-                        class="msic-row"
-                      >
-                        <input
-                          v-model="item.msicCode"
-                          type="text"
-                          :placeholder="controller.deiLabels.msicCode"
-                          class="msic-code-input"
-                        />
-                        <input
-                          v-model="item.businessDescription"
-                          type="text"
-                          :placeholder="controller.deiLabels.businessDescription"
-                          class="msic-desc-input"
-                        />
-                        <button
-                          v-if="controller.mappedData.value.dei.businessActivities.length > 1"
-                          type="button"
-                          class="btn btn-sm btn-danger"
-                          @click="controller.removeMsicCode(idx)"
-                        >
-                          {{ controller.deiLabels.removeMsic }}
-                        </button>
+                      <div class="table-wrap">
+                        <table class="matrix-table">
+                          <thead>
+                            <tr>
+                              <th class="matrix-label-col"></th>
+                              <th
+                                v-for="(_, idx) in controller.mappedData.value.dei.businessActivities"
+                                :key="idx"
+                                class="matrix-col-header"
+                              >
+                                <div class="matrix-col-header-inner">
+                                  <span>Business {{ idx + 1 }} [member]</span>
+                                  <button
+                                    v-if="controller.mappedData.value.dei.businessActivities.length > 1"
+                                    type="button"
+                                    class="btn-icon-delete"
+                                    :title="controller.scopeOfFilingLabels.removeMsic"
+                                    @click="controller.removeMsicCode(idx)"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td class="matrix-row-label">{{ controller.scopeOfFilingLabels.msicCode }}</td>
+                              <td
+                                v-for="(item, idx) in controller.mappedData.value.dei.businessActivities"
+                                :key="`msic-${idx}`"
+                              >
+                                <input
+                                  v-model="item.msicCode"
+                                  type="text"
+                                  class="form-control"
+                                  placeholder="e.g. 46909"
+                                />
+                              </td>
+                            </tr>
+                            <tr>
+                              <td class="matrix-row-label">{{ controller.scopeOfFilingLabels.businessDescription }}</td>
+                              <td
+                                v-for="(item, idx) in controller.mappedData.value.dei.businessActivities"
+                                :key="`desc-${idx}`"
+                              >
+                                <input
+                                  v-model="item.businessDescription"
+                                  type="text"
+                                  class="form-control"
+                                  placeholder="Business description"
+                                />
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
                       </div>
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.currentStart }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.dates.currentStart"
-                        type="date"
-                        class="form-control date"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.currentEnd }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.dates.currentEnd"
-                        type="date"
-                        class="form-control date"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.priorStart }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.dates.priorStart"
-                        type="date"
-                        class="form-control date"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.priorEnd }}</label>
-                      <input
-                        v-model="controller.mappedData.value.dei.dates.priorEnd"
-                        type="date"
-                        class="form-control date"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.employees }}</label>
-                      <input
-                        v-model.number="controller.mappedData.value.dei.numberOfEmployees"
-                        type="number"
-                        class="form-control number"
-                        min="0"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.deiLabels.rounding }}</label>
-                      <select
-                        class="form-control"
-                        v-model="controller.mappedData.value.dei.roundingLevel"
-                      >
-                        <option value="Actuals">Actuals (RM)</option>
-                        <option value="Thousands">Thousands (RM'000)</option>
-                      </select>
-                    </div>
-                  </div>
 
-                  <!-- Tab: Balance Sheet -->
-                  <div
-                    v-show="controller.activeTab.value === 'bs'"
-                    class="table-tab"
-                  >
-                    <div class="status-badges">
-                      <span
-                        class="badge"
-                        :class="controller.isCurrentBalanced ? 'badge-ok' : 'badge-warn'"
-                      >
-                        {{ controller.currentBalanceLabel }}
-                      </span>
-                      <span
-                        class="badge"
-                        :class="controller.isPriorBalanced ? 'badge-ok' : 'badge-warn'"
-                      >
-                        {{ controller.priorBalanceLabel }}
-                      </span>
-                    </div>
-
-                    <div class="table-wrap">
-                      <table class="comparison-table">
-                        <thead>
-                          <tr>
-                            <th>{{ controller.lineItemHeader }}</th>
-                            <th>{{ controller.mappedData.value.dei.dates.currentEnd || "Current" }}</th>
-                            <th>{{ controller.mappedData.value.dei.dates.priorEnd || "Prior" }}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr
-                            v-for="row in controller.balanceSheetRows"
-                            :key="row.key"
+                      <!-- Section 3: Approved Application From The Registrar Or Minister -->
+                      <h2 class="panel-heading section-spacer">
+                        {{ controller.scopeOfFilingLabels.approvedAppHeading }}
+                      </h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.exemptionWaiver }}</label>
+                          <select
+                            class="form-control"
+                            disabled
                           >
-                            <td :class="{ 'row-total': row.bold }">{{ row.label }}</td>
-                            <td>
-                              <input
-                                v-model.number="controller.mappedData.value.current.balanceSheet[row.key]"
-                                type="number"
-                                class="form-control number"
-                                step="any"
-                              />
-                            </td>
-                            <td>
-                              <input
-                                v-model.number="controller.mappedData.value.prior.balanceSheet[row.key]"
-                                type="number"
-                                class="form-control number"
-                                step="any"
-                              />
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.sofpMethod }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="Current-Noncurrent"
+                            disabled
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.soplMethod }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="Function of expense"
+                            disabled
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.ciMethod }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="After tax"
+                            disabled
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.socieMethod }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="Statement of Changes In Equity"
+                            disabled
+                          />
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.cfMethod }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            value="Indirect"
+                            disabled
+                          />
+                        </div>
+                      </div>
 
-                  <!-- Tab: Income Statement -->
-                  <div
-                    v-show="controller.activeTab.value === 'is'"
-                    class="table-wrap"
-                  >
-                    <table class="comparison-table">
-                      <thead>
-                        <tr>
-                          <th>{{ controller.lineItemHeader }}</th>
-                          <th>{{ controller.mappedData.value.dei.dates.currentEnd || "Current" }}</th>
-                          <th>{{ controller.mappedData.value.dei.dates.priorEnd || "Prior" }}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr
-                          v-for="row in controller.incomeStatementRows"
-                          :key="row.key"
-                        >
-                          <td :class="{ 'row-total': row.bold }">{{ row.label }}</td>
-                          <td>
-                            <input
-                              v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
-                              type="number"
-                              class="form-control number"
-                              step="any"
-                            />
-                          </td>
-                          <td>
-                            <input
-                              v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
-                              type="number"
-                              class="form-control number"
-                              step="any"
-                            />
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <!-- Tab: Director & Auditor -->
-                  <div
-                    v-show="controller.activeTab.value === 'signers'"
-                    class="form-grid"
-                  >
-                    <h3 class="section-heading">{{ controller.signerLabels.directorHeading }}</h3>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.directorName }}</label>
-                      <input
-                        v-model="controller.mappedData.value.director.name"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.idType }}</label>
-                      <select
-                        class="form-control"
-                        v-model="controller.mappedData.value.director.idType"
-                      >
-                        <option value="MyKad">MyKad</option>
-                        <option value="Passport">Passport</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.idNumber }}</label>
-                      <input
-                        v-model="controller.mappedData.value.director.idNumber"
-                        type="text"
-                        class="form-control"
-                      />
+                      <!-- Section 4: Changes From Subsequent XBRL Financial Statements Filing -->
+                      <h2 class="panel-heading section-spacer">{{ controller.scopeOfFilingLabels.changesHeading }}</h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.restated }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.openingChanged }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.reclassChanged }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </select>
+                        </div>
+                        <div class="form-row">
+                          <label>{{ controller.scopeOfFilingLabels.durationChanged }}</label>
+                          <select
+                            class="form-control"
+                            disabled
+                          >
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                          </select>
+                        </div>
+                      </div>
                     </div>
 
-                    <h3 class="section-heading">{{ controller.signerLabels.auditorHeading }}</h3>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.firmName }}</label>
-                      <input
-                        v-model="controller.mappedData.value.auditor.firmName"
-                        type="text"
-                        class="form-control"
-                      />
+                    <!-- Placeholder for next tabs as you share screenshots -->
+                    <div
+                      v-if="controller.activeTab.value !== 'filing_info'"
+                      class="state-box"
+                    >
+                      <p class="state-hint">Coming next: {{ controller.activeTab.value }}</p>
                     </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.firmRegNo }}</label>
-                      <input
-                        v-model="controller.mappedData.value.auditor.firmRegNumber"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.auditorName }}</label>
-                      <input
-                        v-model="controller.mappedData.value.auditor.auditorName"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.licenseNo }}</label>
-                      <input
-                        v-model="controller.mappedData.value.auditor.licenseNumber"
-                        type="text"
-                        class="form-control"
-                      />
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.opinionType }}</label>
-                      <select
-                        class="form-control"
-                        v-model="controller.mappedData.value.auditor.opinionType"
-                      >
-                        <option value="Unmodified opinion">Unmodified opinion</option>
-                        <option value="Qualified opinion">Qualified opinion</option>
-                        <option value="Adverse opinion">Adverse opinion</option>
-                        <option value="Disclaimer of opinion">Disclaimer of opinion</option>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label>{{ controller.signerLabels.reportDate }}</label>
-                      <input
-                        v-model="controller.mappedData.value.auditor.dateOfReport"
-                        type="date"
-                        class="form-control date"
-                      />
-                    </div>
-                  </div>
+                  </main>
                 </div>
               </div>
 

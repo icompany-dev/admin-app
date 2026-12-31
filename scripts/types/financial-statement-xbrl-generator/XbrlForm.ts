@@ -1,0 +1,41 @@
+export type XbrlNavSection = "disclosure" | "statements" | "notes"
+
+export type XbrlTabId =
+  | "filing_info"
+  | "scope_of_filing"
+  | "directors_report"
+  | "statement_by_directors"
+  | "business_review"
+  | "auditors_report"
+  | "sofp"
+  | "sopl"
+  | "ci"
+  | "cash_flow"
+  | "socie"
+  | "note_corporate"
+  | "note_accounting"
+  | "note_other"
+  | "note_issued_capital"
+  | "note_related_party"
+
+export interface XbrlNavItem {
+  id: XbrlTabId
+  label: string
+}
+
+export interface XbrlNavGroup {
+  id: XbrlNavSection
+  title: string
+  items: XbrlNavItem[]
+}
+
+export interface XbrlTabItem {
+  id: XbrlTabId
+  label: string
+}
+
+export interface XbrlRowItem<K extends string = string> {
+  key: K
+  label: string
+  bold: boolean
+}

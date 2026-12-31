@@ -14,6 +14,7 @@ import { CompanySetting, CompanySettingTaxDetails } from "~/scripts/models/Compa
 import { Director } from "~/scripts/models/Director"
 import { File as UploadedFile } from "~/scripts/models/File"
 import { GeminiAiJobStatusResponse } from "~/scripts/models/GeminiAiJobStatusResponse"
+import { MsicCodeAssign } from "~/scripts/models/MsicCodeAssign"
 import { MyDataDocument, MyDataDocuments } from "~/scripts/models/MyDataDocuments"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import { User } from "~/scripts/models/User"
@@ -112,6 +113,8 @@ export class SubmissionsController {
     this.isShowWithStatementOnly.value = props.isShowWithStatementOnly
     this.isShowPendingOnly.value = props.isShowPendingOnly
     this.directorEmails.value = props.directorEmails
+
+    console.log("msic code", this.company.value.msicCodeAssigns)
 
     await this.init()
   }
@@ -326,11 +329,15 @@ export class SubmissionsController {
   }
 
   getSubmissionProps(financialPeriod: CompanyFinancialPeriod): PropsFinancialStatementSubmission {
+    let msicCodes = this.company.value.msicCodeAssigns.flatMap((mca: MsicCodeAssign) => {
+      return mca.msicCode
+    })
     return new PropsFinancialStatementSubmission(
       financialPeriod,
       this.getFinancialStatement(financialPeriod),
       this.getFinancialStatementSetup(financialPeriod),
-      this.getMydataDocument(financialPeriod)
+      this.getMydataDocument(financialPeriod),
+      msicCodes
     )
   }
 
