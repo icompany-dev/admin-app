@@ -27,6 +27,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   isYearEndEditable: Ref<boolean> = ref<boolean>(false)
   isEditingDirectorsReport: Ref<boolean> = ref<boolean>(false)
   isEditingStatementByDirectors: Ref<boolean> = ref<boolean>(false)
+  isEditingBusinessReview: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -200,6 +201,10 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleStatementByDirectorsEdit(): void {
     this.isEditingStatementByDirectors.value = !this.isEditingStatementByDirectors.value
+  }
+
+  toggleBusinessReviewEdit(): void {
+    this.isEditingBusinessReview.value = !this.isEditingBusinessReview.value
   }
 
   onDirectorCountChanged(count: number): void {
@@ -619,27 +624,27 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     return {
       sectionTitle: my ? "Penyata oleh Pengarah" : "Statement by Directors",
       textBlock: my
-        ? "Pendedahan Penyata oleh Pengarah [blok teks] *"
-        : "Disclosure of Statement by Directors [text block] *",
+        ? "Pendedahan Penyata oleh Pengarah [blok teks]"
+        : "Disclosure of Statement by Directors [text block]",
       editBtn: this.isEditingStatementByDirectors.value ? (my ? "Selesai" : "Done") : my ? "Sunting" : "Edit",
       directorsOpinion: my
-        ? "Pendedahan pendapat pengarah bahawa penyata kewangan disediakan mengikut piawaian perakaunan yang diluluskan *"
-        : "Disclosure of directors opinion that the financial statements or consolidated financial statements are drawn up in accordance with approved accounting standards and reflect true and fair view of financial position and performance of the company and the group *",
+        ? "Pendedahan pendapat pengarah bahawa penyata kewangan disediakan mengikut piawaian perakaunan yang diluluskan"
+        : "Disclosure of directors opinion that the financial statements or consolidated financial statements are drawn up in accordance with approved accounting standards and reflect true and fair view of financial position and performance of the company and the group",
       numDirectors: my
-        ? "Bilangan pengarah yang menandatangani Penyata oleh Pengarah *"
-        : "Number of directors signing Statement by Directors *",
+        ? "Bilangan pengarah yang menandatangani Penyata oleh Pengarah"
+        : "Number of directors signing Statement by Directors",
       firstName: my
-        ? "Nama pengarah pertama yang menandatangani Penyata oleh Pengarah *"
-        : "Name of first director who signed Statement by Directors *",
+        ? "Nama pengarah pertama yang menandatangani Penyata oleh Pengarah"
+        : "Name of first director who signed Statement by Directors",
       firstFinanceResp: my
-        ? "Pendedahan sama ada pengarah pertama juga bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat *"
-        : "Disclosure whether the first director is also primarily responsible for financial management of the company *",
+        ? "Pendedahan sama ada pengarah pertama juga bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
+        : "Disclosure whether the first director is also primarily responsible for financial management of the company",
       firstIdType: my
-        ? "Jenis pengenalan pengarah pertama *"
-        : "Type of identification of first director who signed Statement by Directors *",
+        ? "Jenis pengenalan pengarah pertama"
+        : "Type of identification of first director who signed Statement by Directors",
       firstIdNo: my
-        ? "Nombor pengenalan pengarah pertama *"
-        : "Identification number of the first director who signed Statement by Directors *",
+        ? "Nombor pengenalan pengarah pertama"
+        : "Identification number of the first director who signed Statement by Directors",
       secondName: my
         ? "Nama pengarah kedua yang menandatangani Penyata oleh Pengarah"
         : "Name of second director who signed Statement by Directors",
@@ -661,13 +666,36 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       otherPersonIdNo: my
         ? "Nombor pengenalan individu lain tersebut"
         : "Identification number of other person primarily responsible for financial management of the company",
-      signingDate: my ? "Tarikh menandatangani penyata oleh pengarah *" : "Date of signing statement by directors *",
+      signingDate: my ? "Tarikh menandatangani penyata oleh pengarah" : "Date of signing statement by directors",
       respYes: my
         ? "Bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
         : "Primarily responsible for financial management of the company",
       respNo: my
         ? "Tidak bertanggungjawab terutamanya ke atas pengurusan kewangan syarikat"
         : "Not primarily responsible for financial management of the company",
+      pleaseSelect: my ? "Sila Pilih" : "Please Select",
+    }
+  }
+
+  get businessReviewLabels() {
+    const my = this.language.isMalay()
+    return {
+      textBlock: my
+        ? "Pendedahan penyata oleh pengarah bagi semakan perniagaan [blok teks]"
+        : "Disclosure of statement by directors for business review [text block]",
+      editBtn: this.isEditingBusinessReview.value ? (my ? "Selesai" : "Done") : my ? "Sunting" : "Edit",
+      reviewSummary: my
+        ? "Pendedahan semakan perniagaan sama ada mengenai isu alam sekitar, pekerja atau sosial dan komuniti"
+        : "Disclosure of business review either on environmental, employees or social and community issues",
+      environmental: my ? "Hal ehwal alam sekitar" : "Environmental matters",
+      employees: my ? "Pekerja syarikat" : "Company's employees",
+      social: my ? "Isu sosial dan komuniti" : "Social and community issues",
+      others: my ? "Lain-lain" : "Others",
+      otherReview: my
+        ? "Pendedahan semakan perniagaan lain yang diguna pakai"
+        : "Disclosure of other business review applied",
+      employeesHeading: my ? "Butiran pekerja syarikat" : "Details of company's employees",
+      numberOfEmployees: my ? "Bilangan pekerja *" : "Number of employees *",
       pleaseSelect: my ? "Sila Pilih" : "Please Select",
     }
   }

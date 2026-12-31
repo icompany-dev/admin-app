@@ -105,6 +105,7 @@ export interface ExplanatoryHtmlBlocks {
   auditorsReportHtml: string
   corporateInfoHtml: string
   accountingPoliciesHtml: string
+  businessReviewHtml?: string
 }
 
 export interface FootnoteItem {

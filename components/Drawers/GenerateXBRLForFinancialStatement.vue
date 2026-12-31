@@ -1064,6 +1064,113 @@
                       </div>
                     </div>
 
+                    <!-- TAB 5: Business Review -->
+                    <div
+                      v-show="controller.activeTab.value === 'business_review'"
+                      class="xbrl-panel"
+                    >
+                      <div class="form-rows">
+                        <!-- Text Block with Edit toggle -->
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.textBlock }}</label>
+                          <div class="text-block-field">
+                            <div class="text-block-preview">
+                              <span>
+                                {{
+                                  controller.mappedData.value.explanatory.businessReviewHtml ? "BUSINESS REVIEW" : ""
+                                }}
+                              </span>
+                              <button
+                                type="button"
+                                class="btn-inline-edit"
+                                @click="controller.toggleBusinessReviewEdit()"
+                              >
+                                {{ controller.businessReviewLabels.editBtn }}
+                              </button>
+                            </div>
+                            <textarea
+                              v-if="controller.isEditingBusinessReview.value"
+                              v-model="controller.mappedData.value.explanatory.businessReviewHtml"
+                              class="text-block-textarea"
+                              rows="6"
+                              placeholder="<p>Enter Business Review HTML content...</p>"
+                            />
+                          </div>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.reviewSummary }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            :placeholder="`Enter ${controller.businessReviewLabels.reviewSummary}`"
+                          />
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.environmental }}</label>
+                          <select class="form-control">
+                            <option value="">{{ controller.businessReviewLabels.pleaseSelect }}</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.employees }}</label>
+                          <select class="form-control">
+                            <option value="">{{ controller.businessReviewLabels.pleaseSelect }}</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.social }}</label>
+                          <select class="form-control">
+                            <option value="">{{ controller.businessReviewLabels.pleaseSelect }}</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.others }}</label>
+                          <select class="form-control">
+                            <option value="">{{ controller.businessReviewLabels.pleaseSelect }}</option>
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                          </select>
+                        </div>
+
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.otherReview }}</label>
+                          <input
+                            type="text"
+                            class="form-control"
+                            :placeholder="`Enter ${controller.businessReviewLabels.otherReview}`"
+                          />
+                        </div>
+                      </div>
+
+                      <!-- Details of company's employees [abstract] -->
+                      <h2 class="panel-heading section-spacer">
+                        {{ controller.businessReviewLabels.employeesHeading }}
+                        <span class="required"></span>
+                      </h2>
+                      <div class="form-rows">
+                        <div class="form-row">
+                          <label>{{ controller.businessReviewLabels.numberOfEmployees }}</label>
+                          <input
+                            v-model.number="controller.mappedData.value.dei.numberOfEmployees"
+                            type="number"
+                            min="0"
+                            class="form-control number"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"
