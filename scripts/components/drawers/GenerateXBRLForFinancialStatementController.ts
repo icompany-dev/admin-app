@@ -25,6 +25,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   activeTab: Ref<XbrlTabId> = ref<XbrlTabId>("filing_info")
   isYearEndEditable: Ref<boolean> = ref<boolean>(false)
+  isEditingDirectorsReport: Ref<boolean> = ref<boolean>(false)
 
   mappedData: Ref<MbrsFinancialData | null> = ref<MbrsFinancialData | null>(null)
   validationErrors: Ref<string[]> = ref<string[]>([])
@@ -49,6 +50,16 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
           businessDescription: msicCode.descriptionEn,
         }
       })
+
+      // Need to get from financially authorised persons
+      this.mappedData.value.directors = [
+        {
+          name: "",
+          idType: "MyKad",
+          idNumber: "",
+          isPrimarilyResponsibleForFinance: true,
+        },
+      ]
       return
     }
 
@@ -180,6 +191,26 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
 
   toggleYearEndEdit(): void {
     this.isYearEndEditable.value = !this.isYearEndEditable.value
+  }
+
+  toggleDirectorsReportEdit(): void {
+    this.isEditingDirectorsReport.value = !this.isEditingDirectorsReport.value
+  }
+
+  onDirectorCountChanged(count: number): void {
+    if (!this.mappedData.value) return
+    const list = this.mappedData.value.directors
+
+    if (count === 2 && list.length < 2) {
+      list.push({
+        name: "",
+        idType: "MyKad",
+        idNumber: "",
+        isPrimarilyResponsibleForFinance: false,
+      })
+    } else if (count === 1 && list.length > 1) {
+      list.splice(1)
+    }
   }
 
   // --- State Getters ---
@@ -466,15 +497,15 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         ? "Butiran Penyata Kewangan dan Laporan"
         : "Particulars of Financial Statements and Reports",
       boardApproval: my
-        ? "Tarikh penyata kewangan diluluskan oleh Lembaga Pengarah *"
-        : "Date of financial statements approved by Board of Directors *",
+        ? "Tarikh penyata kewangan diluluskan oleh Lembaga Pengarah"
+        : "Date of financial statements approved by Board of Directors",
       circulation: my
-        ? "Tarikh edaran penyata kewangan dan laporan kepada ahli *"
-        : "Date of circulation of financial statements and reports to members *",
+        ? "Tarikh edaran penyata kewangan dan laporan kepada ahli"
+        : "Date of circulation of financial statements and reports to members",
       agmDate: my
         ? "Tarikh penyata kewangan dan laporan dibentangkan di AGM"
         : "Date of financial statements and reports laid in annual general meeting",
-      statutoryDeclaration: my ? "Tarikh Akuan Berkanun *" : "Date of Statutory Declaration *",
+      statutoryDeclaration: my ? "Tarikh Akuan Berkanun" : "Date of Statutory Declaration",
       stockExchange: my
         ? "Pendedahan sama ada saham syarikat didagangkan di bursa saham"
         : "Disclosure on whether company's shares are traded on any official stock exchange",
@@ -521,22 +552,69 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         ? "Perubahan Daripada Pemfailan Penyata Kewangan XBRL Terkemudian"
         : "Changes From Subsequent XBRL Financial Statements Filing",
       restated: my
-        ? "Pendedahan sama ada nilai tempoh perbandingan dinyatakan semula *"
-        : "Disclosure on whether comparative period values are restated *",
+        ? "Pendedahan sama ada nilai tempoh perbandingan dinyatakan semula"
+        : "Disclosure on whether comparative period values are restated",
       openingChanged: my
-        ? "Pendedahan sama ada penyata pembukaan berubah akibat piawaian perakaunan *"
-        : "Disclosure on whether opening statements changed due to changes in accounting standards *",
+        ? "Pendedahan sama ada penyata pembukaan berubah akibat piawaian perakaunan"
+        : "Disclosure on whether opening statements changed due to changes in accounting standards",
       reclassChanged: my
-        ? "Pendedahan sama ada pengelasan semula penyata kewangan terdahulu berubah *"
-        : "Disclosure on whether reclassification of previous financial statements changed *",
+        ? "Pendedahan sama ada pengelasan semula penyata kewangan terdahulu berubah"
+        : "Disclosure on whether reclassification of previous financial statements changed",
       durationChanged: my
-        ? "Penerangan sama ada syarikat menukar tempoh pelaporan kewangan *"
-        : "Description on whether company changed the duration of financial reporting period *",
+        ? "Penerangan sama ada syarikat menukar tempoh pelaporan kewangan"
+        : "Description on whether company changed the duration of financial reporting period",
+    }
+  }
+
+  get directorsReportLabels() {
+    const my = this.language.isMalay()
+    return {
+      sectionTitle: my ? "Laporan Pengarah" : "Director's Report",
+      textBlock: my ? "Pendedahan Laporan Pengarah [blok teks]" : "Disclosure of Director's Report [text block]",
+      editBtn: this.isEditingDirectorsReport.value ? (my ? "Selesai" : "Done") : my ? "Sunting" : "Edit",
+      numDirectors: my
+        ? "Bilangan pengarah yang menandatangani laporan Pengarah"
+        : "Number of directors signing Director's report",
+      firstName: my
+        ? "Nama pengarah pertama yang menandatangani laporan Pengarah"
+        : "Name of first director who signed Director's report",
+      firstIdType: my
+        ? "Jenis pengenalan pengarah pertama"
+        : "Type of identification of first director who signed director's report",
+      firstIdNo: my
+        ? "Nombor pengenalan pengarah pertama"
+        : "Identification number of the first director who signed director's report",
+      secondName: my
+        ? "Nama pengarah kedua yang menandatangani laporan Pengarah"
+        : "Name of second director who signed the director's report",
+      secondIdType: my
+        ? "Jenis pengenalan pengarah kedua"
+        : "Type of identification of second director who signed Director's report",
+      secondIdNo: my
+        ? "Nombor pengenalan pengarah kedua"
+        : "Identification number of the second director who signed the director's report",
+      dividendStatus: my
+        ? "Pendedahan status dividen (dividen akhir)"
+        : "Disclosure of status of dividend (final dividend)",
+      contingentLiability: my
+        ? "Pendedahan liabiliti luar jangka atau lain-lain yang boleh dikuatkuasakan dalam tempoh 12 bulan"
+        : "Disclosure of contingent or other liability being enforceable within twelve months after the end of financial year",
+      materialItems: my
+        ? "Pendedahan berlakunya sebarang perkara, transaksi atau peristiwa yang penting atau luar biasa"
+        : "Disclosure of occurrence of any substantial, material or unusual in nature items, transactions or events",
+      directorsBenefits: my
+        ? "Pendedahan pengarah menerima atau berhak menerima manfaat lain melalui kontrak"
+        : "Disclosure of directors received or become entitled to receive other benefits by reason of contract made by company or related corporation",
+      signingDate: my ? "Tarikh menandatangani laporan pengarah" : "Date of signing director's report",
     }
   }
 
   get canAddMsicCode(): boolean {
     const list = this.mappedData.value?.dei.businessActivities
     return !!list && list.length < 3
+  }
+
+  get numberOfDirectorsSigning(): number {
+    return this.mappedData.value?.directors?.length === 2 ? 2 : 1
   }
 }
