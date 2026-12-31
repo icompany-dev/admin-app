@@ -138,7 +138,6 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         }
 
         this.mappedData.value = JSON.parse(JSON.stringify(data)) as MbrsFinancialData
-
         this.emitEvents("dataMapped", this.mappedData.value)
       }
     )
@@ -356,7 +355,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   // --- State Getters ---
 
   get isOcrRunning(): boolean {
-    return this.xbrlGenerator.value.isOcrRunning
+    return this.xbrlGenerator.value.isOcrRunning || !this.mappedData.value
   }
 
   get isCurrentBalanced(): boolean {

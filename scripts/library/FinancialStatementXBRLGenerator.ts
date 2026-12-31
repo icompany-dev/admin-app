@@ -139,7 +139,10 @@ export class FinancialStatementXBRLGenerator {
     onComplete?: (data: MbrsFinancialData | null, error?: string) => void
   ): void {
     try {
-      const jobStatus = this.geminiAi.jobStatuses.find((js) => js.systemJobId === jobId)
+      console.log("handle are")
+      const jobStatus = this.geminiAi.jobStatuses.find((js) => {
+        return js.systemJobId === jobId
+      })
 
       if (!success) {
         const msg = jobStatus?.errorMessage || "OCR extraction failed. Please try again."
@@ -160,6 +163,8 @@ export class FinancialStatementXBRLGenerator {
       onComplete?.(null, err?.message || "Failed to parse OCR JSON response.")
     } finally {
       this.isOcrRunning = false
+
+      console.log("completed", this.isOcrRunning)
     }
   }
 
