@@ -1575,6 +1575,90 @@
                       </div>
                     </div>
 
+                    <!-- TAB 10: SOPL Function - Details -->
+                    <div
+                      v-show="controller.activeTab.value === 'sopl_details'"
+                      class="xbrl-panel"
+                    >
+                      <div class="panel-heading-row sofp-header">
+                        <h2 class="panel-heading">{{ controller.soplDetailsLabels.heading }}</h2>
+                        <div class="sofp-badges">
+                          <span class="pill">{{ controller.mappedData.value.dei.currency }}</span>
+                          <span class="pill">{{ controller.mappedData.value.dei.roundingLevel }}</span>
+                        </div>
+                      </div>
+
+                      <div class="table-wrap">
+                        <table class="sofp-table">
+                          <thead>
+                            <tr>
+                              <th class="sofp-label-col"></th>
+                              <th class="sofp-num-col">{{ controller.soplDetailsLabels.currentYear }}</th>
+                              <th class="sofp-num-col">{{ controller.soplDetailsLabels.previousYear }}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr
+                              v-for="row in controller.soplDetailsRows"
+                              :id="row.id"
+                              :key="row.id"
+                              :class="`row-${row.type}`"
+                            >
+                              <template v-if="row.type === 'section' || row.type === 'subsection'">
+                                <td
+                                  colspan="3"
+                                  class="sofp-section-cell"
+                                  :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                >
+                                  {{ row.label }}
+                                </td>
+                              </template>
+                              <template v-else>
+                                <td
+                                  class="sofp-item-label"
+                                  :style="{ paddingLeft: row.level ? `${row.level * 18}px` : undefined }"
+                                >
+                                  <span>{{ row.label }}</span>
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-if="row.key"
+                                    v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                  />
+                                  <input
+                                    v-else
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                    placeholder="0.00"
+                                  />
+                                </td>
+                                <td class="sofp-input-cell">
+                                  <input
+                                    v-if="row.key"
+                                    v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                  />
+                                  <input
+                                    v-else
+                                    type="number"
+                                    step="any"
+                                    class="form-control price"
+                                    placeholder="0.00"
+                                  />
+                                </td>
+                              </template>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
                     <!-- Placeholder for next tabs as you share screenshots -->
                     <div
                       v-if="controller.activeTab.value !== 'filing_info'"

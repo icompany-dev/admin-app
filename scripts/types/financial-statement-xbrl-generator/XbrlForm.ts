@@ -69,3 +69,11 @@ export interface SoplRowDef {
   hasDetails?: boolean
   detailSectionId?: string
 }
+
+export interface SoplDetailRowDef {
+  id: string
+  label: string
+  type: "section" | "subsection" | "item" | "subtotal" | "total"
+  level?: number
+  key?: keyof MbrsFinancialData["current"]["incomeStatement"]
+}

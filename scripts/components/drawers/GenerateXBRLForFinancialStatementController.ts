@@ -9,6 +9,7 @@ import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
   SofpDetailRowDef,
   SofpRowDef,
+  SoplDetailRowDef,
   SoplRowDef,
   XbrlNavGroup,
   XbrlRowItem,
@@ -1426,6 +1427,280 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       previousYear: my ? "Tahun Terdahulu" : "Previous Year",
       seeDetails: my ? "Lihat butiran" : "See details",
     }
+  }
+
+  get soplDetailsLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my ? "Analisis untung atau rugi" : "Analysis of profit or loss",
+      currentYear: my ? "Tahun Semasa" : "Current Year",
+      previousYear: my ? "Tahun Terdahulu" : "Previous Year",
+    }
+  }
+
+  get soplDetailsRows(): SoplDetailRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      // 1. Revenue [abstract]
+      { id: "detail-revenue", label: my ? "Hasil" : "Revenue", type: "section" },
+
+      // Revenue from sale of goods
+      {
+        id: "rev_goods_sub",
+        label: my ? "Hasil daripada jualan barang" : "Revenue from sale of goods",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "rev_goods_broadband",
+        label: my ? "Jualan jalur lebar dan telekomunikasi" : "Revenue from sale of broadband and telecommunication",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_property",
+        label: my ? "Pembangunan hartanah" : "Revenue from property development",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_construction",
+        label: my ? "Kontrak pembinaan" : "Revenue from construction contracts",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_water",
+        label: my
+          ? "Air bersih & rawatan air sisa"
+          : "Revenue from sale of clean water, treatment and disposal of waste water",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_fb",
+        label: my ? "Makanan dan minuman" : "Revenue from sale of food and beverage",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_agri",
+        label: my ? "Hasil pertanian" : "Revenue from sale of agricultural produce",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_og",
+        label: my ? "Produk minyak dan gas" : "Revenue from sale of oil and gas products",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_goods_other",
+        label: my ? "Hasil daripada jualan barang lain" : "Revenue from sale of other goods",
+        type: "item",
+        key: "revenue",
+        level: 2,
+      },
+      {
+        id: "rev_goods_total",
+        label: my ? "Jumlah hasil daripada jualan barang" : "Total revenue from sale of goods",
+        type: "subtotal",
+        key: "revenue",
+        level: 2,
+      },
+
+      // Revenue from rendering of services
+      {
+        id: "rev_svc_sub",
+        label: my ? "Hasil daripada pemberian perkhidmatan" : "Revenue from rendering of services",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "rev_svc_ent",
+        label: my ? "Perkhidmatan hiburan" : "Revenue from rendering of entertainment services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_telco",
+        label: my ? "Perkhidmatan telekomunikasi" : "Revenue from rendering of telecommunication services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_transport",
+        label: my ? "Perkhidmatan pengangkutan" : "Revenue from rendering of transportation services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_it",
+        label: my ? "Perkhidmatan teknologi maklumat" : "Revenue from rendering of information technology services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_edu",
+        label: my ? "Perkhidmatan pendidikan" : "Revenue from rendering of educational services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_health",
+        label: my ? "Perkhidmatan kesihatan" : "Revenue from rendering of healthcare services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_ship",
+        label: my ? "Perkhidmatan perkapalan" : "Revenue from rendering of shipping and shipping related services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_other",
+        label: my ? "Perkhidmatan lain" : "Revenue from rendering of other services",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_svc_total",
+        label: my ? "Jumlah hasil daripada pemberian perkhidmatan" : "Total revenue from rendering of services",
+        type: "subtotal",
+        level: 2,
+      },
+
+      // Interest income
+      { id: "rev_int_sub", label: my ? "Pendapatan faedah" : "Interest income", type: "subsection", level: 1 },
+      {
+        id: "rev_int_loans",
+        label: my
+          ? "Faedah ke atas pinjaman, pendahuluan dan pembiayaan"
+          : "Interest income on loans, advances and financing",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_int_other",
+        label: my ? "Faedah ke atas aset kewangan lain" : "Interest income on other financial assets",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_int_total",
+        label: my ? "Jumlah pendapatan faedah" : "Total interest income",
+        type: "subtotal",
+        level: 2,
+      },
+
+      // Other fee and commission income
+      {
+        id: "rev_fee_sub",
+        label: my ? "Pendapatan yuran dan komisen lain" : "Other fee and commission income",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "rev_fee_brokerage",
+        label: my ? "Pembrokeran kasar dan caj lain" : "Gross brokerage and other charges",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_fee_underwriting",
+        label: my ? "Komisen taja jamin & pengurusan dana" : "Underwriting commissions and fund management income",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_fee_other",
+        label: my ? "Pendapatan yuran dan komisen lain" : "Other fee and commission income",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "rev_fee_total",
+        label: my ? "Jumlah pendapatan yuran dan komisen lain" : "Total other fee and commission income",
+        type: "subtotal",
+        level: 2,
+      },
+
+      { id: "rev_dividend", label: my ? "Pendapatan dividen" : "Dividend income", type: "item", level: 1 },
+      { id: "rev_rental", label: my ? "Pendapatan sewa" : "Rental income", type: "item", level: 1 },
+      { id: "rev_total", label: my ? "Jumlah hasil" : "Total revenue", type: "total", key: "revenue", level: 1 },
+
+      // 2. Cost of sales [abstract] (jump target from SOPL Function)
+      { id: "detail-cost-of-sales", label: my ? "Kos jualan" : "Cost of sales", type: "section" },
+      {
+        id: "cos_other",
+        label: my ? "Kos jualan lain" : "Other cost of sales",
+        type: "item",
+        key: "costOfSales",
+        level: 1,
+      },
+      {
+        id: "cos_total",
+        label: my ? "Jumlah kos jualan" : "Total cost of sales",
+        type: "total",
+        key: "costOfSales",
+        level: 1,
+      },
+
+      // 3. Other income [abstract] (jump target from SOPL Function)
+      { id: "detail-other-income", label: my ? "Pendapatan lain" : "Other income", type: "section" },
+      {
+        id: "oi_fx_gain",
+        label: my ? "Keuntungan pertukaran asing" : "Gains on foreign exchange",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_disposal",
+        label: my
+          ? "Keuntungan pelupusan anak syarikat / usaha sama"
+          : "Gains on disposal of subsidiary, joint ventures and associates",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_impairment_rev",
+        label: my ? "Pembalikan kerugian rosot nilai" : "Reversal of impairment loss recognised in profit or loss",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "oi_misc",
+        label: my ? "Pendapatan pelbagai lain" : "Other miscellaneous income",
+        type: "item",
+        key: "otherIncome",
+        level: 1,
+      },
+      {
+        id: "oi_total",
+        label: my ? "Jumlah pendapatan lain" : "Total other income",
+        type: "total",
+        key: "otherIncome",
+        level: 1,
+      },
+
+      // 4. Profit (loss) before tax details [abstract] (jump target from SOPL Function)
+      {
+        id: "detail-pbt",
+        label: my ? "Butiran untung (rugi) sebelum cukai" : "Profit (loss) before tax details",
+        type: "section",
+      },
+      { id: "pbt_auditors_rem", label: my ? "Ganjaran juruaudit" : "Auditors' remuneration", type: "item", level: 1 },
+      {
+        id: "pbt_employee_benefits",
+        label: my ? "Perbelanjaan manfaat pekerja" : "Employee benefits expense",
+        type: "item",
+        level: 1,
+      },
+      { id: "pbt_directors_rem", label: my ? "Ganjaran pengarah" : "Directors' remuneration", type: "item", level: 1 },
+      { id: "pbt_depreciation", label: my ? "Belanja susut nilai" : "Depreciation expense", type: "item", level: 1 },
+    ]
   }
 
   get canAddMsicCode(): boolean {
