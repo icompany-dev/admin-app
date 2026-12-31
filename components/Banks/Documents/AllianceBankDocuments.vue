@@ -9,12 +9,14 @@
         v-bind="props.resolutionDocument"
         @updated="emit('updated')"
       />
-      <template v-if="props.isShowAllDocuments">
+      <template v-if="controller.showAllResolutions(props.isShowAllResolutions, props.isShowAllDocuments)">
         <DcrBankAccountOpeningCurrent
           ref="currentRef"
           v-bind="props.resolutionDocument"
           @updated="emit('updated')"
         />
+      </template>
+      <template v-if="props.isShowAllDocuments">
         <NoConstitutionDeclaration
           ref="noConstiDeclarationRef"
           :company-id="controller.companyId.value"
@@ -64,23 +66,10 @@
   import DcrBankAccountOpeningCurrent from "~/components/Resolutions/DcrBankAccountOpeningCurrent.vue"
   import IdentificationDocumentWatermark from "~/components/Identifications/IdentificationDocumentWatermark.vue"
   import { AllianceBankDocumentsController } from "~/scripts/components/banks/documents/AllianceBankDocumentsController"
-  import { PropsResolutionDocument } from "~/scripts/props/PropsResolutionDocument"
-  import { CompanyBankAccountOpening } from "~/scripts/models/CompanyBankAccountOpening"
+  import { type IPropsBankDocument } from "~/scripts/props/PropsBankDocument"
 
-  const props = defineProps({
-    companyId: {
-      type: String,
-      required: true,
-    },
-    resolutionDocument: {
-      type: PropsResolutionDocument<CompanyBankAccountOpening>,
-      required: true,
-    },
-    isShowAllDocuments: {
-      type: Boolean,
-      default: false,
-    },
-  })
+  const props = defineProps<IPropsBankDocument>()
+
   const emit = defineEmits(["updated"])
 
   const dcrRef = ref(null)

@@ -42,6 +42,7 @@
             :company-id="controller.companyId"
             :resolution-document="controller.resolutionDocumentProps"
             :is-show-all-documents="controller.bankId.value === BankConstants.CIMB_DETAIL.id"
+            :is-show-all-resolutions="true"
           />
         </TransitionGroup>
       </template>

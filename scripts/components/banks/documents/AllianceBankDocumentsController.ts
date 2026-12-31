@@ -76,4 +76,15 @@ export class AllianceBankDocumentsController extends BankDocumentsController {
 
     return documents
   }
+
+  override async getPdfPages(): Promise<HTMLElement[]> {
+    let pages = await super.getPdfPages()
+
+    if (this.currentRef) {
+      let docPages = await this.currentRef.getPdfPages()
+      pages = pages.concat(docPages)
+    }
+
+    return pages
+  }
 }
