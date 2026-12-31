@@ -7,6 +7,7 @@ import type { MbrsFinancialData } from "~/scripts/types/financial-statement-xbrl
 import { Error } from "~/scripts/library/Error"
 import { MsicCode } from "~/scripts/models/MsicCode"
 import type {
+  SofpDetailRowDef,
   SofpRowDef,
   XbrlNavGroup,
   XbrlRowItem,
@@ -229,6 +230,16 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     }
   }
 
+  goToSofpDetail(sectionId: string): void {
+    this.activeTab.value = "sofp_details"
+    nextTick(() => {
+      const el = document.getElementById(sectionId)
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+    })
+  }
+
   // --- State Getters ---
 
   get isOcrRunning(): boolean {
@@ -447,6 +458,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         title: my ? "PENYATA" : "STATEMENTS",
         items: [
           { id: "sofp", label: "SOFP CurNonCu" },
+          { id: "sofp_details", label: "SOFP CurNonCu - Details" },
           { id: "sopl", label: "SOPL Function" },
           { id: "ci", label: "CI - After Tax" },
           { id: "cash_flow", label: "Cash Flow - Indirect" },
@@ -777,6 +789,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "propertyPlantAndEquipment",
         hasDetails: true,
+        detailSectionId: "detail-ppe",
       },
       {
         id: "other_nca",
@@ -799,6 +812,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "inventoriesTotal",
         hasDetails: true,
+        detailSectionId: "detail-inventories",
       },
       {
         id: "receivables",
@@ -806,6 +820,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "tradeAndOtherCurrentReceivables",
         hasDetails: true,
+        detailSectionId: "detail-receivables",
       },
       {
         id: "tax_assets",
@@ -819,6 +834,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "cashAndBankBalances",
         hasDetails: true,
+        detailSectionId: "detail-cash",
       },
       {
         id: "total_ca",
@@ -840,8 +856,14 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "issuedCapital",
         hasDetails: true,
+        detailSectionId: "detail-issued-capital",
       },
-      { id: "retained", label: my ? "Perolehan tertahan" : "Retained earnings", type: "item", key: "retainedEarnings" },
+      {
+        id: "retained",
+        label: my ? "Perolehan tertahan" : "Retained earnings",
+        type: "item",
+        key: "retainedEarnings",
+      },
       {
         id: "total_eq",
         label: my ? "Jumlah ekuiti" : "Total equity",
@@ -857,6 +879,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "noncurrentBorrowings",
         hasDetails: true,
+        detailSectionId: "detail-nc-borrowings",
       },
       {
         id: "total_ncl",
@@ -873,6 +896,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "shorttermBorrowings",
         hasDetails: true,
+        detailSectionId: "detail-c-borrowings",
       },
       {
         id: "payables",
@@ -880,6 +904,7 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         type: "item",
         key: "tradeAndOtherCurrentPayables",
         hasDetails: true,
+        detailSectionId: "detail-payables",
       },
       {
         id: "tax_liab",
@@ -894,12 +919,403 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
         key: "currentLiabilities",
       },
 
-      { id: "total_liab", label: my ? "Jumlah liabiliti" : "Total liabilities", type: "subtotal", key: "liabilities" },
+      {
+        id: "total_liab",
+        label: my ? "Jumlah liabiliti" : "Total liabilities",
+        type: "subtotal",
+        key: "liabilities",
+      },
       {
         id: "total_el",
         label: my ? "Jumlah ekuiti dan liabiliti" : "Total equity and liabilities",
         type: "total",
         key: "equityAndLiabilities",
+      },
+    ]
+  }
+
+  get sofpDetailsLabels() {
+    const my = this.language.isMalay()
+    return {
+      heading: my
+        ? "Penyata sub-pengelasan aset, liabiliti dan ekuiti"
+        : "Statement on sub-classification of assets, liabilities and equity",
+      currentYear: my ? "Tahun Semasa" : "Current Year",
+      previousYear: my ? "Tahun Terdahulu" : "Previous Year",
+    }
+  }
+
+  get sofpDetailsRows(): SofpDetailRowDef[] {
+    const my = this.language.isMalay()
+    return [
+      // 1. Property, plant and equipment
+      {
+        id: "detail-ppe",
+        label: my ? "Hartanah, loji dan peralatan" : "Property, plant and equipment",
+        type: "section",
+      },
+      { id: "ppe_land_bld", label: my ? "Tanah dan bangunan" : "Land and buildings", type: "subsection", level: 1 },
+      { id: "ppe_land_sub", label: my ? "Tanah" : "Land", type: "subsection", level: 2 },
+      { id: "ppe_land_freehold", label: my ? "Tanah pegangan bebas" : "Freehold land", type: "item", level: 2 },
+      {
+        id: "ppe_land_lt_lease",
+        label: my ? "Tanah pajakan jangka panjang" : "Long term leasehold land",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ppe_land_st_lease",
+        label: my ? "Tanah pajakan jangka pendek" : "Short term leasehold land",
+        type: "item",
+        level: 2,
+      },
+      { id: "ppe_land_total", label: my ? "Jumlah tanah" : "Total land", type: "subtotal", level: 2 },
+      { id: "ppe_bld_sub", label: my ? "Bangunan" : "Buildings", type: "subsection", level: 2 },
+      {
+        id: "ppe_bld_freehold",
+        label: my ? "Bangunan di atas tanah pegangan bebas" : "Building on freehold land",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ppe_bld_lt_lease",
+        label: my ? "Bangunan di atas tanah pajakan jangka panjang" : "Building on long term leasehold land",
+        type: "item",
+        level: 2,
+      },
+      {
+        id: "ppe_bld_st_lease",
+        label: my ? "Bangunan di atas tanah pajakan jangka pendek" : "Building on short term leasehold land",
+        type: "item",
+        level: 2,
+      },
+      { id: "ppe_bld_leased", label: my ? "Hartanah dipajak" : "Leased properties", type: "item", level: 2 },
+      { id: "ppe_bld_total", label: my ? "Jumlah bangunan" : "Total buildings", type: "subtotal", level: 2 },
+      {
+        id: "ppe_land_bld_total",
+        label: my ? "Jumlah tanah dan bangunan" : "Total land and buildings",
+        type: "subtotal",
+        level: 1,
+      },
+      { id: "ppe_machinery", label: my ? "Jentera" : "Machinery", type: "item", level: 1 },
+      { id: "ppe_vehicles", label: my ? "Kenderaan" : "Vehicles", type: "item", level: 1 },
+      {
+        id: "ppe_office",
+        label: my ? "Peralatan pejabat, lekapan dan lengkapan" : "Office equipment, fixture and fittings",
+        type: "item",
+        level: 1,
+      },
+      { id: "ppe_plant", label: my ? "Loji dan peralatan" : "Plant and equipment", type: "item", level: 1 },
+      {
+        id: "ppe_cip",
+        label: my
+          ? "Pembinaan dalam kemajuan / Kerja dalam kemajuan"
+          : "Construction in progress / Asset work-in progress",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ppe_other",
+        label: my ? "Hartanah, loji dan peralatan lain" : "Other property, plant and equipment",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ppe_total",
+        label: my ? "Jumlah hartanah, loji dan peralatan" : "Total property, plant and equipment",
+        type: "total",
+        key: "propertyPlantAndEquipment",
+        level: 1,
+      },
+
+      // 2. Investment properties
+      { id: "detail-inv-prop", label: my ? "Hartanah pelaburan" : "Investment properties", type: "section" },
+      { id: "ip_freehold", label: my ? "Tanah pegangan bebas" : "Freehold land", type: "item", level: 1 },
+      {
+        id: "ip_long_lease",
+        label: my ? "Tanah pajakan jangka panjang" : "Long term leasehold land",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "ip_short_lease",
+        label: my ? "Tanah pajakan jangka pendek" : "Short term leasehold land",
+        type: "item",
+        level: 1,
+      },
+      { id: "ip_buildings", label: my ? "Bangunan" : "Buildings", type: "item", level: 1 },
+      { id: "ip_other", label: my ? "Hartanah pelaburan lain" : "Other investment property", type: "item", level: 1 },
+      {
+        id: "ip_total",
+        label: my ? "Jumlah hartanah pelaburan" : "Total investment properties",
+        type: "total",
+        level: 1,
+      },
+
+      // 3. Intangible assets and goodwill
+      {
+        id: "detail-intangibles",
+        label: my ? "Aset tidak ketara dan muhibah" : "Intangible assets and goodwill",
+        type: "section",
+      },
+      {
+        id: "int_other_than_gw",
+        label: my ? "Aset tidak ketara selain muhibah" : "Intangible assets other than goodwill",
+        type: "subsection",
+        level: 1,
+      },
+      {
+        id: "int_copyrights",
+        label: my
+          ? "Hak cipta, paten dan hak operasi"
+          : "Copyrights, patents and other industrial property rights, service and operating rights",
+        type: "item",
+        level: 2,
+      },
+      { id: "int_other", label: my ? "Aset tidak ketara lain" : "Other intangible assets", type: "item", level: 2 },
+      { id: "int_goodwill", label: my ? "Muhibah" : "Goodwill", type: "item", level: 1 },
+      {
+        id: "int_total",
+        label: my ? "Jumlah aset tidak ketara dan muhibah" : "Total intangible assets and goodwill",
+        type: "total",
+        level: 1,
+      },
+
+      // 4. Investments in subsidiaries, associates & joint ventures
+      {
+        id: "detail-investments",
+        label: my
+          ? "Pelaburan dalam anak syarikat, syarikat bersekutu & usaha sama"
+          : "Investments in subsidiaries, associates and joint ventures",
+        type: "section",
+      },
+      {
+        id: "inv_subsidiaries",
+        label: my ? "Pelaburan dalam anak syarikat" : "Investments in subsidiaries",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_associates",
+        label: my ? "Pelaburan dalam syarikat bersekutu" : "Investments in associates",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "inv_jv",
+        label: my ? "Pelaburan dalam usaha sama" : "Investments in joint ventures",
+        type: "item",
+        level: 1,
+      },
+
+      // 5. Trade and other non-current receivables
+      {
+        id: "detail-nc-receivables",
+        label: my ? "Penghutang dagangan dan lain-lain bukan semasa" : "Trade and other non-current receivables",
+        type: "section",
+      },
+      {
+        id: "nc_rec_trade",
+        label: my ? "Penghutang dagangan bukan semasa" : "Non-current trade receivables",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "nc_rec_related",
+        label: my
+          ? "Terhutang daripada pihak berkaitan bukan semasa"
+          : "Other non-current receivables due from related parties",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "nc_rec_nontrade",
+        label: my ? "Penghutang bukan dagangan bukan semasa lain" : "Other non-current non-trade receivables",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "nc_rec_total",
+        label: my ? "Jumlah penghutang bukan semasa" : "Total non-current receivables",
+        type: "total",
+        level: 1,
+      },
+
+      // 6. Inventories
+      { id: "detail-inventories", label: my ? "Inventori" : "Inventories", type: "section" },
+      { id: "inv_raw", label: my ? "Bahan mentah" : "Raw materials", type: "item", level: 1 },
+      { id: "inv_wip", label: my ? "Kerja dalam kemajuan" : "Work in progress", type: "item", level: 1 },
+      { id: "inv_finished", label: my ? "Barang siap" : "Finished goods", type: "item", level: 1 },
+      { id: "inv_other", label: my ? "Inventori lain" : "Other inventories", type: "item", level: 1 },
+      {
+        id: "inv_total",
+        label: my ? "Jumlah inventori" : "Total inventories",
+        type: "total",
+        key: "inventoriesTotal",
+        level: 1,
+      },
+
+      // 7. Trade and other current receivables
+      {
+        id: "detail-receivables",
+        label: my ? "Penghutang dagangan dan lain-lain semasa" : "Trade and other current receivables",
+        type: "section",
+      },
+      {
+        id: "rec_trade",
+        label: my ? "Penghutang dagangan semasa" : "Current trade receivables",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "rec_related",
+        label: my ? "Terhutang daripada pihak berkaitan" : "Other current receivables due from related parties",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "rec_prepayments",
+        label: my ? "Prabayaran dan pendapatan terakru" : "Other current prepayments and accrued income",
+        type: "item",
+        level: 1,
+      },
+      { id: "rec_deposits", label: my ? "Deposit" : "Other current non-trade deposits", type: "item", level: 1 },
+      {
+        id: "rec_misc",
+        label: my ? "Penghutang bukan dagangan pelbagai lain" : "Other current miscellaneous non-trade receivables",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "rec_total",
+        label: my ? "Jumlah penghutang dagangan dan lain-lain semasa" : "Total trade and other current receivables",
+        type: "total",
+        key: "tradeAndOtherCurrentReceivables",
+        level: 1,
+      },
+
+      // 8. Cash and cash equivalents
+      { id: "detail-cash", label: my ? "Tunai dan kesetaraan tunai" : "Cash and cash equivalents", type: "section" },
+      { id: "cash_on_hand", label: my ? "Tunai di tangan" : "Cash", type: "item", level: 1 },
+      { id: "cash_equiv", label: my ? "Kesetaraan tunai" : "Cash equivalents", type: "item", level: 1 },
+      {
+        id: "cash_other",
+        label: my ? "Tunai dan kesetaraan tunai lain" : "Other cash and cash equivalents",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cash_total",
+        label: my ? "Jumlah tunai dan baki bank" : "Total cash and bank balances",
+        type: "total",
+        key: "cashAndBankBalances",
+        level: 1,
+      },
+
+      // 9. Issued capital & Reserves
+      { id: "detail-issued-capital", label: my ? "Modal diterbitkan" : "Issued capital", type: "section" },
+      {
+        id: "cap_ordinary",
+        label: my ? "Modal daripada saham biasa" : "Capital from ordinary shares",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "cap_total",
+        label: my ? "Jumlah modal diterbitkan" : "Total issued capital",
+        type: "total",
+        key: "issuedCapital",
+        level: 1,
+      },
+
+      { id: "detail-reserves", label: my ? "Rizab" : "Reserves", type: "section" },
+      {
+        id: "res_nondist",
+        label: my ? "Rizab tidak boleh diagihkan" : "Non-distributable reserves",
+        type: "item",
+        level: 1,
+      },
+      { id: "res_dist", label: my ? "Rizab boleh diagihkan" : "Distributable reserves", type: "item", level: 1 },
+      { id: "res_other", label: my ? "Rizab lain" : "Other reserves", type: "item", level: 1 },
+
+      // 10. Non-current borrowings (Loans & Finance Leases)
+      {
+        id: "detail-nc-borrowings",
+        label: my ? "Pinjaman dan peminjaman bukan semasa" : "Non-current loans and borrowings",
+        type: "section",
+      },
+      {
+        id: "nc_fin_lease",
+        label: my
+          ? "Bahagian bukan semasa liabiliti pajakan kewangan"
+          : "Non-current portion of finance lease liabilities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "nc_borr_total",
+        label: my ? "Jumlah pinjaman bukan semasa" : "Total non-current borrowings",
+        type: "total",
+        key: "noncurrentBorrowings",
+        level: 1,
+      },
+
+      // 11. Current borrowings (Loans & Finance Leases)
+      {
+        id: "detail-c-borrowings",
+        label: my ? "Pinjaman dan peminjaman semasa" : "Current loans and borrowings",
+        type: "section",
+      },
+      {
+        id: "c_fin_lease",
+        label: my ? "Bahagian semasa liabiliti pajakan kewangan" : "Current portion of finance lease liabilities",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "c_borr_total",
+        label: my ? "Jumlah pinjaman jangka pendek" : "Total short-term borrowings",
+        type: "total",
+        key: "shorttermBorrowings",
+        level: 1,
+      },
+
+      // 12. Trade and other current payables
+      {
+        id: "detail-payables",
+        label: my ? "Pemiutang dagangan dan lain-lain semasa" : "Trade and other current payables",
+        type: "section",
+      },
+      {
+        id: "pay_trade",
+        label: my ? "Pemiutang dagangan semasa lain" : "Other current trade payables",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "pay_related",
+        label: my ? "Terhutang kepada pihak berkaitan" : "Other current payables due to other related parties",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "pay_accruals",
+        label: my ? "Akruan bukan dagangan semasa" : "Current non-trade accruals",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "pay_nontrade_other",
+        label: my ? "Pemiutang bukan dagangan semasa lain" : "Other current non-trade payables",
+        type: "item",
+        level: 1,
+      },
+      {
+        id: "pay_total",
+        label: my ? "Jumlah pemiutang dagangan dan lain-lain semasa" : "Total trade and other current payables",
+        type: "total",
+        key: "tradeAndOtherCurrentPayables",
+        level: 1,
       },
     ]
   }

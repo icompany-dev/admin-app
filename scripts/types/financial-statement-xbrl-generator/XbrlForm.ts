@@ -49,4 +49,13 @@ export interface SofpRowDef {
   type: "section" | "subsection" | "item" | "subtotal" | "total"
   key?: keyof MbrsFinancialData["current"]["balanceSheet"]
   hasDetails?: boolean
+  detailSectionId?: string
+}
+
+export interface SofpDetailRowDef {
+  id: string
+  label: string
+  type: "section" | "subsection" | "item" | "subtotal" | "total"
+  level?: number // 0 = root, 1 = indented, 2 = deep
+  key?: keyof MbrsFinancialData["current"]["balanceSheet"]
 }
