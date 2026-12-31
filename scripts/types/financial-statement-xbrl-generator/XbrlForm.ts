@@ -152,3 +152,11 @@ export interface RelatedPartyRowDef {
   type: "section" | "item"
   defaultAmount?: number
 }
+
+export interface ValidationIssue {
+  id: string
+  tabId: XbrlTabId
+  field?: string
+  message: string
+  severity: "error" | "warning"
+}

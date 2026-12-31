@@ -58,18 +58,29 @@
                   {{ controller.ocrError.value }}
                 </div>
 
-                <!-- Validation Summary -->
+                <!-- Reactive Cross-Validation Banner -->
                 <div
-                  v-if="controller.validationErrors.value.length"
-                  class="alert alert-error"
+                  v-if="controller.mappedData.value && controller.validationIssues.length > 0"
+                  class="alert"
+                  :class="controller.hasBlockingErrors ? 'alert-error' : 'alert-warning'"
                 >
-                  <strong>{{ controller.validationErrorTitle }}</strong>
-                  <ul>
+                  <strong>
+                    {{
+                      controller.hasBlockingErrors
+                        ? controller.validationErrorTitle
+                        : "Please review the following warnings:"
+                    }}
+                  </strong>
+                  <ul class="validation-issue-list">
                     <li
-                      v-for="(err, idx) in controller.validationErrors.value"
-                      :key="idx"
+                      v-for="issue in controller.validationIssues"
+                      :key="issue.id"
+                      :class="`issue-${issue.severity}`"
+                      @click="controller.jumpToIssue(issue)"
                     >
-                      {{ err }}
+                      <span class="issue-dot"></span>
+                      <span class="issue-text">{{ issue.message }}</span>
+                      <span class="issue-jump">Go to tab →</span>
                     </li>
                   </ul>
                 </div>
@@ -111,10 +122,31 @@
                         :key="item.id"
                         type="button"
                         class="nav-item"
-                        :class="{ active: controller.activeTab.value === item.id }"
+                        :class="{
+                          active: controller.activeTab.value === item.id,
+                          'has-error': controller.getTabErrorCount(item.id) > 0,
+                        }"
                         @click="controller.setActiveTab(item.id)"
                       >
-                        {{ item.label }}
+                        <span class="nav-item-label">{{ item.label }}</span>
+
+                        <!-- Red Error Count -->
+                        <span
+                          v-if="controller.getTabErrorCount(item.id) > 0"
+                          class="tab-badge tab-badge-error"
+                          :title="`${controller.getTabErrorCount(item.id)} error(s) require attention`"
+                        >
+                          {{ controller.getTabErrorCount(item.id) }}
+                        </span>
+
+                        <!-- Amber Warning Badge -->
+                        <span
+                          v-else-if="controller.getTabWarningCount(item.id) > 0"
+                          class="tab-badge tab-badge-warning"
+                          :title="`${controller.getTabWarningCount(item.id)} warning(s)`"
+                        >
+                          !
+                        </span>
                       </button>
                     </div>
                   </aside>
@@ -150,11 +182,22 @@
                             {{ controller.filingInfoLabels.newRegNo }}
                             <span class="required"></span>
                           </label>
-                          <input
-                            v-model="controller.mappedData.value.dei.newRegNo"
-                            type="text"
-                            class="form-control"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.dei.newRegNo"
+                              type="text"
+                              class="form-control"
+                              :class="{ 'is-invalid': controller.hasFieldError('filing_info', 'newRegNo') }"
+                              :title="controller.getFieldErrorMessage('filing_info', 'newRegNo')"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('filing_info', 'newRegNo')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('filing_info', 'newRegNo')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
@@ -173,11 +216,22 @@
                             {{ controller.filingInfoLabels.entityName }}
                             <span class="required"></span>
                           </label>
-                          <input
-                            v-model="controller.mappedData.value.dei.entityName"
-                            type="text"
-                            class="form-control"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.dei.entityName"
+                              type="text"
+                              class="form-control"
+                              :class="{ 'is-invalid': controller.hasFieldError('filing_info', 'entityName') }"
+                              :title="controller.getFieldErrorMessage('filing_info', 'entityName')"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('filing_info', 'entityName')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('filing_info', 'entityName')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
@@ -234,12 +288,23 @@
                             {{ controller.filingInfoLabels.currentStart }}
                             <span class="required"></span>
                           </label>
-                          <input
-                            v-model="controller.mappedData.value.dei.dates.currentStart"
-                            type="date"
-                            class="form-control date"
-                            :disabled="!controller.isYearEndEditable.value"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.dei.dates.currentStart"
+                              type="date"
+                              class="form-control date"
+                              :class="{ 'is-invalid': controller.hasFieldError('filing_info', 'currentDates') }"
+                              :title="controller.getFieldErrorMessage('filing_info', 'currentDates')"
+                              :disabled="!controller.isYearEndEditable.value"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('filing_info', 'currentDates')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('filing_info', 'currentDates')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
@@ -247,36 +312,69 @@
                             {{ controller.filingInfoLabels.currentEnd }}
                             <span class="required"></span>
                           </label>
-                          <input
-                            v-model="controller.mappedData.value.dei.dates.currentEnd"
-                            type="date"
-                            class="form-control date"
-                            :disabled="!controller.isYearEndEditable.value"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.dei.dates.currentEnd"
+                              type="date"
+                              class="form-control date"
+                              :class="{ 'is-invalid': controller.hasFieldError('filing_info', 'currentDates') }"
+                              :title="controller.getFieldErrorMessage('filing_info', 'currentDates')"
+                              :disabled="!controller.isYearEndEditable.value"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('filing_info', 'currentDates')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('filing_info', 'currentDates')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
                           <label>
                             {{ controller.filingInfoLabels.priorStart }}
                           </label>
-                          <input
-                            v-model="controller.mappedData.value.dei.dates.priorStart"
-                            type="date"
-                            class="form-control date"
-                            :disabled="!controller.isYearEndEditable.value"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.dei.dates.priorStart"
+                              type="date"
+                              class="form-control date"
+                              :class="{ 'is-invalid': controller.hasFieldError('filing_info', 'priorDates') }"
+                              :title="controller.getFieldErrorMessage('filing_info', 'priorDates')"
+                              :disabled="!controller.isYearEndEditable.value"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('filing_info', 'priorDates')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('filing_info', 'priorDates')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
                           <label>
                             {{ controller.filingInfoLabels.priorEnd }}
                           </label>
-                          <input
-                            v-model="controller.mappedData.value.dei.dates.priorEnd"
-                            type="date"
-                            class="form-control date"
-                            :disabled="!controller.isYearEndEditable.value"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.dei.dates.priorEnd"
+                              type="date"
+                              class="form-control date"
+                              :class="{ 'is-invalid': controller.hasFieldError('filing_info', 'priorDates') }"
+                              :title="controller.getFieldErrorMessage('filing_info', 'priorDates')"
+                              :disabled="!controller.isYearEndEditable.value"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('filing_info', 'priorDates')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('filing_info', 'priorDates')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
@@ -720,25 +818,36 @@
                               {{ controller.directorsReportLabels.firstName }}
                               <span class="required"></span>
                             </label>
-                            <select
-                              :value="controller.mappedData.value.directors[0]?.name || ''"
-                              @change="controller.onSelectDirector(0, ($event.target as HTMLSelectElement).value)"
-                              class="form-control"
-                            >
-                              <option
-                                value=""
-                                disabled
+                            <div class="input-error-wrap">
+                              <select
+                                :value="controller.mappedData.value.directors[0]?.name || ''"
+                                class="form-control"
+                                :class="{ 'is-invalid': controller.hasFieldError('directors_report', 'director0Name') }"
+                                :title="controller.getFieldErrorMessage('directors_report', 'director0Name')"
+                                @change="controller.onSelectDirector(0, ($event.target as HTMLSelectElement).value)"
                               >
-                                Select a director
-                              </option>
-                              <option
-                                v-for="name in controller.availableDirectorNames"
-                                :key="name"
-                                :value="name"
+                                <option
+                                  value=""
+                                  disabled
+                                >
+                                  Select a director
+                                </option>
+                                <option
+                                  v-for="name in controller.availableDirectorNames"
+                                  :key="name"
+                                  :value="name"
+                                >
+                                  {{ name }}
+                                </option>
+                              </select>
+                              <span
+                                v-if="controller.hasFieldError('directors_report', 'director0Name')"
+                                class="field-error-icon"
+                                :title="controller.getFieldErrorMessage('directors_report', 'director0Name')"
                               >
-                                {{ name }}
-                              </option>
-                            </select>
+                                !
+                              </span>
+                            </div>
                           </div>
                           <div class="form-row">
                             <label>
@@ -763,11 +872,22 @@
                               {{ controller.directorsReportLabels.firstIdNo }}
                               <span class="required"></span>
                             </label>
-                            <input
-                              v-model="controller.mappedData.value.directors[0].idNumber"
-                              type="text"
-                              class="form-control"
-                            />
+                            <div class="input-error-wrap">
+                              <input
+                                v-model="controller.mappedData.value.directors[0].idNumber"
+                                type="text"
+                                class="form-control"
+                                :class="{ 'is-invalid': controller.hasFieldError('directors_report', 'director0Id') }"
+                                :title="controller.getFieldErrorMessage('directors_report', 'director0Id')"
+                              />
+                              <span
+                                v-if="controller.hasFieldError('directors_report', 'director0Id')"
+                                class="field-error-icon"
+                                :title="controller.getFieldErrorMessage('directors_report', 'director0Id')"
+                              >
+                                !
+                              </span>
+                            </div>
                           </div>
                         </template>
 
@@ -1292,29 +1412,62 @@
                       <div class="form-rows">
                         <div class="form-row">
                           <label>{{ controller.auditorsReportLabels.licenseNo }}</label>
-                          <input
-                            v-model="controller.mappedData.value.auditor.licenseNumber"
-                            type="text"
-                            class="form-control"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.auditor.licenseNumber"
+                              type="text"
+                              class="form-control"
+                              :class="{ 'is-invalid': controller.hasFieldError('auditors_report', 'licenseNumber') }"
+                              :title="controller.getFieldErrorMessage('auditors_report', 'licenseNumber')"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('auditors_report', 'licenseNumber')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('auditors_report', 'licenseNumber')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
                           <label>{{ controller.auditorsReportLabels.auditorName }}</label>
-                          <input
-                            v-model="controller.mappedData.value.auditor.auditorName"
-                            type="text"
-                            class="form-control"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.auditor.auditorName"
+                              type="text"
+                              class="form-control"
+                              :class="{ 'is-invalid': controller.hasFieldError('auditors_report', 'auditorName') }"
+                              :title="controller.getFieldErrorMessage('auditors_report', 'auditorName')"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('auditors_report', 'auditorName')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('auditors_report', 'auditorName')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
                           <label>{{ controller.auditorsReportLabels.firmRegNo }}</label>
-                          <input
-                            v-model="controller.mappedData.value.auditor.firmRegNumber"
-                            type="text"
-                            class="form-control"
-                          />
+                          <div class="input-error-wrap">
+                            <input
+                              v-model="controller.mappedData.value.auditor.firmRegNumber"
+                              type="text"
+                              class="form-control"
+                              :class="{ 'is-invalid': controller.hasFieldError('auditors_report', 'firmRegNumber') }"
+                              :title="controller.getFieldErrorMessage('auditors_report', 'firmRegNumber')"
+                            />
+                            <span
+                              v-if="controller.hasFieldError('auditors_report', 'firmRegNumber')"
+                              class="field-error-icon"
+                              :title="controller.getFieldErrorMessage('auditors_report', 'firmRegNumber')"
+                            >
+                              !
+                            </span>
+                          </div>
                         </div>
 
                         <div class="form-row">
@@ -1453,20 +1606,42 @@
                                   </button>
                                 </td>
                                 <td class="sofp-input-cell">
-                                  <input
-                                    v-model.number="controller.mappedData.value.current.balanceSheet[row.key]"
-                                    type="number"
-                                    step="any"
-                                    class="form-control price"
-                                  />
+                                  <div class="input-error-wrap">
+                                    <input
+                                      v-model.number="controller.mappedData.value.current.balanceSheet[row.key]"
+                                      type="number"
+                                      step="any"
+                                      class="form-control price"
+                                      :class="{ 'is-invalid': controller.hasFieldError('sofp', row.key) }"
+                                      :title="controller.getFieldErrorMessage('sofp', row.key)"
+                                    />
+                                    <span
+                                      v-if="controller.hasFieldError('sofp', row.key)"
+                                      class="field-error-icon"
+                                      :title="controller.getFieldErrorMessage('sofp', row.key)"
+                                    >
+                                      !
+                                    </span>
+                                  </div>
                                 </td>
                                 <td class="sofp-input-cell">
-                                  <input
-                                    v-model.number="controller.mappedData.value.prior.balanceSheet[row.key]"
-                                    type="number"
-                                    step="any"
-                                    class="form-control price"
-                                  />
+                                  <div class="input-error-wrap">
+                                    <input
+                                      v-model.number="controller.mappedData.value.prior.balanceSheet[row.key]"
+                                      type="number"
+                                      step="any"
+                                      class="form-control price"
+                                      :class="{ 'is-invalid': controller.hasFieldError('sofp', row.key) }"
+                                      :title="controller.getFieldErrorMessage('sofp', row.key)"
+                                    />
+                                    <span
+                                      v-if="controller.hasFieldError('sofp', row.key)"
+                                      class="field-error-icon"
+                                      :title="controller.getFieldErrorMessage('sofp', row.key)"
+                                    >
+                                      !
+                                    </span>
+                                  </div>
                                 </td>
                               </template>
                             </tr>
@@ -1604,20 +1779,42 @@
                                   </button>
                                 </td>
                                 <td class="sofp-input-cell">
-                                  <input
-                                    v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
-                                    type="number"
-                                    step="any"
-                                    class="form-control price"
-                                  />
+                                  <div class="input-error-wrap">
+                                    <input
+                                      v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
+                                      type="number"
+                                      step="any"
+                                      class="form-control price"
+                                      :class="{ 'is-invalid': controller.hasFieldError('sopl', row.key) }"
+                                      :title="controller.getFieldErrorMessage('sopl', row.key)"
+                                    />
+                                    <span
+                                      v-if="controller.hasFieldError('sopl', row.key)"
+                                      class="field-error-icon"
+                                      :title="controller.getFieldErrorMessage('sopl', row.key)"
+                                    >
+                                      !
+                                    </span>
+                                  </div>
                                 </td>
                                 <td class="sofp-input-cell">
-                                  <input
-                                    v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
-                                    type="number"
-                                    step="any"
-                                    class="form-control price"
-                                  />
+                                  <div class="input-error-wrap">
+                                    <input
+                                      v-model.number="controller.mappedData.value.prior.incomeStatement[row.key]"
+                                      type="number"
+                                      step="any"
+                                      class="form-control price"
+                                      :class="{ 'is-invalid': controller.hasFieldError('sopl', row.key) }"
+                                      :title="controller.getFieldErrorMessage('sopl', row.key)"
+                                    />
+                                    <span
+                                      v-if="controller.hasFieldError('sopl', row.key)"
+                                      class="field-error-icon"
+                                      :title="controller.getFieldErrorMessage('sopl', row.key)"
+                                    >
+                                      !
+                                    </span>
+                                  </div>
                                 </td>
                               </template>
                             </tr>
@@ -1764,20 +1961,31 @@
                                   </button>
                                 </td>
                                 <td class="sofp-input-cell">
-                                  <input
-                                    v-if="row.key"
-                                    v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
-                                    type="number"
-                                    step="any"
-                                    class="form-control price"
-                                  />
-                                  <input
-                                    v-else
-                                    type="number"
-                                    step="any"
-                                    class="form-control price"
-                                    placeholder="0.00"
-                                  />
+                                  <div class="input-error-wrap">
+                                    <input
+                                      v-if="row.key"
+                                      v-model.number="controller.mappedData.value.current.incomeStatement[row.key]"
+                                      type="number"
+                                      step="any"
+                                      class="form-control price"
+                                      :class="{ 'is-invalid': controller.hasFieldError('ci', row.id) }"
+                                      :title="controller.getFieldErrorMessage('ci', row.id)"
+                                    />
+                                    <input
+                                      v-else
+                                      type="number"
+                                      step="any"
+                                      class="form-control price"
+                                      placeholder="0.00"
+                                    />
+                                    <span
+                                      v-if="controller.hasFieldError('ci', row.id)"
+                                      class="field-error-icon"
+                                      :title="controller.getFieldErrorMessage('ci', row.id)"
+                                    >
+                                      !
+                                    </span>
+                                  </div>
                                 </td>
                                 <td class="sofp-input-cell">
                                   <input
@@ -1973,17 +2181,28 @@
                                     :key="`${periodKey}-${row.id}-${col.id}`"
                                     class="sofp-input-cell"
                                   >
-                                    <input
-                                      :value="
-                                        controller.getSocieCellValue(periodKey, row, col).toLocaleString('en-MY', {
-                                          minimumFractionDigits: 2,
-                                          maximumFractionDigits: 2,
-                                        })
-                                      "
-                                      type="text"
-                                      readonly
-                                      class="form-control price"
-                                    />
+                                    <div class="input-error-wrap">
+                                      <input
+                                        :value="
+                                          controller.getSocieCellValue(periodKey, row, col).toLocaleString('en-MY', {
+                                            minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2,
+                                          })
+                                        "
+                                        type="text"
+                                        readonly
+                                        class="form-control price"
+                                        :class="{ 'is-invalid': controller.hasFieldError('socie', row.id) }"
+                                        :title="controller.getFieldErrorMessage('socie', row.id)"
+                                      />
+                                      <span
+                                        v-if="controller.hasFieldError('socie', row.id)"
+                                        class="field-error-icon"
+                                        :title="controller.getFieldErrorMessage('socie', row.id)"
+                                      >
+                                        !
+                                      </span>
+                                    </div>
                                   </td>
                                 </template>
                               </tr>

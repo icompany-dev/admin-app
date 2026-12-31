@@ -24,6 +24,7 @@ import type {
   SofpRowDef,
   SoplDetailRowDef,
   SoplRowDef,
+  ValidationIssue,
   XbrlNavGroup,
   XbrlRowItem,
   XbrlTabId,
@@ -82,6 +83,8 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     }
 
     await this.runOcr()
+
+    this.initDirectorsReport()
   }
 
   resetValues(): void {
@@ -143,6 +146,18 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     )
   }
 
+  initDirectorsReport(): void {
+    if (this.mappedData.value && !this.mappedData.value.directorsReport) {
+      this.mappedData.value.directorsReport = {
+        dividendStatus: "Not applicable",
+        contingentLiabilityWithin12Months: "No",
+        materialUnusualItemsOccurred: "No",
+        directorsOtherBenefitsByContract: "No",
+        dateOfSigning: this.mappedData.value.dei.dates.boardApproval || "",
+      }
+    }
+  }
+
   addMsicCode(): void {
     if (!this.mappedData.value || !this.canAddMsicCode) {
       return
@@ -164,7 +179,14 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
   }
 
   async onProceedClicked(): Promise<void> {
-    if (!this.canProceed || !this.mappedData.value) {
+    if (!this.mappedData.value) return
+
+    if (this.hasBlockingErrors) {
+      const firstError = this.validationIssues.find((i) => i.severity === "error")
+      if (firstError) {
+        this.jumpToIssue(firstError)
+      }
+      this.validationErrors.value = this.validationIssues.filter((i) => i.severity === "error").map((i) => i.message)
       return
     }
 
@@ -382,7 +404,8 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
       !this.isGeneratingXBRL.value &&
       this.mappedData.value !== null &&
       this.isCurrentBalanced &&
-      this.isPriorBalanced
+      this.isPriorBalanced &&
+      !this.hasBlockingErrors
     )
   }
 
@@ -5757,5 +5780,307 @@ export class GenerateXBRLForFinancialStatementController extends BaseDrawerContr
     return (this.directors.value || [])
       .map((d) => d?.name)
       .filter((name): name is string => Boolean(name && name.trim()))
+  }
+
+  get validationIssues(): ValidationIssue[] {
+    const issues: ValidationIssue[] = []
+    const d = this.mappedData.value
+    if (!d) return issues
+
+    const my = this.language.isMalay()
+    const num = (v?: number | null): number => Number(v ?? 0)
+    const add = (
+      id: string,
+      tabId: XbrlTabId,
+      field: string,
+      message: string,
+      severity: "error" | "warning" = "error"
+    ) => {
+      issues.push({ id, tabId, field, message, severity })
+    }
+
+    // 1. Filing Information / DEI
+    if (!d.dei.newRegNo?.trim()) {
+      add(
+        "dei_reg_no",
+        "filing_info",
+        "newRegNo",
+        my ? "No. Pendaftaran SSM (12 digit) diperlukan." : "SSM New Registration Number (12 digits) is required."
+      )
+    }
+    if (!d.dei.entityName?.trim()) {
+      add(
+        "dei_entity_name",
+        "filing_info",
+        "entityName",
+        my ? "Nama entiti diperlukan." : "Reporting entity name is required."
+      )
+    }
+    if (!d.dei.dates.currentStart || !d.dei.dates.currentEnd) {
+      add(
+        "dei_curr_dates",
+        "filing_info",
+        "currentDates",
+        my
+          ? "Tarikh mula dan tamat tahun kewangan semasa diperlukan."
+          : "Current financial year start and end dates are required."
+      )
+    }
+    if (!d.dei.dates.priorStart || !d.dei.dates.priorEnd) {
+      add(
+        "dei_prior_dates",
+        "filing_info",
+        "priorDates",
+        my
+          ? "Tarikh mula dan tamat tahun kewangan terdahulu diperlukan."
+          : "Previous financial year start and end dates are required."
+      )
+    }
+
+    // 2. Directors Report
+    const firstDir = d.directors?.[0]
+    if (!firstDir?.name?.trim()) {
+      add(
+        "dir_1_name",
+        "directors_report",
+        "director0Name",
+        my ? "Nama pengarah pertama diperlukan." : "First signing director name is required."
+      )
+    }
+    if (!firstDir?.idNumber?.trim()) {
+      add(
+        "dir_1_id",
+        "directors_report",
+        "director0Id",
+        my
+          ? "No. MyKad/Pasport pengarah pertama diperlukan."
+          : "First signing director MyKad/Passport number is required."
+      )
+    }
+
+    // 3. Auditors Report
+    if (d.dei.auditStatus === "Audited") {
+      if (!d.auditor.auditorName?.trim()) {
+        add(
+          "aud_name",
+          "auditors_report",
+          "auditorName",
+          my ? "Nama juruaudit diperlukan." : "Auditor name is required for audited statements."
+        )
+      }
+      if (!d.auditor.licenseNumber?.trim()) {
+        add(
+          "aud_license",
+          "auditors_report",
+          "licenseNumber",
+          my ? "No. lesen juruaudit diperlukan." : "Auditor license number is required."
+        )
+      }
+      if (!d.auditor.firmRegNumber?.trim()) {
+        add(
+          "aud_firm_reg",
+          "auditors_report",
+          "firmRegNumber",
+          my ? "No. pendaftaran firma audit diperlukan." : "Audit firm registration number (e.g. AF1300) is required."
+        )
+      }
+    }
+
+    // 4. SOFP CuNonCu (Balance Sheet Equations)
+    const checkBalanceSheet = (
+      label: string,
+      bs: MbrsFinancialData["current"]["balanceSheet"],
+      prefix: "curr" | "prior"
+    ) => {
+      if (Math.abs(num(bs.assets) - (num(bs.nonCurrentAssets) + num(bs.currentAssets))) > 0.01) {
+        add(
+          `${prefix}_bs_assets_sum`,
+          "sofp",
+          "assets",
+          `${label}: Total Assets (${num(bs.assets).toLocaleString()}) ≠ Non-current (${num(bs.nonCurrentAssets).toLocaleString()}) + Current (${num(bs.currentAssets).toLocaleString()}).`
+        )
+      }
+
+      const eqTotal = num(bs.totalEquity ?? num(bs.equityAttributableToOwners) + num(bs.nonControllingInterests))
+      if (Math.abs(num(bs.liabilities) - (num(bs.nonCurrentLiabilities) + num(bs.currentLiabilities))) > 0.01) {
+        add(
+          `${prefix}_bs_liab_sum`,
+          "sofp",
+          "liabilities",
+          `${label}: Total Liabilities (${num(bs.liabilities).toLocaleString()}) ≠ Non-current (${num(bs.nonCurrentLiabilities).toLocaleString()}) + Current (${num(bs.currentLiabilities).toLocaleString()}).`
+        )
+      }
+
+      if (Math.abs(num(bs.equityAndLiabilities) - (eqTotal + num(bs.liabilities))) > 0.01) {
+        add(
+          `${prefix}_bs_eq_liab`,
+          "sofp",
+          "equityAndLiabilities",
+          `${label}: Equity & Liabilities (${num(bs.equityAndLiabilities).toLocaleString()}) ≠ Total Equity (${eqTotal.toLocaleString()}) + Liabilities (${num(bs.liabilities).toLocaleString()}).`
+        )
+      }
+
+      if (Math.abs(num(bs.assets) - num(bs.equityAndLiabilities)) > 0.01) {
+        add(
+          `${prefix}_bs_imbalance`,
+          "sofp",
+          "equityAndLiabilities",
+          `${label}: Total Assets (${num(bs.assets).toLocaleString()}) ≠ Equity & Liabilities (${num(bs.equityAndLiabilities).toLocaleString()}).`
+        )
+      }
+    }
+
+    checkBalanceSheet(my ? "Tahun Semasa" : "Current Year", d.current.balanceSheet, "curr")
+    checkBalanceSheet(my ? "Tahun Terdahulu" : "Prior Year", d.prior.balanceSheet, "prior")
+
+    // 5. SOPL Function + Cross-Statement Cascades (CI, Cash Flow, SOCIE)
+    const checkSopl = (
+      label: string,
+      is: MbrsFinancialData["current"]["incomeStatement"],
+      bs: MbrsFinancialData["current"]["balanceSheet"],
+      prefix: "curr" | "prior"
+    ) => {
+      const expectedGp = num(is.revenue) - num(is.costOfSales)
+      if (Math.abs(num(is.grossProfit) - expectedGp) > 0.01) {
+        add(
+          `${prefix}_sopl_gp`,
+          "sopl",
+          "grossProfit",
+          `${label}: Gross Profit (${num(is.grossProfit).toLocaleString()}) ≠ Revenue (${num(is.revenue).toLocaleString()}) - Cost of Sales (${num(is.costOfSales).toLocaleString()}).`
+        )
+      }
+
+      const expectedOp =
+        num(is.grossProfit) +
+        num(is.otherIncome) -
+        num(is.sellingAndDistributionExpenses) -
+        num(is.administrativeExpense) -
+        num(is.researchAndDevelopmentExpense) -
+        num(is.otherExpenses)
+      if (Math.abs(num(is.profitLossFromOperatingActivities) - expectedOp) > 0.01) {
+        add(
+          `${prefix}_sopl_op`,
+          "sopl",
+          "profitLossFromOperatingActivities",
+          `${label}: Operating Profit (${num(is.profitLossFromOperatingActivities).toLocaleString()}) ≠ expected (${expectedOp.toLocaleString()}).`
+        )
+      }
+
+      const expectedPbt =
+        num(is.profitLossFromOperatingActivities) +
+        num(is.financeIncome) -
+        num(is.financeCosts) +
+        num(is.shareOfProfitOfAssociatesAndJointVentures)
+      if (Math.abs(num(is.profitLossBeforeTax) - expectedPbt) > 0.01) {
+        add(
+          `${prefix}_sopl_pbt`,
+          "sopl",
+          "profitLossBeforeTax",
+          `${label}: Profit Before Tax (${num(is.profitLossBeforeTax).toLocaleString()}) ≠ expected (${expectedPbt.toLocaleString()}).`
+        )
+      }
+
+      const expectedCont = num(is.profitLossBeforeTax) - num(is.incomeTaxExpense) - num(is.contributionToZakat)
+      if (Math.abs(num(is.profitLossFromContinuingOperations) - expectedCont) > 0.01) {
+        add(
+          `${prefix}_sopl_cont`,
+          "sopl",
+          "profitLossFromContinuingOperations",
+          `${label}: Profit from continuing operations (${num(is.profitLossFromContinuingOperations).toLocaleString()}) ≠ expected (${expectedCont.toLocaleString()}).`
+        )
+      }
+
+      // Profit (loss) vs Attribution check (catches the red `!` from your screenshot!)
+      const plVal = num(is.profitLoss ?? is.profitLossFromContinuingOperations)
+      const expectedPl = num(is.profitLossFromContinuingOperations) + num(is.profitLossFromDiscontinuedOperations)
+      if (Math.abs(plVal - expectedPl) > 0.01) {
+        add(
+          `${prefix}_sopl_pl`,
+          "sopl",
+          "profitLoss",
+          `${label}: Profit (loss) (${plVal.toLocaleString()}) ≠ Continuing (${num(is.profitLossFromContinuingOperations).toLocaleString()}) + Discontinued (${num(is.profitLossFromDiscontinuedOperations).toLocaleString()}).`
+        )
+      }
+
+      const totalAttr =
+        num(is.profitLossAttributableToOwnersOfParent) +
+        num(is.profitLossAttributableToEquityOtherComponents) +
+        num(is.profitLossAttributableToNonControllingInterests)
+      if (
+        (is.profitLossAttributableToOwnersOfParent !== undefined ||
+          is.profitLossAttributableToNonControllingInterests !== undefined) &&
+        Math.abs(plVal - totalAttr) > 0.01
+      ) {
+        add(
+          `${prefix}_sopl_attr`,
+          "sopl",
+          "totalProfitLoss",
+          `${label}: Profit (loss) (${plVal.toLocaleString()}) ≠ Total Profit (Loss) attributable (${totalAttr.toLocaleString()}).`
+        )
+        // Cascade markers to dependent tabs just like MBRS Preparation Tool
+        add(
+          `${prefix}_ci_cascade`,
+          "ci",
+          "ci_profit_loss",
+          `${label}: Profit (loss) in CI does not tally with SOPL attributable total.`,
+          "error"
+        )
+        add(
+          `${prefix}_cf_cascade`,
+          "cash_flow",
+          "cf_pbt_cont",
+          `${label}: Verify Profit before tax against SOPL.`,
+          "warning"
+        )
+        add(
+          `${prefix}_socie_cascade`,
+          "socie",
+          "eq_pl",
+          `${label}: Profit (loss) in SOCIE does not tally with SOPL.`,
+          "error"
+        )
+      }
+
+      // 6. Cross-check: SOCIE Closing Equity vs SOFP Total Equity
+      const eqClosing = num(bs.issuedCapital) + num(bs.retainedEarnings)
+      if (prefix === "curr" && Math.abs(eqClosing - num(bs.equityAttributableToOwners)) > 0.01) {
+        add(
+          "curr_socie_sofp",
+          "socie",
+          "eq_closing",
+          `${label}: SOCIE closing equity (${eqClosing.toLocaleString()}) ≠ SOFP Equity attributable to owners (${num(bs.equityAttributableToOwners).toLocaleString()}).`,
+          "warning"
+        )
+      }
+    }
+
+    checkSopl(my ? "Tahun Semasa" : "Current Year", d.current.incomeStatement, d.current.balanceSheet, "curr")
+    checkSopl(my ? "Tahun Terdahulu" : "Prior Year", d.prior.incomeStatement, d.prior.balanceSheet, "prior")
+
+    return issues
+  }
+
+  get hasBlockingErrors(): boolean {
+    return this.validationIssues.some((i) => i.severity === "error")
+  }
+
+  getTabErrorCount(tabId: XbrlTabId): number {
+    return this.validationIssues.filter((i) => i.tabId === tabId && i.severity === "error").length
+  }
+
+  getTabWarningCount(tabId: XbrlTabId): number {
+    return this.validationIssues.filter((i) => i.tabId === tabId && i.severity === "warning").length
+  }
+
+  hasFieldError(tabId: XbrlTabId, field: string): boolean {
+    return this.validationIssues.some((i) => i.tabId === tabId && i.field === field && i.severity === "error")
+  }
+
+  getFieldErrorMessage(tabId: XbrlTabId, field: string): string {
+    return this.validationIssues.find((i) => i.tabId === tabId && i.field === field)?.message || ""
+  }
+
+  jumpToIssue(issue: ValidationIssue): void {
+    this.activeTab.value = issue.tabId
   }
 }
