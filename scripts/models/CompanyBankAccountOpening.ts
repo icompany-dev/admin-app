@@ -9,6 +9,8 @@ import type { IModelApplication } from "./IModelApplication"
 import { OnlineBanking } from "../types/banks/OnlineBanking"
 import { AllianceBankApplicationDetails } from "../types/banks/AllianceBankApplicationDetails"
 import { AffinBankApplicationDetails } from "../types/banks/AffinBankApplicationDetails"
+import { BankRakyatApplicationDetails } from "../types/banks/BankRakyatApplicationDetails"
+import { PublicBankApplicationDetails } from "../types/banks/PublicBankApplicationDetails"
 import { CimbBankApplicationDetails } from "../types/banks/CimbBankApplicationDetails"
 
 export class CompanyBankAccountOpening
@@ -30,6 +32,8 @@ export class CompanyBankAccountOpening
 
   allianceBankApplicationDetails: AllianceBankApplicationDetails | null = null
   affinBankApplicationDetails: AffinBankApplicationDetails | null = null
+  bankRakyatApplicationDetails: BankRakyatApplicationDetails | null = null
+  publicBankApplicationDetails: PublicBankApplicationDetails | null = null
   cimbBankApplicationDetails: CimbBankApplicationDetails | null = null
 
   constructor(data: any | null = null) {
@@ -85,6 +89,14 @@ export class CompanyBankAccountOpening
         this.affinBankApplicationDetails = new AffinBankApplicationDetails(data.meta_data.affin_bank_details)
       }
 
+      if (data.meta_data.bank_rakyat_details) {
+        this.bankRakyatApplicationDetails = new BankRakyatApplicationDetails(data.meta_data.bank_rakyat_details)
+      }
+
+      if (data.meta_data.public_bank_details) {
+        this.publicBankApplicationDetails = new PublicBankApplicationDetails(data.meta_data.public_bank_details)
+      }
+
       if (data.meta_data.cimb_bank_details) {
         this.cimbBankApplicationDetails = new CimbBankApplicationDetails(data.meta_data.cimb_bank_details)
       }
@@ -117,6 +129,16 @@ export class CompanyBankAccountOpening
         ? new AffinBankApplicationDetails(data.affinBankApplicationDetails)
         : null
 
+    this.bankRakyatApplicationDetails =
+      data.bankRakyatApplicationDetails !== null
+        ? new BankRakyatApplicationDetails(data.bankRakyatApplicationDetails)
+        : null
+
+    this.publicBankApplicationDetails =
+      data.publicBankApplicationDetails !== null
+        ? new PublicBankApplicationDetails(data.publicBankApplicationDetails)
+        : null
+
     this.cimbBankApplicationDetails =
       data.cimbBankApplicationDetails !== null ? new CimbBankApplicationDetails(data.cimbBankApplicationDetails) : null
 
@@ -143,6 +165,12 @@ export class CompanyBankAccountOpening
         }),
         ...(this.affinBankApplicationDetails !== null && {
           affin_bank_details: this.affinBankApplicationDetails,
+        }),
+        ...(this.bankRakyatApplicationDetails !== null && {
+          bank_rakyat_details: this.bankRakyatApplicationDetails,
+        }),
+        ...(this.publicBankApplicationDetails !== null && {
+          public_bank_details: this.publicBankApplicationDetails,
         }),
         ...(this.cimbBankApplicationDetails !== null && {
           cimb_bank_details: this.cimbBankApplicationDetails,

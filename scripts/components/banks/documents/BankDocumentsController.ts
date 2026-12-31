@@ -14,6 +14,9 @@ import { User } from "~/scripts/models/User"
 import { Company } from "~/scripts/models/Company"
 import { Shareholder } from "~/scripts/models/Shareholder"
 import type { CimbBankApplicationDetails } from "~/scripts/types/banks/CimbBankApplicationDetails"
+import type { PublicBankApplicationDetails } from "~/scripts/types/banks/PublicBankApplicationDetails"
+import type { BankRakyatApplicationDetails } from "~/scripts/types/banks/BankRakyatApplicationDetails"
+import { BankConstants } from "~/scripts/constants/Banks"
 
 export class BankDocumentsController {
   companyId: Ref<string> = ref<string>("")
@@ -197,6 +200,58 @@ export class BankDocumentsController {
     )
   }
 
+  getDeclarationRecipient(bankId: string | null, application: CompanyBankAccountOpening | null) {
+    const selectedBankId = bankId || application?.bankId
+
+    if (!selectedBankId) {
+      return {}
+    }
+
+    const bankName = BankConstants.getBankDetailsById(selectedBankId).name || application?.bank?.name || ""
+    const branch = application?.bankBranch
+
+    if (!branch?.id || branch.id !== application?.bankBranchId || (branch.bankId && branch.bankId !== selectedBankId)) {
+      return {
+        toWhom: "To Whom It May Concern,",
+        toAddress: bankName,
+        showLetterheadNotice: true,
+      }
+    }
+
+    const parts = (branch.address ?? "")
+      .replace(/<br\s*\/?>|\r?\n/gi, ", ")
+      .split(/,\s*/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+
+    const maxLength = Math.max(35, Math.ceil(parts.join(", ").length / 4))
+    const lines: string[] = []
+    let line = ""
+
+    for (const part of parts) {
+      const next = line ? `${line}, ${part}` : part
+
+      if (line && next.length > maxLength && lines.length < 3) {
+        lines.push(line)
+        line = part
+      } else {
+        line = next
+      }
+    }
+
+    if (line) {
+      lines.push(line)
+    }
+
+    const address = lines.join("\n")
+
+    return {
+      toWhom: "The Branch Manager,",
+      toAddress: [bankName, branch.name, address].filter(Boolean).join("\n"),
+      showLetterheadNotice: true,
+    }
+  }
+
   //getters
   get documentsToDisplay(): string[] {
     if (this.documentFetcher.value.isLoading || StringUtil.isNullOrEmpty(this.companyId.value)) {
@@ -304,7 +359,12 @@ export class BankDocumentsController {
     return this.dcrRef.getAuthorisedPersonsForOnlineBanking()
   }
 
-  getOtherDetails(): AllianceBankApplicationDetails | CimbBankApplicationDetails | null {
+  getOtherDetails():
+    | AllianceBankApplicationDetails
+    | CimbBankApplicationDetails
+    | BankRakyatApplicationDetails
+    | PublicBankApplicationDetails
+    | null {
     if (!this.dcrRef) {
       return null
     }
